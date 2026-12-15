@@ -69,7 +69,8 @@ class FrontEndTests(TempCase):
             ("int main() { while (\"no\") return 0; }", "XCC3003"),
             ("int main() { int x = 1; int x = 2; return 0; }", "XCC3002"),
             ("int main() { return 2147483648; }", "XCC3007"),
-            ("int main() { return 0; } int other() { return 1; }", "XCC3005"),
+            ("int other() { return 1; }", "XCC3005"),
+            ("int f() { return 1; } int f() { return 2; } int main() { return 0; }", "XCC3004"),
             ("float main() { return 0; }", "XCC2005"),
         ]
         for source, code in cases:
@@ -178,6 +179,164 @@ int main() {
         self.assertIn("XCC3001", bad.stderr)
         self.assertIn("nope", bad.stderr)
         self.assertFalse(bad_exe.exists())
+
+
+class S1FunctionTests(TempCase):
+    def test_multifunction_ir_forward_call_and_call_instruction(self) -> None:
+        source = """#x headed
+int main() { return later(2); }
+int twice(int x) { return x + x; }
+int later(int x) { return twice(x) + 1; }
+"""
+        ir = xcc0.compile_to_ir(source)
+        self.assertEqual(tuple(f.name for f in ir.functions), ("main", "twice", "later"))
+        self.assertEqual(ir.functions[0].params, ())
+        self.assertEqual(ir.functions[1].params, ("x",))
+        self.assertEqual(ir.functions[1].variables, ("x",))
+        calls = [i.args for i in ir.instructions if i.op == "call"]
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0][1], "later")
+        self.assertEqual(len(calls[0][2]), 1)
+
+    def test_s1_diagnostics_for_functions_and_calls(self) -> None:
+        cases = [
+            ("int main() { return nope(1); }", "XCC3009"),
+            ("int f(int a) { return a; } int main() { return f(); }", "XCC3010"),
+            ("int f(int a) { return a; } int main() { return f(1, 2); }", "XCC3010"),
+            ("int f(int a, int a) { return a; } int main() { return 0; }", "XCC3002"),
+            ("int f(int a) { int a = 2; return a; } int main() { return 0; }", "XCC3002"),
+            ("int f(int a, int b, int c, int d, int e) { return a; } int main() { return 0; }", "XCC3008"),
+            ("int xcc_write(int a) { return a; } int main() { return 0; }", "XCC3011"),
+            ("int f() { return 1; } int f() { return 2; } int main() { return 0; }", "XCC3004"),
+            ("int main(int x) { return x; }", "XCC3006"),
+            ("int f() { return 1; } int main() { f() + 2; return 0; }", "XCC2010"),
+            ("int f(int a) { return a; } int main() { return f(\"str\"); }", "XCC3003"),
+        ]
+        for source, code in cases:
+            with self.subTest(code=code, source=source):
+                with self.assertRaises(xcc0.XccError) as cm:
+                    xcc0.compile_to_ir("#x headed\n" + source + "\n")
+                self.assertEqual(cm.exception.code, code)
+                self.assertIsNotNone(cm.exception.line)
+
+    def test_forward_call_caller_main_exit_and_ignored_call_statement(self) -> None:
+        source = """#x headed
+int main() {
+    printif(later(10));
+    printif("\\n");
+    bump(5);
+    printif("\\n");
+    return later(7);
+}
+int twice(int x) { return x + x; }
+int later(int x) { return twice(x) + 1; }
+int bump(int x) { printif(x); return x + 1; }
+"""
+        result = self.build_and_run("s1_forward", source)
+        self.assertEqual(result.stdout, b"21\n5\n")
+        self.assertEqual(result.returncode, 15)
+
+    def test_recursive_factorial_power_gcd_in_native_subset(self) -> None:
+        source = """#x headed
+int factorial(int n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}
+int power(int base, int exponent) {
+    int result = 1;
+    while (exponent > 0) {
+        result = result * base;
+        exponent = exponent - 1;
+    }
+    return result;
+}
+int gcd(int a, int b) {
+    while (a != b) {
+        if (a > b) a = a - b;
+        else b = b - a;
+    }
+    return a;
+}
+int main() {
+    printif(factorial(6));
+    printif(" ");
+    printif(power(2, 10));
+    printif(" ");
+    printif(gcd(84, 30));
+    printif("\\n");
+    return 0;
+}
+"""
+        result = self.build_and_run("s1_recursion", source)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"720 1024 6\n")
+
+    def test_four_arguments_left_to_right_and_register_mapping(self) -> None:
+        source = """#x headed
+int bump(int id) {
+    printif(id);
+    return id;
+}
+int combine(int a, int b, int c, int d) {
+    return a * 1000 + b * 100 + c * 10 + d;
+}
+int main() {
+    printif(combine(bump(1), bump(2), bump(3), bump(4)));
+    printif("\\n");
+    return 0;
+}
+"""
+        result = self.build_and_run("s1_four_args", source)
+        self.assertEqual((result.returncode, result.stdout), (0, b"12341234\n"))
+
+    def test_temporaries_and_locals_survive_calls_and_runtime_clobber(self) -> None:
+        source = """#x headed
+int noisy(int x) {
+    printif("!");
+    return x * 2;
+}
+int main() {
+    int a = 3;
+    int b = 4;
+    int c = a * 10 + noisy(b) + a * 100;
+    printif(c);
+    printif("\\n");
+    return c - 338;
+}
+"""
+        result = self.build_and_run("s1_slots", source)
+        self.assertEqual((result.returncode, result.stdout), (0, b"!338\n"))
+
+    def test_mutual_recursion_even_odd(self) -> None:
+        source = """#x headed
+int even(int n) {
+    if (n == 0) return 1;
+    return odd(n - 1);
+}
+int odd(int n) {
+    if (n == 0) return 0;
+    return even(n - 1);
+}
+int main() {
+    printif(even(10));
+    printif(odd(10));
+    printif("\\n");
+    return 0;
+}
+"""
+        result = self.build_and_run("s1_mutual", source)
+        self.assertEqual((result.returncode, result.stdout), (0, b"10\n"))
+
+    def test_checked_in_s1_example_runs_as_documented(self) -> None:
+        src = ROOT / "examples" / "xcc0_s1_functions.x"
+        exe = self.tmp / "s1_example.exe"
+        xcc0.build_file(src, exe)
+        ran = subprocess.run([str(exe)], capture_output=True, timeout=10)
+        self.assertEqual(ran.returncode, 0)
+        self.assertEqual(
+            ran.stdout,
+            b"fib(10)=55\nfactorial(6)=720\ngcd(84,30)=6\nnested=53\nbump:41\n",
+        )
 
 
 if __name__ == "__main__":

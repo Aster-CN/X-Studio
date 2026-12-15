@@ -330,6 +330,19 @@ class Binary(Expr):
     right: Expr
 
 
+@dataclass(frozen=True)
+class CallExpr(Expr):
+    tok: Token
+    name: str
+    args: tuple[Expr, ...]
+
+
+@dataclass(frozen=True)
+class ExprStmt(Stmt):
+    tok: Token
+    expr: Expr
+
+
 class Parser:
     def __init__(self, tokens: list[Token]) -> None:
         self.tokens = tokens
@@ -900,14 +913,316 @@ class Codegen:
             raise AssertionError(f"unknown IR op {op}")
 
 
-def compile_to_ir(source: str) -> IRProgram:
+# ---------------------------------------------------------------------------
+# S1: multiple int functions, up to four parameters, calls and recursion
+# ---------------------------------------------------------------------------
+
+
+class ParserS1(Parser):
+    """S1 grammar extension: more than one function, call expressions/statements."""
+
+    def parse(self) -> Program:
+        funcs: list[FunctionDecl] = []
+        while self.peek().kind != "EOF":
+            funcs.append(self.parse_function())
+        if not funcs:
+            self.fail("xcc0 S1 needs an 'int main() { ... }' function", "XCC2001")
+        return Program(tuple(funcs))
+
+    def parse_statement(self) -> Stmt:
+        tok = self.peek()
+        nxt = self.peek(1)
+        if (tok.kind == "IDENT" and tok.text not in RESERVED
+                and nxt.kind == "PUNCT" and nxt.text == "("):
+            expr = self.parse_expr()
+            if not isinstance(expr, CallExpr):
+                raise XccError("XCC2010",
+                               "an expression statement in xcc0 S1 must be a function call",
+                               tok.line, tok.col)
+            self.expect_punct(";")
+            return ExprStmt(tok, expr)
+        return super().parse_statement()
+
+    def parse_primary(self) -> Expr:
+        tok = self.peek()
+        nxt = self.peek(1)
+        if (tok.kind == "IDENT" and tok.text not in RESERVED
+                and nxt.kind == "PUNCT" and nxt.text == "("):
+            self.advance()
+            self.expect_punct("(")
+            args: list[Expr] = []
+            if not self.at_punct(")"):
+                while True:
+                    args.append(self.parse_expr())
+                    if not self.match_punct(","):
+                        break
+            self.expect_punct(")")
+            return CallExpr(tok, tok.text, tuple(args))
+        return super().parse_primary()
+
+
+@dataclass(frozen=True)
+class IRFunction:
+    name: str
+    params: tuple[str, ...]
+    instructions: tuple[Instr, ...]
+    variables: tuple[str, ...]
+    temp_count: int
+
+
+@dataclass(frozen=True)
+class IRProgramS1:
+    functions: tuple[IRFunction, ...]
+    strings: tuple[bytes, ...]
+
+    def _main(self) -> IRFunction:
+        return next(f for f in self.functions if f.name == "main")
+
+    @property
+    def instructions(self) -> tuple[Instr, ...]:
+        """Main's instruction stream; keeps S0 inspection helpers/tests working."""
+        return self._main().instructions
+
+    @property
+    def variables(self) -> tuple[str, ...]:
+        return self._main().variables
+
+    @property
+    def temp_count(self) -> int:
+        return self._main().temp_count
+
+
+class TypeCheckerS1(TypeChecker):
+    """Type-checks an S1 program and emits one linear IR stream per function."""
+
+    ARG_LIMIT = 4
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.signatures: dict[str, FunctionDecl] = {}
+
+    def check(self, program: Program) -> IRProgramS1:  # type: ignore[override]
+        # Collect all signatures first so forward calls and recursion type-check.
+        self.signatures = {}
+        for f in program.functions:
+            if f.name in self.signatures:
+                raise XccError("XCC3004", f"duplicate function '{f.name}'",
+                               f.name_tok.line, f.name_tok.col)
+            if f.name.startswith("xcc_"):
+                raise XccError("XCC3011",
+                               "the function-name prefix 'xcc_' is reserved for compiler runtime helpers",
+                               f.name_tok.line, f.name_tok.col)
+            if len(f.params) > self.ARG_LIMIT:
+                p = f.params[self.ARG_LIMIT]
+                raise XccError("XCC3008",
+                               f"function '{f.name}' has {len(f.params)} parameters; S1 supports at most {self.ARG_LIMIT}",
+                               p.tok.line, p.tok.col)
+            self.signatures[f.name] = f
+        if "main" not in self.signatures:
+            f = program.functions[0]
+            raise XccError("XCC3005", "program needs an entry function 'int main()'",
+                           f.name_tok.line, f.name_tok.col)
+        main = self.signatures["main"]
+        if main.params:
+            p = main.params[0]
+            raise XccError("XCC3006", "xcc0 S1 main takes no parameters",
+                           p.tok.line, p.tok.col)
+
+        functions: list[IRFunction] = []
+        for func in program.functions:
+            self.env = {}
+            self.variables = []
+            self.instructions = []
+            self.next_reg = 0
+            for p in func.params:
+                if p.name in self.env:
+                    raise XccError("XCC3002", f"duplicate parameter '{p.name}'",
+                                   p.tok.line, p.tok.col)
+                self.env[p.name] = "int"
+                self.variables.append(p.name)
+            self.stmt(func.body)
+            zero = self.reg()
+            self.emit("const", zero, 0)
+            self.emit("return", zero)
+            functions.append(IRFunction(func.name, tuple(p.name for p in func.params),
+                                        tuple(self.instructions), tuple(self.variables),
+                                        self.next_reg))
+        return IRProgramS1(tuple(functions), tuple(self.strings))
+
+    def stmt(self, node: Stmt) -> None:
+        if isinstance(node, ExprStmt):
+            value = self.expr(node.expr)
+            if value.kind != "int":
+                raise XccError("XCC3003", "a call expression statement must have an int result",
+                               node.tok.line, node.tok.col)
+            return
+        super().stmt(node)
+
+    def expr(self, node: Expr) -> Value:
+        if isinstance(node, CallExpr):
+            sig = self.signatures.get(node.name)
+            if sig is None:
+                raise XccError("XCC3009", f"call to undefined function '{node.name}'",
+                               node.tok.line, node.tok.col)
+            if len(node.args) != len(sig.params):
+                raise XccError("XCC3010",
+                               f"function '{node.name}' expects {len(sig.params)} arguments, got {len(node.args)}",
+                               node.tok.line, node.tok.col)
+            arg_regs: list[int] = []
+            for arg in node.args:
+                arg_regs.append(self.integer(arg))
+            dst = self.reg()
+            self.emit("call", dst, node.name, tuple(arg_regs))
+            return Value("int", node.tok, reg=dst)
+        return super().expr(node)
+
+
+class CodegenS1(Codegen):
+    """Windows x64 codegen for S1; internal ABI is Windows x64 for up to four args.
+
+    Every generated function uses a real prologue/epilogue and keeps all IR
+    temporaries in its frame, so calls/recursion cannot clobber live values.
+    User functions are emitted as ``xfn_<name>``; a tiny PE entry ``main`` calls
+    ``xfn_main`` and then ExitProcess with its return value.
+    """
+
+    ARG_REGS = ("%ecx", "%edx", "%r8d", "%r9d")
+
+    def __init__(self, program: IRProgramS1) -> None:
+        self.program = program
+        self.current: IRFunction | None = None
+        self.var_slots: dict[str, int] = {}
+        self.reg_base = 0
+        self.frame = 0
+        self.lines: list[str] = []
+
+    def generate(self) -> str:
+        self.current = None
+        self.lines = [
+            ".text",
+            ".globl main",
+            "main:",
+            "    pushq %rbp",
+            "    movq %rsp, %rbp",
+            "    subq $32, %rsp",
+            "    call xfn_main",
+            "    movl %eax, %ecx",
+            "    call *__imp_ExitProcess(%rip)",
+            "    ud2",
+            "",
+        ]
+        for func in self.program.functions:
+            self.emit_function(func)
+        if self.program.strings:
+            self.lines.append('.section .rdata,"dr"')
+            for sid, data in enumerate(self.program.strings):
+                self.lines.append(f".Lx_str_{sid}:")
+                payload = ", ".join(str(b) for b in data) if data else "0"
+                self.lines.append(f"    .byte {payload}")
+            self.lines.append("")
+        self.lines.append(RUNTIME_ASM.strip())
+        self.lines.append("")
+        return "\n".join(self.lines)
+
+    def emit_function(self, func: IRFunction) -> None:
+        self.current = func
+        self.var_slots = {name: 4 * (i + 1) for i, name in enumerate(func.variables)}
+        self.reg_base = len(func.variables)
+        slots = len(func.variables) + func.temp_count
+        self.frame = ((32 + 4 * slots + 15) // 16) * 16
+        self.lines += [
+            f"xfn_{func.name}:",
+            "    pushq %rbp",
+            "    movq %rsp, %rbp",
+            f"    subq ${self.frame}, %rsp",
+        ]
+        for idx, param in enumerate(func.params):
+            self.lines.append(f"    movl {self.ARG_REGS[idx]}, {self.vslot(param)}")
+        for ins in func.instructions:
+            self.instr(ins)
+        self.lines += [f"{self.ret_label(func)}:", "    leave", "    ret", ""]
+
+    def ret_label(self, func: IRFunction) -> str:
+        return f".Lx_ret_{func.name}"
+
+    def instr(self, ins: Instr) -> None:
+        op, a = ins.op, ins.args
+        if op == "const":
+            self.lines.append(f"    movl ${a[1]}, {self.slot(a[0])}")
+        elif op == "store_var":
+            self.lines += [f"    movl {self.slot(a[1])}, %eax",
+                           f"    movl %eax, {self.vslot(a[0])}"]
+        elif op == "load_var":
+            self.lines += [f"    movl {self.vslot(a[1])}, %eax",
+                           f"    movl %eax, {self.slot(a[0])}"]
+        elif op == "unary":
+            dst, uop, src = a
+            self.lines.append(f"    movl {self.slot(src)}, %eax")
+            if uop == "-":
+                self.lines.append("    negl %eax")
+            elif uop == "!":
+                self.lines += ["    testl %eax, %eax", "    sete %al", "    movzbl %al, %eax"]
+            else:
+                raise AssertionError(f"unknown unary op {uop}")
+            self.lines.append(f"    movl %eax, {self.slot(dst)}")
+        elif op == "binary":
+            dst, bop, left, right = a
+            self.lines += [f"    movl {self.slot(left)}, %eax",
+                           f"    movl {self.slot(right)}, %ecx"]
+            if bop == "+":
+                self.lines.append("    addl %ecx, %eax")
+            elif bop == "-":
+                self.lines.append("    subl %ecx, %eax")
+            elif bop == "*":
+                self.lines.append("    imull %ecx, %eax")
+            elif bop in self.SETCC:
+                self.lines += ["    cmpl %ecx, %eax", f"    {self.SETCC[bop]} %al",
+                               "    movzbl %al, %eax"]
+            elif bop in ("&&", "||"):
+                self.lines += [
+                    "    testl %eax, %eax", "    setne %al", "    movzbl %al, %eax",
+                    "    testl %ecx, %ecx", "    setne %cl", "    movzbl %cl, %ecx",
+                    ("    andl %ecx, %eax" if bop == "&&" else "    orl %ecx, %eax"),
+                ]
+            else:
+                raise AssertionError(f"unknown binary op {bop}")
+            self.lines.append(f"    movl %eax, {self.slot(dst)}")
+        elif op == "call":
+            dst, name, arg_regs = a
+            for idx, reg in enumerate(arg_regs):
+                self.lines.append(f"    movl {self.slot(reg)}, {self.ARG_REGS[idx]}")
+            self.lines += [f"    call xfn_{name}", f"    movl %eax, {self.slot(dst)}"]
+        elif op == "label":
+            self.lines.append(f"{self.label(a[0])}:")
+        elif op == "jump":
+            self.lines.append(f"    jmp {self.label(a[0])}")
+        elif op == "jump_if_zero":
+            self.lines += [f"    movl {self.slot(a[0])}, %eax",
+                           "    testl %eax, %eax",
+                           f"    je {self.label(a[1])}"]
+        elif op == "print_int":
+            self.lines += [f"    movl {self.slot(a[0])}, %ecx", "    call xcc_print_int"]
+        elif op == "print_str":
+            data = self.program.strings[a[0]]
+            self.lines += [f"    leaq .Lx_str_{a[0]}(%rip), %rcx",
+                           f"    movl ${len(data)}, %edx",
+                           "    call xcc_write"]
+        elif op == "return":
+            assert self.current is not None
+            self.lines += [f"    movl {self.slot(a[0])}, %eax",
+                           f"    jmp {self.ret_label(self.current)}"]
+        else:
+            raise AssertionError(f"unknown IR op {op}")
+
+
+def compile_to_ir(source: str) -> IRProgramS1:
     masked = mask_mode_header(source)
-    ast = Parser(Lexer(masked).tokens()).parse()
-    return TypeChecker().check(ast)
+    ast = ParserS1(Lexer(masked).tokens()).parse()
+    return TypeCheckerS1().check(ast)
 
 
 def compile_to_asm(source: str) -> str:
-    return Codegen(compile_to_ir(source)).generate()
+    return CodegenS1(compile_to_ir(source)).generate()
 
 
 # ---------------------------------------------------------------------------
@@ -944,7 +1259,7 @@ class BuildResult:
     asm: str
     sha256: str
     size: int
-    ir: IRProgram
+    ir: IRProgramS1
 
 
 def build_file(source_path: Path | str, output_path: Path | str,
@@ -972,7 +1287,7 @@ def build_file(source_path: Path | str, output_path: Path | str,
     except UnicodeDecodeError as exc:
         raise XccError("XCC5004", f"source is not valid UTF-8: {exc}") from exc
     ir = compile_to_ir(source)
-    asm = Codegen(ir).generate()
+    asm = CodegenS1(ir).generate()
     as_exe = _find_tool("as")
     ld_exe = _find_tool("ld")
     lib_dir = as_exe.parent.parent / "lib"
@@ -1023,7 +1338,7 @@ def build_file(source_path: Path | str, output_path: Path | str,
 def main(argv: Iterable[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="xcc0",
-        description="X seed compiler S0: own frontend/IR/codegen -> native Windows x86-64 .exe (system as/ld only).")
+        description="X seed compiler S1: own frontend/IR/codegen -> native Windows x86-64 .exe (system as/ld only).")
     sub = ap.add_subparsers(dest="command", required=True)
     b = sub.add_parser("build", help="compile one headed .x prototype to a native .exe")
     b.add_argument("source")
