@@ -1,0 +1,57 @@
+{
+  "check_date_local": "2026-12-15T13:51:52+08:00",
+  "document": "docs/specs/X1-原始标准库与原始函数定义-v0.1.docx",
+  "document_id": "X1-SPEC-CORE-0001",
+  "version": "v0.1-draft",
+  "status": "PASS",
+  "bytes": 78788,
+  "sha256": "40b7c079e865e7cf1287bed0ce4f8fa25ad00c0e6b0e921487a905899b92a754",
+  "zip_ok": true,
+  "python_docx_reopen": true,
+  "headings": {
+    "H1": 11,
+    "H2": 37
+  },
+  "h1_titles": [
+    "文档信息",
+    "目录",
+    "摘要",
+    "1　定位与边界",
+    "2　设计与命名规则",
+    "3　类型、内存与错误",
+    "4　原始标准库地图",
+    "5　原始函数目录",
+    "6　实现顺序、验收与闸门",
+    "7　未纳入范围与后续路线",
+    "8　审阅重点与结语"
+  ],
+  "tables_total": 39,
+  "function_tables": 9,
+  "function_rows_per_table": [
+    5,
+    17,
+    11,
+    15,
+    8,
+    2,
+    5,
+    2,
+    4
+  ],
+  "candidate_counts": {
+    "modules": 9,
+    "total": 69,
+    "A": 24,
+    "B": 45
+  },
+  "all_function_rows_match_source": true,
+  "all_error_types_present": true,
+  "east_asia_runs_in_document_xml": 936,
+  "header_footer_fields": {
+    "PAGE": true,
+    "NUMPAGES": true
+  },
+  "random_order_trials": 25,
+  "random_order_seed": 20261215,
+  "not_an_implementation_test": true
+}
