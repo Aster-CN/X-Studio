@@ -25,6 +25,7 @@ from x1_spec_content import (  # noqa: E402
     ERROR_TYPES,
     MODULES,
 )
+from x1_docx_guard import has_aster_addendum  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "specs" / "X1-原始标准库与原始函数定义-v0.1.docx"
@@ -1122,7 +1123,24 @@ def validate_catalog():
     }
 
 
+def _output_has_aster_addendum() -> bool:
+    """检测现有 Word 是否含 Aster 2026-12-15 亲手加页的定义。
+
+    本生成器只认识旧的 69 函数草案，尚不能重建 Aster 的增补页；如果直接
+    覆盖会静默丢失第一手定义。因此在真正编辑文档前发现标记就拒绝写入。
+    """
+    if not OUT.exists():
+        return False
+    return has_aster_addendum(OUT)
+
+
 def build_document():
+    if _output_has_aster_addendum():
+        raise RuntimeError(
+            "拒绝覆盖：当前 Word 含 Aster 手工加页的 astdio.xh 定义，"
+            "而本生成器尚未合并这些增补。请先更新内容源/生成器并跑回归，"
+            "不得直接重跑生成器覆盖用户原文。"
+        )
     counts = validate_catalog()
     doc = Document()
     setup_styles(doc)

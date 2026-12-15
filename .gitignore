@@ -6,6 +6,8 @@ __pycache__/
 .build/
 .xbuild/
 build/
+# WPS/Office 打开文档时生成的属主锁文件（例如 docs/specs/~$....docx）
+~$*
 
 # 构建产物（以后由 x package 生成；X0 的 .xbuild 仅是本机缓存）
 *.dll

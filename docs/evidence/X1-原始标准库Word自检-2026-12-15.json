@@ -1,11 +1,11 @@
 {
-  "check_date_local": "2026-12-15T14:06:31+08:00",
+  "check_date_local": "2026-12-15T14:31:19+08:00",
   "document": "docs/specs/X1-原始标准库与原始函数定义-v0.1.docx",
   "document_id": "X1-SPEC-CORE-0001",
   "version": "v0.1-draft",
   "status": "PASS",
-  "bytes": 78891,
-  "sha256": "3536489379e12a366dcba9a9c33d55936f8bdb27ab7d482fc374883ff38e3b62",
+  "bytes": 107608,
+  "sha256": "b287e1feeb8e266b3f77be445e3badbae04894067ebd9879f2ceda96baab88d5",
   "zip_ok": true,
   "python_docx_reopen": true,
   "headings": {
@@ -55,7 +55,13 @@
   },
   "all_function_rows_match_source": true,
   "all_error_types_present": true,
-  "east_asia_runs_in_document_xml": 936,
+  "east_asia_style_fonts": {
+    "Normal": "微软雅黑",
+    "Heading 1": "微软雅黑",
+    "Heading 2": "微软雅黑",
+    "Heading 3": "微软雅黑"
+  },
+  "east_asia_runs_in_document_xml": 921,
   "header_footer_fields": {
     "PAGE": true,
     "NUMPAGES": true

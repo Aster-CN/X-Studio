@@ -94,20 +94,21 @@ def main() -> int:
         if bad is not None:
             raise AssertionError(f"bad zip member {bad}")
         names = z.namelist()
-        styles_root = etree.fromstring(z.read("word/styles.xml"))
+        # WPS 再次保存时会把英文内部 styleId/字体名规范成数字 ID 与中文名
+        # “微软雅黑”（两者同指 Microsoft YaHei）。按 python-docx 的稳定
+        # 样式名读取，并同时接受两种合法写法，避免把 WPS 的规范重存误判为丢字体。
+        east_aliases = {"Microsoft YaHei", "微软雅黑"}
         style_east = {}
-        for st in styles_root.findall(".//w:style", ns):
-            sid = st.get(f"{{{ns['w']}}}styleId")
-            rf = st.find(".//w:rFonts", ns)
-            if rf is not None:
-                style_east[sid] = rf.get(f"{{{ns['w']}}}eastAsia")
-        for required in ("Normal", "Heading1", "Heading2", "Heading3"):
-            if style_east.get(required) != "Microsoft YaHei":
-                raise AssertionError(f"style {required} eastAsia font is {style_east.get(required)!r}")
+        for required in ("Normal", "Heading 1", "Heading 2", "Heading 3"):
+            rf = doc.styles[required].element.find(".//w:rFonts", ns)
+            font = None if rf is None else rf.get(f"{{{ns['w']}}}eastAsia")
+            style_east[required] = font
+            if font not in east_aliases:
+                raise AssertionError(f"style {required} eastAsia font is {font!r}")
         doc_root = etree.fromstring(z.read("word/document.xml"))
         east_runs = sum(
             1 for rf in doc_root.findall(".//w:rFonts", ns)
-            if rf.get(f"{{{ns['w']}}}eastAsia") == "Microsoft YaHei"
+            if rf.get(f"{{{ns['w']}}}eastAsia") in east_aliases
         )
         if east_runs < 100:
             raise AssertionError(f"too few runs with explicit eastAsia font: {east_runs}")
@@ -174,6 +175,7 @@ def main() -> int:
         "candidate_counts": {"modules": expected["modules"], "total": expected["total"], "A": expected["A"], "B": expected["B"]},
         "all_function_rows_match_source": True,
         "all_error_types_present": True,
+        "east_asia_style_fonts": style_east,
         "east_asia_runs_in_document_xml": east_runs,
         "header_footer_fields": {"PAGE": True, "NUMPAGES": True},
         "random_order_trials": shuffled_trials,
