@@ -1,0 +1,3 @@
+dif sum（int/int……）：
+    sum=a+b+……
+printif（sum（1，2，3））

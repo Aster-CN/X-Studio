@@ -1,6 +1,6 @@
 # X 编程语言 · 工作约定（给在本仓库工作的代理）
 
-本仓库是 Aster 开源计划第二项目 X 的工作区：`D:\office\X`。动手前先读本文件、`docs/00-开发策略.md`（当前 v0.4 更正稿）、`docs/01-并线协议.md`、`docs/history/历史册.md`、最新 `docs/decisions/`（尤其 ADR-0006）。
+本仓库是 Aster 开源计划第二项目 X 的工作区：`D:\office\X`。动手前先读本文件、`docs/00-开发策略.md`（当前 v0.4 更正稿）、`docs/01-并线协议.md`、`docs/history/历史册.md`、最新 `docs/decisions/`（尤其 ADR-0006、ADR-0008）。
 
 ## 一、目录边界（先于一切）
 
@@ -21,16 +21,16 @@
 ## 三、开发规则
 
 1. **总目标不变：自己的编译器、自己的库、自己的标准函数；简单易懂，下能到底层开发，上能到 AI 编程。** 长期是 headed/headless 共享一个静态核心。**当前执行以策略 v0.4 与 ADR-0006 为准；ADR-0003/0005 中保留并扩建 xcc0 的旧实施条款已撤回。** Aster 15:38 指出方向可能错了，15:40 命令“删，我们没有那么大的冗余，开始下一次实验”。不要恢复已删除的 xcc0，不要以“火种/参考/封存”名义绕过删除。
-2. **当前已实现的是 XB0 半原接线首片，不是完整 X。** `xb0.py`：Python 写的自有小前端（词法/AST/静态检查）只识别有头 `dif` 零参数缩进函数、`printif("字符串")`、零参数调用，发射 C++ 文本，**借 g++ 16.2.0** 编译链接成 Windows x64 `.exe` 实跑。示例输出两行 exit 0；21 条专项回归；全量 **94 条中 93 通过、1 条既有符号链接权限跳过**。XB0 无变量/整数/参数/返回/控制流/数组/指针/`str`/`list`/无头/标准库/自举；不得把它说成 G2/G4 或“X 编译器完成”。下一刀先对齐 Aster 定义/自举需要，不按 DSH 的 C 直觉乱加语法。
+2. **当前最新是 XB1 能计算的 X · 首片，不是完整 X。** Aster 16:19 确认最小样本 `dif sum（int/int……）：` + 缩进 `sum=a+b+……` + `printif（sum（1，2，3））` 合法、期望输出 `6`（“此仅为示例”）。`xb1.py`：Python 写的自有小前端解析该形、发射受限 C++20 文本，**借 g++ 16.2.0** 生成 Windows x64 PE 实跑 stdout 原始字节 `36`、exit 0；22 条专项回归全过，全量 **116 条中 115 通过、1 条既有符号链接权限跳过**。实验口径未冻结：只非负 `uint64`、模 2^64 无符号求和、`printif` 无符号十进制不换行无返回值；只接受 `int/int……`，`falot`/`float` 不偷换为 `int`。无负数/减法乘法除法/变量局部规则/显式返回递归/控制流/`str`/`list`/无头/自有标准库/自举。XB0（零参函数+字符串，21 条）仍在且全量覆盖；不得把 XB1 首片说成完整 X、G2/G4 或“X 编译器完成”。下一刀等 Aster 明示/自举需要，不按 DSH 的 C 直觉乱加语法。
 3. **X0 只是旧参考/prototype。** `x.py`/`tools/xcore.py` 由 CPython 与 g++ 托管，不进入新编译器验收；其 `.x` 模式头是工作假设，`.xc/.xd` 仍只分类保留并明确拒绝。X0 原测试 69 条中 68 通过、1 跳过仍要保持。
-4. **五类制品边界：** `.x` 源码、`.xc` 库、`.xd` 扩展/兼容模块、允许的打包输出 `.exe`/`.apk`。`.xc/.xd/.exe/.apk` 具体格式仍是待冻结的 X1 规格，未确认不实现空壳、不假装能打包；`.xbuild/*.exe` 是 X0 内部缓存，`.tmp/xb0-first.exe` 是 XB0 实验产物，都不是稳定发布包。
-5. **依赖纪律：不引入第三方 Python 包、不下载 LLVM/Android/新工具链。** 本机 Python `D:\Dev\Python\python.exe` 3.14.2，g++ `D:\Dev\C-MSYS\ucrt64\bin\g++.exe` 16.2.0（不在默认 PATH；`xb0.py` 为 g++ 子进程临时前置 PATH/TMP，不改系统/用户环境）。Aster 已批准原始阶段借 C 族（GNU g++/GCC，不另起 clang/LLVM）与 Python；借用逐项标 `借宿主（计划退出）`，不算自有/独立/G4。GPU/Android 后置且须 Aster 批准。
-6. **新增行为必须带测试；先写可运行的最小垂直切片再扩。** 命令：`D:\Dev\Python\python.exe -B -X utf8 -m unittest discover -s tests -v`（在 `D:\office\X`）。如需显式编码/避免缓存用 `-B -X utf8`。专项 `tests.test_xb0`。
-7. **不编造结果。** 没跑过只能说假设/计划；性能数字写清环境与命令；失败、跳过、不利数据也进证据包；每个阶段以命令、真实输出、测试、哈希、存储快照收尾。组件标 `自有 / 借宿主（计划退出）/ 系统工具 / OS边界`。XB0 的 `printif` 当前由生成 C++ 的 `std::fwrite`+CRT 完成，是临时脚手架，**不是自有标准库完成**；库实验用自家的 X 实现。
+4. **五类制品边界：** `.x` 源码、`.xc` 库、`.xd` 扩展/兼容模块、允许的打包输出 `.exe`/`.apk`。`.xc/.xd/.exe/.apk` 具体格式仍是待冻结的 X1 规格，未确认不实现空壳、不假装能打包；`.xbuild/*.exe` 是 X0 内部缓存，`.tmp/xb0-first.exe`/`.tmp/xb1-sum.exe` 是实验产物，都不是稳定发布包。
+5. **依赖纪律：不引入第三方 Python 包、不下载 LLVM/Android/新工具链。** 本机 Python `D:\Dev\Python\python.exe` 3.14.2，g++ `D:\Dev\C-MSYS\ucrt64\bin\g++.exe` 16.2.0（不在默认 PATH；`xb0.py`/`xb1.py` 为 g++ 子进程临时前置 PATH/TMP，不改系统/用户环境）。Aster 已批准原始阶段借 C 族（GNU g++/GCC，不另起 clang/LLVM）与 Python；借用逐项标 `借宿主（计划退出）`，不算自有/独立/G4。GPU/Android 后置且须 Aster 批准。
+6. **新增行为必须带测试；先写可运行的最小垂直切片再扩。** 命令：`D:\Dev\Python\python.exe -B -X utf8 -m unittest discover -s tests -v`（在 `D:\office\X`）。专项 `tests.test_xb1`（22 条，当前）与 `tests.test_xb0`（21 条，仍须回归）。
+7. **不编造结果。** 没跑过只能说假设/计划；性能数字写清环境与命令；失败、跳过、不利数据也进证据包；每个阶段以命令、真实输出、测试、哈希、存储快照收尾。组件标 `自有 / 借宿主（计划退出）/ 系统工具 / OS边界`。XB0 的 `printif` 与 XB1 的整数 `printif` 当前由生成 C++ 的 `std::fwrite`/`std::to_chars`+CRT 完成，是临时脚手架，**不是自有标准库完成**；库实验用自家的 X 实现。XB1 原型整数按无符号模2^64，是为避免借来 C++ 的有符号溢出 UB，不得写成正式 `int` 规范。
 8. **不把 Aster 的理论设想改成自己的结论；命名按 ADR-0004 最终审定。** 仅 `wlier→while`、`fulaot→float`、`ste→str` 为认可更正；其余保持 X 风：`printif`、`scunif/ifinput`、`andifs`、`dif`、`int`、`fulaots/dabou`、`if/ifs……elif/else`、`for`、`loint`、`list`、`afts`、`ifos`、`rootos`（全称；`rtos` 简写）。不得自动纠正成标准词，也不得因与 C/Python 同名就推定宿主语义。未决签名/别名/权限边界等 Aster 批注；原型中用到的语法细节标“DSH 实现假设，未冻结”。
-9. **每个阶段更新 README、历史册、证据、账本并复跑基线。** 当前全量 94 条中 93 通过、1 旧 skip；X0 原 69 条中 68 过、1 skip 仍有效；旧 test_xcc0 及 23 条回归已随删除取消，不得再引用为当前基线。`tools/x1_spec_content.py` 与 `tools/build_x1_core_spec.py` 只能生成 **Aster 加页前的旧稿**：Aster 已在当前 Word 末尾亲手增补第一手 `astdio.xh`（ADR-0004，25 页），绝不能原地重建覆盖。`x1_docx_guard.py` 只读检测增补，生成器见标记/不能读取即拒写；要生成新版须新输出路径并将 Aster 原文纳入新内容源。检查器用 `check_x1_core_spec.py` 重开校验/写证据。**Word 版式验收只以 WPS 为准**；LibreOffice/python-docx 能打开不代表 WPS 正常；固定表须合法 `tblGrid/gridCol`（回归 `tests/test_x1_spec_docx.py`）。
+9. **每个阶段更新 README、历史册、证据、账本并复跑基线。** 当前全量 **116 条中 115 通过、1 旧 skip**（既有 114 通过+新 XB1 22，共115）；X0 原 69 条中 68 过、1 skip 与 XB0 21 条均仍被覆盖；旧 test_xcc0 及 23 条回归已随删除取消，不得引用为当前基线。`tools/x1_spec_content.py` 与 `tools/build_x1_core_spec.py` 只能生成 **Aster 加页前的旧稿**：Aster 已在当前 Word 末尾亲手增补第一手 `astdio.xh`（ADR-0004，25 页），绝不能原地重建覆盖。`x1_docx_guard.py` 只读检测增补，生成器见标记/不能读取即拒写；要生成新版须新输出路径并将 Aster 原文纳入新内容源。检查器用 `check_x1_core_spec.py` 重开校验/写证据。**Word 版式验收只以 WPS 为准**；LibreOffice/python-docx 能打开不代表 WPS 正常；固定表须合法 `tblGrid/gridCol`（回归 `tests/test_x1_spec_docx.py`）。
 10. **先做半原再换血，库实验用自家（Aster 15:03/15:06，ADR-0005 的有效部分）。** 自有优先投入语言前端/语义边界，把昂贵后端先借 g++；之后逐个替换借用件、最终自举，借用阶段不称自有完成。Aster 15:38 的更正否定的是“继续为 xcc0 堆 C 风格小语法、只借 as/ld”的旧方向，不是取消借用许可；反而要求把借来的 C 族用在正确的地方。不要再以纯自有为理由拒绝借后端，也不要让借来的 C 语义定义 X。
-11. **用自举倒推，不按“还能加什么特性”推进。** 每次新实验先说明：服务自举哪一步；对应 Aster 哪条明确定义；自有/借用边界；验收的真实 X 程序、失败与边界。当前以 [《XB1 起步 · 自举倒推需求表》](docs/specs/XB1-自举倒推需求表.md) 与 [ADR-0007](docs/decisions/0007-自举倒推起步与XB1需求表.md) 为起步口径；XB1 的最小 `dif`、`int`、`printif` 三项 blocker 等 Aster 裁定，未答前只做文档/需求，不写 XB1 源码。错误留档，但不要把失败写成“胜利火种”而保留冗余代码；Aster 已明确要求删就真删（Git 历史可查，不改历史）。不要先写大语法再等定义。
+11. **用自举倒推，不按“还能加什么特性”推进。** 每次新实验先说明：服务自举哪一步；对应 Aster 哪条明确定义；自有/借用边界；验收的真实 X 程序、失败与边界。当前以 [《XB1 起步 · 自举倒推需求表》v0.2](docs/specs/XB1-自举倒推需求表.md)、[ADR-0007](docs/decisions/0007-自举倒推起步与XB1需求表.md)、[ADR-0008](docs/decisions/0008-XB1首片-int变参与printif整数输出.md) 为口径；16:19 只确认了首例合法/输出6，DSH 只实现这一片的实验口径，其他 `dif`/`int`/`printif` 细则仍待 Aster 明示，不自动冻结/扩语法。错误留档，但不要把失败写成“胜利火种”而保留冗余代码；Aster 已明确要求删就真删（Git 历史可查，不改历史）。不要先写大语法再等定义。
 
 ## 四、署名与权限
 

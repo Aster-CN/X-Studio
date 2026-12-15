@@ -1,0 +1,65 @@
+{
+  "evidence_id": "XB1-VARIADIC-INT-FIRST-2026-12-15",
+  "date_local": "2026-12-15T16:19:00+08:00",
+  "status": "PASS_EXPERIMENTAL_SLICE_NOT_FULL_X",
+  "aster_confirmation": {
+    "time_local": "2026-12-15T16:19:00+08:00",
+    "quote": "合法，输出结果应为6，此仅为示例",
+    "source": "examples/xb1_sum.x",
+    "expected_stdout_hex": "36",
+    "expected_stdout_text": "6"
+  },
+  "ownership": {
+    "own": ["xb1.py: UTF-8 front end, AST, static checks, diagnostics, C++ text emission, driver"],
+    "borrowed_host_exit_planned": ["CPython 3.14.2", "GNU g++ 16.2.0 (MSYS2 ucrt64)", "C++ standard library to_chars/fwrite/CRT stdout"],
+    "os_boundary": ["Windows x64 PE execution, process exit code, stdout"],
+    "stdlib_implemented": false,
+    "self_hosted": false
+  },
+  "environment": {
+    "cwd": "D:\\office\\X",
+    "python": "3.14.2",
+    "gxx": "g++.exe (Rev4, Built by MSYS2 project) 16.2.0",
+    "network_download": false,
+    "third_party_python_packages_added": false
+  },
+  "artifacts": [
+    {"path": "xb1.py", "bytes": 22211, "lines": 567, "sha256": "c0badcbd274a3e819d3b55404fe427c62cd19b8b3671fa6824315506d63e684a"},
+    {"path": "examples/xb1_sum.x", "bytes": 81, "sha256": "379d8fa71c7040197fff5954c69cf863ea0173dc765cb10a1a13d3ce9aac29c2"},
+    {"path": "tests/test_xb1.py", "bytes": 12959, "lines": 279, "sha256": "5a916e5741a34818cc87d7f82ca3eb5731102f0744cf303eb90d73b46eec700b"},
+    {"path": ".tmp/xb1-sum.exe", "bytes": 38982, "sha256": "38daf8e0c07d9622b8ed3539149507de54865faaae1f9d354eef56c37eebca6a", "kind": "temporary_experimental_native_not_release"}
+  ],
+  "native_probe": {
+    "build_command": ["D:\\Dev\\Python\\python.exe", "-B", "-X", "utf8", "xb1.py", "build", "examples\\xb1_sum.x", "-o", ".tmp\\xb1-sum.exe"],
+    "build_exit": 0,
+    "run_exit": 0,
+    "stdout_hex": "36",
+    "stdout_bytes": 1,
+    "stdout_repr": "b'6'",
+    "stderr_repr": "b''",
+    "pe": {"mz": true, "pe_signature": true, "machine": "0x8664", "optional_magic": "0x20B"}
+  },
+  "tests": {
+    "special": {"command": ["D:\\Dev\\Python\\python.exe", "-B", "-X", "utf8", "-m", "unittest", "tests.test_xb1", "-v"], "passed": 22, "total": 22, "seconds": 4.292, "status": "OK"},
+    "full": {"command": ["D:\\Dev\\Python\\python.exe", "-B", "-X", "utf8", "-m", "unittest", "discover", "-s", "tests"], "total": 116, "passed": 115, "skipped": 1, "seconds": 26.412, "status": "OK (skipped=1)", "existing_base": 94, "added": 22},
+    "native_additional": {"arities_output_hex": "333535323137", "arities_output_text": "355217", "wrap_uint64_max_plus_one_output_hex": "30"}
+  },
+  "scope_implemented": ["optional #x headed", "dif name(int/int......): + name=a+b+......", "ordered variadic uint64 modulo-2^64 sum (prototype semantics)", "non-negative decimal int literal", "nested calls, multiple functions", "printif(integer expr) as unsigned decimal, no auto newline, no return value (prototype observation)"],
+  "scope_not_implemented": ["negative numbers", "subtraction/multiplication/division/modulus/comparison", "float/falot/fulaot/dabou", "variables/locals/explicit return/recursion", "str/list/control flow/conditions", "input/file/OS permissions", "headless", "own astdio/stdlib", ".xc/.xd/.apk", "self-hosting/G2/G4"],
+  "measurement_caveat": "PowerShell > redirection produced UTF-16 BOM/CRLF and was discarded; stdout evidence is from Python subprocess.capture_output on the executable.",
+  "storage_snapshot": {
+    "checked_at": "2026-12-15T16:22:40+08:00",
+    "used_bytes": 3873081,
+    "free_bytes": 206944649216,
+    "free_gib_approx": 192.7322,
+    "headroom_bytes": 99570466816,
+    "headroom_gib_approx": 92.7322,
+    "floor_bytes": 107374182400,
+    "quota_bytes": 50000000000,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  }
+}
