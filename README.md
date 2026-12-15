@@ -1,103 +1,99 @@
 # X 编程语言
 
-> Aster 开源计划 · 第二项目
-> 一个主体，两套写法；先把“能运行、能拒绝、可复现”做出来，再让 X 长出自己的器官。
+Aster 开源计划第二项目的工作区：`D:\office\X`。
 
-状态：**X0 · 主体开机（2026-12-15）**。策略 v0.2 已按 Aster 的双模式方向修订。X0 已有一个真实可运行的调度主体：同一入口运行 `.x` 的有头 C 风格与无头 Python 风格代码；**仍由 CPython 3.14 与 g++ 托管，不是自研编译器/VM，也不是完整语言。**
+第一署名（理论开发者 / 项目发起人）：**Aster-ded（Aster）**
+第二署名（代码开发支持）：**DSH Agent**
 
-## 双模式与命名
+## 当前状态（2026-12-15）
 
-| 后缀 | Aster 定义的角色 | X0 状态 |
+- **战略：v0.3 · 自主工具链目标稿已写入 [`docs/00-开发策略.md`](docs/00-开发策略.md)。**
+  - 总目标：**自己的编译器、自己的库、自己的标准函数**；简单易懂，下能到底层开发，上能到 AI 编程。
+  - 路线：统一静态核心 + 有头/无头两副表面；Python 种子 `xcc0`（自有前端/后端/代码生成）→ X 自写的 `xcc1` → 自举 `xcc2/xcc3`。
+  - 当前只是**目标与路线设计阶段**：自研编译器、自有运行库和标准函数**尚未实现**。Aster 已定方向；关键取舍 A-01～A-05 待确认，见策略 §9。
+- **可运行的是 X0 借宿主原型，不是最终编译器：** 它由 CPython 3.14.2 与 g++ 16.2.0 托管，用来验证双模式表面、命名边界、存储守卫与证据流程。保留为参考原型/行为 oracle。
+- 最近一次 X0 验收：全量测试 `69` 条，`68` 通过、`1` 跳过（符号链接权限）；两例实跑输出 `X parity: 5`。证据见 [`docs/evidence/X0-主体开机-2026-12-15.md`](docs/evidence/X0-主体开机-2026-12-15.md)。
+- 尚无 `.xc` 库、`.xd` 扩展或可分发 `.exe`/`.apk` 的真实产物；五类后缀的 X1 目标格式见策略 §6，具体规格待定。
+
+## 目标速览
+
+| 层次 | 目标能力 | 当前状态 |
 |---|---|---|
-| `.x` | 源码 | **可运行**；首行必须声明模式，下方写对应风格代码 |
-| `.xc` | 库文件 | **保留**；`check` 能识别，`run` 明确返回“未实现”退出码 3 |
-| `.xd` | 扩展与兼容模块文件 | **保留**；同上，不假装可加载 |
-| `.exe` | 允许的打包输出 | `check` 识别；headed 内部缓存目录的 exe 不是发布打包 |
-| `.apk` | 允许的打包输出 | 仅保留命名与分类；尚未生成、未评估工具链 |
+| 自有编译器 | 自有词法/语法/类型/IR/代码生成、自举、本机 `.exe` | 战略与路线，待 X1 规格；X0 只借宿主 |
+| 自有库与标准函数 | `core` / `std`，X 实现、有契约/测试、可在无宿主下构建 | 未开始实现；设计见策略 §5 |
+| 底层开发 | 指针、手工内存、布局、ABI、线程、系统调用绑定 | 列为 X5 目标，当前不声称支持 |
+| AI 编程 | 高层无头语法 + CPU 数值/张量库、可选 `.xd` 加速/互操作 | 列为 X6 目标，当前没有 AI 库或 GPU 支持 |
 
-**有头 C 风格（headed）**：`#x headed` + C 式代码，由 g++ 按 C++20 编译为本机 exe 后执行。X0 的“有头”指有显式模式头，不要求另写 `.h`。
+路线闸门：X0 借宿主原型（完成）→ X1 规格（本稿为输入，Aster 确认后详写）→ X2 种子编译器首个自有原生 `.exe` → X3 核心语言/运行时/标准库 → X4 自举 → X5 底层与工具链独立 → X6 高层与 AI。每阶段以命令、输出、测试、测速和证据过闸。
 
-**无头 Python 风格（headless）**：`#x headless` + Python 3.14 兼容脚本，由 CPython 执行。模式头是工作假设，待 Aster 确认；细则见 [ADR-0001](docs/decisions/0001-双模式与主体先行.md) 与 [ADR-0002](docs/decisions/0002-文件命名与保留类型.md)。
+## 现在能运行的 X0 原型命令
 
-**尚未互通**：目前两种模式各自跑通，不能互调，也尚未实现 `.xc` 库 / `.xd` 模块调用。这是下一阶段的工作，不是已完成的能力。
-
-## 现在可以跑
-
-以下命令在 `D:\office\X` 下执行（Python 为 `D:\Dev\Python\python.exe`，g++ 为 `D:\Dev\C-MSYS\ucrt64\bin\g++.exe`，不在默认 PATH 也可由主体定位）：
+环境：`D:\Dev\Python\python.exe`（3.14.2）、`D:\Dev\C-MSYS\ucrt64\bin\g++.exe`（16.2.0，不在默认 PATH，主体会显式定位）。从仓库根目录：
 
 ```powershell
-# 环境与存储体检（只读）
-D:\Dev\Python\python.exe -X utf8 D:\office\X\x.py doctor
-D:\Dev\Python\python.exe -X utf8 D:\office\X\x.py doctor --json
+# 只读检查环境与存储
+& 'D:\Dev\Python\python.exe' -B x.py doctor
 
-# 文件分类（只读）：.x 给出 headed/headless，保留类型给出对应标签
-D:\Dev\Python\python.exe -X utf8 D:\office\X\x.py check D:\office\X\examples\parity_headed.x
-D:\Dev\Python\python.exe -X utf8 D:\office\X\x.py check D:\office\X\examples\parity_headless.x
+# 只读分类一个文件
+& 'D:\Dev\Python\python.exe' -B x.py check examples\parity_headed.x
 
-# 无头模式：真实输出 X parity: 5
-D:\Dev\Python\python.exe -X utf8 D:\office\X\x.py run D:\office\X\examples\parity_headless.x
+# 两种模式各跑一次，均输出 X parity: 5
+& 'D:\Dev\Python\python.exe' -B x.py run examples\parity_headless.x
+& 'D:\Dev\Python\python.exe' -B x.py run examples\parity_headed.x
 
-# 有头模式：预检后编译到 .xbuild，再运行；真实输出 X parity: 5
-D:\Dev\Python\python.exe -X utf8 D:\office\X\x.py run D:\office\X\examples\parity_headed.x
-
-# 全部测试（X0：69 条，68 通过，1 条符号链接用例因本机权限跳过）
-D:\Dev\Python\python.exe -B -m unittest discover -s tests -v
-
-# 只读存储守卫：D 盘底线 + X 项目基线；--need 做写入前预检
-D:\Dev\Python\python.exe D:\office\X\tools\xdisk.py
+# 运行全量测试
+& 'D:\Dev\Python\python.exe' -B -m unittest discover -s tests -v
 ```
 
-`run` 后面可用 `--` 传程序参数；子程序退出码原样返回。稳定退出码：`0` 成功、`1` 编译/构建失败、`2` 类型/模式/用法错、`3` 已保留但未实现、`4` 环境或存储预检失败。更多说明见 [开发策略 v0.2](docs/00-开发策略.md) 与 [X0 证据包](docs/evidence/X0-主体开机-2026-12-15.md)。
+X0 规则：
 
-> 注意：`x run` 等同于执行你给的代码，不是安全沙箱，不要运行不可信来源。
-
-## 文档
-
-- [开发策略 v0.2：双模式、一个主体](docs/00-开发策略.md)
-- [X ↔ AsterAI 并线协议（含待确认与消息）](docs/01-并线协议.md)
-- [存储账本](docs/STORAGE-LEDGER.md)
-- [X 项目历史册](docs/history/历史册.md)
-- [X0 主体开机证据包](docs/evidence/X0-主体开机-2026-12-15.md)
-- [决策记录：双模式与主体先行](docs/decisions/0001-双模式与主体先行.md)
-- [决策记录：文件命名与保留类型](docs/decisions/0002-文件命名与保留类型.md)
-- [工作约定（给后续代理）](AGENTS.md)
+- `.x` 第一个非空行必须显式写模式头：`#x headed` 或 `#x headless`（工作假设，待 Aster 确认）。
+- X0 headed 用 g++ 按 C++20 编译成 `.xbuild/<name>-<key>.exe` 内部缓存后运行；headless 由 CPython 直接运行。
+- `.xc`、`.xd` 当前只分类保留，`x run` 明确返回退出码 3“未实现”；`.exe` 分类为包类型但当前仅内部缓存；`.apk` 未生成。
+- 退出码：`0` 成功；`1` 原生编译/构建失败；`2` 类型/模式/用法错误；`3` 已保留但未实现；`4` 环境或存储预检失败；用户程序退出码原样回传。
+- X0 不是安全沙箱，只运行可信代码。
 
 ## 目录
 
 ```text
 X/
-├─ x.py                      主体入口：doctor / check / run
-├─ AGENTS.md                 工作边界与开发约定
-├─ examples/
-│  ├─ parity_headed.x        有头 C 风格最小例子
-│  └─ parity_headless.x      无头 Python 风格最小例子
+├─ x.py                     # X0 主体入口（Python，仅原型）
 ├─ tools/
-│  ├─ xcore.py               主体核心：分类、调度、编译缓存、血统 manifest
-│  └─ xdisk.py               存储守卫：D 盘 >=100GiB + X 基线 50GB
-├─ tests/
-│  ├─ test_xdisk.py          存储守卫测试
-│  ├─ test_xcore.py          主体核心测试
-│  └─ test_cli.py            命令行黑盒测试
+│  ├─ xcore.py              # X0 分类/模式/宿主调度/缓存/manifest
+│  └─ xdisk.py              # 只读存储守卫：D>=100GiB、X<=50GB
+├─ examples/
+│  ├─ parity_headed.x
+│  └─ parity_headless.x
+├─ tests/                   # test_xdisk.py / test_xcore.py / test_cli.py
 ├─ docs/
-│  ├─ 00-开发策略.md
-│  ├─ 01-并线协议.md
-│  ├─ STORAGE-LEDGER.md
-│  ├─ history/历史册.md
-│  ├─ evidence/             各阶段可复现证据
-│  └─ decisions/            重大取舍记录
-└─ .xbuild/                  本机构建缓存（gitignore，不是发布物）
+│  ├─ 00-开发策略.md         # v0.3 自主工具链战略（当前）
+│  ├─ 01-并线协议.md         # AsterAI 协调与资源红线
+│  ├─ STORAGE-LEDGER.md      # 存储测量与阶段账
+│  ├─ decisions/             # ADR-0001 / 0002 / 0003
+│  ├─ history/历史册.md       # 按阶段：事实、失败、转折、下一步
+│  └─ evidence/              # 各阶段证据包
+├─ AGENTS.md                 # 本仓库工作约定
+└─ .xbuild/                  # 本机构建缓存（gitignore；不是发布目录）
 ```
 
-## 下一步
+## 文档入口
 
-1. 待 Aster 确认“有头/无头”的具体模式形态（D-01），以及 `.xc` 库文件、`.xd` 扩展/兼容模块的定义（D-02）等，见策略 §9。
-2. 进入 X1：写 `.xc/.xd` 最小契约与验收测试清单；通过后再做 X2 第一条真实跨模式焊缝。
-3. 之后分别评估可分发 `.exe` 与 `.apk` 打包；没有证据前不扩张语法、类型或平台。
+- **战略（必读）：** [`docs/00-开发策略.md`](docs/00-开发策略.md) v0.3 —— 三自定义、语言双模式、编译器/自举架构、标准库分层、五类制品、X1–X6 路线、闸门与待确认事项。
+- **为何转向：** [`docs/decisions/0003-自有编译器库与标准函数.md`](docs/decisions/0003-自有编译器库与标准函数.md)。
+- **双模式与命名：** [`0001-双模式与主体先行.md`](docs/decisions/0001-双模式与主体先行.md)、[`0002-文件命名与保留类型.md`](docs/decisions/0002-文件命名与保留类型.md)。
+- **历程与证据：** [`docs/history/历史册.md`](docs/history/历史册.md)、[`docs/evidence/X0-主体开机-2026-12-15.md`](docs/evidence/X0-主体开机-2026-12-15.md)。
+- **存储与并线：** [`docs/STORAGE-LEDGER.md`](docs/STORAGE-LEDGER.md)、[`docs/01-并线协议.md`](docs/01-并线协议.md)。
 
-## 红线与署名
+## 存储红线（始终有效）
 
-- 只写 `D:\office\X`；D 盘可用空间始终 ≥ **100GiB**；X 常态基线 **50GB（十进制）**，超基线只允许已登记的具名实验。
-- 第一署名（理论开发者 / 项目发起人）：**Aster-ded（Aster）**
-- 第二署名（代码开发支持）：**DSH Agent**
+- 只写 `D:\office\X`；AsterAI 目录只读，不改系统盘/全局工具链/D 盘根。
+- D 盘可用必须始终 ≥ **100GiB（107,374,182,400 B）**；X 常态 ≤ **50GB（50,000,000,000 B，十进制）**。超基线只允许具名实验并登记账本，绝不破 100GiB。
+- 当前无新下载、无第三方包、无活跃实验；X0 仍为 CPU-only，GPU 优先 AsterAI。大动作前用 `tools/xdisk.py --need <大小>` 预检。
 
-两个身份不合并、不互相替代。
+## 马上做什么
+
+1. 等 Aster 对策略 §9 的 **A-01～A-05** 给出“同意/改”，或直接指定先做哪项。
+2. 确认后进入 **X1 规格**：先冻结最小自举子集、headed/headless 规则、内存/错误模型、`.xc/.xd/.exe` 最小格式与验收测试清单。
+3. G1 过后才写 **X2 `xcc0` 种子编译器**，按垂直切片产出第一个真正由自有代码生成的本机 `.exe`。
+
+> 新目标：**自己的编译器、自己的库、自己的标准函数；简单易懂，下能到底层，上能到 AI。** 在此之前，如实写“目标/进行中”。
