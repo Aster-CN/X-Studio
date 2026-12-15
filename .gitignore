@@ -1,0 +1,16 @@
+# 本地缓存与临时目录（绝不提交；全部在 X 工作区内）
+__pycache__/
+*.py[cod]
+.tmp/
+.testtmp/
+.build/
+build/
+
+# 构建产物（以后由 x build 生成）
+*.dll
+*.dll.a
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
