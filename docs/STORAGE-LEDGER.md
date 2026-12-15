@@ -42,8 +42,10 @@
 | 15:07:06 | Aster 15:06 简化定调“先半原、再换血；库实验用自家的”；ADR-0005 加第4节并同步 README/AGENTS/历史册；`xdisk --json` 快照 | 3,353,249 | 214,366,121,984 | 199.6399 | 99.6399 | 绿；ok/floor_ok/baseline_ok=true、超基线/实验=false、无 reasons/warnings；仅文档收束，无下载/安装/新实验/代码改动 |
 | 15:11:57 | xcc0 S1 多函数/递归纵切代码、S1 示例、16 条 xcc0 回归（全量 89 条中 88 通过、1 既有跳过）与原生探针实跑后；`xdisk --json` 快照（README/AGENTS/证据正文尚在落盘） | 3,455,188 | 206,946,639,872 | 192.7341 | 92.7341 | 绿；X 约 3.2951 MiB；ok/floor_ok/baseline_ok=true、超基线/实验=false、无 reasons/warnings；无新下载/第三方包；D 可用较上轮系统波动下降但远高于 L0 |
 | 15:14:28 | S1 文档/证据/历史/账本落盘并最终复跑全量（89 条中 88 通过、1 既有跳过，23.980 s，exit 0）；`xdisk --json` 终检快照 | 3,470,986 | 206,946,590,720 | 192.7341 | 92.7341 | 绿；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、无 reasons/warnings；无新下载/第三方包 |
+| 15:28:11 | Aster 15:23 要求补编译前端；xcc0 S2（for/break/continue/复合赋值/++--/有符号除法取模与致命检查）代码、示例与 7 条回归完成；全量 96 条中 95 通过、1 既有跳过（23.172 s，exit 0），构建并实跑 6,637 B PE；`xdisk --json` 快照（文档/证据正文尚在落盘） | 3,702,240 | 206,945,669,120 | 192.7332 | 92.7332 | 绿；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、无 reasons/warnings；无新下载/第三方包 |
+| 15:30:52 | S2 文档/证据/历史/账本落盘；最终全量复跑 96 条中 95 通过、1 既有跳过（26.755 s，exit 0）；`git diff --check` 通过；移除本轮 py_compile 生成的根/tests 两处 `__pycache__` 后 `xdisk --json` 终检 | 3,636,807 | 206,946,258,944 | 192.7338 | 92.7338 | 绿；约 3.4678 MiB；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、无 reasons/warnings；无新下载/第三方包 |
 
-**最新实测结论（15:14:28 +08:00，S1 文档落盘与最终复跑后、Git 提交前）：** X 用量 `3,470,986 B ≈ 3.3109 MiB`，D 盘可用 `206,946,590,720 B ≈ 192.7341 GiB`，高出 L0 底线 `99,572,408,320 B ≈ 92.7341 GiB`；`ok / floor_ok / baseline_ok` 均为 true，超基线 false、实验 false、无 reasons/warnings。随后 Git 提交仅增少量字节，不改变任何判定；以每次 `xdisk` 预检与最终工作区实测为准。当前**没有活跃实验**。
+**最新实测结论（15:30:52 +08:00，S2 文档落盘、最终复跑与缓存清理后、Git 提交前）：** X 用量 `3,636,807 B ≈ 3.4678 MiB`，D 盘可用 `206,946,258,944 B ≈ 192.7338 GiB`，高出 L0 底线 `99,572,076,544 B ≈ 92.7338 GiB`；`ok / floor_ok / baseline_ok` 均为 true，超基线 false、实验 false、无 reasons/warnings。随后 Git 提交仅增少量字节，不改变任何判定；以每次 `xdisk` 预检与最终工作区实测为准。当前**没有活跃实验**。
 
 > 说明：X 的 `used_bytes` 是逻辑字节，不等于 NTFS 分配簇；几 KB 的差异在 50GB 基线面前没有实际意义。D 盘可用的小幅波动（例如 13:09:31→:35 未变、X 增长 1,651 B）属系统/文件系统粒度现象，以每次预检的原始值为准。
 
@@ -108,6 +110,7 @@
 | 15:03–15:04 | Aster 定“原始阶段允许 C族+Python，借用编译器选 C族，后期独立自举”；新增 ADR-0005，更新 AGENTS rule 11、README、策略口径、历史册、本账本 | `D:\office\X` 文档 | 只立政策边界，不宣称重写种子主体或新增编译功能；S0 火种与既有证据保留；xdisk 绿、无下载/实验 |
 | 15:06–15:07 | Aster 觉得太乱，简化定调“先编译半原编译器，再换血，但库实验的去用自家的”；仅给 ADR-0005 加第4节，同步 README/AGENTS/历史册/账本，不新增架构/不改代码 | `D:\office\X` 文档 | 口径收束为三句：先拼出能工作的半原编译器 → 逐个换血 → 库实验只用自家 X 实现；借用不算自有、S0 脚手架不算库；xdisk 绿 |
 | 15:08–15:12 | Aster 15:08“开始研发，先把编译器做出来”；xcc0 S0→S1：多 int 函数/最多4参数/调用/前向调用/递归/互递归，新增 S1 示例与 8 条回归；构建 6,754 B PE 实跑 exit0；文档/证据同步 | `D:\office\X\xcc0.py`、`examples\xcc0_s1_functions.x/.exe`、`tests\test_xcc0.py`、README、AGENTS、history、evidence、账本 | 专项16通过；全量89条中88通过、1既有跳过（exit0，20.927s）；原生 stdout 已入证据；无下载/第三方包/超基线实验；仍非完整编译器/自举 |
+| 15:23–15:29 | Aster 15:23“现在还需要编译前端，否则无法编译程序代码”；xcc0 S2：C式for、break/continue、语句++/--、复合赋值、有符号 `/` `%` 与除零及 `INT_MIN / -1`、`INT_MIN % -1` 致命检查；新增示例与7条回归；构建 6,637 B PE 实跑输出 `even_sum=20 / mix=1 / divmod=-3,-1 / digits=5`；同步 README、AGENTS、历史册、S2证据、账本 | `D:\office\X\xcc0.py`、`examples\xcc0_s2_frontend.x`、`tests\test_xcc0.py`、README、AGENTS、history、evidence、账本；验证产物在 `.tmp` | 专项7通过；全量96条中95通过、1既有跳过（exit0，23.172s）；无下载/第三方包/超基线实验；Aster 原 Word 未动；仍为 headed int 小切片，非完整编译器/标准库/自举 |
 
 ## 八、更新规则
 

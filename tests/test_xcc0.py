@@ -339,5 +339,161 @@ int main() {
         )
 
 
+class S2FrontendTests(TempCase):
+    """S2: structured loops, jump statements, compound assignment, / and %."""
+
+    def test_for_while_break_continue_increment_and_compound_assignment(self) -> None:
+        source = """#x headed
+int main() {
+    int sum = 0;
+    for (int i = 0; i <= 10; i++) {
+        if (i % 2 != 0) continue;
+        if (i == 10) break;
+        sum += i;
+    }
+    int x = 20;
+    x += 5;
+    x -= 3;
+    x *= 2;
+    x /= 4;
+    x %= 7;
+    x++;
+    x--;
+    int seen = 0;
+    int k = 0;
+    while (k < 6) {
+        k++;
+        if (k % 2 == 0) continue;
+        if (k == 5) break;
+        seen += k;
+    }
+    printif(sum);
+    printif(":");
+    printif(x);
+    printif(":");
+    printif(seen);
+    printif("\\n");
+    return 0;
+}
+"""
+        result = self.build_and_run("s2_loops", source)
+        self.assertEqual((result.returncode, result.stdout), (0, b"20:4:4\n"))
+
+    def test_signed_division_and_remainder_truncate_toward_zero(self) -> None:
+        source = """#x headed
+int main() {
+    printif(-7 / 2);
+    printif(" ");
+    printif(7 / -2);
+    printif(" ");
+    printif(-7 / -2);
+    printif(" ");
+    printif(-7 % 2);
+    printif(" ");
+    printif(7 % -2);
+    printif(" ");
+    printif(-7 % -2);
+    printif("\\n");
+    return 0;
+}
+"""
+        result = self.build_and_run("s2_divmod", source)
+        self.assertEqual((result.returncode, result.stdout), (0, b"-3 -3 3 -1 1 -1\n"))
+
+    def test_omitted_for_clauses_nested_loops_and_continue_targets(self) -> None:
+        source = """#x headed
+int main() {
+    int i = 0;
+    int hits = 0;
+    int sum = 0;
+    for (;;) {
+        i++;
+        if (i < 3) continue;
+        for (int j = 0; j < 5; j++) {
+            if (j == 1) continue;
+            if (j == 4) break;
+            sum += j;
+        }
+        for (int k = 0; k < 2; k++) {
+            if (k == 0) continue;
+            hits++;
+        }
+        if (i >= 5) break;
+    }
+    printif(i);
+    printif(":");
+    printif(sum);
+    printif(":");
+    printif(hits);
+    printif("\\n");
+    return 0;
+}
+"""
+        result = self.build_and_run("s2_nested", source)
+        self.assertEqual((result.returncode, result.stdout), (0, b"5:15:3\n"))
+
+    def test_s2_ir_has_for_labels_and_compound_binary_op(self) -> None:
+        ir = xcc0.compile_to_ir("""#x headed
+int main() {
+    int sum = 0;
+    for (int i = 0; i < 3; i++) {
+        if (i == 1) continue;
+        sum %= 3;
+    }
+    return sum;
+}
+""")
+        labels = [ins.args[0] for ins in ir.instructions if ins.op == "label"]
+        self.assertEqual(sum(name.startswith("for_start_") for name in labels), 1)
+        self.assertEqual(sum(name.startswith("for_step_") for name in labels), 1)
+        self.assertEqual(sum(name.startswith("for_end_") for name in labels), 1)
+        self.assertTrue(any(ins.op == "jump_if_zero" for ins in ir.instructions))
+        self.assertTrue(any(ins.op == "binary" and ins.args[1] == "%" for ins in ir.instructions))
+
+    def test_s2_frontend_diagnostics(self) -> None:
+        cases = [
+            ("XCC3012", "break outside loop", "#x headed\nint main() { break; return 0; }\n"),
+            ("XCC3013", "continue outside loop", "#x headed\nint main() { continue; return 0; }\n"),
+            ("XCC3001", "unknown compound target", "#x headed\nint main() { total += 1; return 0; }\n"),
+            ("XCC3001", "increment unknown", "#x headed\nint main() { total++; return 0; }\n"),
+            ("XCC3003", "non-int compound value", '#x headed\nint main() { int x = 1; x %= "z"; return x; }\n'),
+            ("XCC2011", "non-clause in for init", "#x headed\nint main() { for (break; ; ) { } return 0; }\n"),
+        ]
+        for code, label, source in cases:
+            with self.subTest(label=label):
+                with self.assertRaises(xcc0.XccError) as cm:
+                    xcc0.compile_to_ir(source)
+                self.assertEqual(cm.exception.code, code)
+
+    def test_division_fatal_checks_return_255(self) -> None:
+        cases = {
+            "s2_divzero": """#x headed
+int main() {
+    int zero = 0;
+    return 10 / zero;
+}
+""",
+            "s2_divoverflow": """#x headed
+int main() {
+    int low = -2147483647 - 1;
+    int minus_one = -1;
+    return low % minus_one;
+}
+""",
+        }
+        for stem, source in cases.items():
+            with self.subTest(stem=stem):
+                result = self.build_and_run(stem, source)
+                self.assertEqual((result.returncode, result.stdout), (255, b""))
+
+    def test_checked_in_s2_example_runs_as_documented(self) -> None:
+        src = ROOT / "examples" / "xcc0_s2_frontend.x"
+        exe = self.tmp / "s2_example.exe"
+        xcc0.build_file(src, exe)
+        ran = subprocess.run([str(exe)], capture_output=True, timeout=10)
+        self.assertEqual(ran.returncode, 0)
+        self.assertEqual(ran.stdout, b"even_sum=20\nmix=1\ndivmod=-3,-1\ndigits=5\n")
+
+
 if __name__ == "__main__":
     unittest.main()

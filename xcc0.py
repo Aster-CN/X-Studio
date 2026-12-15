@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""xcc0 — X 编程语言种子编译器的第一个原生纵切探针（S0）。
+"""xcc0 — X 编程语言自有种子编译器（S0 / S1 / S2）。
 
-这是自有前端/类型检查/IR/代码生成的开始，不是完整 X 编译器：
-  * 输入：``#x headed`` 开头的 .x；目前只实现 ``int main() { ... }``；
-  * 类型：只有有符号 32 位 ``int``；字符串字面量只能直接交给 ``printif``；
-  * 语句：int 局部变量、赋值、printif、while、if/elif/else、return；
-  * 表达式：十进制整数、变量、+ - *、一元 + - !、比较、&&、||；
-  * 函数名/类型名采用 Aster 最终审定拼写：int、while、if、elif、else。
+这是自有前端/类型检查/IR/代码生成的连续纵切，不是完整 X 编译器：
+  * 输入：``#x headed`` 开头的 .x；目前只实现 headed 的有符号 32 位 int 子集；
+  * S0：int main、局部变量、printif、while、if/elif/else、return、算术与比较；
+  * S1：多个 int 函数、最多四个参数、前向调用、递归/互递归、嵌套调用；
+  * S2：C 式 for、break/continue、语句级复合赋值、i++/i--、/ 与 %；
+  * 仍不支持 float/str 类型变量、数组、指针、无头模式或完整标准库；
+  * 函数名/类型名采用 Aster 最终审定拼写；S2 的循环/算术细节是待冻结的
+    DSH 工程假设，不代表 Aster 已批准 Q-01～Q-06。
 
 流水线：自有 Lexer -> Parser -> TypeChecker/IR -> x86-64 汇编代码生成。
 只有 GNU as / ld 是外部系统工具（过渡期 A-03 允许），不调用 g++、clang、
@@ -14,8 +16,8 @@ CPython 或第三方包来翻译/执行用户程序。生成物是真实 Windows
 可执行文件；printif 的种子运行时目前由编译器生成的汇编助手完成，以后
 要用 X 写回自有标准库，不能把它冒充已完成的标准库。
 
-本文件不修改 Aster 手写的定义 Word。S0 语法与运行时边界是 DSH 的实现性
-工作假设，未经 Aster 冻结；已知限制见 docs/evidence/Xcc0-首片-...。
+本文件不修改 Aster 手写的定义 Word。语法与运行时边界是 DSH 的实现性
+工作假设，未经 Aster 冻结；证据见 docs/evidence/ 的 Xcc0 系列。
 """
 
 from __future__ import annotations
@@ -38,7 +40,7 @@ INT_MIN = -(2**31)
 INT_MAX = 2**31 - 1
 RESERVED = {
     "int", "float", "str", "while", "for", "if", "elif", "else",
-    "return", "printif", "dif", "rootos",
+    "return", "printif", "dif", "rootos", "break", "continue",
 }
 
 
@@ -89,17 +91,20 @@ def mask_mode_header(source: str) -> str:
                 return "".join(lines)
             if stripped == "#x headless":
                 raise XccError("XCC1002",
-                               "headless mode is reserved but not implemented in xcc0 S0",
+                               "headless mode is reserved but not implemented in xcc0 yet",
                                idx + 1, 1)
             raise XccError("XCC1001",
-                           "xcc0 S0 requires the first non-empty line to be exactly '#x headed'",
+                           "xcc0 requires the first non-empty line to be exactly '#x headed'",
                            idx + 1, 1)
     raise XccError("XCC1001", "missing '#x headed' mode line", 1, 1)
 
 
 class Lexer:
-    TWO_CHAR = ("==", "!=", "<=", ">=", "&&", "||")
-    ONE_CHAR = set("(){};,+-*<>=!")
+    TWO_CHAR = (
+        "==", "!=", "<=", ">=", "&&", "||",
+        "+=", "-=", "*=", "/=", "%=", "++", "--",
+    )
+    ONE_CHAR = set("(){};,+-*/%<>=!")
 
     def __init__(self, source: str) -> None:
         self.source = source
@@ -173,7 +178,7 @@ class Lexer:
                 self.advance()
                 out.append(Token("PUNCT", ch, start_line, start_col, ch))
                 continue
-            raise XccError("XCC1004", f"unexpected character {ch!r} in xcc0 S0",
+            raise XccError("XCC1004", f"unexpected character {ch!r} in xcc0",
                            start_line, start_col)
         out.append(Token("EOF", "<eof>", self.line, self.col))
         return out
@@ -343,6 +348,35 @@ class ExprStmt(Stmt):
     expr: Expr
 
 
+@dataclass(frozen=True)
+class ForStmt(Stmt):
+    tok: Token
+    init: Stmt | None
+    cond: Expr | None
+    post: Stmt | None
+    body: Stmt
+
+
+@dataclass(frozen=True)
+class AugAssign(Stmt):
+    """Statement-level compound assignment; op is +=, -=, *=, /= or %=."""
+
+    tok: Token
+    name: str
+    op: str
+    value: Expr
+
+
+@dataclass(frozen=True)
+class BreakStmt(Stmt):
+    tok: Token
+
+
+@dataclass(frozen=True)
+class ContinueStmt(Stmt):
+    tok: Token
+
+
 class Parser:
     def __init__(self, tokens: list[Token]) -> None:
         self.tokens = tokens
@@ -393,7 +427,7 @@ class Parser:
         while self.peek().kind != "EOF":
             funcs.append(self.parse_function())
         if not funcs:
-            self.fail("xcc0 S0 needs one 'int main() { ... }' function", "XCC2001")
+            self.fail("xcc0 needs one 'int main() { ... }' function", "XCC2001")
         return Program(tuple(funcs))
 
     def parse_type(self, what: str) -> Token:
@@ -402,7 +436,7 @@ class Parser:
             return self.advance()
         if tok.kind == "IDENT" and tok.text in ("float", "str"):
             raise XccError("XCC2005",
-                           f"type '{tok.text}' is reserved for later xcc0 slices; S0 implements only int",
+                           f"type '{tok.text}' is reserved for later xcc0 slices; xcc0 currently implements only int variables",
                            tok.line, tok.col)
         self.fail(f"expected int {what}, got '{tok.text}'")
         raise AssertionError("unreachable")
@@ -467,7 +501,7 @@ class Parser:
             return ReturnStmt(tok, value)
         if tok.kind == "IDENT":
             if tok.text in RESERVED:
-                self.fail(f"'{tok.text}' is not supported as a statement in xcc0 S0", "XCC2007")
+                self.fail(f"'{tok.text}' is not supported as a statement in xcc0", "XCC2007")
             self.advance()
             self.expect_punct("=")
             value = self.parse_expr()
@@ -708,7 +742,7 @@ class TypeChecker:
     def integer(self, expr: Expr) -> int:
         value = self.expr(expr)
         if value.kind != "int" or value.reg is None:
-            raise XccError("XCC3003", "this position requires an int expression; str is only printable directly in S0",
+            raise XccError("XCC3003", "this position requires an int expression; str is only printable directly with printif",
                            value.tok.line, value.tok.col)
         return value.reg
 
@@ -716,7 +750,7 @@ class TypeChecker:
         if isinstance(node, IntLit):
             if not 0 <= node.value <= INT_MAX:
                 raise XccError("XCC3007",
-                               f"integer literal {node.value} is outside xcc0 S0 signed 32-bit range 0..{INT_MAX}",
+                               f"integer literal {node.value} is outside xcc0 signed 32-bit range 0..{INT_MAX}",
                                node.tok.line, node.tok.col)
             dst = self.reg()
             self.emit("const", dst, node.value)
@@ -961,6 +995,104 @@ class ParserS1(Parser):
         return super().parse_primary()
 
 
+# ---------------------------------------------------------------------------
+# S2: for / break / continue / compound assignment / signed div and mod
+# ---------------------------------------------------------------------------
+
+
+class ParserS2(ParserS1):
+    """S2 front end: C-style loops and richer statement/expression forms."""
+
+    AUG_OPS = {"+=", "-=", "*=", "/=", "%="}
+
+    def parse_statement(self) -> Stmt:
+        tok = self.peek()
+        nxt = self.peek(1)
+        if self.at_word("for"):
+            return self.parse_for()
+        if self.at_word("break"):
+            self.advance()
+            self.expect_punct(";")
+            return BreakStmt(tok)
+        if self.at_word("continue"):
+            self.advance()
+            self.expect_punct(";")
+            return ContinueStmt(tok)
+        if (tok.kind == "IDENT" and tok.text not in RESERVED
+                and nxt.kind == "PUNCT" and nxt.text in self.AUG_OPS):
+            self.advance()
+            op = self.advance()
+            value = self.parse_expr()
+            self.expect_punct(";")
+            return AugAssign(tok, tok.text, op.text, value)
+        if (tok.kind == "IDENT" and tok.text not in RESERVED
+                and nxt.kind == "PUNCT" and nxt.text in ("++", "--")):
+            self.advance()
+            op = self.advance()
+            self.expect_punct(";")
+            one = Token("INT", "1", op.line, op.col, 1)
+            return AugAssign(tok, tok.text, "+=" if op.text == "++" else "-=", IntLit(one, 1))
+        return super().parse_statement()
+
+    def parse_for(self) -> ForStmt:
+        start = self.advance()
+        self.expect_punct("(")
+        init: Stmt | None = None
+        if not self.at_punct(";"):
+            init_tok = self.peek()
+            init = self.parse_statement()  # consumes the first ';'
+            if not isinstance(init, (VarDecl, Assign, AugAssign, ExprStmt)):
+                raise XccError("XCC2011",
+                               "for-init must be an int declaration, assignment, or call statement",
+                               init_tok.line, init_tok.col)
+        else:
+            self.advance()
+        cond: Expr | None = None
+        if not self.at_punct(";"):
+            cond = self.parse_expr()
+        self.expect_punct(";")
+        post: Stmt | None = None
+        if not self.at_punct(")"):
+            post = self.parse_for_post()
+        self.expect_punct(")")
+        body = self.parse_statement()
+        return ForStmt(start, init, cond, post, body)
+
+    def parse_for_post(self) -> Stmt:
+        """Parse a for-post clause; unlike a statement it has no trailing ';'."""
+        tok = self.peek()
+        nxt = self.peek(1)
+        if (tok.kind == "IDENT" and tok.text not in RESERVED
+                and nxt.kind == "PUNCT" and nxt.text in self.AUG_OPS):
+            self.advance()
+            op = self.advance()
+            return AugAssign(tok, tok.text, op.text, self.parse_expr())
+        if (tok.kind == "IDENT" and tok.text not in RESERVED
+                and nxt.kind == "PUNCT" and nxt.text in ("++", "--")):
+            self.advance()
+            op = self.advance()
+            one = Token("INT", "1", op.line, op.col, 1)
+            return AugAssign(tok, tok.text, "+=" if op.text == "++" else "-=", IntLit(one, 1))
+        if tok.kind == "IDENT" and tok.text not in RESERVED and nxt.kind == "PUNCT" and nxt.text == "=":
+            self.advance()
+            self.advance()
+            return Assign(tok, tok.text, self.parse_expr())
+        if tok.kind == "IDENT" and tok.text not in RESERVED and nxt.kind == "PUNCT" and nxt.text == "(":
+            expr = self.parse_expr()
+            if isinstance(expr, CallExpr):
+                return ExprStmt(tok, expr)
+        raise XccError("XCC2011",
+                       "for-post must be an assignment, compound assignment, i++/i--, or call statement",
+                       tok.line, tok.col)
+
+    def parse_mul(self) -> Expr:
+        left = self.parse_unary()
+        while any(self.at_punct(x) for x in ("*", "/", "%")):
+            op = self.advance()
+            left = Binary(op, op.text, left, self.parse_unary())
+        return left
+
+
 @dataclass(frozen=True)
 class IRFunction:
     name: str
@@ -1075,6 +1207,81 @@ class TypeCheckerS1(TypeChecker):
             self.emit("call", dst, node.name, tuple(arg_regs))
             return Value("int", node.tok, reg=dst)
         return super().expr(node)
+
+
+class TypeCheckerS2(TypeCheckerS1):
+    """S2 lowering: structured loops, loop jump targets, and compound assignment."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.loop_stack: list[tuple[str, str]] = []
+
+    def check(self, program: Program) -> IRProgramS1:  # type: ignore[override]
+        self.loop_stack = []
+        return super().check(program)
+
+    def stmt(self, node: Stmt) -> None:
+        if isinstance(node, WhileStmt):
+            start = self.label("while_start")
+            end = self.label("while_end")
+            self.emit("label", start)
+            cond = self.integer(node.cond)
+            self.emit("jump_if_zero", cond, end)
+            self.loop_stack.append((end, start))
+            try:
+                self.stmt(node.body)
+            finally:
+                self.loop_stack.pop()
+            self.emit("jump", start)
+            self.emit("label", end)
+            return
+        if isinstance(node, ForStmt):
+            # C-style order: init once; cond before each iteration; post after
+            # every non-broken body execution (including continue's target).
+            if node.init is not None:
+                self.stmt(node.init)
+            start = self.label("for_start")
+            step = self.label("for_step")
+            end = self.label("for_end")
+            self.emit("label", start)
+            if node.cond is not None:
+                cond = self.integer(node.cond)
+                self.emit("jump_if_zero", cond, end)
+            self.loop_stack.append((end, step))
+            try:
+                self.stmt(node.body)
+            finally:
+                self.loop_stack.pop()
+            self.emit("label", step)
+            if node.post is not None:
+                self.stmt(node.post)
+            self.emit("jump", start)
+            self.emit("label", end)
+            return
+        if isinstance(node, AugAssign):
+            if node.name not in self.env:
+                raise XccError("XCC3001", f"compound assignment to undeclared variable '{node.name}'",
+                               node.tok.line, node.tok.col)
+            rhs = self.integer(node.value)
+            lhs = self.reg()
+            self.emit("load_var", lhs, node.name)
+            dst = self.reg()
+            self.emit("binary", dst, node.op[:-1], lhs, rhs)
+            self.emit("store_var", node.name, dst)
+            return
+        if isinstance(node, BreakStmt):
+            if not self.loop_stack:
+                raise XccError("XCC3012", "'break' is only valid inside a loop",
+                               node.tok.line, node.tok.col)
+            self.emit("jump", self.loop_stack[-1][0])
+            return
+        if isinstance(node, ContinueStmt):
+            if not self.loop_stack:
+                raise XccError("XCC3013", "'continue' is only valid inside a loop",
+                               node.tok.line, node.tok.col)
+            self.emit("jump", self.loop_stack[-1][1])
+            return
+        super().stmt(node)
 
 
 class CodegenS1(Codegen):
@@ -1215,14 +1422,59 @@ class CodegenS1(Codegen):
             raise AssertionError(f"unknown IR op {op}")
 
 
+class CodegenS2(CodegenS1):
+    """S2 codegen: adds checked signed int32 division and remainder."""
+
+    def __init__(self, program: IRProgramS1) -> None:
+        super().__init__(program)
+        self.next_arith = 0
+
+    def generate(self) -> str:
+        self.next_arith = 0
+        return super().generate()
+
+    def instr(self, ins: Instr) -> None:
+        op, a = ins.op, ins.args
+        if op == "binary" and a[1] in ("/", "%"):
+            dst, bop, left, right = a
+            tag = self.next_arith
+            self.next_arith += 1
+            ok = f".Lx_arith_ok_{tag}"
+            fail = f".Lx_arith_fail_{tag}"
+            end = f".Lx_arith_end_{tag}"
+            quotient = bop == "/"
+            self.lines += [
+                f"    movl {self.slot(left)}, %eax",
+                f"    movl {self.slot(right)}, %ecx",
+                "    testl %ecx, %ecx",
+                f"    je {fail}",
+                "    cmpl $-1, %ecx",
+                f"    jne {ok}",
+                "    cmpl $-2147483648, %eax",
+                f"    je {fail}",
+                f"{ok}:",
+                "    cltd",
+                "    idivl %ecx",
+                f"    movl {'%eax' if quotient else '%edx'}, {self.slot(dst)}",
+                f"    jmp {end}",
+                f"{fail}:",
+                "    movl $255, %ecx",
+                "    call *__imp_ExitProcess(%rip)",
+                "    ud2",
+                f"{end}:",
+            ]
+            return
+        super().instr(ins)
+
+
 def compile_to_ir(source: str) -> IRProgramS1:
     masked = mask_mode_header(source)
-    ast = ParserS1(Lexer(masked).tokens()).parse()
-    return TypeCheckerS1().check(ast)
+    ast = ParserS2(Lexer(masked).tokens()).parse()
+    return TypeCheckerS2().check(ast)
 
 
 def compile_to_asm(source: str) -> str:
-    return CodegenS1(compile_to_ir(source)).generate()
+    return CodegenS2(compile_to_ir(source)).generate()
 
 
 # ---------------------------------------------------------------------------
@@ -1287,7 +1539,7 @@ def build_file(source_path: Path | str, output_path: Path | str,
     except UnicodeDecodeError as exc:
         raise XccError("XCC5004", f"source is not valid UTF-8: {exc}") from exc
     ir = compile_to_ir(source)
-    asm = CodegenS1(ir).generate()
+    asm = CodegenS2(ir).generate()
     as_exe = _find_tool("as")
     ld_exe = _find_tool("ld")
     lib_dir = as_exe.parent.parent / "lib"
@@ -1338,7 +1590,7 @@ def build_file(source_path: Path | str, output_path: Path | str,
 def main(argv: Iterable[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="xcc0",
-        description="X seed compiler S1: own frontend/IR/codegen -> native Windows x86-64 .exe (system as/ld only).")
+        description="X seed compiler S2: own frontend/IR/codegen -> native Windows x86-64 .exe (system as/ld only).")
     sub = ap.add_subparsers(dest="command", required=True)
     b = sub.add_parser("build", help="compile one headed .x prototype to a native .exe")
     b.add_argument("source")
