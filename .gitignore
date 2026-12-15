@@ -4,9 +4,10 @@ __pycache__/
 .tmp/
 .testtmp/
 .build/
+.xbuild/
 build/
 
-# 构建产物（以后由 x build 生成）
+# 构建产物（以后由 x package 生成；X0 的 .xbuild 仅是本机缓存）
 *.dll
 *.dll.a
 *.exe

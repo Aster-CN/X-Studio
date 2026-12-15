@@ -1,6 +1,6 @@
 # X 编程语言 · 工作约定（给在本仓库工作的代理）
 
-本仓库是 Aster 开源计划第二项目 X 的工作区：`D:\office\X`。动手前先读本文件、`docs/00-开发策略.md`、`docs/01-并线协议.md`。
+本仓库是 Aster 开源计划第二项目 X 的工作区：`D:\office\X`。动手前先读本文件、`docs/00-开发策略.md`、`docs/01-并线协议.md`、`docs/history/历史册.md`、最新的 `docs/decisions/`。
 
 ## 一、目录边界（先于一切）
 
@@ -20,13 +20,14 @@
 
 ## 三、开发规则
 
-1. 策略是 **两方言一焊缝**：`.x` = Python 3.14 兼容，由 CPython 执行；`.xc` v0 = 受约束的 C++20，由 g++ 编成 DLL；渡口 = 显式契约 + 自动生成绑定（v0 用 ctypes）。**先过 P0 焊点闸门**，不在没有证据时扩张类型/语法/平台。
-2. v0 只用 Python 标准库 + g++；不引入第三方 Python 包，不在 P0 自造 VM/解析器/自举/GPU 功能；不假设 g++ 在 PATH（本机在 `D:\Dev\C-MSYS\ucrt64\bin\g++.exe`，Python 在 `D:\Dev\Python\python.exe`）。
-3. 新增行为必须带测试；先写可运行的最小实现再扩。测试命令：
-   `D:\Dev\Python\python.exe -m unittest discover -s tests -v`（从 `D:\office\X` 运行）。
-4. 不编造结果。没有跑过的只能说“假设/计划”；性能数字必须写清环境与命令；失败与不利数据也要进证据包；每个阶段以命令、输出、测试、测速收尾。
-5. 不把 Aster 的理论设想改成自己的结论；重大取舍（绑定方式、引入 X/C 语法、改变存储口径）待 Aster 确认，并写 `docs/decisions/NNNN-*.md`。
-6. 每个阶段更新 `README.md` 状态与账本，保持文档与代码一致。
+1. 策略是 **双模式、一个主体**（v0.2，Aster 2026-12-15 13:15 定方向）：`.x` 是唯一已实现的源码类，首行显式声明 `#x headed`（有头 C 风格，g++ 托管）或 `#x headless`（无头 Python 风格，CPython 托管）；两种模式先共用 `x.py` / `tools/xcore.py` 的调度主体。`#x headed` / `#x headless` 的具体写法是实现层工作假设，待 Aster 确认，不得写成已由 Aster 拍板。v0.1 的“两方言一焊缝、`.xc` 即 C++20 源文件、先做 DLL/ctypes 焊点”**已撤回**，详见 `docs/decisions/0001-*.md`、`0002-*.md`。
+2. 五类语言制品只用 Aster 给定的名字：源码 `.x`、库 `.xc`、扩展与兼容模块 `.xd`；允许的打包输出 `.exe`、`.apk`。X0 只真正运行 `.x`；`.xc/.xd` 仅保留分类并明确拒绝，**不得**假实现、造空壳格式或把 `.xc` 再当 C++ 源文件；`.xbuild` 里的 exe 是内部缓存，不是可分发打包。`.xc/.xd` 的角色定义与打包优先级待 Aster 确认（策略 §9 的 D-01～D-04）。
+3. 当前阶段只用 Python 标准库 + g++；不引入第三方 Python 包，不自造 VM/解析器/自举/Android 打包/GPU 功能；不假设 g++ 在 PATH（本机在 `D:\Dev\C-MSYS\ucrt64\bin\g++.exe`，Python 在 `D:\Dev\Python\python.exe`）。先通过当前阶段闸门再做下一阶段；未过 X1 不写 `.xc` ABI/.xd 格式，未过 X0 不扩语法。
+4. 新增行为必须带测试；先写可运行的最小实现再扩。测试命令：
+   `D:\Dev\Python\python.exe -B -m unittest discover -s tests -v`（从 `D:\office\X` 运行；也可加 `-B` 避免写 `__pycache__`）。
+5. 不编造结果。没有跑过的只能说“假设/计划”；性能数字必须写清环境与命令；失败、跳过与不利数据也要进证据包；每个阶段以命令、输出、测试、测速收尾。X0 仍由宿主托管，不叫原生自研/自举。
+6. 不把 Aster 的理论设想改成自己的结论；重大取舍（模式形态、`.xc/.xd` 语义、打包方式、引入 X 自有语法/运行时、改变存储口径）待 Aster 确认，并写 `docs/decisions/NNNN-*.md`。按 AsterAI 历史册的方法推进：一个变量、冻结回归、版本证据、失败留档、保留胜利火种。
+7. 每个阶段更新 `README.md` 状态、`docs/history/历史册.md`、证据包与账本，保持文档与代码一致。
 
 ## 四、署名与权限
 
