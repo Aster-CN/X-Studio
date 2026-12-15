@@ -31,6 +31,8 @@
 8. 不把 Aster 的理论设想改成自己的结论；A-01～A-05 已获批准并有 `docs/decisions/NNNN-*.md` 留痕。尚未冻结的事项（`.xc/.xd` 具体格式、打包、语法变更、原始库 Q-01～Q-06 工程默认、存储口径）仍须 Aster 批注/确认后才能冻结。按 AsterAI 历史册的方法推进：一个变量、冻结回归、版本证据、失败留档、保留胜利火种。
 9. 每个阶段更新 `README.md` 状态、`docs/history/历史册.md`、证据包与账本，保持文档与代码一致。当前 X0 测试基线（69 条中 68 通过、1 跳过）必须仍能复跑；加入 4 条 X1 DOCX 保护/兼容回归后仓库全量 73 条中 72 通过、1 跳过；只改文档/规格不冒充新增编译器功能。`tools/x1_spec_content.py` 与 `tools/build_x1_core_spec.py` 只能生成 **Aster 加页前的旧稿**：Aster 已在当前交付 Word 末尾亲手增补第一手 `astdio.xh` 定义（ADR-0004），优先于旧草案，绝不能原地重建覆盖。`tools/x1_docx_guard.py` 只读检测增补，生成器见标记或无法读取现有文件即拒绝写入；要生成新版本须使用新输出路径并把 Aster 原文纳入新内容源。文档自检用 `tools/check_x1_core_spec.py` 重开校验并更新证据 JSON，不手改生成稿的旧正文。**Word 版式验收只以 WPS 为准**（Aster 2026-12-15 要求）：新版须在 WPS 打开/保存/导出，核对页数、无空白孤页、表格列宽正常；`check_x1_wps_pdf.py` 留兼容性证据。LibreOffice 或 python-docx 能打开不代表 WPS 正常；固定布局表格必须保持合法 `tblGrid/gridCol` 宽（回归见 `tests/test_x1_spec_docx.py`）。
 
+10. **X 的非标准名是有意设计（Aster 2026-12-15 14:47）。** Aster 明确非标准拼写用于区分 C 族与 Python 对相同概念的共同标准名；不得把 `printif`、`dif`、`fulaot`、`ste`、`wlier` 等自动“纠正”成 `printf`/`def`/`float`/`str`/`while` 等标准词，也不得据标准同名推断 X 语义。`rtos` 完整名是 `rootos`，`rtos` 仅简写；正式规格写 `rootos`（可注明简写 `rtos`）。Aster 给出其他统一修订拼写前，保持 ADR-0004 原稿；未来修订必须取得 Aster 明确清单并留痕。
+
 ## 四、署名与权限
 
 - 第一署名（理论开发者 / 项目发起人）：**Aster-ded（Aster）**；第二署名（代码开发支持）：**DSH Agent**。两个身份不合并、不互相替代，不冒充 Aster 做个人提交或决定。
