@@ -11,9 +11,9 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
   - 总目标：**自己的编译器、自己的库、自己的标准函数**；简单易懂，下能到底层开发，上能到 AI 编程。
   - 路线：统一静态核心 + 有头/无头两副表面；Python 种子 `xcc0`（自有前端/后端/代码生成）→ X 自写的 `xcc1` → 自举 `xcc2/xcc3`。
   - 当前只是**规格设计阶段**：自研编译器、自有运行库和标准函数**尚未实现**。关键取舍 A-01～A-05 已于 2026-12-15 13:41 获 Aster 回复“准了”批准，见策略 §9。
-- **X1 第一份规格草案已写入：[`X1 原始标准库与原始函数定义 v0.1-draft`](docs/specs/X1-原始标准库与原始函数定义-v0.1.docx)。** 按 Aster 13:41 指示，先定原始标准函数：9 个模块、69 个候选函数（A 档 24、B 档 45），逐项给出逻辑签名、语义契约、错误与档位；Word 23 页，已通过文档层自检与逐页渲染检查。**这是待 Aster 审阅的设计草案，不是冻结标准、不是实现，也未做性能测试。**
+- **X1 第一份规格草案已写入：[`X1 原始标准库与原始函数定义 v0.1-draft`](docs/specs/X1-原始标准库与原始函数定义-v0.1.docx)。** 按 Aster 13:41 指示，先定原始标准函数：9 个模块、69 个候选函数（A 档 24、B 档 45），逐项给出逻辑签名、语义契约、错误与档位；Word 23 页，已通过文档层自检，并以 **WPS 实际打开、保存和导出**验收（GUI 状态栏 23 页、导出 PDF 23 页、69 个函数编号各出现一次）。另附 WPS 导出的 [PDF 阅读副本](docs/specs/X1-原始标准库与原始函数定义-v0.1.pdf)。**这是待 Aster 审阅的设计草案，不是冻结标准、不是实现，也未做性能测试。**
 - **可运行的是 X0 借宿主原型，不是最终编译器：** 它由 CPython 3.14.2 与 g++ 16.2.0 托管，用来验证双模式表面、命名边界、存储守卫与证据流程。保留为参考原型/行为 oracle。
-- 最近一次 X0 验收：全量测试 `69` 条，`68` 通过、`1` 跳过（符号链接权限）；两例实跑输出 `X parity: 5`。证据见 [`docs/evidence/X0-主体开机-2026-12-15.md`](docs/evidence/X0-主体开机-2026-12-15.md)。
+- 最近一次 X0 验收：原有 X0 测试 `69` 条，`68` 通过、`1` 跳过（符号链接权限）；两例实跑输出 `X parity: 5`。加入 2 条 X1 DOCX 的 WPS 表格列宽回归后，仓库全量 `71` 条中 `70` 通过、`1` 跳过。X0 证据见 [`docs/evidence/X0-主体开机-2026-12-15.md`](docs/evidence/X0-主体开机-2026-12-15.md)。
 - 尚无 `.xc` 库、`.xd` 扩展或可分发 `.exe`/`.apk` 的真实产物；五类后缀的角色与首阶段顺序已随 A-05 获原则批准，具体格式待 X1/G1。
 
 ## 目标速览
@@ -64,17 +64,18 @@ X/
 │  ├─ xdisk.py              # 只读存储守卫：D>=100GiB、X<=50GB
 │  ├─ x1_spec_content.py    # X1 原始标准库/函数规范数据（Word 的唯一内容源）
 │  ├─ build_x1_core_spec.py # 生成 X1 Word 首稿
-│  └─ check_x1_core_spec.py # 对照源数据检查生成的 Word 并写证据 JSON
+│  ├─ check_x1_core_spec.py # 对照源数据检查生成的 Word（含 tblGrid）并写证据 JSON
+│  └─ check_x1_wps_pdf.py   # 检查 WPS 导出的 PDF 页数/完整性并写兼容性证据 JSON
 ├─ examples/
 │  ├─ parity_headed.x
 │  └─ parity_headless.x
-├─ tests/                   # test_xdisk.py / test_xcore.py / test_cli.py
+├─ tests/                   # test_xdisk.py / test_xcore.py / test_cli.py / test_x1_spec_docx.py
 ├─ docs/
 │  ├─ 00-开发策略.md         # v0.3 自主工具链战略（当前）
 │  ├─ 01-并线协议.md         # AsterAI 协调与资源红线
 │  ├─ STORAGE-LEDGER.md      # 存储测量与阶段账
 │  ├─ decisions/             # ADR-0001 / 0002 / 0003
-│  ├─ specs/                 # X1 规格草案（原始标准库与原始函数定义 Word）
+│  ├─ specs/                 # X1 规格草案（原始标准库与原始函数定义 Word + WPS 导出 PDF）
 │  ├─ history/历史册.md       # 按阶段：事实、失败、转折、下一步
 │  └─ evidence/              # 各阶段证据包
 ├─ AGENTS.md                 # 本仓库工作约定
@@ -84,7 +85,7 @@ X/
 ## 文档入口
 
 - **战略（必读）：** [`docs/00-开发策略.md`](docs/00-开发策略.md) v0.3 —— 三自定义、语言双模式、编译器/自举架构、标准库分层、五类制品、X1–X6 路线、闸门与待确认事项。
-- **X1 原始标准库与函数首稿：** [`X1 原始标准库与原始函数定义 v0.1-draft`](docs/specs/X1-原始标准库与原始函数定义-v0.1.docx)；自检记录见 [`docs/evidence/X1-原始标准库Word自检-2026-12-15.json`](docs/evidence/X1-原始标准库Word自检-2026-12-15.json)。
+- **X1 原始标准库与函数首稿：** [`X1 原始标准库与原始函数定义 v0.1-draft`](docs/specs/X1-原始标准库与原始函数定义-v0.1.docx)；结构自检见 [`Word自检证据`](docs/evidence/X1-原始标准库Word自检-2026-12-15.json)，WPS 实测见 [`WPS导出兼容性证据`](docs/evidence/X1-WPS导出兼容性-2026-12-15.json)。Word 的版式验收工具是 **WPS**（不再用 LibreOffice 渲染结果作发布验收）。
 - **为何转向：** [`docs/decisions/0003-自有编译器库与标准函数.md`](docs/decisions/0003-自有编译器库与标准函数.md)。
 - **双模式与命名：** [`0001-双模式与主体先行.md`](docs/decisions/0001-双模式与主体先行.md)、[`0002-文件命名与保留类型.md`](docs/decisions/0002-文件命名与保留类型.md)。
 - **历程与证据：** [`docs/history/历史册.md`](docs/history/历史册.md)、[`docs/evidence/X0-主体开机-2026-12-15.md`](docs/evidence/X0-主体开机-2026-12-15.md)。

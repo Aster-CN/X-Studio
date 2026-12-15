@@ -1,0 +1,68 @@
+{
+  "check_date_local": "2026-12-15T14:08:03+08:00",
+  "engine": "WPS Office Writer via KWPS.Application.ExportAsFixedFormat(..., 17)",
+  "document": "docs/specs/X1-原始标准库与原始函数定义-v0.1.docx",
+  "docx_bytes": 78891,
+  "docx_sha256": "3536489379e12a366dcba9a9c33d55936f8bdb27ab7d482fc374883ff38e3b62",
+  "exported_pdf": "docs/specs/X1-原始标准库与原始函数定义-v0.1.pdf",
+  "pdf_bytes": 799841,
+  "pdf_sha256": "af3eaa4af245a455d91f1e1248659731d8411a10248af9e22aed5f087d8df0d1",
+  "pdf_pages": 23,
+  "wps_gui_status_page_count_observed": 23,
+  "page_sizes_pt": [
+    {
+      "width": 595.3,
+      "height": 841.9
+    }
+  ],
+  "text_chars_per_page": [
+    258,
+    950,
+    529,
+    820,
+    822,
+    465,
+    955,
+    1067,
+    1048,
+    1268,
+    917,
+    893,
+    510,
+    1169,
+    1749,
+    1899,
+    1888,
+    1502,
+    1440,
+    1187,
+    803,
+    1027,
+    1101
+  ],
+  "no_near_empty_pages": true,
+  "page_2_front_matter_complete": true,
+  "page_3_starts_contents": true,
+  "page_4_starts_summary": true,
+  "last_page_footer_is_23_of_23": true,
+  "all_69_function_ids_present_exactly_once": true,
+  "manual_wps_gui_spot_checks": {
+    "zoom": "130%",
+    "pages_seen": [
+      1,
+      2,
+      4,
+      15,
+      16,
+      19,
+      23
+    ],
+    "notes": "封面、文档信息完整收尾、摘要数字卡、NUM/TEXT/VEC/STD 表格和末章均正常显示；空页/竖线症状消失。"
+  },
+  "historical_failure_for_regression": {
+    "before_pages": 239,
+    "root_cause": "tblGrid/gridCol 写入普通整数被 python-docx 当作 EMU，WPS 按极小列宽排版",
+    "fix": "gridCol.w = Cm(w)；check_x1_core_spec.py 校验 tblGrid 与首行 tcW 一致；tests/test_x1_spec_docx.py 回归"
+  },
+  "not_an_implementation_test": true
+}

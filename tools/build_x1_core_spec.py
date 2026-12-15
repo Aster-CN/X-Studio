@@ -288,7 +288,10 @@ def set_table_width(table, widths_cm) -> None:
     tblPr.append(layout)
     grid = tbl.tblGrid
     for gridCol, w in zip(grid.gridCol_lst, widths_cm):
-        gridCol.w = int(Cm(w).twips)
+        # CT_TblGridCol.w is a Length attribute, not an integer twips value.
+        # Assigning an int makes python-docx emit an unusable 1/20-pt number;
+        # WPS honors tblGrid for fixed layouts and then collapses every column.
+        gridCol.w = Cm(w)
     for row in table.rows:
         for cell, w in zip(row.cells, widths_cm):
             cell.width = Cm(w)
@@ -639,7 +642,7 @@ def build_front_matter(doc: Document, counts: dict) -> None:
         ("署名", "第一署名（理论开发者 / 项目发起人）：Aster-ded（Aster）\n第二署名（代码开发支持）：DSH Agent"),
         ("规范词", "“必须 / 必须不”＝强制；“应当”＝推荐默认；“可以”＝可选。未标“已实现”的一切内容均为设计定义。"),
     ]
-    add_table(doc, None, rows, [3.0, 14.0], font_size=9.1, zebra=True,
+    add_table(doc, None, rows, [3.0, 14.0], font_size=8.9, zebra=True,
               first_col_color=True, first_col_bold=True,
               cell_margin=(0.09, 0.13, 0.09, 0.13), row_fills=[PALE if i % 2 == 0 else WHITE for i in range(len(rows))])
 
@@ -647,7 +650,7 @@ def build_front_matter(doc: Document, counts: dict) -> None:
     add_callout(doc, "2026-12-15 13:41　Aster：“准了”", [
         "策略 v0.3 的 A-01～A-05 按推荐默认获得批准：统一静态核心；Python 种子 xcc0 → X 自写 xcc1 自举；过渡期允许系统 as/ld；安全默认自动管理 + headed/unsafe 手工层；Windows x86-64 与最小自举子集优先。",
         "批准的是路线与工程取舍，不等于本稿每个名称已经冻结，也不等于编译器、运行时、标准库已经实现。下一步是按 Aster 指示先定义原始标准库与原始函数；本文件就是该定义的第一版草案。",
-    ], fill=ACCENT_LIGHT, accent=ACCENT, title_color=NAVY)
+    ], fill=ACCENT_LIGHT, accent=ACCENT, title_color=NAVY, size=9.35, title_size=9.7)
 
     add_h2(doc, "修订记录")
     revision_rows = [
@@ -662,7 +665,7 @@ def build_front_matter(doc: Document, counts: dict) -> None:
         "需要实现或评审 API 时直接查“第 5 章”：9 张目录表就是本稿的规范主体，每个函数只定义一次。",
         "文中的函数签名是逻辑规范记号，不是最终 X 源码语法；方法调用、导入别名等表面写法见后续语法规格，但必须降糖为同一规范名与同一语义。",
         "所有“已通过 / 已实现 / 性能”字样的缺省状态都是“没有”。本稿仅生成规格文档与完成文档自检；X0 原有的借宿主测试不是新标准库的实现证明。",
-    ], size=10.0)
+    ], size=9.55, after=2.2)
 
 
 def build_contents(doc: Document) -> None:

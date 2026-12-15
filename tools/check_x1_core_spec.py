@@ -111,6 +111,34 @@ def main() -> int:
         )
         if east_runs < 100:
             raise AssertionError(f"too few runs with explicit eastAsia font: {east_runs}")
+        # WPS 对固定布局表格采用 tblGrid 列宽；若它被写成非法小整数，
+        # python-docx/LibreOffice 仍能打开，但 WPS 会把每列压成竖线并膨胀到数百页。
+        # 因此把“tblGrid 与首行 tcW 逐列相等、均为正常正值”列为发布前硬检查。
+        w_attr = f"{{{ns['w']}}}w"
+        xml_tables = doc_root.findall(".//w:tbl", ns)
+        if len(xml_tables) != len(doc.tables):
+            raise AssertionError(f"XML table count {len(xml_tables)} != docx table count {len(doc.tables)}")
+        grid_widths = []
+        for ti, xt in enumerate(xml_tables, 1):
+            cols = [
+                int(g.get(w_attr))
+                for g in xt.findall("./w:tblGrid/w:gridCol", ns)
+                if g.get(w_attr) is not None
+            ]
+            rows = xt.findall("./w:tr", ns)
+            if not cols or len(cols) != len(xt.findall("./w:tblGrid/w:gridCol", ns)) or not rows:
+                raise AssertionError(f"table {ti}: missing or malformed tblGrid")
+            cell_widths = []
+            for tc in rows[0].findall("./w:tc", ns):
+                tc_w = tc.find("./w:tcPr/w:tcW", ns)
+                if tc_w is None or tc_w.get(w_attr) is None:
+                    raise AssertionError(f"table {ti}: first row has a cell without tcW")
+                cell_widths.append(int(tc_w.get(w_attr)))
+            if cols != cell_widths:
+                raise AssertionError(f"table {ti}: tblGrid {cols} != first-row tcW {cell_widths}")
+            if min(cols) <= 0 or max(cols) > 20000:
+                raise AssertionError(f"table {ti}: implausible tblGrid widths {cols}")
+            grid_widths.extend(cols)
         header_xml = "".join(z.read(n).decode("utf-8", "replace") for n in names if n.startswith("word/header"))
         footer_xml = "".join(z.read(n).decode("utf-8", "replace") for n in names if n.startswith("word/footer"))
         if "PAGE" not in footer_xml or "NUMPAGES" not in footer_xml:
@@ -132,6 +160,15 @@ def main() -> int:
         "headings": {"H1": len(h1), "H2": len(h2)},
         "h1_titles": h1,
         "tables_total": len(doc.tables),
+        "tblgrid_compatibility": {
+            "status": "PASS",
+            "tables_checked": len(xml_tables),
+            "columns_checked": len(grid_widths),
+            "min_column_twips": min(grid_widths),
+            "max_column_twips": max(grid_widths),
+            "grid_matches_first_row_cell_widths": True,
+            "why": "WPS 对固定布局表格采用 tblGrid 列宽；列宽校验独立于字体与内容校验",
+        },
         "function_tables": len(function_tables),
         "function_rows_per_table": [len(t.rows) - 1 for t in function_tables],
         "candidate_counts": {"modules": expected["modules"], "total": expected["total"], "A": expected["A"], "B": expected["B"]},

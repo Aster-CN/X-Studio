@@ -29,7 +29,7 @@
    `D:\Dev\Python\python.exe -B -m unittest discover -s tests -v`（从 `D:\office\X` 运行；也可加 `-B` 避免写 `__pycache__`）。
 7. 不编造结果。没有跑过的只能说“假设/计划”；性能数字必须写清环境与命令；失败、跳过与不利数据也要进证据包；每个阶段以命令、输出、测试、测速收尾。每组件标注 `自有 / 借宿主（计划退出）/ 系统工具 / OS边界`；G4 自举验收前不能自称“自有编译器/标准库完成”。
 8. 不把 Aster 的理论设想改成自己的结论；A-01～A-05 已获批准并有 `docs/decisions/NNNN-*.md` 留痕。尚未冻结的事项（`.xc/.xd` 具体格式、打包、语法变更、原始库 Q-01～Q-06 工程默认、存储口径）仍须 Aster 批注/确认后才能冻结。按 AsterAI 历史册的方法推进：一个变量、冻结回归、版本证据、失败留档、保留胜利火种。
-9. 每个阶段更新 `README.md` 状态、`docs/history/历史册.md`、证据包与账本，保持文档与代码一致。当前 X0 测试基线（69 条中 68 通过、1 跳过）必须仍能复跑；只改文档/规格不冒充新增编译器功能。X1 Core 规格由 `tools/x1_spec_content.py` 作唯一内容源，修改后用 `tools/build_x1_core_spec.py` 生成 Word、用 `tools/check_x1_core_spec.py` 重开校验并更新证据 JSON；不手改生成后的 docx。
+9. 每个阶段更新 `README.md` 状态、`docs/history/历史册.md`、证据包与账本，保持文档与代码一致。当前 X0 测试基线（69 条中 68 通过、1 跳过）必须仍能复跑；加入 2 条 DOCX 兼容性回归后仓库全量 71 条中 70 通过、1 跳过；只改文档/规格不冒充新增编译器功能。X1 Core 规格由 `tools/x1_spec_content.py` 作唯一内容源，修改后用 `tools/build_x1_core_spec.py` 生成 Word、用 `tools/check_x1_core_spec.py` 重开校验并更新证据 JSON；不手改生成后的 docx。**Word 版式验收只以 WPS 为准**（Aster 2026-12-15 要求）：生成后须在 WPS 打开/保存并导出 PDF，核对页数、无空白孤页、表格列宽正常；`check_x1_wps_pdf.py` 留兼容性证据。LibreOffice 或 python-docx 能打开不代表 WPS 正常；固定布局表格必须保持合法 `tblGrid/gridCol` 宽（回归见 `tests/test_x1_spec_docx.py`）。
 
 ## 四、署名与权限
 
