@@ -33,6 +33,8 @@
 
 10. **命名已由 Aster 审定（最终 2026-12-15 14:51，详见 ADR-0004）。** 仅 `wlier→while`、`fulaot→float`、`ste→str` 三项为 Aster 认可的原意笔误，可改并须在新代码/新文档使用正式名。其余保持 X 风：`printif`、`scunif/ifinput`、`andifs`、`dif`、`int`、`fulaots/dabou`、`if/ifs……elif/else`、`for`、`loint`、`list`、`afts`、`ifos`、`rootos`（完整名，简写 `rtos`）；不得把 `printif`/`dif`/`dabou` 等自动纠正成标准词，也不得因字面与 C/Python 同名就推定宿主语义。原 Word 与原文引用保留来源拼写，新生成内容按审定表。Aster 已说“确定后开工”，允许开展 `xcc0` 的小型垂直切片；不等同 G1 全部冻结，不一次铺大语法。
 
+11. **原始阶段先借再独立（Aster 2026-12-15 15:03，ADR-0005）。** Aster 明确允许原始阶段先用 **C 族 + Python** 去编译，借用的宿主编译器选 **C 族**（本机走 GNU g++/GCC，路径见 rule 5，不另起 clang/LLVM 支线、不下载新工具链）。Python 可做编译器种子/驱动/胶水。`xcc0` S0 自有代码生成继续保留为自研火种/回归；新增借用 g++ 的编译路径必须标明 `借 C 族编译器 / Python 辅助`，不得记成自有编译器、独立工具链或 G4 通过。最终仍需逐步去掉借用、独立并自举原生 X；是否把种子编译器主体本身改写成 C++ 待 Aster 明确，不擅自据此重写项目语言。
+
 ## 四、署名与权限
 
 - 第一署名（理论开发者 / 项目发起人）：**Aster-ded（Aster）**；第二署名（代码开发支持）：**DSH Agent**。两个身份不合并、不互相替代，不冒充 Aster 做个人提交或决定。

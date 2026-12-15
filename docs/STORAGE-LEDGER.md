@@ -38,8 +38,9 @@
 | 14:48:11 | Aster 14:47 澄清命名原则（非标准名有意区分 C/Python）与 `rtos` 全称 `rootos`；追加 ADR-0004、AGENTS、历史册留痕，未改 Word 原文与代码；`xdisk --json` 快照 | 3,104,062 | 214,366,433,280 | 199.6399 | 99.6399 | 绿；约占 50GB 基线 0.00621%；ok/floor_ok/baseline_ok=true、超基线/实验=false、无 reasons/warnings；无新下载/第三方包/编译器实现 |
 | 14:56:09 | xcc0 S0 首片、原生探针、8 条回归与全部文档写入后首次终测；`xdisk --json` 快照 | 3,202,126 | 214,366,318,592 | 199.6399 | 99.6399 | 绿；ok/floor_ok/baseline_ok=true，无 reasons/warnings；全量 81 条中 80 通过、1 既有跳过（18.525s）；无新下载/第三方包/实验 |
 | 14:57:51 | 同步 README/AGENTS/ADR/历史册/首片证据后终检；`xdisk --json` 快照 | 3,216,828 | 214,366,302,208 | 199.6399 | 99.6399 | 绿；ok/floor_ok/baseline_ok=true、超基线/实验=false、无 reasons/warnings；全量 81 条中 80 通过、1 跳过（16.725s）；无新下载/第三方包/实验 |
+| 15:04:22 | Aster 15:03 定“原始阶段先借再独立”：允许 C 族+Python，借用宿主编译器选 C 族；新增 ADR-0005 并同步 README/AGENTS/策略/历史册；`xdisk --json` 快照 | 3,288,936 | 214,366,191,616 | 199.6399 | 99.6399 | 绿；ok/floor_ok/baseline_ok=true、超基线/实验=false、无 reasons/warnings；仅文档修订，无下载/安装/新实验/代码语义变更 |
 
-**最新实测结论（14:57:51 +08:00，xcc0 S0 文档同步并终检后、Git 提交前）：** X 用量 `3,216,828 B`，D 盘可用 `214,366,302,208 B ≈ 199.6399 GiB`，高出 L0 底线 `106,992,119,808 B ≈ 99.6399 GiB`；`ok / floor_ok / baseline_ok` 均为 true，超基线 false、实验 false、无 reasons/warnings。随后本表的最终补记与 Git 提交仅增少量字节，不改变任何判定；以每次 `xdisk` 预检与最终工作区实测为准。当前**没有活跃实验**。
+**最新实测结论（15:04:22 +08:00，ADR-0005 同步后、Git 提交前）：** X 用量 `3,288,936 B`，D 盘可用 `214,366,191,616 B ≈ 199.6399 GiB`，高出 L0 底线 `106,992,009,216 B ≈ 99.6399 GiB`；`ok / floor_ok / baseline_ok` 均为 true，超基线 false、实验 false、无 reasons/warnings。随后本表的最终补记与 Git 提交仅增少量字节，不改变任何判定；以每次 `xdisk` 预检与最终工作区实测为准。当前**没有活跃实验**。
 
 > 说明：X 的 `used_bytes` 是逻辑字节，不等于 NTFS 分配簇；几 KB 的差异在 50GB 基线面前没有实际意义。D 盘可用的小幅波动（例如 13:09:31→:35 未变、X 增长 1,651 B）属系统/文件系统粒度现象，以每次预检的原始值为准。
 
@@ -101,6 +102,7 @@
 | 14:27–14:34 | Aster 在定义 Word 亲手加页 astdio.xh；DSH 只在 WPS 发 Ctrl+S 保存原文并备份，新增 ADR-0004 逐字登记；检查器适配 WPS 字体规范化；新增只读 `x1_docx_guard.py` 防旧生成器覆盖（拆 run 识别、锁定即拒绝）；DOCX 回归 4 条，全量 73 条中 72 通过 1 跳过；同步 README/AGENTS/策略/历史册/账本 | `D:\office\X`（Word 原文、ADR、工具、测试、文档、`.tmp` 备份） | 原文未改写，D 盘与 X 额度绿；无新下载/第三方包/编译器实现/实验；Aster 新定义待下一轮规格对齐，旧 23 页 PDF 仅基线 |
 | 14:47–14:51 | Aster 两轮命名审核：非标准名有意区分 C/Python；最终仅 `while`/`float`/`str` 三项认可更正，其余 X 风保留，`rootos` 全称/`rtos` 简写；ADR-0004/AGENTS/历史册同步，Word 第一手原稿不改 | `D:\office\X\docs`、AGENTS | 文档留痕；无代码/第三方包/实验 |
 | 14:51–14:58 | Aster“确定后开工”；新增 `xcc0.py` S0（自有前端/IR/x86-64 代码生成 + 系统 GNU as/ld），`examples/xcc0_native_probe.x/.exe`，`tests/test_xcc0.py` 8 条；真实 PE32+ 6,078 B 运行输出 `X xcc0 native: 60 (own codegen)`；两个失败留档（测试预期/临时目录 ACL 残留）；同步 README/AGENTS/ADR-0004/历史册/证据/账本 | `D:\office\X`（xcc0.py、examples、tests、docs、.tmp 临时汇编） | 全量 81 条中 80 通过、1 既有跳过，exit0；xcc0 是小型实验首片非完整编译器/标准库/自举；D 盘可用约 199.64GiB、X 约 3.22MB，无新下载/第三方包/实验 |
+| 15:03–15:04 | Aster 定“原始阶段允许 C族+Python，借用编译器选 C族，后期独立自举”；新增 ADR-0005，更新 AGENTS rule 11、README、策略口径、历史册、本账本 | `D:\office\X` 文档 | 只立政策边界，不宣称重写种子主体或新增编译功能；S0 火种与既有证据保留；xdisk 绿、无下载/实验 |
 
 ## 八、更新规则
 
