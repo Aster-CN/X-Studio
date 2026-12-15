@@ -1,0 +1,62 @@
+{
+  "schema": "x-evidence-v1",
+  "id": "XB0-FIRST-JOIN-2026-12-15",
+  "date_local": "2026-12-15",
+  "status": "EXPERIMENTAL_PROBE_PASSED_NOT_COMPLETE_X",
+  "route": "own Python front end -> own C++ text emission -> borrowed g++ 16.2.0 -> Windows x86-64 PE32+ -> real run",
+  "articles": {
+    "xb0.py": {
+      "role": "own frontend, AST/static checks, diagnostics, C++ emitter, driver; Python is a tool/seed glue",
+      "bytes": 18966,
+      "sha256": "b6ff19bc20fe1fc5f97ac13162d1c347960d66a4ffa313639e61b21475b0b0d3"
+    },
+    "examples/xb0_first.x": {
+      "role": "first-party-authority-adjacent minimal X surface sample (experimental syntax assumptions, not frozen)",
+      "bytes": 255,
+      "sha256": "1209d717209ea11c1b915621d293fb86e4cb0d28e009756e979b2d7047feff41"
+    },
+    "tests/test_xb0.py": {
+      "role": "21 regression tests",
+      "bytes": 8684,
+      "sha256": "12e26261f561ae055498eaf8423f3df6c838759ab0a8c8e1469714e4691da923"
+    },
+    ".tmp/xb0-first.generated.cpp": {
+      "role": "auditable intermediate text emitted by own frontend; hashed for this evidence then deleted after the run to avoid redundant temporary artifacts",
+      "bytes": 1501,
+      "sha256": "4465fbe196794b315f8afe9867e56dfbd51d2080101389e8e15d261411bf00a6"
+    },
+    ".tmp/xb0-first.exe": {
+      "role": "native PE32+ built by borrowed g++; hashed and executed for this evidence, then deleted after the run to avoid redundant temporary artifacts; not a release package",
+      "bytes": 39979,
+      "sha256": "9cdd3eca68b7dbbcce5d55928e456490046609f88fb11c058c6569a45953889a"
+    }
+  },
+  "native_run": {
+    "exit": 0,
+    "stdout_hex": "5842302068616c662d6e6174697665207c20646966202b207072696e7469660a582066726f6e7420656e64202d3e20626f72726f77656420672b2b202d3e206e6174697665206578650a",
+    "stdout_repr": "b'XB0 half-native | dif + printif\\nX front end -> borrowed g++ -> native exe\\n'",
+    "stderr_hex": ""
+  },
+  "tests": {
+    "targeted": {"command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xb0 -v", "ran": 21, "failures": 0, "errors": 0, "skipped": 0, "elapsed_seconds": 2.572},
+    "full": {"command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v", "ran": 94, "passed": 93, "skipped": 1, "failures": 0, "errors": 0, "exit": 0, "elapsed_seconds": 21.481, "wrapper_elapsed_seconds": 22.612}
+  },
+  "storage": {
+    "checked_at": "2026-12-15T15:45:54+08:00",
+    "used_bytes": 3597124,
+    "free_bytes": 206946611200,
+    "headroom_bytes": 99572428800,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": []
+  },
+  "deleted_old_route": ["xcc0.py", "tests/test_xcc0.py", "examples/xcc0_native_probe.x", "examples/xcc0_s1_functions.x", "examples/xcc0_s2_frontend.x", "docs/evidence/Xcc0-*.md", "old xcc0 executables/cache/logs/temp directories"],
+  "not_implemented": ["integers/arithmetic", "variables", "parameters", "return values", "control flow", "arrays/pointers", "ste/list", "headless", "own standard library", "own backend/assembler/linker", "self-hosting", "G2/G4 gate"],
+  "borrowed_marked_planned_exit": ["g++ compile/ABI/link/optimization", "generated C++ std::fwrite/CRT/stdout boundary as temporary printif scaffold", "Python interpreter and driver"],
+  "no_new_download": true,
+  "no_third_party_python": true
+}
