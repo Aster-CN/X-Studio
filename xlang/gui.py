@@ -29,6 +29,7 @@ from .driver import Compiler
 
 
 ROOT = Path(__file__).resolve().parents[1]
+ICON = ROOT / "assets" / "xstudio.ico"
 
 
 # ---------------------------------------------------------------------------
@@ -183,6 +184,16 @@ class XStudio(tk.Tk):
     ) -> None:
         super().__init__()
         self.title(f"X Studio · {RELEASE_LABEL}")
+        # Give the Tk window (including later Toplevels) the same X mark shown
+        # by the desktop shortcut.  Keep startup resilient if the asset is
+        # absent in a minimal source-only checkout.
+        self._window_icon_applied = False
+        try:
+            if ICON.is_file():
+                self.iconbitmap(default=str(ICON))
+                self._window_icon_applied = True
+        except tk.TclError:
+            pass
         self.geometry("1400x900+100+45")
         self.minsize(1120, 720)
         self.configure(bg=BG)

@@ -117,6 +117,7 @@ class StudioTkTests(unittest.TestCase):
                 time.sleep(0.03)
             self.assertIn("X Studio", app.title())
             self.assertIn("Beta", app.title())
+            self.assertTrue(app._window_icon_applied)
             code = app.text.get("1.0", "end-1c")
             self.assertIn("dif add", code)
             self.assertEqual(app._active_sample, "flow")

@@ -2,6 +2,14 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 发布前最终补强 · 自举原始时代启幕（2026-12-19 夜）
+
+- **X Studio 桌面图标与快捷方式**：新增七帧青绿白 X 图标；按 Aster 授权安装用户级 C 盘图标并创建桌面 `X Studio.lnk`，快捷方式启动实测正常。X Studio 主窗与语言字典标题栏使用同一 X 图标；`iconbitmap` 受保护，缺资产不阻塞 UI。
+- **测试**：新增 ICO/PNG 资产回归 3 条，Tk 图标断言 1 条；全量 241 条中 240 通过、1 条既有 skip。无语言、IR 或编译器行为变更。
+- **重要告知：早期版本 · 可执行程序 · 没有数字证书**：X 语言/X Studio 是早期版本，功能与兼容性尚不完整；交付或生成的 `.exe` 是 Windows 可执行程序；项目没有 Authenticode 数字证书，Windows SmartScreen 或防病毒软件可能显示未知发布者或安全提示。请只从独立 X 仓库的正式渠道获取并核对版本/哈希，不要关闭安全防护；不承诺生产、关键或高安全适用性。详见 [自举原始时代宣言与重要告知](docs/releases/自举原始时代宣言-2026-12-19.md) 与 [ADR-0019](docs/decisions/0019-自举原始时代与发布告知.md)。
+- **自举原始时代启幕**：Aster 于 2026-12-19 正式宣告“经过我们的共同合作努力现在起，X 语言（X Studio）正式进入自举原始时代”。这是 Aster 对发展阶段的命名与方向宣告，不是自举完成；标准库、自有后端换血与自举仍未完成，当前仍借 Python/Tk、g++/C++、CRT/UCRT、Win32。
+- **发布状态**：Aster 已确认 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 两端准备就绪，结束此前 Git 等待；图标、告知与时代材料纳入最终 Beta 发布，实际提交/标签与推送核验见 [Git 发布回执](docs/evidence/X-v0.1.0-beta-GitHub-Gitee发布回执-2026-12-19.md)。图标细节见 [ADR-0018](docs/decisions/0018-XStudio桌面图标与快捷方式.md) 与[验收证据](docs/evidence/XStudio-桌面图标与快捷方式-2026-12-19.md)。
+
 ## v0.1.0-beta — 2026-12-19
 
 首个 Beta。把已经跑通的最小闭环冻结为可分发版本，**不新增语言表面**。

@@ -1,0 +1,208 @@
+{
+  "document": "X Studio 桌面图标、快捷方式与窗口标识 · 验收证据",
+  "date_local": "2026-12-19",
+  "timezone": "Asia/Shanghai",
+  "status": "implemented in working tree; intentionally uncommitted while Git waits for Aster instruction",
+  "authorization": {
+    "from": "Aster (Aster-ded)",
+    "quote": "很好，在C盘注册图标，拉一个快捷方式到桌面，git那边等待指令"
+  },
+  "scope": {
+    "adr": "docs/decisions/0018-XStudio桌面图标与快捷方式.md",
+    "changes": "asset-generation script, seven-frame ICO + PNG preview, guarded Tk default window icon, icon tests, user-level C installation and desktop shortcut, documentation",
+    "compiler_language_ir_backend_changes": false,
+    "registry_or_system_wide_changes": false,
+    "git_commit_tag_remote_changes": false
+  },
+  "environment": {
+    "python": "D:\\Dev\\Python\\python.exe (Python 3.14.2)",
+    "platform": "Windows x86-64",
+    "asset_authoring": "Existing Pillow used only by offline tools/make_xstudio_icon.py for drawing/encoding; no package installed or upgraded and runtime/compiler/tests do not import it"
+  },
+  "artifacts": [
+    {
+      "path": "tools/make_xstudio_icon.py",
+      "role": "asset generator",
+      "bytes": 3853,
+      "sha256": "96027519031fb18b1182fa325a0b725da251ef399ae9deca3124b1efe35d2208"
+    },
+    {
+      "path": "assets/xstudio.ico",
+      "role": "signed-agnostic icon: 7 frames 16/24/32/48/64/128/256",
+      "bytes": 35539,
+      "sha256": "36d83b793a3edf644d539770829837312276e785160bd19c744f6a979056c6f5"
+    },
+    {
+      "path": "assets/xstudio-256.png",
+      "role": "256 px preview",
+      "bytes": 14377,
+      "sha256": "d9fa6e2473ab4c4378b6c0727dabcde582a6f14f45c0e9d658f0cb342ff98ad9"
+    },
+    {
+      "path": "xlang/gui.py",
+      "role": "guarded default window icon addition",
+      "bytes": 49494,
+      "sha256": "191dc4afbea6df7b90f19de3861862b6063352dccd603b45a588c6bde22edf46"
+    },
+    {
+      "path": "tests/test_xstudio_icon.py",
+      "role": "ICO/PNG asset tests",
+      "bytes": 2205,
+      "sha256": "6965ea0b7fe33ff7cb390787c99413cdf14151dce378de58329b0933bc24d68a"
+    },
+    {
+      "path": "tests/test_xstudio.py",
+      "role": "Tk window icon assertion",
+      "bytes": 6489,
+      "sha256": "1ee8c5fbbdf11cf53f24076c86f42ce7320f4cd7a174e22b93d778aa8345934c"
+    }
+  ],
+  "ico": {
+    "sizes": [
+      16,
+      24,
+      32,
+      48,
+      64,
+      128,
+      256
+    ],
+    "bit_depth": 32,
+    "color_model": "RGBA",
+    "preview_pixels": [
+      256,
+      256
+    ]
+  },
+  "installed_to_c": {
+    "icon": {
+      "path": "C:\\Users\\22685\\AppData\\Local\\XStudio\\XStudio.ico",
+      "bytes": 35539,
+      "sha256": "36d83b793a3edf644d539770829837312276e785160bd19c744f6a979056c6f5",
+      "matches_master": true
+    },
+    "shortcut": {
+      "path": "C:\\Users\\22685\\Desktop\\X Studio.lnk",
+      "bytes": 1694,
+      "sha256": "1f8944cb7796bd2a8f35186d80c7f57ea12a0a10e51c76b2a980481ebb1b599d",
+      "target_path": "D:\\office\\X\\bin\\XStudio.exe",
+      "target_exists": true,
+      "arguments": "",
+      "working_directory": "D:\\office\\X",
+      "icon_location": "C:\\Users\\22685\\AppData\\Local\\XStudio\\XStudio.ico,0",
+      "icon_exists": true,
+      "description": "X Studio - X v0.1.0 Beta compiler workbench",
+      "window_style": 1
+    },
+    "scope_note": "Only these explicitly authorized user-level C paths were written. Initial ordinary-sandbox denial left nothing; retry used explicit authorization. SHChangeNotify called; no registry write."
+  },
+  "shell_and_window_verification": {
+    "shell_icon_method": "SHGetFileInfo large/small icon extracted after SHChangeNotify; 32x32 PNG visually checked as teal rounded tile/white X with shortcut arrow; 16x16 also extracted",
+    "first_launch_before_gui_patch": "Desktop shortcut launched correctly, UI exit 0, but actual title bar still showed Python/Tk feather; GUI icon patch followed.",
+    "shortcut_launch_method": "os.startfile on the actual desktop .lnk; FindWindowW observed X Studio · X v0.1.0 Beta; Win32 PrintWindow captured real window after ~8s; WM_CLOSE then UI process exit 0",
+    "shortcut_launch_titlebar_mark_verified": true,
+    "startup_state": "idle / 前端就绪 (not auto-run)",
+    "dictionary_window": "In-process real Tk XStudio(auto_run=False)._open_dictionary(); title bar capture confirms same teal X default icon inherited by Toplevel; root _window_icon_applied True",
+    "platform_fallback": "iconbitmap(default=...) wrapped in tk.TclError guard and skipped if asset missing; no compiler effect"
+  },
+  "tests": {
+    "icon_assets": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xstudio_icon -v",
+      "ran": 3,
+      "passed": 3,
+      "result": "OK"
+    },
+    "focused": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xstudio_icon tests.test_xstudio tests.test_dictionary -v",
+      "ran": 18,
+      "passed": 18,
+      "result": "OK",
+      "elapsed_seconds": 17.535
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "ran": 241,
+      "passed": 240,
+      "skipped": 1,
+      "result": "OK",
+      "elapsed_seconds": 48.636,
+      "known_skip": "one pre-existing symlink-permission skip; no new skip",
+      "log": ".tmp/icon-full-tests.log",
+      "log_bytes": 63144,
+      "log_sha256": "e5411dfb8fa7b8ca24b8165e76b7a4762d9f3243928a88485cc06ec5b8d49300"
+    },
+    "new_icon_test_failed_initially": "test_icon_has_all_requested_frames expected ICO planes=1; Pillow writes planes=0; test now accepts {0,1} per ICO interpretation while still requiring 32 bits and all seven RGBA frames."
+  },
+  "screenshots": [
+    {
+      "path": "docs/evidence/assets/XStudio-shortcut-launch-2026-12-19.png",
+      "role": "Actual desktop shortcut launched X Studio; title bar at left shows teal X",
+      "bytes": 123172,
+      "sha256": "d5e2b62f80b289fa8931f84dc28bd9295d7a86e2eaf9695399aa9fa4e0498cb1"
+    },
+    {
+      "path": "docs/evidence/assets/XStudio-titlebar-mark-2026-12-19.png",
+      "role": "Enlarged title bar from actual shortcut-launched window",
+      "bytes": 31298,
+      "sha256": "cc23a1a86660e9f58a2db8f18cbea61187c62ecea7228a0ef74bc33aca5ce933"
+    },
+    {
+      "path": "docs/evidence/assets/XStudio-dictionary-branded-2026-12-19.png",
+      "role": "Real Tk dictionary Toplevel with inherited X title-bar icon",
+      "bytes": 117250,
+      "sha256": "32b7f26e9949bf598ef66d5d6b28df9796bf412cd8363dae8190a32eb3881780"
+    },
+    {
+      "path": "docs/evidence/assets/XStudio-shortcut-icon-2026-12-19.png",
+      "role": "32x32 icon returned by Windows shell for the desktop shortcut",
+      "bytes": 2435,
+      "sha256": "3091c02d124fad560d0ad429b33dc13b284032a40c96204d892926fb01322308"
+    },
+    {
+      "path": "docs/evidence/assets/XStudio-icon-sizes-2026-12-19.png",
+      "role": "Visual sheet of actual ICO frames at 16..256 px",
+      "bytes": 23096,
+      "sha256": "b1b892fd11581ef06aa693406631e4c0eeea84dc98f9b4da352b40432d38d9ad"
+    },
+    {
+      "path": "docs/evidence/assets/XStudio-icon-256-2026-12-19.png",
+      "role": "256 px preview",
+      "bytes": 14377,
+      "sha256": "d9fa6e2473ab4c4378b6c0727dabcde582a6f14f45c0e9d658f0cb342ff98ad9"
+    }
+  ],
+  "git": {
+    "head": "96628f6260158315ed8f790b2d46feacbd99a1c4",
+    "tag": "v0.1.0-beta",
+    "tag_target": "96628f6260158315ed8f790b2d46feacbd99a1c4",
+    "status_short_before_docs": [
+      "M tests/test_xstudio.py",
+      "M xlang/gui.py",
+      "?? assets/",
+      "?? tests/test_xstudio_icon.py",
+      "?? tools/make_xstudio_icon.py"
+    ],
+    "committed": false,
+    "tag_moved": false,
+    "remote_configured": false,
+    "pushed": false,
+    "reason": "Aster explicitly said git那边等待指令"
+  },
+  "storage_snapshot": {
+    "tool": "D:\\Dev\\Python\\python.exe -B tools\\xdisk.py --json",
+    "checked_at": "2026-12-19T23:51:45+08:00",
+    "used_bytes": 34343371,
+    "free_bytes": 187430772736,
+    "headroom_bytes": 80056590336,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": [],
+    "note": "Snapshot taken before writing this JSON and final history/ledger bytes. Two explicitly authorized user-level C writes total 37,233 B; D: stays far above 100 GiB. No experiment."
+  }
+}
