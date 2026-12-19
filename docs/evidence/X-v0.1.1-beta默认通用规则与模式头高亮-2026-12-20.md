@@ -89,3 +89,12 @@ e38f5849a535a74f7c3dc1e046452f16429222ef678d607c5cdb03b12e6a9aaa
 ## 7. 存储与边界
 
 2026-12-20T01:42:06+08:00 `tools\xdisk.py --json` 预检：X used **50,060,169 B**，D free **187,413,897,216 B**，headroom **80,039,714,816 B**；`ok / floor_ok / baseline_ok=true`，`over_baseline / experiment=false`，`reasons=[]`、`warnings=[]`。本轮只在 `D:\office\X` 写代码、测试、日志、截图与文档；无下载/安装新依赖、无构建大缓存、无 C 盘或 AsterAI 写入、无超基线实验。借用 Python/Tk、g++/C++/CRT/UCRT/Win32 身份未改；无代码证书，无 G4/标准库/后端换血/完整自举声明。
+
+## 8. Git 发布回执（本轮）
+
+- 基线：`main` = `0cbc62f540f8bf0d2ea1efd14485091443789648`；实现与首轮文档/证据提交：**`a4509fbce457dfc3509447f0a0667d7260ab8df7`**（短 `a4509fb`，`fix(ui): highlight valid mode headers and record general-function rule`）。未创建新版本、未移动或强推标签；`v0.1.1-beta` 仍指实现提交 `b8616d8`。
+- SSH：Git Bash 自带 SSH 在初始直连核验报 `fatal error - couldn't create signal pipe, Win32 error 5`；改用仓库既有的只读包装 `.tmp/git-ssh-wrapper.cmd`，指向系统 OpenSSH、`D:/office/_keys/aster_release`（只读身份）及 `D:/office/_keys/known_hosts` 后，两处 `git ls-remote --heads` 成功，均显示旧 main `0cbc62f540f8bf0d2ea1efd14485091443789648`。
+- `git push origin main`：exit 0，`0cbc62f..a4509fb  main -> main`，目标 `github.com:Aster-CN/X-Studio.git`。
+- `git push gitee main`：exit 0，`0cbc62f..a4509fb  main -> main`，目标 `gitee.com:Aster-home/X-Studio.git`。
+- 推后两处 `git ls-remote --heads origin main` / `gitee main` 均 exit 0，返回 `a4509fbce457dfc3509447f0a0667d7260ab8df7 refs/heads/main`。回执/账本等文档维护提交随后推进 main，仍不改标签；未推 AsterAI、未创建网页 Release、未签名。
+- 推送后快照（2026-12-20T01:45:27+08:00，`tools\xdisk.py --json` exit0）：X used **50,444,694 B**、D free **187,413,458,944 B**、headroom **80,039,276,544 B**；`ok / floor_ok / baseline_ok=true`、`over_baseline / experiment=false`、无 reasons/warnings。最终 JSON 记录机器可读的提交、两处远端与快照；其写入后的哈希见提交/最终报告，避免在自身中嵌入自身哈希。

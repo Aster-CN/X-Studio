@@ -1,7 +1,7 @@
 {
   "schema": "x-evidence/1",
   "id": "X-v0.1.1-beta-default-general-mode-headers-2026-12-20",
-  "checked_at": "2026-12-20T01:44:22+08:00",
+  "checked_at": "2026-12-20T01:45:34+08:00",
   "subject": "X v0.1.1 Beta · X1-0.1.0 语法代、默认通用函数总则与有效模式头高亮",
   "decision": "docs/decisions/0023-X1-0.1.0语法代默认通用函数与模式头高亮.md",
   "evidence_markdown": "docs/evidence/X-v0.1.1-beta默认通用规则与模式头高亮-2026-12-20.md",
@@ -161,7 +161,22 @@
     "over_baseline": false,
     "experiment": false,
     "warnings": [],
-    "reasons": []
+    "reasons": [],
+    "post_push_measurement": {
+      "measured_at": "2026-12-20T01:45:27+08:00",
+      "tool": "D:\\Dev\\Python\\python.exe -B -X utf8 tools\\xdisk.py --json",
+      "exit_code": 0,
+      "used_bytes": 50444694,
+      "free_bytes": 187413458944,
+      "headroom_bytes": 80039276544,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "reasons": [],
+      "warnings": []
+    }
   },
   "boundaries": {
     "written_only_in": "D:\\office\\X",
@@ -181,12 +196,35 @@
     "era": "自举原始时代 is an Aster direction declaration, not technical acceptance."
   },
   "publication": {
-    "status": "local implementation verified; commit and remote receipt pending",
-    "branches": {
-      "origin": "GitHub Aster-CN/X-Studio",
-      "gitee": "Gitee Aster-home/X-Studio"
-    },
+    "status": "implementation commit pushed and verified on both independent X remotes; receipt/documentation commit follows",
+    "pushed_at": "2026-12-20T01:45:23+08:00",
+    "implementation_commit": "a4509fbce457dfc3509447f0a0667d7260ab8df7",
+    "short_commit": "a4509fb",
+    "branch": "main",
+    "previous_main": "0cbc62f540f8bf0d2ea1efd14485091443789648",
+    "new_tag_created": false,
     "old_tag_preserved": "v0.1.1-beta",
-    "new_tag_created": false
+    "remotes": {
+      "origin": {
+        "display": "GitHub Aster-CN/X-Studio",
+        "actual_remote": "git@github.com:Aster-CN/X-Studio.git",
+        "push_range": "0cbc62f..a4509fb",
+        "push_exit": 0,
+        "verified_ref": "refs/heads/main",
+        "verified_head": "a4509fbce457dfc3509447f0a0667d7260ab8df7",
+        "ls_remote_exit": 0
+      },
+      "gitee": {
+        "display": "Gitee Aster-home/X-Studio",
+        "actual_remote": "git@gitee.com:Aster-home/X-Studio.git",
+        "push_range": "0cbc62f..a4509fb",
+        "push_exit": 0,
+        "verified_ref": "refs/heads/main",
+        "verified_head": "a4509fbce457dfc3509447f0a0667d7260ab8df7",
+        "ls_remote_exit": 0
+      }
+    },
+    "ssh_transport": "GIT_SSH=D:\\office\\X\\.tmp\\git-ssh-wrapper.cmd using system OpenSSH and AsterAI release key read-only; direct Git-Bash ssh failed with signal-pipe Win32 error 5, wrapper succeeded.",
+    "note": "Receipt/documentation commit follows the implementation commit and advances main without moving tags. GitHub/Gitee web Releases and code-signing were not created."
   }
 }
