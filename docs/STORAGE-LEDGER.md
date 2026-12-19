@@ -222,6 +222,10 @@
 
 - **XCF-0 提交前快照（2026-12-19T22:23:48+08:00，`tools/xdisk.py --json`）：** X 已用 13,136,769 B（写正式 JSON 前；随后仅 JSON/历史/账本等文档字节）、D 盘可用 187,452,694,528 B、距 100GiB 余量 80,078,512,128 B；`ok / floor_ok / baseline_ok` 均 true、`over_baseline / experiment` 均 false，无 reasons/warnings；无下载/第三方包/超基线实验/后台驻留。
 
+- **2026-12-19 22:47–22:52 · X v0.1.0 工程预览 · 编译器 + X Studio（ADR-0015）：** 新建 `xlang/`、`XStudio.pyw`、`bin/XStudio.exe`（由 `tools/xstudio_launcher.cpp` 重建，bin 下 exe 被忽略）、5个 `examples/x_v010_*.x`、`tests/test_xlang.py`、`tests/test_xstudio.py`、ADR-0015、证据 MD/JSON 与两张证据图，更新 README/策略/历史册/AGENTS/本账本。实际产出 console/GUI 原生 PE 在 `.tmp` 临时验证（约0.5–0.62MB/个，gitignore），无下载、无第三方 Python 包、未超基线、无后台常驻。全量终测：`Ran 230 tests in 52.007s / OK (skipped=1)`（229过、1既有skip）；专项 `test_xlang`26、`test_xstudio`7均过。原Word与AsterAI未改。详见 `docs/evidence/X-v0.1.0-编译器与XStudio-2026-12-19.md/.json`。
+
+- **X v0.1.0 提交前终测快照（2026-12-19T22:51:08+08:00，`D:\Dev\Python\python.exe -B -X utf8 tools\xdisk.py --json`）：** X 已用 **21,139,916 B**（约0.042%的50GB常态基线）；D 盘可用 **187,444,518,912 B**；距100GiB底线余量 **80,070,336,512 B**；`ok / floor_ok / baseline_ok` 均 true、`over_baseline / experiment` 均 false，无 reasons/warnings。构建/截图临时产物在仓库 `.tmp`（忽略）；正式交付为 `xlang/` 源码、X Studio 源码、示例、测试、文档、证据与两张PNG；`bin\XStudio.exe`不纳入git但同机可由launcher重建。本轮仅写`D:\office\X`。
+
 ## 八、更新规则
 
 1. 每次构建、下载、批量生成或实验后：运行 `python tools/xdisk.py`（需要机器可读可加 `--json`），把时间、实际 X 用量、D 盘可用、结论追加到第二节（或新快照），并在第七节写一行操作摘要。

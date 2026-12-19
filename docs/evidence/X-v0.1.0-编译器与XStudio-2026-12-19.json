@@ -1,0 +1,348 @@
+{
+  "schema": "x-v0.1.0-evidence/1",
+  "project": "Aster 开源计划 · X 编程语言",
+  "version": "X v0.1.0",
+  "status": "工程预览（成功首片；不是完整语言/正式原生化/自有库/自举）",
+  "generated_at": "2026-12-19T22:48:27+08:00",
+  "recorded_by": "DSH Agent（代码开发支持）",
+  "requested_by": "Aster-ded（Aster）",
+  "aster_directives": [
+    "继续补，争取今天研发出可编译有UI的X语言",
+    "开始开发编译器+编译器UI，X语言库后期慢慢自举添加，此版本若成功，正式版本名为X v0.1.0争取原生化，但依旧允许临时借用C族和Python"
+  ],
+  "base_commit": "b28f2dd",
+  "adr": "docs/decisions/0015-Xv0.1.0编译器与XStudio工程预览.md",
+  "entry_points": {
+    "compiler": "python -B -X utf8 -m xlang <version|info|check|ir|emit-cpp|build>",
+    "studio_launcher": "bin\\XStudio.exe",
+    "studio_module": "pythonw.exe -B -X utf8 -m xlang.gui",
+    "python": "D:\\Dev\\Python\\python.exe 3.14.2",
+    "gxx": "D:\\Dev\\C-MSYS\\ucrt64\\bin\\g++.exe 16.2.0（借后端，计划退出）"
+  },
+  "implemented_surface": [
+    "有头 #x headed、有界有符号 int 字面量[-16,+16]与检查算术（逐步/除零/取模零）",
+    "普通局部变量首次赋值与词法作用域、str 字面量/转义/拼接/str(int)",
+    "一元负号、乘法/除法/取模、加减、比较、ifs/elif/else、while",
+    "dif 名(int/int……): / 名=a+b+…… 固定求和形态及2..16实参调用",
+    "printif(int/str) 追加 LF 并刷新；uibox(标题,正文) DSH 原型内建→Win32 MessageBoxW",
+    "自有 lexer/parser/AST/静态语义/类型化 xcf-ir/0.2/IR降级与C++文本映射；可注入 Backend 契约"
+  ],
+  "not_implemented": [
+    "loint（仅在静态越界提示中推荐）",
+    "浮点/float/floats/dabou",
+    "list",
+    "for",
+    "andifs/逻辑运算",
+    "通用函数返回/递归",
+    "输入/文件/模块",
+    "无头模式",
+    "自有标准库/astdio 实现",
+    "自有后端/自举/原生化完成"
+  ],
+  "boundaries": {
+    "owned": [
+      "front-end",
+      "static semantics",
+      "typed IR lowering",
+      "IR-to-C++ text mapping",
+      "diagnostics",
+      "CLI and X Studio orchestration"
+    ],
+    "borrowed_planned_exit": [
+      "GNU g++ 16.2.0 codegen/linker",
+      "C++/CRT/UCRT stdout/stderr/exit",
+      "Win32 MessageBoxW UI boundary",
+      "Python 3.14.2 + Tkinter/Tk for compiler implementation and desktop UI runtime"
+    ],
+    "library_boundary": "uibox 是 DSH 临时原型内建，不是 Aster 定稿标准库函数；printif 输出借用 CRT，不是自有库完成。库后期以 X 自举添加。"
+  },
+  "tests": {
+    "test_xlang": {
+      "ran": 26,
+      "result": "OK"
+    },
+    "test_xstudio": {
+      "ran": 7,
+      "result": "OK",
+      "detail": "含真实Tk withdrawn工作流、样例目录同步、PE子系统与GUI原生控件文本"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests",
+      "ran": 230,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "passed": 229,
+      "duration_seconds": 51.499,
+      "result": "OK (skipped=1)",
+      "note": "1条为既有符号链接权限跳过。组成：旧197 + xlang26 + xstudio7。"
+    }
+  },
+  "native_runs": {
+    "hello": {
+      "build_exit": 0,
+      "build_stdout": "BUILT D:\\office\\X\\.tmp\\x_v010_hello.exe (497263 bytes, backend=cpp, console)",
+      "exe_bytes": 497263,
+      "exe_sha256": "81ef0735ecfc292155dcab6fa8463808a87fd545fa1d856c6283629320f6306a",
+      "exit": 0,
+      "stdout_utf8": "你好，Aster！  X v0.1.0 已就绪。\n1 + 2 + 3 + 4 = 10\n",
+      "stdout_hex": "e4bda0e5a5bdefbc8c4173746572efbc812020582076302e312e3020e5b7b2e5b0b1e7bbaae380820a31202b2032202b2033202b2034203d2031300a",
+      "stderr_utf8": ""
+    },
+    "sum": {
+      "build_exit": 0,
+      "build_stdout": "BUILT D:\\office\\X\\.tmp\\x_v010_sum.exe (497314 bytes, backend=cpp, console)",
+      "exe_bytes": 497314,
+      "exe_sha256": "d6b8e0c3f7b16fc74584e8ac8509638e7d5777a978ab6f53dc4acf36d19a87d1",
+      "exit": 0,
+      "stdout_utf8": "sum(1, 2, 3, 4) = 10\nsum(-16, 16, 16) = 16\n",
+      "stdout_hex": "73756d28312c20322c20332c203429203d2031300a73756d282d31362c2031362c20313629203d2031360a",
+      "stderr_utf8": ""
+    },
+    "flow": {
+      "build_exit": 0,
+      "build_stdout": "BUILT D:\\office\\X\\.tmp\\x_v010_flow.exe (499884 bytes, backend=cpp, console)",
+      "exe_bytes": 499884,
+      "exe_sha256": "e8eb7f85be85bfd8e30c0ee37c167eb49f58041d170aab2ef2484dc0d16179e3",
+      "exit": 0,
+      "stdout_utf8": "X v0.1.0 · even=6, odd=4\nadd=11\nprecedence=7\n",
+      "stdout_hex": "582076302e312e3020c2b7206576656e3d362c206f64643d340a6164643d31310a707265636564656e63653d370a",
+      "stderr_utf8": ""
+    },
+    "overflow": {
+      "build_exit": 0,
+      "build_stdout": "BUILT D:\\office\\X\\.tmp\\x_v010_overflow.exe (496642 bytes, backend=cpp, console)",
+      "exe_bytes": 496642,
+      "exe_sha256": "ea1a263313182c66244f15fc23f210593e391a9e53fa9c99313da37442496f48",
+      "exit": 4,
+      "stdout_utf8": "before overflow: 14\n",
+      "stdout_hex": "6265666f7265206f766572666c6f773a2031340a",
+      "stderr_utf8": "runtime error XRT01: int overflow in + (14 + 3 = 17); use loint\n"
+    }
+  },
+  "native_gui": {
+    "exe": {
+      "path": ".tmp/x_v010_window.exe",
+      "bytes": 622977,
+      "sha256": "d68a102581a344ef1f884629265dbbf07b4345c913fa7083d146af56be9aaf8a"
+    },
+    "pid_observed": null,
+    "window_title": "X v0.1.0 · 你的第一个 X 窗口",
+    "static_text": "你好，Aster！\\n这个窗口由 X 源代码编译并运行。\\n\\n1 + 2 + 3 = 6",
+    "button_text": "确定",
+    "capture": "PrintWindow PW_RENDERFULLCONTENT",
+    "wm_close_exit": 0,
+    "screenshot": {
+      "path": "docs/evidence/assets/X-v0.1.0-原生窗口-2026-12-19.png",
+      "bytes": 10832,
+      "sha256": "1f22b89f8ca9f7a25de3f2e6ce437f20851e16cea234d7ca3c5946c35bcecfec"
+    }
+  },
+  "studio": {
+    "launch_command": "bin\\XStudio.exe --auto-run",
+    "launcher_exit_before_gui": 0,
+    "observed_title": "X Studio · X v0.1.0",
+    "window_pixels": [
+      1416,
+      939
+    ],
+    "workflow": "自动加载「分支与循环」示例；后台编译并运行；右侧显示运行成功/输出三行/退出码0",
+    "wm_close": "pythonw exit 0",
+    "screenshot": {
+      "path": "docs/evidence/assets/X-v0.1.0-XStudio-2026-12-19.png",
+      "bytes": 130104,
+      "sha256": "0a045bfb38b5e3bdfc710f5f9507f5dcf8ede0fbfc941c88d382fa582ac9595d"
+    },
+    "sample_outputs": {
+      "header": "X v0.1.0 · even=6, odd=4",
+      "add": "add=11",
+      "precedence": "precedence=7"
+    },
+    "features": [
+      "5内置示例(Hello X/分支与循环/有界求和dif/原生窗口uibox/有界int溢出)",
+      "Consolas编辑器/行号/语法着色/行内dirty",
+      "F5编译并运行/Ctrl+B生成EXE/F6查看IR",
+      "打开/保存/另存为/未保存确认",
+      "后台线程编译+队列刷新+输出诊断面板",
+      "打开控制台程序捕获stdout/stderr/退出码；GUI程序Popen启动"
+    ]
+  },
+  "failure_and_fix_log": [
+    "test_xlang 首轮2处测试期望错误：合法真实tab改用包含真实tab的printif(\\t1)；缺比较符的while True:应为XV2020；未改编译器语义。",
+    "XStudio第一次导入ImportError ROOT：gui.py改用Path(__file__).resolve().parents[1]，只从driver导入Compiler。",
+    "XStudio初截屏卡在编译中：worker把build_ir返回Path当BuildResult，改读built.stat().st_size/相对路径；深色滚动条与隐藏多余水平条做调整。",
+    "默认flow示例单行过长被横向截断：拆为两行拼接与多行printif；重截屏确认无横向溢出。",
+    "test_xstudio首跑1处预期导入ROOT问题和overflow输出期望漏掉打印表达式中的第二个+，修测试后7全过。",
+    "CUA listApps/getApp未能枚举Tk新进程并出现超时；停止使用该途径，截图改用Win32 PrintWindow/EnumChildWindows/GetWindowRect直接验证原生窗口。未强制改动用户桌面或安全设置。"
+  ],
+  "artifacts": {
+    "bin_launcher": {
+      "path": "bin/XStudio.exe",
+      "bytes": 629550,
+      "sha256": "a37802a13b24c1e093eb39a585b16bd1cbefcb0cc740a39e447c65d57a380a1b"
+    },
+    "generated_exe_examples": {
+      "hello": {
+        "bytes": 497263,
+        "sha256": "81ef0735ecfc292155dcab6fa8463808a87fd545fa1d856c6283629320f6306a"
+      },
+      "sum": {
+        "bytes": 497314,
+        "sha256": "d6b8e0c3f7b16fc74584e8ac8509638e7d5777a978ab6f53dc4acf36d19a87d1"
+      },
+      "flow": {
+        "bytes": 499884,
+        "sha256": "e8eb7f85be85bfd8e30c0ee37c167eb49f58041d170aab2ef2484dc0d16179e3"
+      },
+      "overflow": {
+        "bytes": 496642,
+        "sha256": "ea1a263313182c66244f15fc23f210593e391a9e53fa9c99313da37442496f48"
+      }
+    },
+    "official_window_exe": {
+      "path": ".tmp/x_v010_window.exe",
+      "bytes": 622977,
+      "sha256": "d68a102581a344ef1f884629265dbbf07b4345c913fa7083d146af56be9aaf8a"
+    }
+  },
+  "source_manifest_at_evidence_time": [
+    {
+      "path": "xlang/__init__.py",
+      "bytes": 460,
+      "sha256": "aefb543b0559f3392c5c44c04906bc2dc6a5f0f5cc0e5bab0e6bbf9b53f73025"
+    },
+    {
+      "path": "xlang/__main__.py",
+      "bytes": 5036,
+      "sha256": "9b9712fb89618f5a4f1f17b5876c89704669588e192fdb8175be2e72223a31d8"
+    },
+    {
+      "path": "xlang/ast.py",
+      "bytes": 4887,
+      "sha256": "96cb4bd190a411c1a3e580761df8e88f51c511bb5a7dfa9fa03c30a77b672448"
+    },
+    {
+      "path": "xlang/driver.py",
+      "bytes": 3216,
+      "sha256": "1df4bb5518bd757da2fc855e5e0ea95cce4fd5db97129bb78d96e08bfc5cfce3"
+    },
+    {
+      "path": "xlang/gui.py",
+      "bytes": 45650,
+      "sha256": "5c635828ecbb93e5ea6fded989deb9ba4a5ff3800cfa839c867085cb34a3e5a8"
+    },
+    {
+      "path": "xlang/ir.py",
+      "bytes": 6351,
+      "sha256": "97671e9544edb45ad7149a0faf6e9d9f97baf7fafe579ade8179e343a960b9d2"
+    },
+    {
+      "path": "xlang/lexer.py",
+      "bytes": 6284,
+      "sha256": "174f2bcfd7a77e9e823c5eafeafa6806614aa383e12abb95dfac60adb77e78e6"
+    },
+    {
+      "path": "xlang/lower.py",
+      "bytes": 416,
+      "sha256": "fd814586dff984a1cffb33782cf0560544e9a3b4194fa00606fdbffc37cc9ece"
+    },
+    {
+      "path": "xlang/parser.py",
+      "bytes": 16836,
+      "sha256": "8fca6387e90a81748080391f17c508d1bc89b67f45833a68ac4580fd4fd7b724"
+    },
+    {
+      "path": "xlang/sema.py",
+      "bytes": 14600,
+      "sha256": "bca8ea6fdb0900c60b7b335644712cc156f9a22e98768c502f12eae3354e6d62"
+    },
+    {
+      "path": "xlang/tokens.py",
+      "bytes": 521,
+      "sha256": "48c10ce7d0d4a61864d893c102a0ea6f79c1b9e3d42d33c3fcbbec0a3dd0afbf"
+    },
+    {
+      "path": "xlang/backends/__init__.py",
+      "bytes": 215,
+      "sha256": "7e072aac800dde62b4c5fb6ddaf7fb325c04555d9703ba4e8594d0a909aa65ca"
+    },
+    {
+      "path": "xlang/backends/base.py",
+      "bytes": 1143,
+      "sha256": "7c36da8505611dceea1b211737fe8cee102e7e48c439467fb7c2ca3a4d325b14"
+    },
+    {
+      "path": "xlang/backends/cpp.py",
+      "bytes": 16318,
+      "sha256": "0b0434152c20355ada38e03610ba156bfc36898ecc7eb05d3e3c619212ed21ef"
+    },
+    {
+      "path": "tests/test_xlang.py",
+      "bytes": 20123,
+      "sha256": "6463618c5ddc2440eef2519f6ff486e27c723b53dbe97b8154e1a7e91bc9d8ea"
+    },
+    {
+      "path": "tests/test_xstudio.py",
+      "bytes": 6388,
+      "sha256": "a34e974b5597387391fb0ba6255044184f1f473b3e4a47e0a706b18515062e16"
+    },
+    {
+      "path": "examples/x_v010_flow.x",
+      "bytes": 556,
+      "sha256": "4753c3785308bdea32461fad22133435b035669d328b4d0f144ad1ab909b52e2"
+    },
+    {
+      "path": "examples/x_v010_hello.x",
+      "bytes": 195,
+      "sha256": "26b7483f2ce08f90a324936ee8544f3a4e9340f30411a076bf1c7e37635765c5"
+    },
+    {
+      "path": "examples/x_v010_overflow.x",
+      "bytes": 200,
+      "sha256": "6963685ddf75a5eb8ef2358ffa71ef6a719c59eb874f6529c73ee1225e1cbf31"
+    },
+    {
+      "path": "examples/x_v010_sum.x",
+      "bytes": 232,
+      "sha256": "af32a552c284e6fcf5fa8d8bd20223d9dd548931586fe6d21a6cad5a07e28b6d"
+    },
+    {
+      "path": "examples/x_v010_window.x",
+      "bytes": 375,
+      "sha256": "4a8f09dc8492a9973dabfbc2a756e8880412befe432d5f8cac6023bb306c9e95"
+    },
+    {
+      "path": "XStudio.pyw",
+      "bytes": 161,
+      "sha256": "220b31e541909b00c8313f13e0d765a21c3a29f2c34d97f46e9046b382c01c94"
+    },
+    {
+      "path": "tools/xstudio_launcher.cpp",
+      "bytes": 2489,
+      "sha256": "35f67530e2d8565af2992331cd91cc37dc7da486b939d47d8c84c48cc918f68c"
+    }
+  ],
+  "xdisk_snapshot_before_final_docs": {
+    "checked_at": "2026-12-19T22:47:01+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 187446640640,
+    "need_bytes": 0,
+    "projected_free_bytes": 187446640640,
+    "headroom_bytes": 80072458240,
+    "projected_headroom_bytes": 80072458240,
+    "used_bytes": 19038706,
+    "projected_used_bytes": 19038706,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  },
+  "storage_conclusion": "X 低于50GB常态基线（<0.04%）；D可用远高于100GiB底线；ok/floor_ok/baseline_ok 全true；无下载、无新第三方Python包、无超基线实验。"
+}

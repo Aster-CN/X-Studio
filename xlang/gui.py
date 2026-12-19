@@ -1,0 +1,1193 @@
+"""X Studio: a dark desktop workbench for the X v0.1.0 compiler.
+
+The window, editor, workflow thread and console are written in Python/Tkinter.
+The language front end, IR and backend boundary are the real ``xlang``
+implementation; no compiler behaviour is simulated here.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import queue
+import re
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable
+
+import tkinter as tk
+import tkinter.font as tkfont
+from tkinter import filedialog, messagebox, ttk
+
+from . import X_LANGUAGE_VERSION, __version__
+from .driver import Compiler
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+# ---------------------------------------------------------------------------
+# Visual language
+# ---------------------------------------------------------------------------
+BG = "#07111f"
+HEADER = "#0c1a2e"
+TOOLBAR = "#0d1b30"
+PANEL = "#0c1b2e"
+EDITOR = "#07101e"
+CONSOLE = "#050b15"
+BORDER = "#1c3350"
+TEXT = "#e2e8f0"
+MUTED = "#8fa5bf"
+SUBTLE = "#64748b"
+ACCENT = "#2dd4bf"
+SKY = "#38bdf8"
+GREEN = "#34d399"
+GOLD = "#fbbf24"
+ROSE = "#fb7185"
+PINK = "#f472b6"
+UI = "Microsoft YaHei UI"
+CODE = "Consolas"
+BUILD_DIR = ROOT / ".tmp" / "xstudio-builds"
+
+
+@dataclass(frozen=True, slots=True)
+class Sample:
+    key: str
+    title: str
+    icon: str
+    file_name: str
+    code: str
+    expectation: str
+
+
+SAMPLES: tuple[Sample, ...] = (
+    Sample(
+        "hello",
+        "Hello X",
+        "◇",
+        "hello-x.x",
+        r'''#x headed
+# Hello X · 字符串、整数与 printif
+greeting = "你好，Aster！"
+printif(greeting + "  X v0.1.0 已就绪。")
+answer = 1 + 2 + 3 + 4
+printif("1 + 2 + 3 + 4 = " + str(answer))
+''',
+        "控制台",
+    ),
+    Sample(
+        "flow",
+        "分支与循环",
+        "◆",
+        "branch-and-loop.x",
+        r'''#x headed
+# X v0.1.0 · 有界 int / 分支 / 循环 / 求和函数
+greeting = "X v0.1.0"
+dif add（int/int……）：
+    add=a+b+……
+i = 0
+even_sum = 0
+odd_sum = 0
+while i < 5:
+    ifs i % 2 == 0:
+        even_sum = even_sum + i
+    else:
+        odd_sum = odd_sum + i
+    i = i + 1
+ifs even_sum == 6:
+    summary = "even=" + str(even_sum)
+    summary = summary + ", odd=" + str(odd_sum)
+    printif(greeting + " · " + summary)
+else:
+    printif("unexpected")
+printif("add=" + str(add(even_sum, odd_sum, 1)))
+printif("precedence=" + str(1 + 2 * 3))
+''',
+        "控制台",
+    ),
+    Sample(
+        "sum",
+        "有界求和 dif",
+        "∑",
+        "bounded-sum.x",
+        r'''#x headed
+# 省略号实参按顺序逐个累加，每一步都检查 ±16
+dif sum（int/int……）：
+    sum=a+b+……
+printif("sum(1, 2, 3, 4) = " + str(sum(1, 2, 3, 4)))
+printif("sum(-16, 16, 16) = " + str(sum(-16, 16, 16)))
+''',
+        "控制台",
+    ),
+    Sample(
+        "window",
+        "原生窗口 uibox",
+        "▣",
+        "first-window.x",
+        r'''#x headed
+# 由 X 源程序编译并运行的原生 Windows 窗口
+dif add（int/int……）：
+    add=a+b+……
+count = 3
+title = "X v0.1.0 · 你的第一个 X 窗口"
+message = "你好，Aster！"
+message = message + "\n这个窗口由 X 源代码编译并运行。"
+message = message + "\n\n1 + 2 + " + str(count) + " = " + str(add(1, 2, count))
+uibox(title, message)
+''',
+        "原生 GUI",
+    ),
+    Sample(
+        "overflow",
+        "有界 int 溢出",
+        "!",
+        "bounded-overflow.x",
+        r'''#x headed
+# 运行一下：int 的范围是 ±16，越界会明确报错
+total = 10
+total = total + 4
+printif("before overflow: " + str(total))
+total = total + 3
+printif("this line is never reached")
+''',
+        "运行错误",
+    ),
+)
+SAMPLE_BY_KEY = {sample.key: sample for sample in SAMPLES}
+
+
+def _read_source(path: Path) -> str:
+    """Read an X source file exactly as UTF-8 (with optional BOM)."""
+    return path.read_bytes().decode("utf-8-sig")
+
+
+def _safe_output(text: str) -> str:
+    """Keep native bytes visible in Tk without lossy decoding."""
+    return text.replace("\x00", "\\x00").replace("\r\n", "\n")
+
+
+class XStudio(tk.Tk):
+    """The complete single-window workbench."""
+
+    def __init__(
+        self,
+        initial: str | None = None,
+        sample_key: str | None = None,
+        auto_run: bool = False,
+    ) -> None:
+        super().__init__()
+        self.title("X Studio · X v0.1.0")
+        self.geometry("1400x900+100+45")
+        self.minsize(1120, 720)
+        self.configure(bg=BG)
+        self.protocol("WM_DELETE_WINDOW", self._on_close)
+        self._apply_dark_titlebar()
+        self._configure_scrollbar_style()
+
+        self._events: queue.Queue[tuple[str, object]] = queue.Queue()
+        self._busy = False
+        self._closing = False
+        self._loading = False
+        self._dirty = False
+        self._highlight_job: str | None = None
+        self._current_path: Path | None = None
+        self._current_title = ""
+        self._active_sample: str | None = None
+        self._action_seen_ir = False
+        self._build_counter = 0
+
+        self.font_ui = tkfont.Font(family=UI, size=10)
+        self.font_ui_bold = tkfont.Font(family=UI, size=10, weight="bold")
+        self.font_code = tkfont.Font(family=CODE, size=12)
+        self.font_code_bold = tkfont.Font(family=CODE, size=12, weight="bold")
+        self.font_code_italic = tkfont.Font(family=CODE, size=12, slant="italic")
+        self.font_line = tkfont.Font(family=CODE, size=10)
+        self.font_output = tkfont.Font(family=CODE, size=10)
+
+        self._build_ui()
+        self._bind_shortcuts()
+        self.after(60, self._poll_events)
+        self.after(240, lambda: self._auto_start(initial, sample_key, auto_run))
+
+    # ------------------------------------------------------------------ UI
+    def _configure_scrollbar_style(self) -> None:
+        self._style = ttk.Style(self)
+        self._style.theme_use("clam")
+        for name, horizontal in (
+            ("X.Vertical.TScrollbar", False),
+            ("X.Horizontal.TScrollbar", True),
+        ):
+            self._style.configure(
+                name,
+                background="#1b3049",
+                troughcolor="#081322",
+                bordercolor="#081322",
+                darkcolor="#1b3049",
+                lightcolor="#1b3049",
+                arrowcolor="#7c93ad",
+                relief="flat",
+                gripcount=0,
+                arrowsize=11,
+            )
+            self._style.map(
+                name,
+                background=[("active", "#2b4e70"), ("pressed", "#2dd4bf")],
+                arrowcolor=[("active", "#e2e8f0")],
+            )
+
+    def _apply_dark_titlebar(self) -> None:
+        if os.name != "nt":
+            return
+        try:
+            import ctypes
+
+            self.update_idletasks()
+            hwnd = ctypes.windll.user32.GetParent(self.winfo_id())
+            value = ctypes.c_int(1)
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                hwnd, 20, ctypes.byref(value), ctypes.sizeof(value)
+            )
+        except Exception:
+            pass
+
+    def _button(
+        self,
+        parent: tk.Misc,
+        text: str,
+        command,
+        *,
+        bg: str,
+        fg: str,
+        active_bg: str | None = None,
+        bold: bool = False,
+        padx: int = 15,
+        pady: int = 8,
+    ) -> tk.Button:
+        return tk.Button(
+            parent,
+            text=text,
+            command=command,
+            bg=bg,
+            fg=fg,
+            activebackground=active_bg or bg,
+            activeforeground=fg,
+            disabledforeground="#60758f",
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            padx=padx,
+            pady=pady,
+            cursor="hand2",
+            font=(UI, 10, "bold") if bold else (UI, 9),
+        )
+
+    def _pill(self, parent: tk.Misc, text: str, fg: str, bg: str) -> tk.Label:
+        return tk.Label(
+            parent,
+            text=text,
+            bg=bg,
+            fg=fg,
+            font=(UI, 9, "bold"),
+            padx=11,
+            pady=5,
+        )
+
+    def _build_ui(self) -> None:
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(2, weight=1)
+
+        # ---- header -----------------------------------------------------
+        header = tk.Frame(self, bg=HEADER, height=86)
+        header.grid(row=0, column=0, sticky="ew")
+        header.grid_propagate(False)
+        header.grid_columnconfigure(1, weight=1)
+
+        logo = tk.Label(
+            header,
+            text="X",
+            bg=ACCENT,
+            fg="#052027",
+            font=("Segoe UI", 24, "bold"),
+            padx=12,
+            pady=3,
+        )
+        logo.grid(row=0, column=0, rowspan=2, padx=(22, 14), pady=13)
+        tk.Label(
+            header, text="X Studio", bg=HEADER, fg="#f8fafc",
+            font=("Segoe UI", 20, "bold"),
+        ).grid(row=0, column=1, sticky="sw", pady=(12, 0))
+        tk.Label(
+            header, text="X 编程语言 · 编译器工作台", bg=HEADER, fg=MUTED,
+            font=(UI, 9),
+        ).grid(row=1, column=1, sticky="nw", pady=(0, 10))
+
+        pills = tk.Frame(header, bg=HEADER)
+        pills.grid(row=0, column=2, rowspan=2, padx=(10, 22), pady=25, sticky="e")
+        self._pill(pills, "●  预览版", "#a5f3fc", "#123248").pack(side="left", padx=4)
+        self._pill(pills, "自有前端  →  xcf-ir/0.2", "#99f6e4", "#0d3537").pack(
+            side="left", padx=4
+        )
+        self._pill(pills, "g++ 后端 · 借用（计划退出）", "#fde68a", "#3b2d12").pack(
+            side="left", padx=4
+        )
+
+        # ---- toolbar ----------------------------------------------------
+        toolbar = tk.Frame(self, bg=TOOLBAR, height=56)
+        toolbar.grid(row=1, column=0, sticky="ew")
+        toolbar.grid_propagate(False)
+        bar = tk.Frame(toolbar, bg=TOOLBAR)
+        bar.pack(fill="both", expand=True, padx=18, pady=9)
+
+        self.btn_run = self._button(
+            bar, "▶  编译并运行   F5", self._action_run,
+            bg="#0ea5b7", fg="#03151d", active_bg="#22d3ee", bold=True, padx=17,
+        )
+        self.btn_run.pack(side="left", padx=(0, 8))
+        self.btn_build = self._button(
+            bar, "生成 EXE   Ctrl+B", self._action_build,
+            bg="#1b3a5b", fg="#e0f2fe", active_bg="#28527c",
+        )
+        self.btn_build.pack(side="left", padx=4)
+        self.btn_ir = self._button(
+            bar, "查看 IR   F6", self._action_ir,
+            bg="#16283e", fg="#cbd5e1", active_bg="#203b59",
+        )
+        self.btn_ir.pack(side="left", padx=4)
+        tk.Frame(bar, bg=BORDER, width=1, height=26).pack(side="left", padx=13)
+        for label, command in (
+            ("打开", self._action_open),
+            ("保存", self._action_save),
+            ("另存为", self._action_save_as),
+        ):
+            self._button(
+                bar, label, command, bg=TOOLBAR, fg="#b9cbe0",
+                active_bg="#172c45", padx=11,
+            ).pack(side="left", padx=2)
+        tk.Label(
+            bar, text="X v0.1.0 · 工程预览", bg=TOOLBAR, fg=SUBTLE, font=(UI, 9)
+        ).pack(side="right")
+
+        # ---- body -------------------------------------------------------
+        body = tk.Frame(self, bg=BG)
+        body.grid(row=2, column=0, sticky="nsew", padx=14, pady=(14, 12))
+        body.grid_columnconfigure(0, minsize=226)
+        body.grid_columnconfigure(1, weight=3, minsize=450)
+        body.grid_columnconfigure(2, weight=2, minsize=375)
+        body.grid_rowconfigure(0, weight=1)
+        self._build_sidebar(body)
+        self._build_editor(body)
+        self._build_output(body)
+
+        # ---- status bar -------------------------------------------------
+        status = tk.Frame(self, bg="#060e19", height=30)
+        status.grid(row=3, column=0, sticky="ew")
+        status.grid_propagate(False)
+        tk.Label(
+            status, text="●", bg="#060e19", fg=ACCENT, font=(UI, 8)
+        ).pack(side="left", padx=(16, 5))
+        self.status_path = tk.Label(
+            status, text="未打开文件", bg="#060e19", fg=MUTED, font=(UI, 9)
+        )
+        self.status_path.pack(side="left")
+        self.status_cursor = tk.Label(
+            status, text="行 1，列 1", bg="#060e19", fg=MUTED, font=(UI, 9)
+        )
+        self.status_cursor.pack(side="right", padx=(16, 18))
+        tk.Label(
+            status, text="UTF-8", bg="#060e19", fg=SUBTLE, font=(UI, 9)
+        ).pack(side="right", padx=10)
+
+    def _build_sidebar(self, body: tk.Frame) -> None:
+        side = tk.Frame(
+            body, width=226, bg=PANEL, highlightbackground=BORDER, highlightthickness=1
+        )
+        side.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+        side.grid_propagate(False)
+
+        tk.Label(
+            side, text="示例程序", bg=PANEL, fg=SKY,
+            font=(UI, 10, "bold"), anchor="w",
+        ).pack(fill="x", padx=15, pady=(15, 1))
+        tk.Label(
+            side, text="选一个片段，按 F5 运行", bg=PANEL, fg=SUBTLE,
+            font=(UI, 8), anchor="w",
+        ).pack(fill="x", padx=15, pady=(0, 10))
+
+        self.sample_buttons: dict[str, tk.Button] = {}
+        for sample in SAMPLES:
+            btn = tk.Button(
+                side,
+                text=f"  {sample.icon}   {sample.title}",
+                anchor="w",
+                command=lambda key=sample.key: self._choose_sample(key),
+                bg="#10243d",
+                fg="#d7e5f5",
+                activebackground="#183a60",
+                activeforeground="#ffffff",
+                relief="flat",
+                bd=0,
+                highlightthickness=0,
+                padx=8,
+                pady=8,
+                cursor="hand2",
+                font=(UI, 9),
+            )
+            btn.pack(fill="x", padx=12, pady=3)
+            self.sample_buttons[sample.key] = btn
+
+        tk.Frame(side, bg=BORDER, height=1).pack(fill="x", padx=15, pady=(15, 12))
+        tk.Label(
+            side, text="语言速览", bg=PANEL, fg=SKY,
+            font=(UI, 10, "bold"), anchor="w",
+        ).pack(fill="x", padx=15, pady=(0, 6))
+        for token, description in (
+            ("dif", "有界求和函数"),
+            ("ifs / elif / else", "条件分支"),
+            ("while", "有界循环"),
+            ("printif", "UTF-8 控制台输出"),
+            ("uibox", "原生窗口（原型内建）"),
+        ):
+            row = tk.Frame(side, bg=PANEL)
+            row.pack(fill="x", padx=15, pady=2)
+            tk.Label(
+                row, text=token, bg=PANEL, fg=ACCENT,
+                font=(CODE, 9, "bold"), anchor="w",
+            ).pack(side="left")
+            tk.Label(
+                row, text="  " + description, bg=PANEL, fg="#9fb3c8",
+                font=(UI, 8), anchor="w",
+            ).pack(side="left")
+        tk.Label(
+            side,
+            text="X v0.1.0 · 工程预览\n自有前端 / 语义 / IR\n后端与 UI 边界今为借用",
+            bg=PANEL, fg=SUBTLE, font=(UI, 8), justify="left",
+        ).pack(side="bottom", anchor="w", padx=15, pady=14)
+
+    def _build_editor(self, body: tk.Frame) -> None:
+        card = tk.Frame(
+            body, bg=PANEL, highlightbackground=BORDER, highlightthickness=1
+        )
+        card.grid(row=0, column=1, sticky="nsew", padx=(0, 12))
+
+        head = tk.Frame(card, bg=PANEL, height=44)
+        head.pack(fill="x")
+        head.pack_propagate(False)
+        self.file_title = tk.Label(
+            head, text="未命名.x", bg=PANEL, fg="#f1f5f9", font=(UI, 10, "bold")
+        )
+        self.file_title.pack(side="left", padx=(15, 8), pady=11)
+        self.dirty_label = tk.Label(
+            head, text="", bg=PANEL, fg=GOLD, font=(UI, 8)
+        )
+        self.dirty_label.pack(side="left")
+        tk.Label(
+            head, text="X 源代码   ·   UTF-8", bg=PANEL, fg=SUBTLE, font=(UI, 8)
+        ).pack(side="right", padx=15)
+
+        code = tk.Frame(card, bg=EDITOR)
+        code.pack(fill="both", expand=True)
+        code.grid_rowconfigure(0, weight=1)
+        code.grid_columnconfigure(1, weight=1)
+
+        self.lineno = tk.Canvas(
+            code, width=50, bg="#081322", highlightthickness=0, bd=0
+        )
+        self.lineno.grid(row=0, column=0, sticky="ns")
+
+        self.text = tk.Text(
+            code,
+            bg=EDITOR,
+            fg=TEXT,
+            insertbackground=ACCENT,
+            insertwidth=2,
+            selectbackground="#155e75",
+            selectforeground="#f8fafc",
+            inactiveselectbackground="#164e63",
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            wrap="none",
+            undo=True,
+            maxundo=-1,
+            padx=14,
+            pady=12,
+            font=self.font_code,
+            spacing1=1,
+            spacing3=1,
+            tabs=(self.font_code.measure(" " * 4),),
+        )
+        self.text.grid(row=0, column=1, sticky="nsew")
+
+        self.vscroll = ttk.Scrollbar(
+            code, orient="vertical", command=self._yview,
+            style="X.Vertical.TScrollbar",
+        )
+        self.vscroll.grid(row=0, column=2, sticky="ns")
+        self.hscroll = ttk.Scrollbar(
+            code, orient="horizontal", command=self.text.xview,
+            style="X.Horizontal.TScrollbar",
+        )
+        self.hscroll.grid(row=1, column=1, sticky="ew")
+        self.text.configure(
+            yscrollcommand=self._on_yscroll, xscrollcommand=self._on_xscroll
+        )
+
+        self.text.tag_configure("comment", foreground="#6f88a6", font=self.font_code_italic)
+        self.text.tag_configure("string", foreground=GOLD)
+        self.text.tag_configure("keyword", foreground="#7dd3fc", font=self.font_code_bold)
+        self.text.tag_configure("builtin", foreground=ACCENT)
+        self.text.tag_configure("number", foreground=PINK)
+        self.text.tag_configure("operator", foreground="#a7b7cc")
+        self.text.tag_raise("operator")
+        self.text.tag_raise("number")
+        self.text.tag_raise("builtin")
+        self.text.tag_raise("keyword")
+        self.text.tag_raise("string")
+        self.text.tag_raise("comment")
+
+        self.text.bind("<<Modified>>", self._on_modified)
+        self.text.bind("<KeyRelease>", self._on_cursor_event)
+        self.text.bind("<ButtonRelease-1>", self._on_cursor_event)
+        self.text.bind("<Tab>", self._insert_tab)
+        self.text.bind("<Configure>", lambda _e: self._draw_line_numbers())
+
+    def _build_output(self, body: tk.Frame) -> None:
+        card = tk.Frame(
+            body, bg=PANEL, highlightbackground=BORDER, highlightthickness=1
+        )
+        card.grid(row=0, column=2, sticky="nsew")
+
+        head = tk.Frame(card, bg=PANEL, height=44)
+        head.pack(fill="x")
+        head.pack_propagate(False)
+        tk.Label(
+            head, text="输出与诊断", bg=PANEL, fg="#f1f5f9", font=(UI, 10, "bold")
+        ).pack(side="left", padx=15, pady=11)
+        self.status_badge = tk.Label(
+            head, text="● 就绪", bg="#14273d", fg="#a9bdd3",
+            font=(UI, 8, "bold"), padx=10, pady=4,
+        )
+        self.status_badge.pack(side="right", padx=12, pady=10)
+
+        wrap = tk.Frame(card, bg=CONSOLE)
+        wrap.pack(fill="both", expand=True)
+        wrap.grid_rowconfigure(0, weight=1)
+        wrap.grid_columnconfigure(0, weight=1)
+        self.output = tk.Text(
+            wrap,
+            bg=CONSOLE,
+            fg="#cbd5e1",
+            insertbackground=ACCENT,
+            selectbackground="#155e75",
+            selectforeground="#ffffff",
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            wrap="word",
+            padx=15,
+            pady=13,
+            font=self.font_output,
+            spacing1=2,
+            spacing3=2,
+            cursor="arrow",
+        )
+        self.output.grid(row=0, column=0, sticky="nsew")
+        oscr = ttk.Scrollbar(
+            wrap, orient="vertical", command=self.output.yview,
+            style="X.Vertical.TScrollbar",
+        )
+        oscr.grid(row=0, column=1, sticky="ns")
+        self.output.configure(yscrollcommand=oscr.set, state="disabled")
+        self.output.tag_configure("muted", foreground=SUBTLE)
+        self.output.tag_configure("line", foreground="#233a52")
+        self.output.tag_configure("accent", foreground=SKY)
+        self.output.tag_configure("teal", foreground=ACCENT)
+        self.output.tag_configure("ok", foreground=GREEN)
+        self.output.tag_configure("warn", foreground=GOLD)
+        self.output.tag_configure("error", foreground=ROSE)
+        self.output.tag_configure("stdout", foreground="#e2e8f0")
+        self.output.tag_configure("ir", foreground="#93c5fd")
+
+        footer = tk.Frame(card, bg="#0a1829", height=36)
+        footer.pack(fill="x")
+        footer.pack_propagate(False)
+        tk.Label(
+            footer,
+            text="自有  前端 · 语义 · IR       借用  g++ 后端 · CRT · Win32 边界",
+            bg="#0a1829", fg=SUBTLE, font=(UI, 8),
+        ).pack(side="left", padx=13, pady=9)
+
+        self._output_clear()
+        self._output_write("X Studio", "accent")
+        self._output_write("  ·  X v0.1.0 编译器工作台\n", "muted")
+        self._output_write("\n前端就绪。选择一个示例，或打开你的 .x 源文件。", "stdout")
+        self._output_write("\n\nF5", "teal")
+        self._output_write(" 编译并运行     ", "muted")
+        self._output_write("Ctrl+B", "teal")
+        self._output_write(" 生成 EXE     ", "muted")
+        self._output_write("F6", "teal")
+        self._output_write(" 查看结构化 IR\n", "muted")
+        self._output_write("\n提示：当前仅实现 v0.1.0 工程小切片；这不是完整 X。\n", "muted")
+
+    # ----------------------------------------------------------- bindings
+    def _bind_shortcuts(self) -> None:
+        self.bind_all("<Control-s>", lambda _e: self._shortcut(self._action_save))
+        self.bind_all("<Control-S>", lambda _e: self._shortcut(self._action_save_as))
+        self.bind_all("<Control-o>", lambda _e: self._shortcut(self._action_open))
+        self.bind_all("<Control-b>", lambda _e: self._shortcut(self._action_build))
+        self.bind_all("<F5>", lambda _e: self._shortcut(self._action_run))
+        self.bind_all("<F6>", lambda _e: self._shortcut(self._action_ir))
+
+    @staticmethod
+    def _shortcut(callback) -> str:
+        callback()
+        return "break"
+
+    # ------------------------------------------------------------ editor
+    def _auto_start(
+        self, initial: str | None, sample_key: str | None, auto_run: bool
+    ) -> None:
+        if initial:
+            try:
+                self.load_path(Path(initial))
+            except Exception as exc:
+                self._show_error("无法打开源文件", str(exc))
+                self._load_sample(SAMPLE_BY_KEY.get("flow", SAMPLES[0]))
+        else:
+            self._load_sample(SAMPLE_BY_KEY.get(sample_key or "flow", SAMPLES[1]))
+        if auto_run:
+            self.after(240, self._action_run)
+
+    def _set_active_sample(self, key: str | None) -> None:
+        self._active_sample = key
+        for sample_key, button in self.sample_buttons.items():
+            if sample_key == key:
+                button.configure(bg="#0e7490", fg="#ffffff", activebackground="#1093b3")
+            else:
+                button.configure(bg="#10243d", fg="#d7e5f5", activebackground="#183a60")
+
+    def _load_sample(self, sample: Sample) -> None:
+        self._load_text(sample.code, sample.file_name, None)
+        self._set_active_sample(sample.key)
+        self.status_path.configure(text=f"示例 · {sample.file_name}    ·    {sample.expectation}")
+
+    def _choose_sample(self, key: str) -> None:
+        if self._busy:
+            return
+        if not self._confirm_discard():
+            return
+        self._load_sample(SAMPLE_BY_KEY[key])
+
+    def _load_text(self, text: str, title: str, path: Path | None) -> None:
+        self._loading = True
+        try:
+            self.text.delete("1.0", "end")
+            self.text.insert("1.0", text)
+            self.text.mark_set("insert", "1.0")
+            self.text.see("insert")
+            self.text.edit_reset()
+            self.text.edit_modified(False)
+        finally:
+            self._loading = False
+        self._current_path = path
+        self._current_title = title
+        self._dirty = False
+        self._set_active_sample(None if path is not None else self._active_sample)
+        self.file_title.configure(text=title)
+        self._update_dirty_badge()
+        self._highlight_all()
+        self._draw_line_numbers()
+        self._update_cursor()
+        self.status_path.configure(
+            text=str(path) if path is not None else f"示例 · {title}"
+        )
+
+    def load_path(self, path: Path) -> None:
+        path = path.resolve()
+        text = _read_source(path)
+        was_active = self._active_sample
+        self._load_text(text, path.name, path)
+        self._set_active_sample(None)
+        self.status_path.configure(text=str(path))
+
+    def _insert_tab(self, _event=None) -> str:
+        self.text.insert("insert", " " * 4)
+        return "break"
+
+    def _on_modified(self, _event=None) -> None:
+        if not self.text.edit_modified():
+            return
+        self.text.edit_modified(False)
+        if self._loading:
+            return
+        if not self._dirty:
+            self._dirty = True
+            self._update_dirty_badge()
+        self._schedule_highlight()
+        self._update_cursor()
+
+    def _update_dirty_badge(self) -> None:
+        if self._dirty:
+            self.dirty_label.configure(text="●  未保存", fg=GOLD)
+        elif self._current_path is None:
+            self.dirty_label.configure(text="内置示例", fg=SUBTLE)
+        else:
+            self.dirty_label.configure(text="✓  已保存", fg=GREEN)
+
+    def _schedule_highlight(self) -> None:
+        if self._highlight_job is not None:
+            try:
+                self.after_cancel(self._highlight_job)
+            except tk.TclError:
+                pass
+        self._highlight_job = self.after(110, self._highlight_all)
+
+    def _highlight_all(self) -> None:
+        self._highlight_job = None
+        if not self.text.winfo_exists():
+            return
+        for tag in ("comment", "string", "keyword", "builtin", "number", "operator"):
+            self.text.tag_remove(tag, "1.0", "end")
+        content = self.text.get("1.0", "end-1c")
+        patterns = (
+            ("comment", r"#[^\n]*"),
+            ("string", r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''),
+            ("keyword", r"\b(?:dif|ifs|if|elif|else|while)\b"),
+            ("builtin", r"\b(?:printif|uibox|int|str)\b"),
+            ("number", r"\b\d+\b"),
+            ("operator", r"==|!=|<=|>=|[+\-*/%=<>]"),
+        )
+        for tag, pattern in patterns:
+            for match in re.finditer(pattern, content):
+                self.text.tag_add(
+                    tag,
+                    f"1.0+{match.start()}c",
+                    f"1.0+{match.end()}c",
+                )
+        self.text.tag_raise("operator")
+        self.text.tag_raise("number")
+        self.text.tag_raise("builtin")
+        self.text.tag_raise("keyword")
+        self.text.tag_raise("string")
+        self.text.tag_raise("comment")
+
+    def _on_cursor_event(self, _event=None) -> None:
+        self._update_cursor()
+        self._draw_line_numbers()
+
+    def _update_cursor(self) -> None:
+        index = self.text.index("insert")
+        line, column = (int(part) for part in index.split("."))
+        self.status_cursor.configure(text=f"行 {line}，列 {column + 1}")
+
+    def _on_yscroll(self, first: str, last: str) -> None:
+        self.vscroll.set(first, last)
+        self._draw_line_numbers()
+
+    def _on_xscroll(self, first: str, last: str) -> None:
+        self.hscroll.set(first, last)
+        if float(first) <= 0.0 and float(last) >= 1.0:
+            self.hscroll.grid_remove()
+        else:
+            self.hscroll.grid()
+
+    def _yview(self, *args) -> None:
+        self.text.yview(*args)
+        self._draw_line_numbers()
+
+    def _draw_line_numbers(self) -> None:
+        if not hasattr(self, "lineno"):
+            return
+        self.lineno.delete("all")
+        top = int(self.text.index("@0,0").split(".")[0])
+        total = int(self.text.index("end-1c").split(".")[0])
+        line = max(1, top)
+        while line <= total:
+            info = self.text.dlineinfo(f"{line}.0")
+            if info is None:
+                if line > top + 2:
+                    break
+                line += 1
+                continue
+            y = info[1] + info[3] // 2
+            color = ACCENT if line == int(self.text.index("insert").split(".")[0]) else "#526b88"
+            self.lineno.create_text(
+                37, y, anchor="e", text=str(line), fill=color, font=self.font_line
+            )
+            line += 1
+
+    # -------------------------------------------------------------- files
+    def _confirm_discard(self) -> bool:
+        if not self._dirty:
+            return True
+        choice = messagebox.askyesnocancel(
+            "X Studio", f"“{self._current_title}”有未保存的修改。\n\n是否先保存？"
+        )
+        if choice is None:
+            return False
+        if choice:
+            return self._action_save()
+        return True
+
+    def _action_open(self) -> None:
+        if self._busy or not self._confirm_discard():
+            return
+        start_dir = (
+            self._current_path.parent
+            if self._current_path is not None
+            else ROOT / "examples"
+        )
+        selected = filedialog.askopenfilename(
+            parent=self,
+            title="打开 X 源文件",
+            initialdir=str(start_dir if start_dir.is_dir() else ROOT),
+            filetypes=[("X 源文件", "*.x"), ("文本文件", "*.txt"), ("所有文件", "*.*")],
+            defaultextension=".x",
+        )
+        if not selected:
+            return
+        try:
+            self.load_path(Path(selected))
+            self._set_output_hint(f"已打开 {selected}")
+        except Exception as exc:
+            self._show_error("无法打开源文件", str(exc))
+
+    def _action_save(self) -> bool:
+        if self._current_path is None:
+            return self._action_save_as()
+        try:
+            path = self._current_path
+            data = self.text.get("1.0", "end-1c")
+            path.write_text(data, encoding="utf-8", newline="\n")
+        except Exception as exc:
+            self._show_error("保存失败", str(exc))
+            return False
+        self._dirty = False
+        self._update_dirty_badge()
+        self._set_active_sample(None)
+        self.status_path.configure(text=str(path))
+        self._set_output_hint(f"已保存 {path}")
+        return True
+
+    def _action_save_as(self) -> bool:
+        if self._busy:
+            return False
+        start_dir = ROOT / "examples" if self._current_path is None else self._current_path.parent
+        name = self._current_title or "untitled.x"
+        if not name.lower().endswith(".x"):
+            name += ".x"
+        selected = filedialog.asksaveasfilename(
+            parent=self,
+            title="另存为 X 源文件",
+            initialdir=str(start_dir if start_dir.is_dir() else ROOT),
+            initialfile=name,
+            filetypes=[("X 源文件", "*.x"), ("所有文件", "*.*")],
+            defaultextension=".x",
+        )
+        if not selected:
+            return False
+        target = Path(selected)
+        if target.suffix == "":
+            target = target.with_suffix(".x")
+        self._current_path = target
+        self._current_title = target.name
+        self._set_active_sample(None)
+        self.file_title.configure(text=target.name)
+        return self._action_save()
+
+    def _show_error(self, title: str, message: str) -> None:
+        messagebox.showerror(title, message, parent=self)
+
+    def _on_close(self) -> None:
+        if self._busy:
+            keep = messagebox.askyesno(
+                "X Studio", "编译器仍在工作。仍要退出吗？", parent=self
+            )
+            if not keep:
+                return
+        if not self._confirm_discard():
+            return
+        self._closing = True
+        self.destroy()
+
+    # ------------------------------------------------------------ output
+    def _output_clear(self) -> None:
+        self.output.configure(state="normal")
+        self.output.delete("1.0", "end")
+        self.output.configure(state="disabled")
+
+    def _output_write(self, text: str, tag: str = "stdout") -> None:
+        self.output.configure(state="normal")
+        self.output.insert("end", text, tag)
+        self.output.configure(state="disabled")
+        self.output.see("end")
+
+    def _set_output_hint(self, message: str) -> None:
+        self._output_clear()
+        self._output_write("X Studio", "accent")
+        self._output_write("  ·  X v0.1.0\n\n", "muted")
+        self._output_write(message + "\n", "stdout")
+        self._set_status("ready", "● 就绪")
+
+    def _set_status(self, kind: str, label: str) -> None:
+        styles = {
+            "ready": ("#14273d", "#a9bdd3"),
+            "working": ("#3a2d12", GOLD),
+            "ok": ("#0d332c", GREEN),
+            "error": ("#3d1723", ROSE),
+            "gui": ("#123248", "#7dd3fc"),
+        }
+        bg, fg = styles[kind]
+        self.status_badge.configure(text=label, bg=bg, fg=fg)
+
+    def _set_busy(self, busy: bool) -> None:
+        self._busy = busy
+        state = "disabled" if busy else "normal"
+        for button in (self.btn_run, self.btn_build, self.btn_ir):
+            button.configure(state=state)
+
+    # ----------------------------------------------------------- actions
+    def _action_run(self) -> None:
+        self._start_action("run")
+
+    def _action_build(self) -> None:
+        self._start_action("build")
+
+    def _action_ir(self) -> None:
+        self._start_action("ir")
+
+    def _start_action(self, action: str) -> None:
+        if self._busy:
+            return
+        text = self.text.get("1.0", "end-1c")
+        if not text.strip():
+            self._set_output_hint("没有可编译的源代码。")
+            return
+        self._set_busy(True)
+        self._action_seen_ir = False
+        self._output_clear()
+        self._output_write("X Studio", "accent")
+        self._output_write("  /  v0.1.0\n", "muted")
+        self._output_write("────────────────────────────────────────\n", "line")
+        if action == "ir":
+            self._set_status("working", "◌ 检查中")
+            self._output_write("自有前端 · 词法 → 语法 → 静态检查 → 类型化 IR\n\n", "muted")
+        else:
+            self._set_status("working", "◌ 编译中")
+            self._output_write("自有前端 · 词法 → 语法 → 静态检查\n", "muted")
+        source_label = (
+            str(self._current_path)
+            if self._current_path is not None
+            else self._current_title or "<editor>"
+        )
+        base_dir = (
+            self._current_path.parent if self._current_path is not None else ROOT
+        )
+        thread = threading.Thread(
+            target=self._worker,
+            args=(action, text, source_label, str(base_dir)),
+            daemon=True,
+            name=f"xstudio-{action}",
+        )
+        thread.start()
+
+    def _worker(self, action: str, text: str, label: str, base_dir: str) -> None:
+        start = time.perf_counter()
+        try:
+            compiler = Compiler()
+            module = compiler.frontend(text, label)
+            self._events.put(("ir_ok", (len(module.statements), module.uses_gui)))
+            if action == "ir":
+                self._events.put(("ir_done", (module.to_json(), time.perf_counter() - start)))
+                return
+            cpp = compiler.emit(module)
+            self._events.put(("cpp_ok", len(cpp)))
+            BUILD_DIR.mkdir(parents=True, exist_ok=True)
+            self._build_counter += 1
+            stem = Path(label).stem if label and label != "<editor>" else "program"
+            if stem.startswith("<"):
+                stem = "program"
+            safe_stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", stem) or "program"
+            exe = BUILD_DIR / f"{safe_stem}-{os.getpid()}-{time.time_ns()}.exe"
+            built = compiler.build_ir(module, exe)
+            build_elapsed = time.perf_counter() - start
+            self._events.put(("built", (built, build_elapsed)))
+            if action == "run":
+                if module.uses_gui:
+                    process = subprocess.Popen(
+                        [str(built)],
+                        cwd=base_dir,
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                    )
+                    self._events.put(("gui_launched", (process.pid, built)))
+                else:
+                    try:
+                        completed = subprocess.run(
+                            [str(built)],
+                            cwd=base_dir,
+                            stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE,
+                            timeout=12,
+                        )
+                        self._events.put(
+                            (
+                                "run_done",
+                                (
+                                    completed.returncode,
+                                    completed.stdout,
+                                    completed.stderr,
+                                    time.perf_counter() - start,
+                                ),
+                            )
+                        )
+                    except subprocess.TimeoutExpired as exc:
+                        self._events.put(
+                            ("run_timeout", (exc.stdout or b"", exc.stderr or b""))
+                        )
+            else:
+                self._events.put(("build_done", time.perf_counter() - start))
+        except Exception as exc:
+            self._events.put(("failure", exc))
+        finally:
+            self._events.put(("idle", None))
+
+    def _poll_events(self) -> None:
+        if self._closing:
+            return
+        try:
+            while True:
+                kind, payload = self._events.get_nowait()
+                self._handle_event(kind, payload)
+        except queue.Empty:
+            pass
+        if not self._closing:
+            self.after(45, self._poll_events)
+
+    def _handle_event(self, kind: str, payload: object) -> None:
+        if kind == "ir_ok":
+            statements, uses_gui = payload  # type: ignore[misc]
+            self._output_write("  ✓ 通过", "ok")
+            self._output_write(
+                f"    {statements} 条顶层语句 · {'原生 GUI 程序' if uses_gui else '控制台程序'}\n",
+                "muted",
+            )
+        elif kind == "cpp_ok":
+            self._output_write("自有后端边界 · IR → C++ 文本映射\n", "muted")
+            self._output_write("  ✓ 完成", "ok")
+            self._output_write(f"    {int(payload):,} 字符的暂存代码\n", "muted")
+            self._output_write("借用后端 · GNU g++ 16.2.0（codegen / linker）\n", "warn")
+        elif kind == "ir_done":
+            ir_json, elapsed = payload  # type: ignore[misc]
+            self._output_write("\n结构化 IR · xcf-ir/0.2\n", "accent")
+            self._output_write("────────────────────────────────────────\n", "line")
+            self._output_write(str(ir_json) + "\n", "ir")
+            self._output_write(
+                f"────────────────────────────────────────\n前端完成  ·  {elapsed:.3f} s  ·  未调用 g++\n",
+                "muted",
+            )
+            self._set_status("ok", "✓ IR 就绪")
+        elif kind == "built":
+            built, elapsed = payload  # type: ignore[misc]
+            built_bytes = built.stat().st_size
+            self._output_write("  ✓ 已生成原生 PE", "ok")
+            self._output_write(f"    {built_bytes:,} bytes\n", "muted")
+            self._output_write("      临时预览 · .tmp\\xstudio-builds\\\n", "muted")
+            self._output_write("────────────────────────────────────────\n", "line")
+            self._build_elapsed = elapsed
+        elif kind == "build_done":
+            self._output_write(
+                f"生成完成  ·  {float(payload):.2f} s\n", "ok"
+            )
+            self._set_status("ok", "✓ EXE 已生成")
+        elif kind == "gui_launched":
+            pid, built = payload  # type: ignore[misc]
+            self._output_write("▶ 原生窗口已启动\n", "accent")
+            self._output_write(
+                "  uibox → Win32 MessageBoxW（原型内建，非正式标准库）\n",
+                "muted",
+            )
+            self._output_write(f"  进程 PID {pid} · 独立窗口 · 关闭后退出\n", "muted")
+            self._set_status("gui", "● GUI 已启动")
+        elif kind == "run_done":
+            code, stdout, stderr, elapsed = payload  # type: ignore[misc]
+            self._output_write("▶ 运行输出\n", "accent")
+            self._output_write("────────────────────────────────────────\n", "line")
+            stdout_text = _safe_output(bytes(stdout).decode("utf-8", errors="replace"))
+            stderr_text = _safe_output(bytes(stderr).decode("utf-8", errors="replace"))
+            if stdout_text:
+                self._output_write(stdout_text, "stdout")
+                if not stdout_text.endswith("\n"):
+                    self._output_write("\n", "stdout")
+            if stderr_text:
+                self._output_write(stderr_text, "error")
+                if not stderr_text.endswith("\n"):
+                    self._output_write("\n", "error")
+            if not stdout_text and not stderr_text:
+                self._output_write("（无输出）\n", "muted")
+            self._output_write("────────────────────────────────────────\n", "line")
+            if int(code) == 0:
+                self._output_write(f"进程退出码 {code}  ·  {elapsed:.2f} s\n", "ok")
+                self._set_status("ok", "✓ 运行成功")
+            else:
+                self._output_write(f"进程退出码 {code}  ·  {elapsed:.2f} s\n", "error")
+                self._set_status("error", f"✕ 退出码 {code}")
+        elif kind == "run_timeout":
+            self._output_write("运行超时（12 s），子进程已由驱动程序结束。\n", "error")
+            self._set_status("error", "✕ 运行超时")
+        elif kind == "failure":
+            exc = payload
+            from xcf.diagnostics import BackendError, DiagnosticError
+
+            if isinstance(exc, DiagnosticError):
+                self._output_write("✕ 编译失败\n", "error")
+                self._output_write("────────────────────────────────────────\n", "line")
+                self._output_write(exc.render() + "\n", "error")
+                self._set_status("error", f"✕ {exc.code}")
+            elif isinstance(exc, BackendError):
+                self._output_write("✕ 借用后端失败\n", "error")
+                self._output_write("────────────────────────────────────────\n", "line")
+                self._output_write(exc.render() + "\n", "error")
+                self._set_status("error", f"✕ {exc.code}")
+            else:
+                self._output_write("✕ 工作台内部错误\n", "error")
+                self._output_write(traceback.format_exc(limit=6), "error")
+                self._set_status("error", "✕ 内部错误")
+        elif kind == "idle":
+            self._set_busy(False)
+
+
+def main(argv: Iterable[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="xstudio",
+        description="X Studio — X v0.1.0 compiler desktop workbench",
+    )
+    parser.add_argument("--file", "-f", help="open an existing .x source file")
+    parser.add_argument("--sample", choices=[sample.key for sample in SAMPLES],
+                        help="start with a built-in sample")
+    parser.add_argument("--auto-run", action="store_true",
+                        help="compile and run the starting sample after startup")
+    args = parser.parse_args(list(argv) if argv is not None else None)
+    try:
+        app = XStudio(initial=args.file, sample_key=args.sample, auto_run=args.auto_run)
+        app.mainloop()
+        return 0
+    except Exception as exc:
+        try:
+            messagebox.showerror(
+                "X Studio",
+                f"X Studio 无法启动：\n{exc}",
+            )
+        except Exception:
+            print(f"X Studio failed: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,188 @@
+"""Surface AST for the X v0.1.0 headed scripts and legacy sum functions."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TypeAlias
+
+from xcf.diagnostics import SourceSpan
+
+
+# ---- expressions ---------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class IntLiteral:
+    value: int
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class StrLiteral:
+    value: str
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class VarRef:
+    name: str
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class Call:
+    name: str
+    args: tuple["Expr", ...]
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class UnaryNeg:
+    operand: "Expr"
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class BinaryOp:
+    op: str
+    left: "Expr"
+    right: "Expr"
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class RestTail:
+    span: SourceSpan
+
+
+Expr: TypeAlias = IntLiteral | StrLiteral | VarRef | Call | UnaryNeg | BinaryOp | RestTail
+
+
+@dataclass(frozen=True, slots=True)
+class Compare:
+    op: str
+    left: Expr
+    right: Expr
+    span: SourceSpan
+
+
+# ---- statements ----------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Assignment:
+    name: str
+    expression: Expr
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class PrintStmt:
+    value: Expr
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class UiStmt:
+    title: Expr
+    body: Expr
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class IfStmt:
+    branches: tuple[tuple[Compare, tuple["Stmt", ...]], ...]
+    else_body: tuple["Stmt", ...]
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class WhileStmt:
+    condition: Compare
+    body: tuple["Stmt", ...]
+    span: SourceSpan
+
+
+Stmt: TypeAlias = Assignment | PrintStmt | UiStmt | IfStmt | WhileStmt
+
+
+# ---- declarations and program -------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class SumFunction:
+    """Legacy X-confirmed sum shape: `dif f(int/int……): f=a+b+……`."""
+
+    name: str
+    parameter_types: tuple[str, ...]
+    variadic: bool
+    target: str
+    expression: Expr
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class Program:
+    functions: tuple[SumFunction, ...]
+    statements: tuple[Stmt, ...]
+    source: str
+
+
+def pretty(node: object) -> str:
+    """Compact deterministic dump used by unit tests (not a serialization API)."""
+
+    def expr_text(e: object) -> str:
+        if isinstance(e, IntLiteral):
+            return str(e.value)
+        if isinstance(e, StrLiteral):
+            return repr(e.value)
+        if isinstance(e, VarRef):
+            return e.name
+        if isinstance(e, Call):
+            return e.name + "(" + ",".join(expr_text(a) for a in e.args) + ")"
+        if isinstance(e, UnaryNeg):
+            return "(-" + expr_text(e.operand) + ")"
+        if isinstance(e, BinaryOp):
+            return "(" + expr_text(e.left) + e.op + expr_text(e.right) + ")"
+        if isinstance(e, RestTail):
+            return "……"
+        return repr(e)
+
+    def condition_text(c: Compare) -> str:
+        return expr_text(c.left) + c.op + expr_text(c.right)
+
+    def stmt_lines(s: Stmt, indent: int) -> list[str]:
+        pad = " " * indent
+        if isinstance(s, Assignment):
+            return [f"{pad}{s.name}={expr_text(s.expression)}"]
+        if isinstance(s, PrintStmt):
+            return [f"{pad}printif({expr_text(s.value)})"]
+        if isinstance(s, UiStmt):
+            return [f"{pad}uibox({expr_text(s.title)}, {expr_text(s.body)})"]
+        if isinstance(s, WhileStmt):
+            lines = [f"{pad}while {condition_text(s.condition)}:"]
+            for x in s.body:
+                lines.extend(stmt_lines(x, indent + 4))
+            return lines
+        if isinstance(s, IfStmt):
+            lines: list[str] = []
+            for i, (cond, body) in enumerate(s.branches):
+                word = "ifs" if i == 0 else "elif"
+                lines.append(f"{pad}{word} {condition_text(cond)}:")
+                for x in body:
+                    lines.extend(stmt_lines(x, indent + 4))
+            if s.else_body:
+                lines.append(f"{pad}else:")
+                for x in s.else_body:
+                    lines.extend(stmt_lines(x, indent + 4))
+            return lines
+        return [pad + repr(s)]
+
+    if isinstance(node, Program):
+        lines = [f"Program source={node.source!r}"]
+        for fn in node.functions:
+            params = "/".join(fn.parameter_types) + ("……" if fn.variadic else "")
+            lines.append(f"  dif {fn.name}({params}): {fn.target}={expr_text(fn.expression)}")
+        for st in node.statements:
+            lines.extend(stmt_lines(st, 2))
+        return "\n".join(lines)
+    return repr(node)

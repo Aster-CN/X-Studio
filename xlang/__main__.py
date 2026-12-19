@@ -1,0 +1,132 @@
+"""CLI for X v0.1.0: check | ir | emit-cpp | build | version."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from xcf.diagnostics import BackendError, DiagnosticError
+
+from . import X_LANGUAGE_VERSION, __version__
+from .driver import Compiler
+
+
+def _configure() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(newline="\n")
+        except (AttributeError, ValueError):
+            pass
+
+
+def _write_text(path: str, text: str) -> None:
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8", newline="\n")
+
+
+def _load(compiler: Compiler, source: str):
+    from .driver import compile_file
+    return compile_file(source)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -B -X utf8 -m xlang",
+        description="X v0.1.0 compiler (own Python front end + temporary C++20/g++ backend)",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("version", help="print language/compiler version")
+    sub.add_parser("info", help="show backend and borrowing boundary")
+    p_check = sub.add_parser("check", help="parse + static check + lower, no g++")
+    p_check.add_argument("source")
+    p_check.add_argument("--json", action="store_true", dest="as_json")
+    p_ir = sub.add_parser("ir", help="print typed xcf-ir/0.2 JSON")
+    p_ir.add_argument("source")
+    p_ir.add_argument("-o", "--output")
+    p_cpp = sub.add_parser("emit-cpp", help="emit generated C++20 text only")
+    p_cpp.add_argument("source")
+    p_cpp.add_argument("-o", "--output")
+    p_build = sub.add_parser("build", help="build native Windows x64 PE")
+    p_build.add_argument("source")
+    p_build.add_argument("-o", "--output")
+    p_build.add_argument("--emit-cpp", dest="emit_cpp")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    _configure()
+    args = build_parser().parse_args(argv)
+    try:
+        if args.command == "version":
+            print(f"{X_LANGUAGE_VERSION}; compiler {__version__}; xcf-ir/0.2")
+            return 0
+        compiler = Compiler()
+        if args.command == "info":
+            info = compiler.backend.info
+            print(f"language: {X_LANGUAGE_VERSION}")
+            print(f"backend: {info.name}; {info.artifact_kind}")
+            print("borrowed: " + "; ".join(info.borrowed))
+            print("owned-by-project: " + "; ".join(info.owned))
+            return 0
+        module = _load(compiler, args.source)
+        if args.command == "check":
+            result = {
+                "ok": True, "language": X_LANGUAGE_VERSION, "ir": module.format,
+                "source": module.source, "functions": len(module.functions),
+                "statements": len(module.statements),
+                "symbols": [{"name": n, "type": t.value} for n, t in module.symbols],
+                "uses_gui": module.uses_gui,
+            }
+            if args.as_json:
+                print(json.dumps(result, ensure_ascii=False))
+            else:
+                kinds = "GUI" if module.uses_gui else "console"
+                print(
+                    f"OK {args.source}: {X_LANGUAGE_VERSION}; {len(module.functions)} function(s), "
+                    f"{len(module.statements)} top-level statement(s), {len(module.symbols)} variable(s), "
+                    f"{kinds}; {module.format}"
+                )
+            return 0
+        if args.command == "ir":
+            text = module.to_json()
+            if args.output:
+                _write_text(args.output, text)
+                print(f"WROTE {args.output} ({len(text.encode('utf-8'))} bytes)")
+            else:
+                sys.stdout.write(text)
+            return 0
+        if args.command == "emit-cpp":
+            text = compiler.emit(module)
+            if args.output:
+                _write_text(args.output, text)
+                print(f"WROTE {args.output} ({len(text.encode('utf-8'))} bytes)")
+            else:
+                sys.stdout.write(text)
+            return 0
+        if args.command == "build":
+            target = args.output or str(Path(args.source).with_suffix(".exe"))
+            if args.emit_cpp:
+                _write_text(args.emit_cpp, compiler.emit(module))
+            result = compiler.build_ir(module, target)
+            print(
+                f"BUILT {result} ({result.stat().st_size} bytes, backend={compiler.backend.info.name}, "
+                f"{'GUI' if module.uses_gui else 'console'})"
+            )
+            return 0
+        print("unknown command", file=sys.stderr)
+        return 2
+    except DiagnosticError as exc:
+        print(exc.render(), file=sys.stderr)
+        return 1
+    except BackendError as exc:
+        print(exc.render(), file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"error XIO0001: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
