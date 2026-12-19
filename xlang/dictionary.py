@@ -82,10 +82,10 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     _entry(
         "start", "快速开始 · 第一个 X 程序", "入门", READY,
         "有头 · 变量 · 函数 · printif",
-        "X v0.1.0 Beta 是一个可编译、可运行、带原生窗口的工程小切片。"
+        "X v0.1.1 Beta 是一个可编译、可运行、带原生窗口的工程小切片。"
         "下面这段程序可以直接放进 X Studio，按 F5 编译运行。",
         example=r"""
-            #x headed
+            #include<>
             dif add（int/int……）：
                 add=a+b+……
             answer = add(1, 2, 3)
@@ -99,24 +99,28 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "program", "程序结构、注释与缩进", "入门", READY,
-        "UTF-8 · 有头模式 · 冒号块 · 四空格缩进",
+        "UTF-8 · 有头/无头 · 冒号块 · 四空格缩进",
         "一个 .x 源文件由可选的模式头、顶层赋值、函数定义、分支/循环与调用组成。"
-        "X 用冒号加缩进表示代码块；Beta 只接入有头模式。",
+        "当前有头与无头共用已接通的最小核心。使用 C 风格 #include<...> 或 X 风格 "
+        "#xiflook<...> 头即为有头模式，两者同义；都不用即为无头模式。",
         syntax=(
-            "#x headed       ← 有头模式标记；可省略",
+            "#xiflook<...>   ← X 风格头：有头模式",
+            "#include<...>   ← C 风格头：同义，内容可留空",
+            "（两种头都不用即无头模式）",
             "# 从井号到行尾是单行注释",
             "语句",
             "ifs 条件:",
             "    缩进的语句",
         ),
         example=r"""
-            #x headed
+            #xiflook<>
             # 这一行是注释
             message = "你好，X"
             printif(message)
         """,
         notes=(
             "源文件使用 UTF-8；允许带 BOM 的 UTF-8。",
+            "头只决定模式，尖括号内可任意填写；本片未接入 C include 预处理或完整 xiflook 语义。历史 #x headed / #x headless 只是普通注释，不再定义模式。",
             "代码块用冒号结尾，块内用空格缩进（推荐每级 4 个空格）。不接受制表符缩进。",
             "圆括号、逗号、冒号可写半角 ( , : ，也可用 X 示例里的全角 （ ， ：。",
         ),
@@ -131,7 +135,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "int 实验范围：[-16, +16]",
         ),
         example=r"""
-            #x headed
+            #xiflook<>
             high = 16
             low = -16
             total = high + low
@@ -155,7 +159,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             '"a\\nb"              ← 常用转义',
         ),
         example=r"""
-            #x headed
+            #xiflook<>
             name = "Aster"
             printif("你好，" + name + "！")
             printif("第一行\n第二行\t完成")
@@ -179,7 +183,6 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "counter = counter + 1",
         ),
         example=r"""
-            #x headed
             count = 0
             count = count + 1
             label = "count="
@@ -203,7 +206,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "比较：== != < <= > >=（用于条件）",
         ),
         example=r"""
-            #x headed
+            #xiflook<>
             printif(2 + 3 * 4)
             printif((2 + 3) * 3)
             printif(16 / 3)
@@ -231,7 +234,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "    语句",
         ),
         example=r"""
-            #x headed
+            #xiflook<>
             score = 8
             ifs score > 10:
                 printif("high")
@@ -257,7 +260,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "    更新循环变量",
         ),
         example=r"""
-            #x headed
+            #xiflook<>
             i = 0
             total = 0
             while i < 5:
@@ -272,9 +275,10 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
-        "dif", "dif · 有界求和函数", "函数", READY,
-        "int/int…… · 2 到 16 个实参 · 每步有界",
-        "Beta 只接入一种函数形状：dif 名称（int/int……）： 后跟单行缩进体 名称=a+b+……。"
+        "dif", "dif · 定义函数", "函数", READY,
+        "X 定义函数 · 本片只接入固定求和体",
+        "dif 是 X 语言的定义函数，不是“有界求和函数”这一独立函数名。"
+        "Beta 只接入它的一种当前求和形状：dif 名称（int/int……）： 后跟单行缩进体 名称=a+b+……。"
         "调用时前两个实参绑定 a、b，其余实参从左到右逐个加到和里，每一步检查 int 范围。",
         syntax=(
             "dif add（int/int……）：",
@@ -282,7 +286,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "printif(add(1, 2, 3))",
         ),
         example=r"""
-            #x headed
+            #xiflook<>
             dif add（int/int……）：
                 add=a+b+……
             result = add(1, 2, 3, 4)
@@ -292,7 +296,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "函数定义只能放在顶层；必须先定义后调用。函数名不能与保留字/内建重名。",
             "实际参数数量为 2～16 个（包括 a、b）；返回值仍是同一个有界 int。",
             "求和途中有一步越界，就会运行期报错并停止，不继续计算后面的实参。",
-            "这是固定的有界求和形，不是通用函数定义；普通参数、ruturn/return、递归尚未接线。",
+            "本版仅接通固定求和体；这不等同于完整 dif 定义函数能力，普通参数、ruturn/return、递归等尚未接线。",
         ),
     ),
     _entry(
@@ -306,8 +310,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "printif(1 + 2)",
         ),
         example=r"""
-            #x headed
-            printif("X v0.1.0 Beta")
+            #xiflook<>
+            printif("X v0.1.1 Beta")
             printif(1 + 2 * 3)
             printif("sum=" + str(4 + 5))
         """,
@@ -328,7 +332,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "printif(\"answer=\" + str(1 + 2))",
         ),
         example=r"""
-            #x headed
+            #xiflook<>
             count = 3
             printif("count=" + str(count))
             printif("neg=" + str(-16))
@@ -349,8 +353,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "uibox(\"问候\", \"你好，Aster！\")",
         ),
         example=r"""
-            #x headed
-            title = "X v0.1.0 Beta"
+            #xiflook<>
+            title = "X v0.1.1 Beta"
             message = "你好，Aster！\n这个窗口由 X 源程序编译并运行。"
             uibox(title, message)
         """,
@@ -371,7 +375,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "缩进必须用空格；控制块后的首条语句必须缩进，同一块缩进一致。",
             "if/if s 分支必须带比较条件；不满足时不是“假”，而是诊断。字符串不能做大小排序。",
             "同时出现 printif 与 uibox 会被拒绝；只调用 uibox 才是 GUI 子系统。",
-            "Beta 只接受有头模式；不要以其他 #x 模式头启动。",
+            "模式：用 #include<...> 或 #xiflook<...> 头即有头，都不用即无头；两种头同义，历史 #x headed / #x headless 不再生效。",
             "有些保留字仍在定义/路线图中；X Studio 不会把未实现表面静默翻译成宿主语义。",
         ),
     ),
@@ -393,16 +397,17 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     _entry(
         "planned", "已定义但本版尚未实现 · 速览", "边界", REFERENCE,
         "定义稿有登记 ≠ Beta 编译器可用",
-        "Aster 正在逐项给出 X 的完整定义；X v0.1.0 Beta 只实现上面的最小闭环。"
+        "Aster 正在逐项给出 X 的完整定义；X v0.1.1 Beta 只实现上面的最小闭环。"
         "下面这些词已在定义/讨论里出现，但当前编译器不接入，不要把它们当作可用语法。",
         syntax=(
             "更大整数与浮点：loint · float · floats · dabou",
             "更多流程：for · ruturn / return · 递归",
             "数据结构与输入：list · scunif / ifinput",
-            "其它：andifs · 逻辑运算 · ifos / rootos · afts · 无头模式",
+            "其它：andifs · 逻辑运算 · ifos / rootos · afts",
         ),
         notes=(
             "loint 的上下限已在定义稿出现，但 Beta 只在 int 越界诊断里提示它。",
+            "无头模式的基础编译已接通（无 C/X 头即无头）；ifos 等无头专属语法仍未实现。",
             "for、ruturn/return、list、输入函数、标准库 astdio.xh 的实现与 X 自举都尚未完成。",
             "当前 Beta 的 printif、str、uibox 是编译器接入的实验表面；其中 uibox 是 DSH 原型内建，不是定稿标准库。",
             "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
@@ -483,7 +488,7 @@ _CODE = "Consolas"
 class DictionaryWindow(tk.Toplevel):
     """A searchable, dark-themed quick reference opened by /? or help."""
 
-    def __init__(self, master: tk.Misc, release_label: str = "X v0.1.0 Beta") -> None:
+    def __init__(self, master: tk.Misc, release_label: str = "X v0.1.1 Beta") -> None:
         super().__init__(master)
         self.withdraw()
         self.title(f"X 语言字典 · {release_label}")
@@ -502,6 +507,45 @@ class DictionaryWindow(tk.Toplevel):
         self.search_var.trace_add("write", self._on_search)
         self._apply_dark_titlebar()
         self._refresh()
+
+    def destroy(self) -> None:
+        """Release Tcl helpers before this window can be garbage-collected.
+
+        Tk fonts and variables run Tcl calls from their finalizers. If a
+        compiler worker thread later triggers GC, those calls would happen off
+        the GUI thread and can block or print Tcl errors. Clean them up here,
+        on the owning thread, while the parent interpreter is still alive.
+        """
+        if getattr(self, "_destroyed", False):
+            return
+        self._destroyed = True
+        fonts = [
+            font
+            for attr in ("font_ui", "font_ui_bold", "font_code")
+            if (font := getattr(self, attr, None)) is not None
+        ]
+        var = getattr(self, "search_var", None)
+        super().destroy()
+        for font in fonts:
+            if getattr(font, "delete_font", False):
+                try:
+                    font._call("font", "delete", font.name)
+                except Exception:
+                    pass
+            font.delete_font = False
+        if var is not None:
+            tk = var._tk
+            if tk is not None:
+                try:
+                    if tk.getboolean(tk.call("info", "exists", var._name)):
+                        tk.globalunsetvar(var._name)
+                    if var._tclCommands is not None:
+                        for name in var._tclCommands:
+                            tk.deletecommand(name)
+                except Exception:
+                    pass
+            var._tk = None
+            var._tclCommands = None
 
     # --------------------------------------------------------------- build
     def _build(self) -> None:

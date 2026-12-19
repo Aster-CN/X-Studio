@@ -1,12 +1,14 @@
 """Regression tests for the X Studio /? and help language dictionary."""
 from __future__ import annotations
 
+import gc
 import tkinter as tk
 import unittest
 
 from xlang import dictionary as xd
 from xlang import gui as xg
 from xlang.driver import Compiler
+from xlang.modes import HEADED, HEADLESS
 
 
 class DictionaryDataTests(unittest.TestCase):
@@ -30,6 +32,26 @@ class DictionaryDataTests(unittest.TestCase):
                 self.assertTrue(module.statements or module.functions)
                 checked += 1
         self.assertGreaterEqual(checked, 10)
+
+    def test_ready_examples_use_new_headers_and_dif_is_correctly_named(self) -> None:
+        modes = set()
+        for entry in xd.DICTIONARY_ENTRIES:
+            if entry.status != xd.READY or not entry.example:
+                continue
+            modes.add(Compiler().frontend(entry.example).mode)
+            self.assertNotIn("#x headed", entry.example, entry.key)
+        self.assertEqual(modes, {HEADED, HEADLESS})
+        dif = xd.find_entry("dif")
+        self.assertIsNotNone(dif)
+        assert dif is not None
+        self.assertEqual(dif.title, "dif · 定义函数")
+        self.assertIn("不是“有界求和函数”这一独立函数名", dif.summary)
+        self.assertIn("固定求和体", dif.tagline)
+        self.assertIn("不等同于完整 dif", "\n".join(dif.notes))
+        program = xd.find_entry("program")
+        assert program is not None
+        self.assertIn("#xiflook<...>", "\n".join(program.syntax))
+        self.assertIn("#include<...>", "\n".join(program.syntax))
 
     def test_search_ranks_title_hits_before_passing_mentions(self) -> None:
         self.assertEqual(xd.search_entries("while")[0].key, "while")
@@ -73,6 +95,10 @@ class DictionaryUiTests(unittest.TestCase):
             self.app.destroy()
         except tk.TclError:
             pass
+        self.app = None
+        # Collect Tk widget cycles on the main thread, never in a late GC
+        # pass triggered by some unrelated compiler worker.
+        gc.collect()
 
     def _submit(self, command: str) -> None:
         self.app.command_var.set(command)
@@ -94,7 +120,7 @@ class DictionaryUiTests(unittest.TestCase):
         window = self.app._dictionary_window
         self.assertIsNotNone(window)
         assert window is not None
-        self.assertEqual(window.title(), "X 语言字典 · X v0.1.0 Beta")
+        self.assertEqual(window.title(), "X 语言字典 · X v0.1.1 Beta")
         self.assertTrue(window.winfo_exists())
         detail = window.detail.get("1.0", "end")
         self.assertIn("快速开始 · 第一个 X 程序", detail)

@@ -1,0 +1,96 @@
+# X v0.1.1 Beta · 有头 / 无头双模式
+
+发布日期：2026-12-20（Asia/Shanghai）  
+标签：`v0.1.1-beta`  
+编译器版本：`0.1.1-beta`  
+发布通道：`beta`  
+显示名：`X v0.1.1 Beta`  
+语言核心标识：`X v0.1.1`  
+IR 格式：`xcf-ir/0.2`（`language_version = "0.1.1"`，带 `mode`）
+
+## 重要告知：早期版本 · 可执行程序 · 没有数字证书
+
+**X 语言与 X Studio 目前是早期版本，是可执行程序，我们没有数字证书。**
+
+- **早期版本：** 这是一个继续快速迭代的 Beta 工程预览，功能与兼容性不完整，可能有缺陷或发生不兼容变更；不承诺适用于生产、关键或高安全场景，也不代表完整 X 语言或稳定版。
+- **可执行程序：** X Studio 原生启动器以及编译器生成的程序是 Windows PE 可执行文件（`.exe`）；请自行评估执行风险，只从独立 X 仓库的正式发布渠道取得，并核对版本与哈希。
+- **没有数字证书：** 项目没有 Authenticode 代码签名证书，Windows SmartScreen / 防病毒软件可能提示未知发布者或安全警告。请勿为此关闭安全防护；项目不保证零误报。图标正常显示不是代码签名。
+
+## 发布定位
+
+Aster 要求直接更新到 **v0.1.1 Beta**，不要停留在继续完成 v0.1.0 的欠账中，并确认 X 语言具有**有头 / 无头两种模式**。本版将原本只能通过旧有头入口使用的真实语言核心接到统一双模式上：同一自有前端 / 语义 / 类型化 IR / 借用 C++ 后端同时编译有头与无头源程序。
+
+这仍属于已宣告的“自举原始时代”的早期建设，**不是自举完成，也不是自有标准库或自有后端换血完成**。本版不新增 `loint`、`for`、`list`、返回 / 递归、标准库函数或冻结草案语法。
+
+第一署名 / 发起人：**Aster-ded（Aster）**；代码开发支持：**DSH Agent**。决定与依据见 [ADR-0022](../decisions/0022-Xv0.1.1Beta双模式编码与版本更新.md)。
+
+## 新增与变化
+
+### 1. 有头与无头按源码头判定
+
+- 有头：任一物理行在可选空格 / 制表符缩进后出现 `#include<...>`（C 头）或 `#xiflook<...>`（X 头）；两种写法等价，可以同时出现。
+- 无头：源文没有上述任一种头。
+- 模式头是标记，不是 C 预处理器或库接口：`#include<...>` **不会**包含文件、加载 C 或 X 库。
+- 旧 `#x headed` / `#x headless` **仅作为普通注释**；不再决定模式。旧 `XV2003` 无头拒绝分支已移除。
+- `mode` 由 parser 带入 AST、语义、类型化 IR，底层共用相同校验与代码生成，不为无头另造语义或后端。
+
+### 2. 无头首片实际可用
+
+无头已正式接入现有核心子集：变量、有界 `int`、字符串、比较、`ifs/elif/else`、`while`、`dif` 当前固定求和体、`printif`、原型 `uibox`。例如无头 `examples/x_v010_sum.x` 不含任何模式头：
+
+```x
+# 无头示例：不使用 C/X 头。dif 是 X 的定义函数，本片只接入求和体。
+# 省略号实参按顺序逐个累加，每一步都检查 ±16
+dif sum（int/int……）：
+    sum=a+b+……
+printif("sum(1, 2, 3, 4) = " + str(sum(1, 2, 3, 4)))
+printif("sum(-16, 16, 16) = " + str(sum(-16, 16, 16)))
+```
+
+真实构建生成 497,314 字节原生 PE，exit 0，stdout：
+
+```text
+sum(1, 2, 3, 4) = 10
+sum(-16, 16, 16) = 16
+```
+
+**边界：**无头接通的是当前已实现核心，不是 `ifos`、`andifs`、`loint`、`for`、`list`、输入输出文件等新表面；`uibox` 仍为原型内建，`printif` 仍借 C++ / CRT 落输出。
+
+### 3. 样例与 X Studio 同步
+
+- 五个官方 / 内置示例按新规则分布：`hello` 使用 `#include<>`；`flow`、`window` 使用 `#xiflook<>`；`sum`、`overflow` 无头。
+- 编辑器实时显示 `● 有头 · C 头 #include<>`、`● 有头 · X 头 #xiflook<>`、`● 有头 · C 头 / X 头` 或 `● 无头 · 未用 C/X 头`；侧栏写明“有头 / 无头示例”。
+- 新建文件仍创建可直接编译的有头模板（当前为 `#xiflook<>`），提示删去头即无头。
+- X Studio 标题与品牌区、启动日志、CLI、字典版本标签均为 v0.1.1 Beta；主窗、字典、任务栏 X 图标与 `/?` / `help` 命令保持。
+
+### 4. 版本与兼容性
+
+- `xlang.__version__ = "0.1.1-beta"`、`RELEASE_CHANNEL = "beta"`、`RELEASE_LABEL = "X v0.1.1 Beta"`、`X_LANGUAGE_VERSION = "X v0.1.1"`。
+- `python -B -X utf8 -m xlang version` → `X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2`。
+- IR 结构仍为 `xcf-ir/0.2`；`language_version` 随编译器语言标识改为 `"0.1.1"`，`mode` 为 `"headed"` 或 `"headless"`。
+- **旧 `#x headed` 不再作为模式头**，旧脚本若依赖该标记应改用 `#include<>` / `#xiflook<>`（有头）或删掉它（无头，此时它只是注释）。旧发布标签 `v0.1.0-beta` 与其证据保持原状，新版本用新的附注标签 `v0.1.1-beta`。
+
+## 验证摘要
+
+- 全量：`python -B -X utf8 -m unittest discover -s tests -v`
+  - `Ran 249 tests in 52.888s`
+  - `OK (skipped=1)`：248 通过、1 条既有符号链接权限 skip、0 FAIL / 0 ERROR；UTF-8 日志 SHA-256 `8a7091e08efa0b34be51adfa77bced9a87f4e7c7af2c4037f1e097b309722001`。
+- 专项计数：`test_xlang` 28、`test_xstudio` 11、`test_dictionary` 9、`test_xstudio_icon` 4。
+- CLI 五示例 `check` 全部 exit0；有头 `flow.x` 原生 PE 499,884 B，输出 `X v0.1.1 · even=6, odd=4` / `add=11` / `precedence=7`，exit0；无头 `sum.x` 原生 PE 497,314 B，两行求和正确，exit0、stderr 空。
+- 真实 `bin\XStudio.exe --auto-run`（有头）与 `--sample sum --auto-run`（无头）均显示 `X Studio · X v0.1.1 Beta`，后台构建、运行成功，窗口正常关闭，UI / 启动器 exit0。
+- `tests.test_xlang` 首轮版本清扫漏掉 1 个旧 `0.1.0` 断言，已修正并记入证据；Tk 连续实启出现的跨线程资源回收问题已修正（详见证据）。
+
+完整命令、失败与修复、哈希及存储快照见 [v0.1.1 Beta 证据](../evidence/X-v0.1.1-beta有头无头双模式-2026-12-20.md) 与 [JSON](../evidence/X-v0.1.1-beta有头无头双模式-2026-12-20.json)；截图见[有头界面](../evidence/assets/X-v0.1.1-beta-双模式-有头界面-2026-12-20.png)与[无头界面](../evidence/assets/X-v0.1.1-beta-双模式-无头界面-2026-12-20.png)。
+
+## 已知限制与归属
+
+- 尚未实现：`loint`、浮点、`list`、`for`、通用函数返回 / 递归、`andifs` / 逻辑运算、输入 / 文件 / 模块、完整 `astdio.xh` 标准库、更多内核编译库功能、自有后端 / 库换血、自举验收、代码签名。
+- `uibox` 是 DSH 原型内建，非 Aster 审定的标准库函数；不把规划或原型包装为已完成标准库。
+- Python 3.14.2、Tkinter、g++ 16.2.0、C++ / CRT / UCRT / Win32 API 仍为借用工具 / OS 边界；自有词法、模式、parser / AST / 语义 / IR / C++ 映射、诊断、CLI、字典与 UI 编排为实验代码，不称完整原生化。
+- 本版无签名数字证书、无安装包签名、无 SmartScreen 声誉保证；请保留早期版本、可执行程序、没有数字证书的显著告知。
+
+## Git 与回滚
+
+- 独立公开镜像：[GitHub · Aster-CN/X-Studio](https://github.com/Aster-CN/X-Studio) 与 [Gitee · Aster-home/X-Studio](https://gitee.com/Aster-home/X-Studio)；不推 AsterAI。
+- `v0.1.1-beta` 为新版本附注标签；不移动旧 `v0.1.0-beta`。实际提交、标签对象、两处推送与远端核验以 [v0.1.1 Beta 证据](../evidence/X-v0.1.1-beta有头无头双模式-2026-12-20.md) 的发布回执为准。
+- 回退：通过 Git 回退代码 / 文档或 revert 发布提交，不默认强推改历史；若已公开的标签需要删除 / 重打，应由 Aster 决定后再处理。

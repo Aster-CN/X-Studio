@@ -2,6 +2,28 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## v0.1.1-beta — 2026-12-20
+
+**有头 / 无头双模式首片，直接推进到 v0.1.1 Beta。**
+
+### 重要告知
+
+**这是早期版本、是可执行程序、我们没有数字证书。** 当前仍是功能不完整的 Beta 工程预览；交付的 X Studio 启动器与生成物是 Windows PE（`.exe`），没有 Authenticode 签名，SmartScreen / 防病毒可能警告未知发布者。不要关闭安全防护，不承诺生产 / 关键 / 高安全适用。详见 [v0.1.1 Beta 发布说明](docs/releases/X-v0.1.1-beta.md)。
+
+### 新增与变化
+
+- **统一双模式：** 任一物理行出现 `#include<...>`（C 头）或 `#xiflook<...>`（X 头）即为有头，两种头等价且可共用；两者都未出现即无头。头仅作模式标记，不是 C include / 标准库。旧 `#x headed` / `#x headless` 只作普通注释，旧 `XV2003` 拒绝移除。模式进入 `Program` / `IRModule.mode`；有头 / 无头共用同一 parser / AST / 静态检查 / lowerer / 类型化 IR / 借用 C++ 后端。
+- **无头真实可运行：** 无头已接通当前核心子集（有界 `int`、变量、字符串与 `str(int)`、算术与比较、`ifs/elif/else`、`while`、`dif` 求和体、`printif`、原型 `uibox`）；不是完整无头语法，不新增 `ifos` / `loint` / `for` / `list` / 输入文件等功能。
+- **示例与 UI：** 五示例改为 `hello`：`#include<>`；`flow` / `window`：`#xiflook<>`；`sum` / `overflow`：无头。X Studio 侧栏“有头 / 无头示例”、编辑器徽标显示实际模式，新版模板 `#xiflook<>`；版本显示、品牌、日志、字典标签同步。保留新建文件、语言字典 `/?` / `help`、图标、AppID、桌面快捷方式。
+- **版本：** 新附注标签 `v0.1.1-beta`；`xlang.__version__ = "0.1.1-beta"`、`X_LANGUAGE_VERSION = "X v0.1.1"`、IR 格式 `xcf-ir/0.2`、IR `language_version = "0.1.1"` 并有 `mode`。`v0.1.0-beta` 不移动。
+- **测试：** `tests.test_xlang` 28、`tests.test_xstudio` 11、`tests.test_dictionary` 9、`tests.test_xstudio_icon` 4。全量 `Ran 249 tests in 52.888s / OK (skipped=1)`（248 通过、1 条既有符号链接权限 skip，exit0）。新增 BOM、模式规则、C/X 头等价、旧头注释化、无头共享核心、样例 / 徽标与字典验证。
+- **排障：** 修了成套 Tk 自动化中的跨线程 Tk 对象回收 / 超时问题（主线程显式销毁资源，后台交回纯数据）；首轮旧版本断言漏改 1 处已修并留档。详见 [ADR-0022](docs/decisions/0022-Xv0.1.1Beta双模式编码与版本更新.md)、[发布说明](docs/releases/X-v0.1.1-beta.md)、[证据](docs/evidence/X-v0.1.1-beta有头无头双模式-2026-12-20.md) 与 [JSON](docs/evidence/X-v0.1.1-beta有头无头双模式-2026-12-20.json)。
+
+### 已知边界
+
+- 仍借 Python/Tk 与 g++ / C++ / CRT / UCRT / Win32；`uibox` 是原型内建，`printif` 借 CRT；标准库、自有后端换血、G4 与自举完成仍未达成。“自举原始时代”是阶段宣告，不是技术验收。
+- 尚不支持 `loint`、浮点、`list`、`for`、通用返回 / 递归、`andifs` / 逻辑运算、输入 / 文件 / 模块、完整 `astdio.xh`。不宣称完整 X、稳定版或原生化完成。
+
 ## 发布后维护 · 2026-12-20
 
 - **新增“新建”入口**：X Studio 工具栏新增“新建”，`Ctrl+N` 等效；创建独立、未保存的 `untitled.x`，内容是以 `#x headed` 开头、可直接编译运行的有头源文件模板。取消未保存询问会保留原编辑，首次保存走另存为，不覆盖内置示例。

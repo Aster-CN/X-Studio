@@ -1,0 +1,324 @@
+{
+  "schema": "x-evidence/1",
+  "id": "X-v0.1.1-beta-headed-headless-2026-12-20",
+  "checked_at": "2026-12-20T01:23:50+08:00",
+  "subject": "X v0.1.1 Beta 有头 / 无头双模式",
+  "decision": "docs/decisions/0022-Xv0.1.1Beta双模式编码与版本更新.md",
+  "release_notes": "docs/releases/X-v0.1.1-beta.md",
+  "authors": {
+    "theory_and_project_founder": "Aster-ded (Aster)",
+    "code_development_support": "DSH Agent"
+  },
+  "notice": [
+    "早期版本：功能与兼容性不完整，不是稳定版或完整 X。",
+    "可执行程序：X Studio 启动器与编译生成物为 Windows PE .exe。",
+    "没有数字证书：没有 Authenticode 签名，可能有未知发布者/安全警告；不要求关闭安全防护；不承诺生产/关键/高安全适用。"
+  ],
+  "baseline": {
+    "commit": "7988a68dd8a35561b8370932e913c63a490d3973",
+    "short_commit": "7988a68",
+    "tag": "v0.1.0-beta",
+    "subject": "docs: record shipped UI fix and verification",
+    "committed_at": "2026-12-20T00:44:43+08:00"
+  },
+  "release": {
+    "tag": "v0.1.1-beta",
+    "compiler_version": "0.1.1-beta",
+    "channel": "beta",
+    "display_name": "X v0.1.1 Beta",
+    "language_version": "X v0.1.1",
+    "ir_format": "xcf-ir/0.2",
+    "ir_language_version": "0.1.1",
+    "ir_modes": [
+      "headed",
+      "headless"
+    ],
+    "previous_tag_preserved": "v0.1.0-beta"
+  },
+  "modes": {
+    "rule": "A physical line with optional spaces/tabs followed by #include<...> (C header) or #xiflook<...> (X header) makes the program headed; both are equivalent and may coexist; neither makes it headless.",
+    "headers_are_markers_only": true,
+    "legacy_#x_headed_and_#x_headless_are_comments": true,
+    "legacy_XV2003_removed": true,
+    "shared_pipeline": [
+      "lexer",
+      "parser",
+      "ast",
+      "sema",
+      "lower",
+      "xcf-ir/0.2",
+      "IR-to-C++",
+      "borrowed g++ backend"
+    ],
+    "headless_current_surface": [
+      "local variables",
+      "bounded int",
+      "str literal/concatenation/str(int)",
+      "arithmetic/comparison",
+      "ifs/elif/else",
+      "while",
+      "dif fixed-sum body",
+      "printif",
+      "prototype uibox"
+    ],
+    "not_implemented_by_this_release": [
+      "ifos",
+      "andifs",
+      "loint",
+      "for",
+      "list",
+      "file input/output",
+      "standard library implementation",
+      "own backend",
+      "self-hosting acceptance"
+    ]
+  },
+  "code_ownership": {
+    "owned_by_project": [
+      "lexer",
+      "mode detection",
+      "parser",
+      "AST",
+      "static semantics",
+      "lowering",
+      "typed IR",
+      "IR-to-C++ mapping",
+      "diagnostics",
+      "CLI",
+      "dictionary",
+      "UI orchestration"
+    ],
+    "borrowed": [
+      "Python 3.14.2",
+      "Tkinter",
+      "g++ 16.2.0",
+      "C++",
+      "CRT/UCRT",
+      "Win32 API"
+    ],
+    "prototype_not_standard_library": [
+      "uibox"
+    ],
+    "claims_not_made": [
+      "complete X",
+      "stable release",
+      "own standard library completed",
+      "backend replacement completed",
+      "G4",
+      "self-hosting verified",
+      "code signing"
+    ]
+  },
+  "tests": {
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+    "ran": 249,
+    "passed": 248,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 52.888,
+    "ok": true,
+    "log": {
+      "path": ".tmp/full-suite-v0.1.1.log",
+      "bytes": 32212,
+      "sha256": "8a7091e08efa0b34be51adfa77bced9a87f4e7c7af2c4037f1e097b309722001"
+    },
+    "module_counts": {
+      "test_xlang": 28,
+      "test_xstudio": 11,
+      "test_dictionary": 9,
+      "test_xstudio_icon": 4
+    },
+    "new_or_updated_coverage": [
+      "UTF-8 BOM",
+      "C/X/X+both/no-header mode detection",
+      "commented and trailing headers",
+      "legacy #x headed/#x headless as comments",
+      "no XV2003",
+      "C and X headers emit the same C++",
+      "#include<> does not skip actual code",
+      "headless uses shared typed core; IR mode/language_version",
+      "current-version diagnostics",
+      "sample headers and UI badge",
+      "dictionary READY examples and names"
+    ]
+  },
+  "cli_validation": {
+    "log": {
+      "path": ".tmp/v011-validation.log",
+      "bytes": 4864,
+      "sha256": "a0c8611c639ebb9b4754b3c8681b5a3f9673ec14446c394e8ff76cfa563e5f36"
+    },
+    "version_output": "X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2",
+    "all_five_examples_check_exit_code": 0,
+    "headed_flow": {
+      "source": "examples/x_v010_flow.x",
+      "marker": "#xiflook<>",
+      "exe": ".tmp/v011_headed_flow.exe",
+      "exe_bytes": 499884,
+      "build_exit": 0,
+      "run_exit": 0,
+      "stderr_empty": true,
+      "stdout": [
+        "X v0.1.1 · even=6, odd=4",
+        "add=11",
+        "precedence=7"
+      ]
+    },
+    "headless_sum": {
+      "source": "examples/x_v010_sum.x",
+      "marker": null,
+      "exe": ".tmp/v011_headless_sum.exe",
+      "exe_bytes": 497314,
+      "build_exit": 0,
+      "run_exit": 0,
+      "stderr_empty": true,
+      "stdout": [
+        "sum(1, 2, 3, 4) = 10",
+        "sum(-16, 16, 16) = 16"
+      ]
+    },
+    "headless_ir": {
+      "format": "xcf-ir/0.2",
+      "language_version": "0.1.1",
+      "mode": "headless",
+      "kind": "ir.sum_function",
+      "name": "sum"
+    }
+  },
+  "ui_validation": {
+    "executable": "bin/XStudio.exe",
+    "headed": {
+      "args": [
+        "--auto-run"
+      ],
+      "title": "X Studio · X v0.1.1 Beta",
+      "output_header": "X Studio / 0.1.1-beta",
+      "badge": "● 有头 · X 头 #xiflook<>",
+      "status": "运行成功",
+      "exe_bytes": 499884,
+      "run_exit": 0,
+      "ui_exit": 0,
+      "stdout": [
+        "X v0.1.1 · even=6, odd=4",
+        "add=11",
+        "precedence=7"
+      ],
+      "screenshot": {
+        "path": "docs/evidence/assets/X-v0.1.1-beta-双模式-有头界面-2026-12-20.png",
+        "bytes": 132718,
+        "sha256": "0bf5ddcb6bc0c4616b72ba29f06c6d50e8f46c020c5a9e64e6dcd0fafa79a681"
+      }
+    },
+    "headless": {
+      "args": [
+        "--sample",
+        "sum",
+        "--auto-run"
+      ],
+      "title": "X Studio · X v0.1.1 Beta",
+      "output_header": "X Studio / 0.1.1-beta",
+      "badge": "● 无头 · 未用 C/X 头",
+      "status": "运行成功",
+      "exe_bytes": 497314,
+      "run_exit": 0,
+      "ui_exit": 0,
+      "stdout": [
+        "sum(1, 2, 3, 4) = 10",
+        "sum(-16, 16, 16) = 16"
+      ],
+      "screenshot": {
+        "path": "docs/evidence/assets/X-v0.1.1-beta-双模式-无头界面-2026-12-20.png",
+        "bytes": 108515,
+        "sha256": "b7f883e7db791052b35f167995225a0b773db0606075fd7f4ef19979c4fdc91f"
+      }
+    }
+  },
+  "failures_observed": [
+    {
+      "item": "version cleanup assertion",
+      "observed": "first v0.1.1 full run: AssertionError: 0.1.1 != 0.1.0",
+      "cause": "one stale expected IR language_version and a few lowercase diagnostic version strings",
+      "fix": "update remaining v0.1.1 strings/assertions and rerun",
+      "status": "fixed, final full suite passes"
+    },
+    {
+      "item": "Tk cross-thread resource reclamation under repeated real UI launches",
+      "observed": "in full suite, background compile task stayed busy / test timed out after 5s then 20s; increasing wait alone did not fix",
+      "cause": "GC of main-thread-created Tk font/StringVar objects on worker thread during AST construction",
+      "fix": "explicit main-thread disposal of UI resources; worker returns plain data only and drops references; tests gc.collect after cleanup; temporary deadline increase reverted",
+      "status": "fixed, final full suite passes"
+    }
+  ],
+  "artifacts": {
+    "new": [
+      "xlang/modes.py",
+      "docs/releases/X-v0.1.1-beta.md",
+      "docs/decisions/0022-Xv0.1.1Beta双模式编码与版本更新.md",
+      "docs/evidence/X-v0.1.1-beta有头无头双模式-2026-12-20.md",
+      "docs/evidence/assets/X-v0.1.1-beta-双模式-有头界面-2026-12-20.png",
+      "docs/evidence/assets/X-v0.1.1-beta-双模式-无头界面-2026-12-20.png"
+    ],
+    "modified_core": [
+      "xlang/__init__.py",
+      "xlang/__main__.py",
+      "xlang/ast.py",
+      "xlang/driver.py",
+      "xlang/ir.py",
+      "xlang/lexer.py",
+      "xlang/lower.py",
+      "xlang/parser.py",
+      "xlang/sema.py",
+      "xlang/tokens.py",
+      "xlang/backends/__init__.py",
+      "xlang/backends/cpp.py",
+      "xlang/dictionary.py",
+      "xlang/gui.py"
+    ],
+    "modified_examples": [
+      "examples/x_v010_hello.x",
+      "examples/x_v010_flow.x",
+      "examples/x_v010_sum.x",
+      "examples/x_v010_window.x",
+      "examples/x_v010_overflow.x"
+    ],
+    "modified_tests": [
+      "tests/test_xlang.py",
+      "tests/test_xstudio.py",
+      "tests/test_dictionary.py"
+    ],
+    "modified_docs": [
+      "README.md",
+      "CHANGELOG.md",
+      "docs/00-开发策略.md",
+      "AGENTS.md",
+      "docs/history/历史册.md",
+      "docs/STORAGE-LEDGER.md"
+    ]
+  },
+  "storage": {
+    "checked_at": "2026-12-20T01:23:50+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 187416014848,
+    "need_bytes": 0,
+    "projected_free_bytes": 187416014848,
+    "headroom_bytes": 80041832448,
+    "projected_headroom_bytes": 80041832448,
+    "used_bytes": 48057100,
+    "projected_used_bytes": 48057100,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  },
+  "publication": {
+    "status": "pending"
+  }
+}

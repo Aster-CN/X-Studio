@@ -1,4 +1,4 @@
-"""CLI for X v0.1.0 Beta: check | ir | emit-cpp | build | version."""
+"""CLI for X v0.1.1 Beta: check | ir | emit-cpp | build | version."""
 from __future__ import annotations
 
 import argparse
@@ -34,7 +34,7 @@ def _load(compiler: Compiler, source: str):
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -B -X utf8 -m xlang",
-        description="X v0.1.0 Beta compiler (own Python front end + temporary C++20/g++ backend)",
+        description="X v0.1.1 Beta compiler (own Python front end + temporary C++20/g++ backend)",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("version", help="print language/compiler version")

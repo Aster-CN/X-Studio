@@ -1,4 +1,4 @@
-"""Replaceable code-generation boundaries for X v0.1.0."""
+"""Replaceable code-generation boundaries for X v0.1.1."""
 
 from .base import Backend, BackendInfo, EmitOnlyBackend
 from .cpp import CppBackend

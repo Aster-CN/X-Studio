@@ -1,4 +1,4 @@
-"""Front-end pipeline and backend-injected build driver for X v0.1.0."""
+"""Front-end pipeline and backend-injected build driver for X v0.1.1."""
 from __future__ import annotations
 
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-"""Static rules for X v0.1.0: bounded int, str, lexical variables, no guessing."""
+"""Static rules for X v0.1.1: bounded int, str, lexical variables, no guessing."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -131,7 +131,7 @@ class SemanticAnalyzer:
         if isinstance(expr, VarRef):
             if expr.name not in {"a", "b"}:
                 self._fail(
-                    "XV3110", "旧求和 dif 的表达式只能直接使用参数 a、b（或调用较早定义的求和函数）",
+                    "XV3110", "当前 dif 求和体的表达式只能直接使用参数 a、b（或调用较早定义的求和体）",
                     expr.span,
                 )
             return IRVar(expr.name, XType.INT)
@@ -165,7 +165,7 @@ class SemanticAnalyzer:
         if fn.parameter_types != ("int", "int") or not fn.variadic:
             self._fail(
                 "XV3104",
-                "v0.1.0 只接线旧求和形 dif 名(int/int……)：需两个 int 参数再加省略号；"
+                "v0.1.1 只接线旧求和形 dif 名(int/int……)：需两个 int 参数再加省略号；"
                 "其余已答类型/返回写法尚未实现",
                 fn.span,
             )
@@ -225,7 +225,7 @@ class SemanticAnalyzer:
                 if left.ty is not XType.INT or right.ty is not XType.INT:
                     self._fail("XV3204", f"{expr.op} 只作用于两个 int 表达式", expr.span)
                 return IRBinary(expr.op, left, right, XType.INT)
-            self._fail("XV3205", f"v0.1.0 尚不支持运算符 {expr.op}", expr.span)
+            self._fail("XV3205", f"v0.1.1 尚不支持运算符 {expr.op}", expr.span)
         if isinstance(expr, Call):
             if expr.name == "str":
                 if len(expr.args) != 1:
@@ -255,7 +255,7 @@ class SemanticAnalyzer:
                 args.append(checked)
             return IRCall(callee.name, tuple(args))
         if isinstance(expr, RestTail):
-            self._fail("XV3216", "…… 只能在旧式 dif 参数头和求和体内；不能放在一般表达式", expr.span)
+            self._fail("XV3216", "…… 只能在当前 dif 参数头和求和体内；不能放在一般表达式", expr.span)
         self._fail("XV3200", "未知表达式节点", expr.span)
 
     def _compare(self, compare: Compare) -> IRCompare:

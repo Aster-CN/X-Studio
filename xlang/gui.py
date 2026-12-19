@@ -1,4 +1,4 @@
-"""X Studio: a dark desktop workbench for the X v0.1.0 Beta compiler.
+"""X Studio: a dark desktop workbench for the X v0.1.1 Beta compiler.
 
 The window, editor, workflow thread and console are written in Python/Tkinter.
 The language front end, IR and backend boundary are the real ``xlang``
@@ -26,6 +26,7 @@ from tkinter import filedialog, messagebox, ttk
 from . import RELEASE_LABEL, X_LANGUAGE_VERSION, __version__
 from .dictionary import DictionaryWindow
 from .driver import Compiler
+from .modes import inspect_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,8 +58,8 @@ BUILD_DIR = ROOT / ".tmp" / "xstudio-builds"
 COMMAND_HINT = "/? 或 help → X 语言字典"
 APP_USER_MODEL_ID = "Aster.XStudio"
 NEW_SOURCE_TEMPLATE = (
-    "#x headed\n"
-    "# 新 X 源程序：在这里编写有头模式的 X 代码\n"
+    "#xiflook<>\n"
+    "# 新 X 源文件：使用 C/X 头即有头模式；删去头即无头模式\n"
     'printif("你好，X！")\n'
 )
 
@@ -79,10 +80,10 @@ SAMPLES: tuple[Sample, ...] = (
         "Hello X",
         "◇",
         "hello-x.x",
-        r'''#x headed
+        r'''#include<>
 # Hello X · 字符串、整数与 printif
 greeting = "你好，Aster！"
-printif(greeting + "  X v0.1.0 已就绪。")
+printif(greeting + "  X v0.1.1 已就绪。")
 answer = 1 + 2 + 3 + 4
 printif("1 + 2 + 3 + 4 = " + str(answer))
 ''',
@@ -93,9 +94,9 @@ printif("1 + 2 + 3 + 4 = " + str(answer))
         "分支与循环",
         "◆",
         "branch-and-loop.x",
-        r'''#x headed
-# X v0.1.0 · 有界 int / 分支 / 循环 / 求和函数
-greeting = "X v0.1.0"
+        r'''#xiflook<>
+# X v0.1.1 · int / 分支 / 循环 / dif 当前求和体
+greeting = "X v0.1.1"
 dif add（int/int……）：
     add=a+b+……
 i = 0
@@ -120,10 +121,10 @@ printif("precedence=" + str(1 + 2 * 3))
     ),
     Sample(
         "sum",
-        "有界求和 dif",
+        "dif 求和 · 无头",
         "∑",
         "bounded-sum.x",
-        r'''#x headed
+        r'''# 无头示例：不使用 C/X 头。dif 是 X 的定义函数，本片只接入求和体。
 # 省略号实参按顺序逐个累加，每一步都检查 ±16
 dif sum（int/int……）：
     sum=a+b+……
@@ -137,12 +138,12 @@ printif("sum(-16, 16, 16) = " + str(sum(-16, 16, 16)))
         "原生窗口 uibox",
         "▣",
         "first-window.x",
-        r'''#x headed
+        r'''#xiflook<>
 # 由 X 源程序编译并运行的原生 Windows 窗口
 dif add（int/int……）：
     add=a+b+……
 count = 3
-title = "X v0.1.0 · 你的第一个 X 窗口"
+title = "X v0.1.1 · 你的第一个 X 窗口"
 message = "你好，Aster！"
 message = message + "\n这个窗口由 X 源代码编译并运行。"
 message = message + "\n\n1 + 2 + " + str(count) + " = " + str(add(1, 2, count))
@@ -152,11 +153,10 @@ uibox(title, message)
     ),
     Sample(
         "overflow",
-        "有界 int 溢出",
+        "int 溢出 · 无头",
         "!",
         "bounded-overflow.x",
-        r'''#x headed
-# 运行一下：int 的范围是 ±16，越界会明确报错
+        r'''# 无头示例：不使用 C/X 头。运行一下：int 的范围是 ±16，越界会明确报错
 total = 10
 total = total + 4
 printif("before overflow: " + str(total))
@@ -235,12 +235,16 @@ class XStudio(tk.Tk):
         self._loading = False
         self._dirty = False
         self._highlight_job: str | None = None
+        self._poll_job: str | None = None
+        self._auto_job: str | None = None
+        self._destroyed = False
         self._current_path: Path | None = None
         self._current_title = ""
         self._active_sample: str | None = None
         self._action_seen_ir = False
         self._build_counter = 0
         self._dictionary_window: DictionaryWindow | None = None
+        self._source_mode = inspect_source("")
 
         self.font_ui = tkfont.Font(family=UI, size=10)
         self.font_ui_bold = tkfont.Font(family=UI, size=10, weight="bold")
@@ -252,8 +256,46 @@ class XStudio(tk.Tk):
 
         self._build_ui()
         self._bind_shortcuts()
-        self.after(60, self._poll_events)
-        self.after(240, lambda: self._auto_start(initial, sample_key, auto_run))
+        self._poll_job = self.after(60, self._poll_events)
+        self._auto_job = self.after(
+            240, lambda: self._auto_start(initial, sample_key, auto_run)
+        )
+
+    def destroy(self) -> None:
+        """Cancel UI timers and release Tk helpers on the GUI thread.
+
+        Tk fonts and variables have finalizers that call into their owning Tcl
+        interpreter. A compiler worker can trigger Python's cyclic GC later;
+        finalizing an old window's Tk helpers on that worker either prints
+        "main thread is not in main loop" or blocks the worker. Disarm those
+        finalizers while the widget is still alive and owned by the GUI
+        thread, then destroy the native widgets. This also keeps repeated
+        XStudio create/close cycles (including the full test suite) clean.
+        """
+        if getattr(self, "_destroyed", False):
+            return
+        self._destroyed = True
+        self._closing = True
+        for attr in ("_highlight_job", "_poll_job", "_auto_job"):
+            job = getattr(self, attr, None)
+            if job is not None:
+                try:
+                    self.after_cancel(job)
+                except tk.TclError:
+                    pass
+                setattr(self, attr, None)
+        for attr in (
+            "font_ui", "font_ui_bold", "font_code", "font_code_bold",
+            "font_code_italic", "font_line", "font_output",
+        ):
+            font = getattr(self, attr, None)
+            if font is not None:
+                font.delete_font = False
+        var = getattr(self, "command_var", None)
+        if var is not None:
+            var._tk = None
+            var._tclCommands = None
+        super().destroy()
 
     # ------------------------------------------------------------------ UI
     def _configure_scrollbar_style(self) -> None:
@@ -456,11 +498,11 @@ class XStudio(tk.Tk):
         side.grid_propagate(False)
 
         tk.Label(
-            side, text="有头示例程序", bg=PANEL, fg=SKY,
+            side, text="示例程序", bg=PANEL, fg=SKY,
             font=(UI, 10, "bold"), anchor="w",
         ).pack(fill="x", padx=15, pady=(15, 1))
         tk.Label(
-            side, text="均以 #x headed 开头 · 按 F5 运行", bg=PANEL, fg=SUBTLE,
+            side, text="有头 / 无头示例 · 按 F5 运行", bg=PANEL, fg=SUBTLE,
             font=(UI, 8), anchor="w",
         ).pack(fill="x", padx=15, pady=(0, 10))
 
@@ -492,7 +534,7 @@ class XStudio(tk.Tk):
             font=(UI, 10, "bold"), anchor="w",
         ).pack(fill="x", padx=15, pady=(0, 6))
         for token, description in (
-            ("dif", "有界求和函数"),
+            ("dif", "定义函数 · 当前实现求和体"),
             ("ifs / elif / else", "条件分支"),
             ("while", "有界循环"),
             ("printif", "UTF-8 控制台输出"),
@@ -532,10 +574,11 @@ class XStudio(tk.Tk):
         )
         self.dirty_label.pack(side="left")
         self.mode_label = tk.Label(
-            head, text="● 有头模式 · #x headed", bg=PANEL, fg=ACCENT,
+            head, text="● 识别模式中…", bg=PANEL, fg=ACCENT,
             font=(UI, 8, "bold"),
         )
         self.mode_label.pack(side="right", padx=15)
+        self._refresh_mode_label("")
 
         code = tk.Frame(card, bg=EDITOR)
         code.pack(fill="both", expand=True)
@@ -697,7 +740,7 @@ class XStudio(tk.Tk):
         self._output_clear()
         self._output_write("X Studio", "accent")
         self._output_write(f"  ·  {RELEASE_LABEL} 编译器工作台\n", "muted")
-        self._output_write("\n前端就绪。选择有头示例、新建或打开你的 .x 源文件。", "stdout")
+        self._output_write("\n前端就绪。有头与无头源文件均可编译；选择示例、新建或打开 .x。", "stdout")
         self._output_write("\n\nF5", "teal")
         self._output_write(" 编译并运行     ", "muted")
         self._output_write("Ctrl+B", "teal")
@@ -708,6 +751,7 @@ class XStudio(tk.Tk):
         self._output_write(" 或 ", "muted")
         self._output_write("help", "teal")
         self._output_write(" 调出 X 语言字典（在下方的命令栏输入并回车）\n", "muted")
+        self._output_write("\n模式：使用 #include<> 或 #xiflook<> 头即有头模式，两者同义；都不用即无头模式。\n", "muted")
         self._output_write(f"\n提示：当前仅实现 {RELEASE_LABEL} 工程小切片；这不是完整 X。\n", "muted")
 
     # ----------------------------------------------------------- bindings
@@ -774,6 +818,7 @@ class XStudio(tk.Tk):
         self._current_path = path
         self._current_title = title
         self._dirty = False
+        self._refresh_mode_label(text)
         self.file_title.configure(text=title)
         self._update_dirty_badge()
         self._highlight_all()
@@ -786,6 +831,16 @@ class XStudio(tk.Tk):
         else:
             status = f"新文件 · {title} · 尚未保存"
         self.status_path.configure(text=status)
+
+    def _refresh_mode_label(self, text: str | None = None) -> None:
+        """Show the mode derived from the current editor's C/X headers."""
+        if text is None:
+            text = self.text.get("1.0", "end-1c")
+        info = inspect_source(text)
+        self._source_mode = info
+        self.mode_label.configure(
+            text=info.badge, fg=ACCENT if info.headed else SKY
+        )
 
     def load_path(self, path: Path) -> None:
         path = path.resolve()
@@ -807,6 +862,7 @@ class XStudio(tk.Tk):
         if not self._dirty:
             self._dirty = True
             self._update_dirty_badge()
+        self._refresh_mode_label()
         self._schedule_highlight()
         self._update_cursor()
 
@@ -917,7 +973,7 @@ class XStudio(tk.Tk):
         return True
 
     def _action_new(self) -> bool:
-        """Start a fresh, headed X source file in memory (Ctrl+N)."""
+        """Start a fresh X source file in memory (Ctrl+N)."""
         if self._busy or not self._confirm_discard():
             return False
         self._set_active_sample(None)
@@ -927,7 +983,7 @@ class XStudio(tk.Tk):
         self._update_cursor()
         self._draw_line_numbers()
         self._set_output_hint(
-            "已新建有头模式源文件（#x headed）。\n"
+            "已新建有头模式源文件（#xiflook<>）；删去模式头即为无头模式。\n"
             "编写完成后按 Ctrl+S 或“另存为”选择保存位置。"
         )
         return True
@@ -1204,6 +1260,7 @@ class XStudio(tk.Tk):
             self._events.put(("idle", None))
 
     def _poll_events(self) -> None:
+        self._poll_job = None
         if self._closing:
             return
         try:
@@ -1213,7 +1270,7 @@ class XStudio(tk.Tk):
         except queue.Empty:
             pass
         if not self._closing:
-            self.after(45, self._poll_events)
+            self._poll_job = self.after(45, self._poll_events)
 
     def _handle_event(self, kind: str, payload: object) -> None:
         if kind == "ir_ok":

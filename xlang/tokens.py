@@ -1,4 +1,4 @@
-"""Token and physical-line records for the X v0.1.0 front end."""
+"""Token and physical-line records for the X v0.1.1 front end."""
 from __future__ import annotations
 
 from dataclasses import dataclass

@@ -1,4 +1,4 @@
-"""Surface AST for the X v0.1.0 headed scripts and legacy sum functions."""
+"""Surface AST for the X v0.1.1 headed/headless scripts and dif functions."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -125,6 +125,7 @@ class Program:
     functions: tuple[SumFunction, ...]
     statements: tuple[Stmt, ...]
     source: str
+    mode: str = "headed"
 
 
 def pretty(node: object) -> str:

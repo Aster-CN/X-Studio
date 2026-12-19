@@ -12,4 +12,5 @@ def lower(program: Program, model: SemanticModel) -> IRModule:
         symbols=model.symbols,
         functions=model.functions,
         statements=model.statements,
+        mode=program.mode,
     )

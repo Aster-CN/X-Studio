@@ -1,4 +1,4 @@
-"""Versioned middle end for X v0.1.0.
+"""Versioned middle end for X v0.1.1.
 
 The typed tree below is deliberately small and backend-facing.  It is not the
 old C++-template IR of XCF-0 and does not promise ABI stability.  Frontends
@@ -206,7 +206,8 @@ class IRModule:
     functions: tuple[IRSumFunction, ...]
     statements: tuple[IRStmt, ...]
     format: str = IR_FORMAT
-    language_version: str = "0.1.0"
+    language_version: str = "0.1.1"
+    mode: str = "headed"
 
     @property
     def uses_gui(self) -> bool:
@@ -227,6 +228,7 @@ class IRModule:
         return {
             "format": self.format,
             "language_version": self.language_version,
+            "mode": self.mode,
             "source": self.source,
             "symbols": [{"name": n, "type": t.value} for n, t in self.symbols],
             "functions": [f.to_obj() for f in self.functions],

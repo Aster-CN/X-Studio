@@ -1,9 +1,8 @@
-"""Indentation-aware recursive-descent parser for X v0.1.0 headed source.
+"""Indentation-aware recursive-descent parser for X v0.1.1 source in both modes.
 
-The v0.1.0 surface implements the old already-approved bounded-sum ``dif``
-form plus script variables, integer expressions, ``ifs/elif/else``, ``while``,
-``printif`` and the prototype ``uibox``.  New syntax choices are explicitly
-engineered for this release and are not presented as frozen Aster grammar.
+Both modes share the currently wired minimal subset.  Source mode comes only
+from the new C/X header rule in :mod:`xlang.modes`; historical ``#x`` markers
+are ordinary line comments.
 """
 from __future__ import annotations
 
@@ -29,6 +28,7 @@ from .ast import (
 from xcf.diagnostics import SourceSpan, error
 
 from .lexer import Lexer
+from .modes import detect_mode
 from .tokens import LexedLine, Token
 
 _COMPARE_KINDS = frozenset({"EQ", "NE", "LT", "LE", "GT", "GE"})
@@ -43,6 +43,7 @@ _KEYWORDS = frozenset({
 class Parser:
     def __init__(self, text: str, source: str = "<memory>") -> None:
         self.source = source
+        self.mode = detect_mode(text)
         self.lines: tuple[LexedLine, ...] = Lexer(text, source).lex()
 
     def _skip_noise(self, i: int) -> int:
@@ -50,22 +51,8 @@ class Parser:
             i += 1
         return i
 
-    def _header_at(self, i: int) -> bool:
-        return i < len(self.lines) and self.lines[i].raw.strip().startswith("#x")
-
     def parse(self) -> Program:
         i = 0
-        while i < len(self.lines) and self.lines[i].blank and not self._header_at(i):
-            i += 1
-        if self._header_at(i):
-            line = self.lines[i]
-            if line.raw.strip() != "#x headed":
-                raise error(
-                    "XV2003", "X v0.1.0 只接受可选的有头标头 #x headed；无头模式尚未接线",
-                    SourceSpan(self.source, line.number, 1),
-                )
-            i += 1
-
         functions: list[SumFunction] = []
         statements: list[Stmt] = []
         while True:
@@ -90,7 +77,7 @@ class Parser:
                 "XV2002", "X 源程序为空：至少需要一条顶层语句或 dif 定义",
                 SourceSpan(self.source, 1, 1),
             )
-        return Program(tuple(functions), tuple(statements), self.source)
+        return Program(tuple(functions), tuple(statements), self.source, self.mode)
 
     # ---- small token helpers ---------------------------------------------
 
@@ -300,11 +287,11 @@ class Parser:
             return Assignment(first.value, expression, first.span), line_index + 1
         raise error(
             "XV2001",
-            "这条语句尚不支持；v0.1.0 支持赋值、ifs/elif/else、while、printif、uibox 与旧求和 dif",
+            "这条语句尚不支持；v0.1.1 支持赋值、ifs/elif/else、while、printif、uibox 与当前 dif 求和体",
             first.span,
         )
 
-    # ---- legacy bounded-sum functions --------------------------------------
+    # ---- current dif sum-body shape ----------------------------------------
 
     def _parse_sum_atom(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
         token = tokens[i] if i < len(tokens) else tokens[-1]
@@ -317,7 +304,7 @@ class Parser:
             if i + 1 < len(tokens) and tokens[i + 1].kind == "LPAREN":
                 return self._parse_primary(tokens, i)
             return VarRef(token.value, token.span), i + 1
-        raise error("XV2022", "旧求和 dif 体须为 a+b+…… 形式的求和项", token.span)
+        raise error("XV2022", "当前 dif 求和体须为 a+b+…… 形式的求和项", token.span)
 
     def _parse_sum_expr(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
         left, i = self._parse_sum_atom(tokens, i)
@@ -355,14 +342,14 @@ class Parser:
         body_line = self.lines[i]
         bt = body_line.tokens
         target = self._expect(bt, 0, "IDENT", "函数体须以目标名和 = 开头")
-        self._expect(bt, 1, "ASSIGN", "旧求和 dif 体须写成 函数名=a+b+……")
+        self._expect(bt, 1, "ASSIGN", "当前 dif 求和体须写成 函数名=a+b+……")
         expression, end = self._parse_sum_expr(bt, 2)
         self._expect(bt, end, "EOF", "函数体行末有多余记号")
         j = i + 1
         k = self._skip_noise(j)
         if k < len(self.lines) and self.lines[k].indent > 0:
             raise error(
-                "XV2023", "v0.1.0 的 dif 仅接线旧有界求和形；一个函数只能有这一行返回式",
+                "XV2023", "v0.1.1 的 dif 只接线当前固定求和体；一个函数只能有这一行返回式",
                 SourceSpan(self.source, self.lines[k].number, 1),
             )
         fn = SumFunction(

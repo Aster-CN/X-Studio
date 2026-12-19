@@ -1,4 +1,4 @@
-"""X v0.1.0 compiler tests: front end, typed IR, injection, native artifacts."""
+"""X v0.1.1 compiler tests: front end, typed IR, injection, native artifacts."""
 from __future__ import annotations
 
 import ctypes
@@ -22,6 +22,7 @@ from xcf.diagnostics import BackendError, DiagnosticError
 from xlang import RELEASE_CHANNEL, __version__
 from xlang.backends.base import BackendInfo, EmitOnlyBackend
 from xlang.driver import Compiler
+from xlang.modes import HEADED, HEADLESS, detect_mode, inspect_source
 
 SUM = "dif sum（int/int……）：\n    sum=a+b+……\n"
 
@@ -39,34 +40,85 @@ class FrontendTests(unittest.TestCase):
         return caught.exception
 
     def test_version_and_ir_format(self) -> None:
-        self.assertEqual(__version__, "0.1.0-beta")
+        self.assertEqual(__version__, "0.1.1-beta")
         self.assertEqual(RELEASE_CHANNEL, "beta")
         self.assertEqual(self.ir("printif(1)\n").format, "xcf-ir/0.2")
 
-    def test_ascii_fullwidth_header_and_crlf_emit_identical_cpp(self) -> None:
-        expected = self.compiler.emit(self.ir('printif("X:"+str(sum(1,2)))\n' + SUM))
+    def test_c_and_x_headers_are_equivalent_and_share_emitted_cpp(self) -> None:
+        body = 'printif("X:"+str(sum(1,2)))\n' + SUM
+        expected = self.compiler.emit(self.ir(body))
         variants = [
-            "#x headed\n" + 'printif（"X:"+str（sum（1，2）））\n' + SUM,
-            "# comment\r\n" + ('printif("X:"+str(sum(1,2))\n').replace("\n", "\r\n"),
+            "#include<>\n" + body,
+            "#include <stdio.h>\n" + body,
+            "#xiflook<>\n" + body,
+            "#xiflook<any payload>\n" + body,
+            "# comment\r\n" + body.replace("\n", "\r\n"),
         ]
-        # The second variant is deliberately completed below; keep this
-        # explicit so missing newlines fail as a test-data error, not a parser
-        # accident.
-        variants[1] = "# comment\r\n" + ("printif(\"X:\"+str(sum(1,2)))\n" + SUM).replace("\n", "\r\n")
-        for text in variants:
-            with self.subTest(text=text.splitlines()[0]):
+        for index, text in enumerate(variants):
+            with self.subTest(variant=index):
                 self.assertEqual(self.compiler.emit(self.ir(text)), expected)
 
-    def test_header_must_be_headed_and_program_not_empty(self) -> None:
+    def test_program_not_empty_and_lexical_diagnostics(self) -> None:
         for text, code in [
-            ("#x headless\nprintif(1)\n", "XV2003"),
             ("# comment\n\n", "XV2002"),
+            ("#include<>\n", "XV2002"),
+            ("#xiflook<>\n# just a comment\n", "XV2002"),
             ('printif("a\n', "XV1002"),
             ('printif(\t1)\n', "XV1003"),
             ('printif("""x""")\n', "XV1002"),
         ]:
             with self.subTest(text=text):
                 self.assertEqual(self.failure(text).code, code)
+
+    def test_mode_is_derived_only_from_c_or_x_headers(self) -> None:
+        cases = [
+            ("printif(1)\n", HEADLESS, (), ()),
+            ("#x headed\nprintif(1)\n", HEADLESS, (), ()),
+            ("#x headless\nprintif(1)\n", HEADLESS, (), ()),
+            ("#includex<>\nprintif(1)\n", HEADLESS, (), ()),
+            ("#include\nprintif(1)\n", HEADLESS, (), ()),
+            ("#include<>\nprintif(1)\n", HEADED, (1,), ()),
+            ("#include <stdio.h>\nprintif(1)\n", HEADED, (1,), ()),
+            ("#xiflook<>\nprintif(1)\n", HEADED, (), (1,)),
+            ("#xiflook<arbitrary payload>\nprintif(1)\n", HEADED, (), (1,)),
+            ("# comment\n\n  #include<>  \nprintif(1)\n", HEADED, (3,), ()),
+            ("#include<>\n#xiflook<x>\nprintif(1)\n", HEADED, (1,), (2,)),
+            ('s="#include<>"\nprintif(s)\n', HEADLESS, (), ()),
+            ("\ufeff#include<>\nprintif(1)\n", HEADED, (1,), ()),
+            ("#include<>\r\nprintif(1)\r\n", HEADED, (1,), ()),
+        ]
+        for text, mode, c_lines, x_lines in cases:
+            with self.subTest(text=text):
+                info = inspect_source(text)
+                self.assertEqual(info.name, mode)
+                self.assertEqual(info.c_header_lines, c_lines)
+                self.assertEqual(info.x_header_lines, x_lines)
+                self.assertEqual(detect_mode(text), mode)
+                module = self.ir(text)
+                self.assertEqual(module.mode, mode)
+                obj = json.loads(module.to_json())
+                self.assertEqual(obj["mode"], mode)
+                self.assertEqual(obj["format"], "xcf-ir/0.2")
+
+    def test_headless_first_slice_uses_the_shared_typed_core(self) -> None:
+        source = (
+            'greeting = "headless"\n'
+            "i = 0\n"
+            "sum = 0\n"
+            "while i < 4:\n"
+            "    sum = sum + i\n"
+            "    i = i + 1\n"
+            'printif(greeting + ":" + str(sum))\n'
+        )
+        module = self.ir(source)
+        self.assertEqual(module.mode, HEADLESS)
+        self.assertEqual(module.format, "xcf-ir/0.2")
+        obj = json.loads(module.to_json())
+        self.assertEqual(obj["mode"], "headless")
+        self.assertEqual([s["kind"] for s in obj["statements"]], [
+            "ir.assign", "ir.assign", "ir.assign", "ir.while", "ir.print"
+        ])
+        self.assertEqual(self.compiler.emit(module), self.compiler.emit(self.ir("#include<>\n" + source)))
 
     def test_precedence_grouping_and_unary_ir(self) -> None:
         module = self.ir("printif(1+2*3-(4-5))\n")
@@ -236,7 +288,7 @@ class NativeXTests(unittest.TestCase):
         programs = {
             "core": (
                 SUM
-                + 'greeting="X v0.1.0"\n'
+                + 'greeting="X v0.1.1"\n'
                 "i=0\neven=0\nodd=0\n"
                 "while i<6:\n"
                 "    ifs i%2==0:\n"
@@ -259,7 +311,7 @@ class NativeXTests(unittest.TestCase):
             "modzero": 'printif("before")\nx=1%0\nprintif(x)\n',
             "bytes": 's="A\\u4f60\\u0000B\\nC"\nprintif(s)\n',
             "ui": (
-                "title=\"X v0.1.0 · 测试原生窗口\"\n"
+                "title=\"X v0.1.1 · 测试原生窗口\"\n"
                 "message=\"变量与分支工作正常。\"\n"
                 "ifs 3==3:\n"
                 '    message=message+"\\n"+"1+2+3="+str(1+2+3)\n'
@@ -287,7 +339,7 @@ class NativeXTests(unittest.TestCase):
         self.assertEqual(result.stderr, b"")
         self.assertEqual(
             result.stdout.decode("utf-8"),
-            "X v0.1.0 even=6, odd=7\nadd=14\ndiv=-5 mod=-1\nprec=8\n",
+            "X v0.1.1 even=6, odd=7\nadd=14\ndiv=-5 mod=-1\nprec=8\n",
         )
 
     def test_runtime_overflow_stops_after_flushed_output(self) -> None:
@@ -346,7 +398,7 @@ class NativeXTests(unittest.TestCase):
         )
         user32 = ctypes.windll.user32
         user32.FindWindowW.restype = wt.HWND
-        title = "X v0.1.0 · 测试原生窗口"
+        title = "X v0.1.1 · 测试原生窗口"
         hwnd = 0
         try:
             for _ in range(60):
@@ -378,7 +430,7 @@ class NativeXTests(unittest.TestCase):
     @staticmethod
     def _ui_source() -> str:
         return (
-            'title="X v0.1.0 · 测试原生窗口"\n'
+            'title="X v0.1.1 · 测试原生窗口"\n'
             "message=\"变量与分支工作正常。\"\n"
             "ifs 3==3:\n"
             '    message=message+"\\n"+"1+2+3="+str(1+2+3)\n'
@@ -403,10 +455,10 @@ class CliTests(unittest.TestCase):
     def test_version_info_check_json_and_error_exit_codes(self) -> None:
         version = self.run_cli("version")
         self.assertEqual(version.returncode, 0)
-        self.assertEqual(version.stdout, "X v0.1.0; compiler 0.1.0-beta; xcf-ir/0.2\n")
+        self.assertEqual(version.stdout, "X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2\n")
         info = self.run_cli("info")
         self.assertEqual(info.returncode, 0)
-        self.assertIn("compiler: 0.1.0-beta", info.stdout)
+        self.assertIn("compiler: 0.1.1-beta", info.stdout)
         self.assertIn("borrowed:", info.stdout)
         self.assertIn("planned exit", info.stdout)
         tmp = ROOT / ".testtmp" / ("xlang-cli-" + uuid.uuid4().hex[:8])
@@ -441,10 +493,10 @@ class CliTests(unittest.TestCase):
             self.assertEqual(ir.returncode, 0, ir.stderr)
             obj = json.loads(ir.stdout)
             self.assertEqual(obj["format"], "xcf-ir/0.2")
-            self.assertEqual(obj["language_version"], "0.1.0")
+            self.assertEqual(obj["language_version"], "0.1.1")
             cpp = self.run_cli("emit-cpp", str(source), env=env)
             self.assertEqual(cpp.returncode, 0, cpp.stderr)
-            self.assertIn("Generated by X v0.1.0", cpp.stdout)
+            self.assertIn("Generated by X v0.1.1", cpp.stdout)
             self.assertIn("xfn_sum", cpp.stdout)
             self.assertIn("xrt_add", cpp.stdout)
             target = tmp / "p.exe"

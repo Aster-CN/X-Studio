@@ -1,4 +1,4 @@
-"""Line-preserving lexer for X v0.1.0 headed source files.
+"""Line-preserving lexer for X v0.1.1 headed/headless source files.
 
 Spaces are significant for indentation; tabs are rejected.  Newlines are kept
 as physical-line records so every diagnostic can point at a source line and
@@ -32,6 +32,8 @@ class Lexer:
 
     def lex(self) -> tuple[LexedLine, ...]:
         normalized = self.text.replace("\r\n", "\n").replace("\r", "\n")
+        if normalized.startswith("\ufeff"):
+            normalized = normalized[1:]
         return tuple(
             self._lex_line(raw, number)
             for number, raw in enumerate(normalized.split("\n"), start=1)
@@ -42,7 +44,7 @@ class Lexer:
         while indent < len(raw) and raw[indent] in " \t":
             if raw[indent] == "\t":
                 raise error(
-                    "XV1003", "X v0.1.0 只接受空格缩进，不接受制表符",
+                    "XV1003", "X v0.1.1 只接受空格缩进，不接受制表符",
                     SourceSpan(self.source, line_no, indent + 1),
                 )
             indent += 1
@@ -58,7 +60,7 @@ class Lexer:
                 continue
             if ch == "\t":
                 raise error(
-                    "XV1003", "X v0.1.0 只接受空格缩进与分隔，不接受制表符", span
+                    "XV1003", "X v0.1.1 只接受空格缩进与分隔，不接受制表符", span
                 )
             if ch == "#":
                 break
@@ -95,7 +97,7 @@ class Lexer:
                     i += 1
                 tokens.append(Token("IDENT", raw[start:i], span))
                 continue
-            raise error("XV1001", f"X v0.1.0 不认识的字符 {ch!r}", span)
+            raise error("XV1001", f"X v0.1.1 不认识的字符 {ch!r}", span)
         eof_span = SourceSpan(self.source, line_no, n + 1)
         tokens.append(Token("EOF", "", eof_span))
         return LexedLine(line_no, raw, indent, tuple(tokens))
@@ -104,7 +106,7 @@ class Lexer:
         quote = raw[start]
         span = SourceSpan(self.source, line_no, start + 1)
         if raw.startswith(quote * 3, start):
-            raise error("XV1002", "X v0.1.0 只接纳单行单/双引号 str；三引号文本尚未接线", span)
+            raise error("XV1002", "X v0.1.1 只接纳单行单/双引号 str；三引号文本尚未接线", span)
         i = start + 1
         n = len(raw)
         value: list[str] = []
@@ -137,7 +139,7 @@ class Lexer:
                 if esc not in _ESCAPES:
                     raise error(
                         "XV1002",
-                        f"X v0.1.0 的 str 不认识转义 \\{esc}（支持 \\\\ \\' \\\" \\n \\r \\t \\uXXXX）",
+                        f"X v0.1.1 的 str 不认识转义 \\{esc}（支持 \\\\ \\' \\\" \\n \\r \\t \\uXXXX）",
                         SourceSpan(self.source, line_no, escape_col),
                     )
                 value.append(_ESCAPES[esc]); i += 1; continue
