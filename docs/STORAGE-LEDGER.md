@@ -156,6 +156,8 @@
 
 | 2026-12-19 14:27–14:28 | DSH追问跨文件：若另一源文件此前用过`drdit.rtif(cpu)`，当前源文件首次再写`drdit.rtif(cpu)`是否非法；Aster选“不非法（只看当前文件）”，选项说明“各源文件分别判断，其他文件用过不影响本文件”。登记为25n，原文/选项入填空录§25n，并同步内核定义稿/ADR-0012/README/策略/AGENTS/历史册/本账本；不改25m同文件内重复规则，不外推链接/报错/返回值/权限实现。验证：6正文文档25n与“只看当前文件”同步，8相关文档146条本地Markdown链接0缺失、`git diff --check`exit0（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 20.543s / OK (skipped=1)` exit0（`.tmp/kernel-docs-25n-baseline.log`）。14:28:15 xdisk：已用6,899,745 B、可用188,339,924,992 B、headroom80,965,742,592 B，ok/floor_ok/baseline_ok全true，无超基线/实验 | `D:\office\X` README、AGENTS、docs/specs、docs/decisions、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25n-baseline.log` | 仅文档增量/复跑基线；不新增/修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改Aster原Word/AsterAI；继续待Aster逐项补义 |
 
+| 2026-12-19 14:29–14:32 | DSH追问同一源文件内功能重复（如先`drdit.rtif(cpu)`，后文再次`drdit.rtif(cpu)`）在哪一步拒绝；Aster选“编译时报错，不生成可执行文件”。登记为25o，原文/选项入填空录§25o，同步内核定义稿/ADR-0012/README/策略/AGENTS/历史册/本账本；不自行补诊断文本/错误码/部分产物细节，不推及同调用内重复或其他未明错误。验证：6正文文档25o与“不生成可执行文件”同步，8相关文档149条本地Markdown链接0缺失、`git diff --check`exit0（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 20.182s / OK (skipped=1)` exit0（`.tmp/kernel-docs-25o-baseline.log`）。14:32:11 xdisk：已用7,035,949 B、可用187,845,365,760 B、headroom80,471,183,360 B，ok/floor_ok/baseline_ok全true，无超基线/实验 | `D:\office\X` README、AGENTS、docs/specs、docs/decisions、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25o-baseline.log` | 仅文档增量/复跑基线；不新增/修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改Aster原Word/AsterAI；继续待Aster逐项补义 |
+
 ## 八、更新规则
 
 1. 每次构建、下载、批量生成或实验后：运行 `python tools/xdisk.py`（需要机器可读可加 `--json`），把时间、实际 X 用量、D 盘可用、结论追加到第二节（或新快照），并在第七节写一行操作摘要。
