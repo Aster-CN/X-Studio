@@ -1,0 +1,219 @@
+{
+  "schema": "x-evidence-xb3-v1",
+  "stage": "XB3",
+  "title": "最小字符串与原生 UI 闭环",
+  "date_local": "2026-12-19",
+  "status": "passed-prototype-slice",
+  "decision": "docs/decisions/0013-XB3最小字符串与原生UI闭环.md",
+  "evidence_markdown": "docs/evidence/XB3-字符串与原生UI接线-2026-12-19.md",
+  "goal_quotes": {
+    "aster": "继续补，争取今天研发出可编译有UI的X语言",
+    "scope": "在选项1的情况下，尽可能最小闭环，且满足基础编译，其次防止Windows的防病毒报错",
+    "scope_option_1": "用 X 源码经自有小前端编译成原生 Windows 程序显示真实 GUI，不是工具链 Web UI"
+  },
+  "environment": {
+    "platform": "Windows x64",
+    "python_executable": "D:\\Dev\\Python\\python.exe",
+    "python_version": "3.14.2",
+    "gxx_executable": "D:\\Dev\\C-MSYS\\ucrt64\\bin\\g++.exe",
+    "gxx_version": "g++.exe (Rev4, Built by MSYS2 project) 16.2.0",
+    "subprocess_env_rebuild": false
+  },
+  "sources": [
+    {
+      "path": "xb3.py",
+      "bytes": 39480,
+      "sha256": "ebaf0b6e803a3316e452ac089781f032a8dc1107985b26f4996da5a811e6a92a",
+      "lines": 1079
+    },
+    {
+      "path": "examples/xb3_ui_hello.x",
+      "bytes": 463,
+      "sha256": "0da17cd4d652a45d61dd21a03a447057273cf3d49f1fc04d1c0d8b4faadaa3d0",
+      "lines": 6
+    },
+    {
+      "path": "examples/xb3_console_str.x",
+      "bytes": 210,
+      "sha256": "7cb2e799394241d57cff517136c7d3866ac7573c0d7f242267c1f8427a7c45d9",
+      "lines": 4
+    },
+    {
+      "path": "tests/test_xb3.py",
+      "bytes": 14807,
+      "sha256": "4f4eabd3c07f80f70adb918a2fd3f40ff258145bfbb07696d2c476ef89c53bf5",
+      "lines": 324
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".tmp/xb3-console.exe",
+      "bytes": 493963,
+      "sha256": "7c9adba27e8820f932520c3c0353b42fc791a88fb47821ee854bb6957cc62d0a",
+      "subsystem": "console",
+      "kind": "temporary experiment output"
+    },
+    {
+      "path": ".tmp/xb3-ui-hello.exe",
+      "bytes": 617775,
+      "sha256": "092f6f2d1797575550a0290fbef511f3c698a28ab6f8b067c4870019e1f6f500",
+      "pe_magic": "PE32+",
+      "machine": "x86-64",
+      "subsystem": "Windows GUI (2)",
+      "imports": [
+        "KERNEL32.dll",
+        "USER32.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-private-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll"
+      ],
+      "has_mingw_runtime_dll_imports": false,
+      "kind": "temporary experiment output"
+    }
+  ],
+  "build_commands": [
+    "& 'D:\\Dev\\Python\\python.exe' -B -X utf8 xb3.py build examples\\xb3_console_str.x -o .tmp\\xb3-console.exe",
+    "& 'D:\\Dev\\Python\\python.exe' -B -X utf8 xb3.py build examples\\xb3_ui_hello.x -o .tmp\\xb3-ui-hello.exe"
+  ],
+  "console_run": {
+    "returncode": 0,
+    "stdout_text": "X 的字符串已经能进入程序：3\n",
+    "stdout_hex": "5820e79a84e5ad97e7aca6e4b8b2e5b7b2e7bb8fe883bde8bf9be585a5e7a88be5ba8fefbc9a330a",
+    "stdout_ends_lf_only": true,
+    "stderr_hex": ""
+  },
+  "gui_run": {
+    "actual_process_launched": true,
+    "visible_window_found": true,
+    "visible_title": "X 语言 · 原生 UI 首片",
+    "native_control_texts": [
+      "你好，Aster！",
+      "这是由 X 源码经自有小前端编译成的 Windows 窗口。",
+      "1 + 2 + 3 = 6",
+      "关闭这个窗口后程序退出。"
+    ],
+    "closed_with_wm_close": true,
+    "exit_code": 0,
+    "screenshot": {
+      "path": "docs/evidence/assets/XB3-原生UI窗口-2026-12-19.png",
+      "bytes": 11096,
+      "sha256": "fdf48494e42cfdefc2897520ce6935bd6d502881a674c3b06da4d8cbd7b6f6f9",
+      "lines": null
+    },
+    "screenshot_width": 375,
+    "screenshot_height": 217,
+    "capture_method": "Win32 PrintWindow"
+  },
+  "tests": {
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xb3 -v",
+      "tests_run": 21,
+      "result": "OK",
+      "elapsed_seconds": 5.652,
+      "recorded_text": "Ran 21 tests in 5.652s; OK"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "tests_run": 166,
+      "passed": 165,
+      "skipped": 1,
+      "failed": 0,
+      "result": "OK (skipped=1)",
+      "elapsed_seconds": 26.244,
+      "exit_code": 0,
+      "log": ".tmp/xb3-full.log"
+    },
+    "skip_note": "1 既有符号链接权限跳过，不是 XB3 新增",
+    "xb3_targeted_observed_earlier": "Ran 21 tests in 5.652s OK"
+  },
+  "failures_and_fixes": [
+    {
+      "issue": "dynamic MinGW runtime DLL dependency",
+      "observed_first_exe_exit": -1073741515,
+      "fix": "g++ -static",
+      "verified": "objdump imports only Windows system/UCRT API-set DLLs"
+    },
+    {
+      "issue": "Windows CRT stdout CRLF",
+      "fix": "set stdout to binary mode",
+      "verified_final_stdout_tail_hex": "0a only"
+    },
+    {
+      "issue": "first XB3 targeted test run had 3 expectation/fixture failures",
+      "fix": "defined SUM in fixture, allow tab inside string literal, test explicit MessageBoxW and external -mwindows argument",
+      "final": "21/21 OK"
+    }
+  ],
+  "ownership": {
+    "self_experimental": "Python-embedded XB3 front-end: lexical/escape handling, AST, shape checks, bounded int/string evaluation order, diagnostics, C++ text emission, CLI driver",
+    "borrowed_host_planned_exit": [
+      "Python 3.14.2",
+      "g++ 16.2.0",
+      "C++20 backend/CRT/UCRT formatting/output/exit",
+      "Win32 USER32 MessageBoxW OS boundary"
+    ],
+    "not_claimed": [
+      "full X compiler",
+      "own backend",
+      "own standard library",
+      "complete GUI framework",
+      "self-hosting/bootstrap",
+      "G2/G4",
+      "AV certification"
+    ]
+  },
+  "limitations": [
+    "optional #x headed only",
+    "fixed sum-form dif only",
+    "bounded int in experimental closed interval [-16,+16]",
+    "string literals and + concatenation only; no general string type or variables",
+    "str(int expression) only",
+    "printif integer or string only, append LF flush",
+    "uibox is DSH temporary prototype builtin, not Aster-standardized",
+    "no mixing printif and uibox in one program (XB3308)",
+    "no general variables/assignments/operators/returns/control flow/loops/recursion/loint/floats/list/input/files/modules/headless/own stdlib"
+  ],
+  "antivirus_minimization": {
+    "no_packing_or_obfuscation": true,
+    "no_network_or_registry_or_persistence": true,
+    "uses_standard_MessageBoxW": true,
+    "static_stdlib_link": true,
+    "defender_bypass_attempted": false,
+    "guaranteed_av_clean": false,
+    "defender_status_queries_denied": true
+  },
+  "xdisk_snapshot_pre_final_docs": {
+    "checked_at_local": "2026-12-19T22:09:34+08:00",
+    "root": "D:\\office\\X",
+    "used_bytes": 11686522,
+    "free_bytes": 187454234624,
+    "headroom_bytes": 80080052224,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "experiment": false
+  },
+  "generated_at_local": "2026-12-19T22:09:59+08:00",
+  "xdisk_snapshot_final": {
+    "checked_at_local": "2026-12-19T22:10:38+08:00",
+    "root": "D:\\office\\X",
+    "used_bytes": 11705028,
+    "free_bytes": 187454214144,
+    "headroom_bytes": 80080031744,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  }
+}
