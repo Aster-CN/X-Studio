@@ -5,13 +5,13 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 第一署名（理论开发者 / 项目发起人）：**Aster-ded（Aster）**
 第二署名（代码开发支持）：**DSH Agent**
 
-## 当前状态（2026-12-15 17:44 左右）
+## 当前状态（2026-12-19 12:00 左右）
 
 - **方向（[策略 v0.4](docs/00-开发策略.md)、[ADR-0006](docs/decisions/0006-撤回xcc0改走半原最小闭环.md)）：** 自己的编译器、自己的库、自己的标准函数是终点；当前先做半原——自有语言前端/语义边界，借已获准的 C 族 g++ 后端和 Python 工具，以后再逐个换血、走向自举。库实验必须由 X 自己实现。旧 `xcc0` 已按 Aster“删”的要求删除，不恢复为参考/火种。
-- **XB1 能计算的 X · 第一片已实现（16:19–16:23）：** Aster 对 DSH 提交的完整最小程序回复 **“合法，输出结果应为6，此仅为示例”**。该样本现在由 [`xb1.py`](xb1.py) 的自有小前端解析，发射受限 C++20 模板折叠文本，借本机 g++ 16.2.0 生成 Windows x64 PE32+ 并实跑：**exit 0，stdout 原始字节 `36`（仅 ASCII `6`），stderr 空**。
-- **XB1 实测：** `tests/test_xb1.py` **22 条全过**（4.292 s）。全量 **116 条中 115 通过、1 条既有符号链接权限跳过**（26.412 s，OK）。XB0 原 21 条与 X0 旧基线仍被全量回归覆盖。完整证据：[XB1 首片证据](docs/evidence/XB1-首片-int变参求和-2026-12-15.md) 与 [JSON](docs/evidence/XB1-首片-int变参求和-2026-12-15.json)、[ADR-0008](docs/decisions/0008-XB1首片-int变参与printif整数输出.md)。
-- **XB1 当前的边界（实验口径，未冻结）：** 只支持可选的 `#x headed`；`dif 名称（int/int……）：` + 一行缩进体 `名称=a+b+……`；`printif(整型表达式)`。只接受非负 64 位整数字面量，结果按无符号模 2^64 求和（避免借来 C++ 的有符号溢出 UB），`printif` 输出无符号十进制、不自动换行、无返回值。实参最少 2 个、不限量；支持嵌套调用和多函数。支持 `#` 注释；全角 `（）：，……` 与 ASCII `()`, `...` 两种标点输入等价；不做拼写纠正，`falot`/`fulaot`/`float` 不偷换为 `int`。**尚无**负数、减法/乘法/除法/取余/比较、变量与局部规则、显式返回/递归、`str`/`list`/条件/循环、输入/文件/OS 权限、无头表面、自有标准库、`.xc/.xd/.apk`、自举或 G4。**不是完整 X、不是完整半原编译器、不是库实验成果。**
-- **XB0 半原接线首片保留：** [`xb0.py`](xb0.py) 只解析 `#x headed`、零参数 `dif`、`printif("字符串")` 与零参数调用，证明更小的接线也能实跑；21 条专项仍全过。`printif` 在 XB0/XB1 中目前都借生成 C++ 的宿主输出/CRT 脚手架，**不是自有 `astdio.xh` 实现**。
+- **XB2 · 有界 `int` 与输出口径（2026-12-19，本轮最新）：** Aster 于 11:56 回复 **“批准，引导且合作完成开发任务”**。新实验 [`xb2.py`](xb2.py) 仍是自有的小前端/静态检查/文本发射，借 g++ 16.2.0 把受限 C++20 编成原生 Windows x64 PE32+。它接受形式 `dif 名称（int/int……）：` 加一行缩进体 `名称=a+b+……`：第一、第二实参绑定 `a`、`b`，其余 0～14 个实参逐个从左到右追加求和；每次加法由生成代码按 v0.2 的 `int` 上下限 `±2**4` 检查（本实验解释为闭区间 `[-16,+16]`），越界立即向 stderr 写固定诊断并退出 4，不回绕、不饱和、不撤回已 flush 的 stdout。顶层 `printif(...)` 的实参只可是范围内整数字面量（可带紧邻负号）或已定义函数调用（可嵌套）；它输出最短有符号十进制，无空格、分隔符或自动换行并 flush。示例 [`examples/xb2_bounded_sum.x`](examples/xb2_bounded_sum.x) 实跑 **exit 0，stdout 原始字节 `362d313631363135`（`6-161615`），stderr 空**；单独探针 `printif(sum(16,1))` 为 exit 4、stdout 空、stderr `runtime error XBRT01: int overflow in + (16 + 1 = 17); use loint\n`。完整记录：[XB2 证据（Markdown）](docs/evidence/XB2-有界int与输出口径-2026-12-19.md) / [原始机器证据 JSON](docs/evidence/XB2-有界int与输出口径-2026-12-19.json)、[ADR-0011](docs/decisions/0011-XB2有界int与输出口径.md)。
+- **XB2 实测与边界：** 专项 `tests.test_xb2` **29 条全过**（5.749 s）；全量 **145 条中 144 通过、1 条既有符号链接权限跳过**（19.967 s，OK；文档/证据落盘后最终复跑 21.014 s，同样 OK），最终日志 `.tmp/xb2-full-final.log`。首跑暴露的 9 个失败已修：`#x headless` 被普通注释跳过器吞掉（真缺陷）、Windows CRT 将 stderr 的 LF 变 CRLF（生成程序启动时只把 stderr 设二进制模式），以及测试中 4 处列号期望写错；失败与重跑都留档。**边界：** 可选 `#x headed`；顶层只有固定求和形状的 `dif`（两个 `int` 声明参数 + 省略号，Arity 2～16）与 `printif`；普通表达式只含字面量或调用，**没有变量声明、通用赋值、一般二元表达式、字符串字面量或字符串输出、返回语句、条件、循环、输入/文件、浮点、`str`/`list`、模块、无头表面或自有标准库**；也没有 `loint` 实现。静态拒绝范围外字面量（退出 2、不调用后端）。`±16` 端点在实验内按闭区间检查，正式端点开闭、溢出正式表现等仍留白；**不是完整 X、不是 G2/G4，是“有界 int 与输出口径”的首片，不是任意可运行多参语言或库实验成果**。
+- **XB1 保留为历史实验：** [`xb1.py`](xb1.py)、22 条专项及其原证据未改；它把整数按无符号 64 位模加，仅代表 12-15 的旧实验口径，不满足 v0.2 的 `int` 上下限，不是本轮验收依据。XB1 用受限 C++ 模板折叠演示当初的“有参计算”；XB2 才是当前有界整数口径。XB1 证据仍在 [首片证据 Markdown](docs/evidence/XB1-首片-int变参求和-2026-12-15.md) / [JSON](docs/evidence/XB1-首片-int变参求和-2026-12-15.json)。
+- **XB0 半原接线首片保留：** [`xb0.py`](xb0.py) 只解析 `#x headed`、零参数 `dif`、`printif("字符串")` 与零参数调用，21 条专项仍全过，只作接线回归。`printif` 在 XB0/XB1/XB2 中都借宿主输出/CRT，**不是自有 `astdio.xh` 实现，也不是库实验**。
 - **X1 规格仍在：** [《X1 原始标准库与原始函数定义 v0.1-draft》](docs/specs/X1-原始标准库与原始函数定义-v0.1.docx)。DSH 的 9 模块/69 函数表仍是待审草案；**Aster 14:27 在同一 Word 末尾亲手加页的《有头模式基本库：astdio.xh》是第一手原文，优先于 DSH 草案**（25 页；逐字登记 [ADR-0004](docs/decisions/0004-Aster手工增补有头模式基本库定义.md)）。绝不原地重建覆盖原文；WPS 为唯一版式验收，尚未冻结、不是实现。
 - **标准库与函数定义第一版已成稿（16:29–16:32）：** Aster 指示“先把标准库和函数定义出来”。新增独立草案 [《X 标准库与函数定义 v0.1-draft》](docs/specs/X-标准库与函数定义-v0.1.md) 与 [ADR-0009](docs/decisions/0009-标准库与函数定义第一版.md)：把第一手 `astdio.xh` 的 16 项（`XSTD-001…016`）按名称/角色/证据等级编目，分开记类型、控制、定义机制与可调用入口；把 Aster 已确认的 `sum` 定为第一个标准函数种子 `XFN-0001`；`printif`、`scunif/ifinput`、`andifs`、`afts`、`ifos`、`rootos` 登记为角色级接口 `XFN-B01…B06`，签名/语义未定不强写。**这是定义草案，不是冻结规格或实现声明：未新增代码/函数名；除 `sum` 的 XB1 种子外，没有新的可运行标准函数，`printif` 仍借宿主脚手架，没有自有 `astdio` 实现。** 未改 Aster 原 Word。
 - **标准库与函数定义 v0.2-draft（16:33–17:44）：** Aster 以填空方式逐项补答，原文逐条存入 [定义填空录 v0.1-draft](docs/specs/X-定义填空录-v0.1.md)，整理为 [《X 标准库与函数定义 v0.2-draft》](docs/specs/X-标准库与函数定义-v0.2.md) 与 [ADR-0010](docs/decisions/0010-逐项补空与标准库定义v0.2.md)。已获第一手口径：通用函数＝可在有头和无头使用；`dif (定义体；参数):` 一般模板；`sum` 为和函数、表达式 `sum（a+b）`；省略号沿用“不限参数”旧定义；`int` 上下限 `+-2**4`、溢出报错或提示改用 `loint`；`loint` 为 `+-2**8`；其余非 `lo` 前缀整数定义 `+-2**4`；`fulaots` 更正 `floats`，`dabou` 由 C 引入且不可与 `floats` 混用；`ifos` 按新答归无头用途、有头待新函数；基本运算按编程通用定义，另录 `<==`/`==>`、`===`、`&`/`=&=` 原文例子。**仍是定义草案、未冻结、未新增实现或函数；XB1 的 uint64 模加与新版 int 边界不一致，仅保留历史实验，不是符合 v0.2 的实现。**
@@ -22,14 +22,34 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 | 台阶 | 自举要回答的问题 | 当前事实 |
 |---|---|---|
 | XB0 · 真实名字接线 | 真名字能否走通自有前端 → 借 g++ → 原生实跑？ | 零参 `dif` + `printif` 字符串首片完成；21 条专项 |
-| **XB1 · 能计算的 X** | 函数能否接收数据、计算、返回，结果再被调用者使用？ | **首片完成：** Aster 确认的 `int` 变参求和与 `printif` 整数显示；仅此范围，不是完整 XB1 |
-| XB2 · 有数据的 X | 没有 `str`/`list`、条件、循环，能写扫描器吗？ | 尚未开工；标准库定义 v0.2 已收到一轮第一手补答，仍未冻结，细节留白继续与 Aster 对齐 |
+| XB1 · 能计算的 X | 函数能否接收数据、计算、返回，结果再被调用者使用？ | 历史实验：22 条专项仍过；仅旧样例口径，`uint64` 模加与 v0.2 `int` 不一致，不当作最新语义 |
+| **XB2 · 有界的 `int`** | 整数运算在定义边界内可预测吗？越界能否显式停止而不是静默回绕？ | **本轮首片：** 固定求和 `dif` 参数绑定（2～16 实参）、有界字面量检查、逐步加法检查、溢出固定诊断/退出4、`printif` 的整数与无分隔输出；29 条专项全过，仍非完整 XB2 |
 | XB3 · 能读源码的 X | X 写的程序能否直接读完整源文件/输入？ | 尚未；输入、文件与 OS 权限待定 |
 | XB4 · X 写编译器 | 编译器核心能否由 X 写成并经半原链编译？ | 目标；当前未做到 |
 | XB5 · 换血/自举 | g++/Python/运行时能否逐件退出、固定点运行？ | 目标；借用不算自有，达 G4 才称独立/自举 |
 | 底层 / AI | headed 底层安全通道与高层 AI 编程 | 长期方向；当前未实现 GPU/Android/AI |
 
-## XB1 当前可运行命令
+## XB2 当前可运行命令（2026-12-19）
+
+```powershell
+# 1) 自有前端 + 借 g++ 生成原生 exe（只写 .tmp）
+& 'D:\Dev\Python\python.exe' -B -X utf8 xb2.py build examples\xb2_bounded_sum.x -o .tmp\xb2-bounded-sum.exe
+
+# 2) 实跑：本样例 stdout 为 6-161615（无分隔、无换行），exit 0
+& 'D:\Dev\Python\python.exe' -B -X utf8 -c "import subprocess; r=subprocess.run([r'.tmp\xb2-bounded-sum.exe'],capture_output=True); print(r.returncode, r.stdout, r.stdout.hex(), r.stderr)"
+
+# 3) XB2 专项 / 全量回归
+& 'D:\Dev\Python\python.exe' -B -X utf8 -m unittest tests.test_xb2 -v
+& 'D:\Dev\Python\python.exe' -B -X utf8 -m unittest discover -s tests
+```
+
+`examples/xb2_bounded_sum.x` 全部在范围内：依次输出 `sum(1,2,3)=6`、`-16`、`16`、`sum(sum(1,2),sum(3,4),5)=15`，连成原始字节 `6-161615`。它的定义使用固定形状 `dif sum（int/int……）：` / `　　sum=a+b+……`，`printif` 调用来读取结果。溢出是单独的反例探针：`sum(16,1)` 与 `sum(-16,-1)` 在逐步求和时立刻诊断、退出4；不是用任意表达式写 `16+1`。
+
+- 归属：词法、缩进/固定函数形状解析、名称与参数个数检查、字面量静态范围检查、参数绑定/调用求值顺序、溢出诊断文本和有界加法生成逻辑是自有实验代码；**借宿主（计划退出）**=CPython、g++ 16.2.0、受限 C++20 中间文本、CRT 的 stdout/stderr 通道与进程退出。生成的 `xb2_add` 在每一步加法前用范围检查保护；不让 C++ 有符号溢出定义 X 语义。
+- 溢出：stderr 一行固定 `runtime error XBRT01: int overflow in + (<left> + <right> = <result>); use loint\n`，退出 4；在溢出前已输出的 stdout 保留，不补写、不回滚。Windows 下仅 stderr 显式二进制模式以固定 LF；printif 仍不自动换行。
+- 版本证据（12:00 采集）：`xb2.py` 26,901 B / 770 行 SHA-256 `445ed932740720f57401268d4dacaedf6c50bacdc4a0841939f6d0558136c85e`；示例 257 B `a99b45a6774e62dfb7ed0a90ac65b69e75b977220c14959823bc8e76599d0df1`；`.tmp/xb2-bounded-sum.exe` 75,725 B `864eb6d0d7c0b3c6dab30a3a6e01771c0fcc5c59682cea77ee07b4db275c7ad0`（实验产物，不是发布包）。
+
+### XB1 历史实验命令（仍作回归）
 
 ```powershell
 # 1) 只跑自有前端并看生成的 C++20 文本（不调用 g++）
@@ -85,23 +105,25 @@ X0 `.x` 模式头 `#x headed|headless` 是工作假设；headed 借 g++ 编译�
 
 ```text
 X/
-├─ xb1.py                         # 当前：XB1 首片自有小前端 + 借 g++ 后端的实验
+├─ xb2.py                         # 当前：XB2 有界 int 首片自有小前端 + 借 g++ 后端
+├─ xb1.py                         # 历史实验：XB1 uint64 求和；仍作回归，不满足 v0.2 int 口径
 ├─ xb0.py                         # 先前首片：仅零参函数/字符串的最小接线
 ├─ x.py                           # X0 旧原型入口（参考）
 ├─ examples/
+│  ├─ xb2_bounded_sum.x           # XB2 有界 int 示例
 │  ├─ xb1_sum.x                   # Aster 16:19 确认的最小示例
 │  ├─ xb0_first.x                 # XB0 探针
 │  └─ parity_*.x                  # X0 旧参考
-├─ tests/                         # test_xb1(22) + test_xb0(21) + X0/xdisk/spec 回归，共116
+├─ tests/                         # test_xb2(29) + test_xb1(22) + test_xb0(21) + X0/xdisk/spec 回归，共145
 ├─ tools/                         # X0 xcore、xdisk 存储守卫、X1 Word 自检/防覆盖工具
 ├─ docs/
 │  ├─ 00-开发策略.md              # v0.4 方向更正 + XB1 执行更新
 │  ├─ 01-并线协议.md              # AsterAI 协调与资源红线
 │  ├─ STORAGE-LEDGER.md           # 存储测量与阶段账
-│  ├─ decisions/                  # ADR-0001..0010（0010 是逐项补空汇入标准库定义 v0.2）
+│  ├─ decisions/                  # ADR-0001..0011（0011 是 XB2 有界 int 与溢出诊断）
 │  ├─ specs/                      # Aster Word 原文 + WPS PDF；XB1 需求表 v0.2；填空录；标准库定义 v0.1/v0.2
 │  ├─ history/历史册.md           # 阶段事实与教训（旧 xcc0 记录已标明撤回）
-│  └─ evidence/                   # X0/X1/WPS/XB0/XB1 证据
+│  └─ evidence/                   # X0/X1/WPS/XB0/XB1/XB2 证据
 ├─ AGENTS.md                      # 当前工作约定
 ├─ .tmp/                          # 临时构建/实验产物（gitignore）
 └─ .xbuild/                       # X0 旧内部缓存（gitignore；不是发布目录）
@@ -109,8 +131,8 @@ X/
 
 ## 文档入口
 
-- **当前执行先读：** [策略 v0.4](docs/00-开发策略.md)、[ADR-0006 方向更正](docs/decisions/0006-撤回xcc0改走半原最小闭环.md)、[ADR-0007 自举倒推](docs/decisions/0007-自举倒推起步与XB1需求表.md)、[ADR-0008 XB1 首片](docs/decisions/0008-XB1首片-int变参与printif整数输出.md)、[ADR-0009 标准库定义第一版](docs/decisions/0009-标准库与函数定义第一版.md)、[ADR-0010 逐项补空汇入 v0.2](docs/decisions/0010-逐项补空与标准库定义v0.2.md)、[XB1 倒推需求表 v0.2](docs/specs/XB1-自举倒推需求表.md)、[标准库与函数定义 v0.2-draft](docs/specs/X-标准库与函数定义-v0.2.md)、[定义填空录 v0.1-draft](docs/specs/X-定义填空录-v0.1.md)。
-- **证据：** [XB1 首片](docs/evidence/XB1-首片-int变参求和-2026-12-15.md)（含 JSON）、[XB0 半原接线](docs/evidence/XB0-半原接线首片-2026-12-15.md)。
+- **当前执行先读：** [策略 v0.4](docs/00-开发策略.md)、[ADR-0006 方向更正](docs/decisions/0006-撤回xcc0改走半原最小闭环.md)、[ADR-0007 自举倒推](docs/decisions/0007-自举倒推起步与XB1需求表.md)、[ADR-0008 XB1 历史实验](docs/decisions/0008-XB1首片-int变参与printif整数输出.md)、[ADR-0011 XB2 有界 int 与输出口径](docs/decisions/0011-XB2有界int与输出口径.md)、[ADR-0009 标准库定义第一版](docs/decisions/0009-标准库与函数定义第一版.md)、[ADR-0010 逐项补空汇入 v0.2](docs/decisions/0010-逐项补空与标准库定义v0.2.md)、[XB1 倒推需求表 v0.2](docs/specs/XB1-自举倒推需求表.md)、[标准库与函数定义 v0.2-draft](docs/specs/X-标准库与函数定义-v0.2.md)、[定义填空录 v0.1-draft](docs/specs/X-定义填空录-v0.1.md)。
+- **证据：** [XB2 有界 int 与输出口径](docs/evidence/XB2-有界int与输出口径-2026-12-19.md)（含 [JSON](docs/evidence/XB2-有界int与输出口径-2026-12-19.json)）、[XB1 历史首片](docs/evidence/XB1-首片-int变参求和-2026-12-15.md)、[XB0 半原接线](docs/evidence/XB0-半原接线首片-2026-12-15.md)。
 - **仍有效的边界/定义：** [并线协议](docs/01-并线协议.md)、[ADR-0005 借用与换血原则](docs/decisions/0005-原始阶段先借C族与Python再独立.md)、[ADR-0004 Aster 手写 astdio.xh](docs/decisions/0004-Aster手工增补有头模式基本库定义.md)、[命名/文件角色 ADR-0001/0002](docs/decisions/)。
 - **X1 Word：** [原始标准库与原始函数定义 v0.1-draft](docs/specs/X1-原始标准库与原始函数定义-v0.1.docx)；结构/WPS 证据在 `docs/evidence/`。是草案+Aster 原文，不是冻结标准或实现。
 - **历史与账本：** [历史册](docs/history/历史册.md)、[存储账本](docs/STORAGE-LEDGER.md)。
@@ -119,13 +141,13 @@ X/
 
 - 只写 `D:\office\X`；AsterAI 目录只读，不改系统盘/全局工具链/D 盘根。Aster Word 原稿只读，绝不原地重建覆盖。
 - D 盘可用必须始终 ≥ **100GiB（107,374,182,400 B）**；X 常态 ≤ **50GB（50,000,000,000 B，十进制）**。超基线只允许具名实验并登记，绝不破 100 GiB。
-- 17:45:01 快照（v0.2 文档落盘、基线复跑后，终补账本/提交前）：X `4,145,593 B≈3.9535 MiB`；D 可用 `199,654,227,968 B≈185.9425 GiB`，高出 100 GiB 底线约 `85.9425 GiB`；ok/floor/baseline 全 true，无活跃超基线实验。本轮只更新文档，无新下载、无第三方 Python 包、无新构建，CPU-only。
+- 最终复跑后快照（`2026-12-19T12:07:06+08:00`，`tools/xdisk.py --json`；证据见 [XB2 证据](docs/evidence/XB2-有界int与输出口径-2026-12-19.md)）：X 已用 `5,013,622 B≈4.7814 MiB`；D 盘可用 `188,402,491,392 B≈175.4634 GiB`，距 100 GiB 底线余量 `81,028,308,992 B≈75.4634 GiB`；ok/floor/baseline 全 true，无活跃超基线实验。本轮新增临时候选 exe/日志仍在 gitignore 的 `.tmp`，无下载、无第三方 Python 包、CPU-only。
 
 ## 下一步
 
-1. **继续把标准库/函数定义的留白逐个问清：** 以 [标准库与函数定义 v0.2-draft](docs/specs/X-标准库与函数定义-v0.2.md) §5 的 U 清单为下一轮填空底稿（端点开闭、溢出表现、浮点/`ruturn`/运算符细节等）；收到回答先原文进 [填空录](docs/specs/X-定义填空录-v0.1.md)，整理时保留冲突裁决与证据等级。未获明确前不新增第一手之外的名字、不伪造未定函数体、不冻结。
-2. **保留 XB1 为历史实验，不称它符合 v0.2。** `xb1.py`/22 条旧测试/证据原样在仓库；其 `uint64` 模加/无换行/标点别名是 O 级旧实验口径，与新版 `int` 上下限不一致。Aster 明确下一项实现口径后再按 ADR 留痕，不在本轮改代码。唯一有确认样本与运行观察的标准函数种子仍是 `sum`，不是完整标准库。
+1. **先向 Aster 对齐下一刀的正式口径：** `int` 上下限端点开闭与溢出报错/提示的具体表现，以及 `loint`、`rututn/ruturn` 等仍留白的定义；v0.2 已明确的内容以该稿及其第一手出处为准。收到新回答先原文进 [填空录](docs/specs/X-定义填空录-v0.1.md)，不把 XB2 实验假设写成冻结规范。
+2. **XB2 只算首片，不接着凭 C 直觉堆特性。** 下一步必须用自举倒推并对应 Aster 明示规则；`loint` 和范围升级、可运行函数/返回、字符串/列表/输入、自有标准库与无头表面均未实现。继续保留 XB1/XB0 为历史/回归，不称它们符合 v0.2；`xb1.py` 的 uint64 口径不回流到 XB2。
 3. **继续 X1/Spec 对齐：** Aster 第一手 Word 原文最高；未决别名/权限/签名待批注；DSH 69 表不覆盖它；WPS 唯一版式验收。
-4. **库实验用自家 X 实现并单独留证；** XB1 `printif` 仍只是借宿主脚手架，不是标准库。每小步记录命令、原始字节、退出码、版本哈希、测试/失败与存储快照。
+4. **库实验用自家 X 实现并单独留证；** XB2 的 `printif` 与错误通道仍借宿主 C++/CRT，不是标准库。每小步记录命令、原始字节、退出码、版本哈希、测试/失败与存储快照。
 
 > 目标不变：先把真实 X 表面接到能工作的半原链路，再依自举需要逐片扩展、逐件换血；不把“能过自定义测试的小语法”冒充接近完整 X。
