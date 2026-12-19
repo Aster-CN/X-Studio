@@ -148,6 +148,8 @@
 
 | 2026-12-19 14:06–14:09 | Aster 补答25i：“仅允许局参包含，其余均无效”。DSH只原文照录，注明“局参包含”未释、不能据此判定允许/禁止/位置/范围/权限等，相关规则仍列U；不解释为局部参数、普通参数、嵌套、重载或权限实现，不改25g/25h。原文入填空录§25i，同步内核定义v0.1-draft/ADR-0012/README/策略/AGENTS/历史册/本账本。验证：8相关文档134本地Markdown链接0缺失、引文同步核对通过、`git diff --check`exit0（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 19.041s / OK (skipped=1)` exit0（`.tmp/kernel-docs-25i-baseline.log`）。14:08:51 xdisk：已用6,420,491 B、可用188,400,418,816 B、headroom81,026,236,416 B，ok/floor/baseline全true，无reasons/warnings | `D:\office\X` docs/specs、docs/decisions、README、AGENTS、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25i-baseline.log` | 仅文档增量/复跑基线；不新增/修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改Aster原Word/AsterAI；继续待Aster逐项补义、先澄清“局参包含” |
 
+| 2026-12-19 14:10–14:14 | DSH追问25i“局参包含”的含义/允许与排除写法；Aster补答文字举例：“简单文字例子为，若之前已使用引用定义，再次调用时若相同名称，则不允许，若相同功能，也不允许”。DSH原文登记为25j：之前已使用引用定义，再次调用相同名称不允许、相同功能也不允许；未将该举例扩成“再次调用一律不允许”，未释外延/允许写法/失败表现仍留白。原文入填空录§25j，同步内核定义v0.1-draft/ADR-0012/README/策略/AGENTS/历史册/本账本。验证：相关文档本地Markdown链接0缺失、25j原答同步核对通过、`git diff --check`exit0（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 18.489s / OK (skipped=1)` exit0（`.tmp/kernel-docs-25j-baseline.log`）。14:13:47 xdisk：已用6,583,081 B、可用188,400,238,592 B、headroom81,026,056,192 B，ok/floor/baseline全true，无reasons/warnings | `D:\office\X` docs/specs、docs/decisions、README、AGENTS、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25j-baseline.log` | 仅文档增量/复跑基线；不新增/修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改Aster原Word/AsterAI；继续待Aster逐项补义 |
+
 ## 八、更新规则
 
 1. 每次构建、下载、批量生成或实验后：运行 `python tools/xdisk.py`（需要机器可读可加 `--json`），把时间、实际 X 用量、D 盘可用、结论追加到第二节（或新快照），并在第七节写一行操作摘要。
