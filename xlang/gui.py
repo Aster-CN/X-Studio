@@ -1,4 +1,4 @@
-"""X Studio: a dark desktop workbench for the X v0.1.0 compiler.
+"""X Studio: a dark desktop workbench for the X v0.1.0 Beta compiler.
 
 The window, editor, workflow thread and console are written in Python/Tkinter.
 The language front end, IR and backend boundary are the real ``xlang``
@@ -23,7 +23,7 @@ import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import filedialog, messagebox, ttk
 
-from . import X_LANGUAGE_VERSION, __version__
+from . import RELEASE_LABEL, X_LANGUAGE_VERSION, __version__
 from .driver import Compiler
 
 
@@ -180,7 +180,7 @@ class XStudio(tk.Tk):
         auto_run: bool = False,
     ) -> None:
         super().__init__()
-        self.title("X Studio · X v0.1.0")
+        self.title(f"X Studio · {RELEASE_LABEL}")
         self.geometry("1400x900+100+45")
         self.minsize(1120, 720)
         self.configure(bg=BG)
@@ -368,7 +368,7 @@ class XStudio(tk.Tk):
                 active_bg="#172c45", padx=11,
             ).pack(side="left", padx=2)
         tk.Label(
-            bar, text="X v0.1.0 · 工程预览", bg=TOOLBAR, fg=SUBTLE, font=(UI, 9)
+            bar, text=f"{RELEASE_LABEL} · 预览", bg=TOOLBAR, fg=SUBTLE, font=(UI, 9)
         ).pack(side="right")
 
         # ---- body -------------------------------------------------------
@@ -463,7 +463,7 @@ class XStudio(tk.Tk):
             ).pack(side="left")
         tk.Label(
             side,
-            text="X v0.1.0 · 工程预览\n自有前端 / 语义 / IR\n后端与 UI 边界今为借用",
+            text=f"{RELEASE_LABEL}\n自有前端 / 语义 / IR\n后端与 UI 边界今为借用",
             bg=PANEL, fg=SUBTLE, font=(UI, 8), justify="left",
         ).pack(side="bottom", anchor="w", padx=15, pady=14)
 
@@ -623,7 +623,7 @@ class XStudio(tk.Tk):
 
         self._output_clear()
         self._output_write("X Studio", "accent")
-        self._output_write("  ·  X v0.1.0 编译器工作台\n", "muted")
+        self._output_write(f"  ·  {RELEASE_LABEL} 编译器工作台\n", "muted")
         self._output_write("\n前端就绪。选择一个示例，或打开你的 .x 源文件。", "stdout")
         self._output_write("\n\nF5", "teal")
         self._output_write(" 编译并运行     ", "muted")
@@ -631,7 +631,7 @@ class XStudio(tk.Tk):
         self._output_write(" 生成 EXE     ", "muted")
         self._output_write("F6", "teal")
         self._output_write(" 查看结构化 IR\n", "muted")
-        self._output_write("\n提示：当前仅实现 v0.1.0 工程小切片；这不是完整 X。\n", "muted")
+        self._output_write(f"\n提示：当前仅实现 {RELEASE_LABEL} 工程小切片；这不是完整 X。\n", "muted")
 
     # ----------------------------------------------------------- bindings
     def _bind_shortcuts(self) -> None:
@@ -929,7 +929,7 @@ class XStudio(tk.Tk):
     def _set_output_hint(self, message: str) -> None:
         self._output_clear()
         self._output_write("X Studio", "accent")
-        self._output_write("  ·  X v0.1.0\n\n", "muted")
+        self._output_write(f"  ·  {RELEASE_LABEL}\n\n", "muted")
         self._output_write(message + "\n", "stdout")
         self._set_status("ready", "● 就绪")
 
@@ -971,7 +971,7 @@ class XStudio(tk.Tk):
         self._action_seen_ir = False
         self._output_clear()
         self._output_write("X Studio", "accent")
-        self._output_write("  /  v0.1.0\n", "muted")
+        self._output_write(f"  /  {__version__}\n", "muted")
         self._output_write("────────────────────────────────────────\n", "line")
         if action == "ir":
             self._set_status("working", "◌ 检查中")
@@ -1166,7 +1166,7 @@ class XStudio(tk.Tk):
 def main(argv: Iterable[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="xstudio",
-        description="X Studio — X v0.1.0 compiler desktop workbench",
+        description=f"X Studio — {RELEASE_LABEL} compiler desktop workbench",
     )
     parser.add_argument("--file", "-f", help="open an existing .x source file")
     parser.add_argument("--sample", choices=[sample.key for sample in SAMPLES],

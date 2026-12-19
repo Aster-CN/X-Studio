@@ -226,6 +226,8 @@
 
 - **X v0.1.0 提交前终测快照（2026-12-19T22:51:08+08:00，`D:\Dev\Python\python.exe -B -X utf8 tools\xdisk.py --json`）：** X 已用 **21,139,916 B**（约0.042%的50GB常态基线）；D 盘可用 **187,444,518,912 B**；距100GiB底线余量 **80,070,336,512 B**；`ok / floor_ok / baseline_ok` 均 true、`over_baseline / experiment` 均 false，无 reasons/warnings。构建/截图临时产物在仓库 `.tmp`（忽略）；正式交付为 `xlang/` 源码、X Studio 源码、示例、测试、文档、证据与两张PNG；`bin\XStudio.exe`不纳入git但同机可由launcher重建。本轮仅写`D:\office\X`。
 
+- **2026-12-19 23:02–23:10 · X v0.1.0 Beta 发布冻结（ADR-0016）：** 仅在现有闭环上更新发布标识：`xlang/__init__.py`、`__main__.py`、`gui.py` 的版本/Beta显示，更新 `tests/test_xlang.py`、`tests/test_xstudio.py` 版本断言，新增 `CHANGELOG.md`、`docs/releases/X-v0.1.0-beta.md`、ADR-0016、Beta 证据 MD/JSON 与 Beta X Studio截图；同步 README/策略/AGENTS/历史册/本账本。无新语言表面、无下载/新第三方包/全局工具链修改/超基线实验，临时 exe/日志仍在忽略的 `.tmp`，只写 `D:\office\X`。专项 `Ran 33 tests in 18.087s / OK`；全量 `Ran 230 tests in 51.095s / OK (skipped=1)`；真实 Beta X Studio 启动、自动编译运行成功、关闭退0；控制台/窗口样例重编译实跑通过。本账本行写入前的机器快照（2026-12-19T23:07:37+08:00，`tools\xdisk.py --json`）：X 已用 **23,985,544 B**（约0.048%的50GB常态基线）；D 可用 **187,441,541,120 B**；距100GiB底线余量 **80,067,358,720 B**；`ok / floor_ok / baseline_ok` 均 true，`over_baseline / experiment` 均 false，无 reasons/warnings。切账后机器快照（2026-12-19T23:08:49+08:00，`tools\xdisk.py --json`）：X 已用 **24,280,423 B**（约0.049%的50GB常态基线）；D 可用 **187,441,176,576 B**；距100GiB底线余量 **80,066,994,176 B**；`ok / floor_ok / baseline_ok` 均 true、`over_baseline / experiment` 均 false，无 reasons/warnings；Git 工作区clean、Beta 本地提交与附注标签 `v0.1.0-beta` 已创建（提交哈希以 Git 与最终交付报告为准）。仓库未配置 remote，外部推送待 Aster 给地址，不推 AsterAI。
+
 ## 八、更新规则
 
 1. 每次构建、下载、批量生成或实验后：运行 `python tools/xdisk.py`（需要机器可读可加 `--json`），把时间、实际 X 用量、D 盘可用、结论追加到第二节（或新快照），并在第七节写一行操作摘要。

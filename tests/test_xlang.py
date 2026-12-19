@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from xcf.diagnostics import BackendError, DiagnosticError
-from xlang import __version__
+from xlang import RELEASE_CHANNEL, __version__
 from xlang.backends.base import BackendInfo, EmitOnlyBackend
 from xlang.driver import Compiler
 
@@ -39,7 +39,8 @@ class FrontendTests(unittest.TestCase):
         return caught.exception
 
     def test_version_and_ir_format(self) -> None:
-        self.assertEqual(__version__, "0.1.0")
+        self.assertEqual(__version__, "0.1.0-beta")
+        self.assertEqual(RELEASE_CHANNEL, "beta")
         self.assertEqual(self.ir("printif(1)\n").format, "xcf-ir/0.2")
 
     def test_ascii_fullwidth_header_and_crlf_emit_identical_cpp(self) -> None:
@@ -402,9 +403,10 @@ class CliTests(unittest.TestCase):
     def test_version_info_check_json_and_error_exit_codes(self) -> None:
         version = self.run_cli("version")
         self.assertEqual(version.returncode, 0)
-        self.assertEqual(version.stdout, "X v0.1.0; compiler 0.1.0; xcf-ir/0.2\n")
+        self.assertEqual(version.stdout, "X v0.1.0; compiler 0.1.0-beta; xcf-ir/0.2\n")
         info = self.run_cli("info")
         self.assertEqual(info.returncode, 0)
+        self.assertIn("compiler: 0.1.0-beta", info.stdout)
         self.assertIn("borrowed:", info.stdout)
         self.assertIn("planned exit", info.stdout)
         tmp = ROOT / ".testtmp" / ("xlang-cli-" + uuid.uuid4().hex[:8])

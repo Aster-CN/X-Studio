@@ -1,0 +1,141 @@
+{
+  "document": "X v0.1.0 Beta 发布验收",
+  "release": {
+    "tag": "v0.1.0-beta",
+    "display_name": "X v0.1.0 Beta",
+    "date_local": "2026-12-19",
+    "channel": "beta",
+    "package_version": "0.1.0-beta",
+    "language_version": "X v0.1.0",
+    "ir_format": "xcf-ir/0.2",
+    "ir_language_version": "0.1.0",
+    "parent_commit": "96317beb729ce1dec80c7fe76339af3dafe6e52a"
+  },
+  "authorization": {
+    "from": "Aster (Aster-ded)",
+    "quote": "祝贺此刻，现在确保最小功能完整，允许发布到git上，版本为beta"
+  },
+  "environment": {
+    "python": "Python 3.14.2",
+    "g++": "g++.exe (Rev4, Built by MSYS2 project) 16.2.0",
+    "platform": "Windows x86-64",
+    "scope": "existing minimal closed loop; version identity and release materials only; no language features added"
+  },
+  "version_checks": {
+    "cli_version_stdout": "X v0.1.0; compiler 0.1.0-beta; xcf-ir/0.2\n",
+    "cli_info_stdout": "language: X v0.1.0\ncompiler: 0.1.0-beta\nbackend: cpp; Windows x86-64 PE executable\nborrowed: GNU g++ 16.2.0 (codegen/linker, planned exit); CRT stdout/stderr/exit; Win32 MessageBoxW UI boundary\nowned-by-project: front-end; static semantics; typed IR lowering; IR-to-C++ mapping\n"
+  },
+  "tests": {
+    "focused": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xlang tests.test_xstudio -v",
+      "ran": 33,
+      "passed": 33,
+      "result": "OK"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "ran": 230,
+      "passed": 229,
+      "skipped": 1,
+      "result": "OK",
+      "elapsed_seconds": 51.095,
+      "log": ".tmp/release-beta-full-test.log",
+      "log_bytes": 59878,
+      "log_sha256": "447caba6a752efc479a953653dc889ee5bde71b2085fc8e0ba152886a85060c7",
+      "tail": "| OK (skipped=1) |  |"
+    }
+  },
+  "smoke": {
+    "checked_at_local": "2026-12-19T23:06:49+08:00",
+    "version_stdout": "X v0.1.0; compiler 0.1.0-beta; xcf-ir/0.2\n",
+    "flow": {
+      "build_stdout": "BUILT D:\\office\\X\\.tmp\\X-v0.1.0-beta-flow.exe (499884 bytes, backend=cpp, console)",
+      "exit": 0,
+      "stdout": "X v0.1.0 · even=6, odd=4\nadd=11\nprecedence=7\n",
+      "stderr": "",
+      "bytes": 499884,
+      "sha256": "c93ffad0238ad4d8d135d8162e0c83bc7e09e75fd3ade7f6e411d1d701a6c302"
+    },
+    "window": {
+      "build_stdout": "BUILT D:\\office\\X\\.tmp\\X-v0.1.0-beta-window.exe (622977 bytes, backend=cpp, GUI)",
+      "bytes": 622977,
+      "sha256": "12d31dd4dd5960cf5712aa0ad08cf11e34094768875e4effc3f80def31f69765",
+      "pe_magic": "0x20b",
+      "subsystem": 2,
+      "native_title": "X v0.1.0 · 你的第一个 X 窗口",
+      "visual_window_found": true,
+      "wm_close_exit": 0
+    }
+  },
+  "ui_smoke": {
+    "command": "bin\\XStudio.exe --auto-run",
+    "title": "X Studio · X v0.1.0 Beta",
+    "started_local": "2026-12-19T23:06:56+08:00",
+    "ended_local": "2026-12-19T23:07:05+08:00",
+    "launcher_exit": 0,
+    "ui_process_exit_after_wm_close": 0,
+    "observed": "PrintWindow returned 1; 1416x939; beta branding visible, branch/loop sample compiled and ran, output exit code 0",
+    "screenshot": "docs/evidence/assets/X-v0.1.0-beta-XStudio-2026-12-19.png",
+    "png_bytes": 130404,
+    "png_sha256": "e936b14f98d030605b19e5c53ceb05bf05f13e420c82ec8c91c3e33ef39c98df"
+  },
+  "hashes_sha256": {
+    "xlang/__init__.py": "fda79b7d52472ffc4f82db0e67b643da55d2a21cda991844e5d7b2585160d2d3",
+    "xlang/__main__.py": "3dc164f8047746f78b7c4fc13455e452e9e04da60c49b140206b5b0dbe5a41b0",
+    "xlang/gui.py": "446f709505d5c71407794a6c04f2f65412f42ed09291de87a8b45edee14ec383",
+    "xlang/ir.py": "97671e9544edb45ad7149a0faf6e9d9f97baf7fafe579ade8179e343a960b9d2",
+    "tests/test_xlang.py": "9bb4ffd37dd42b1e98439a0800961050c7d2d2510aed9f9a56959c09d0003604",
+    "tests/test_xstudio.py": "4f76c6890fa4101fcfd7af9bd8b8c7cdf1078f9221b0eb22ba6671947e436d69",
+    "README.md": "0a6fe4c3fd0b9fd5cdc61a1f3882cae512243e6353f183f181f3490e13992d7f",
+    "CHANGELOG.md": "ddc5410c929e0ad9532e031982774f98890e71b91b000487a402f3219a278a2f",
+    "docs/releases/X-v0.1.0-beta.md": "be7d2ffcad6e9e890580058cf19ff6cb1e8ba275248c0456758e211825ff643e",
+    "docs/decisions/0016-Xv0.1.0Beta发布与版本标识.md": "20a69dd6c29365ccfc3dbdbc510b37862b4c10ce337eb0a7bd19b58a8d773e24",
+    "docs/00-开发策略.md": "2e1aeab9dff44cb343559b9c68205ff2888e22ca74b3b29701b6fb5d5728b95a",
+    "AGENTS.md": "8f032aac9f9106dc47f5320d535e9a60913707c3364c27ddb63bdbfe2acf71dc",
+    "docs/history/历史册.md": "4ee7ac2938d980b49382dce904c312a1564daaa616cb040875700a4cd80ff26b",
+    "docs/STORAGE-LEDGER.md": "bdbceba4b469c243ef91a64b37c7307af882d3c884dbffd5e9241588d5a57daf",
+    "docs/evidence/assets/X-v0.1.0-beta-XStudio-2026-12-19.png": "e936b14f98d030605b19e5c53ceb05bf05f13e420c82ec8c91c3e33ef39c98df"
+  },
+  "storage_snapshot": {
+    "checked_at": "2026-12-19T23:08:08+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 187441520640,
+    "need_bytes": 0,
+    "projected_free_bytes": 187441520640,
+    "headroom_bytes": 80067338240,
+    "projected_headroom_bytes": 80067338240,
+    "used_bytes": 24003328,
+    "projected_used_bytes": 24003328,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  },
+  "git": {
+    "remote_names": [],
+    "remote_push_done": false,
+    "local_commit_and_tag": "created after this machine-readable evidence; see git log/tag v0.1.0-beta",
+    "publication_boundary": "A Git remote has not been configured and Aster has not supplied an X repository URL. Do not push X to AsterAI or guess a destination."
+  },
+  "known_skips": [
+    "one pre-existing symlink-permission skip in the full suite; not a Beta regression"
+  ],
+  "limits": [
+    "not complete X",
+    "not stable release",
+    "no own standard library/backend/self-hosting/G4",
+    "uibox is DSH prototype builtin; printif currently lands through generated C++/CRT/Win32"
+  ],
+  "evidence_markdown": {
+    "path": "docs/evidence/X-v0.1.0-beta发布验收-2026-12-19.md",
+    "bytes": 6688,
+    "sha256": "a73a6ac44485eef1a4811985504867e5805132e404213cf1fcca87a732a95ce5"
+  }
+}

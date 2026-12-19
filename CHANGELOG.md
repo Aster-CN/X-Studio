@@ -1,0 +1,29 @@
+# X 编程语言 · 变更录
+
+本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
+
+## v0.1.0-beta — 2026-12-19
+
+首个 Beta。把已经跑通的最小闭环冻结为可分发版本，**不新增语言表面**。
+
+### 新增
+
+- **X 编译器 `xlang`（`0.1.0-beta`，通道 `beta`）**：自有词法、语法/AST、静态检查、降级、类型化 IR（`xcf-ir/0.2`）和可注入的 `Backend` 契约；当前唯一后端 `cpp` 借 C++20/g++ 16.2.0 生成 Windows x64 原生 PE。
+- **X Studio 桌面编译器工作台**：原生窗口、深色三栏、5 个内置示例、行号与语法着色、后台编译、stdout/stderr/退出码面板、打开/保存/另存为、运行（F5）、生成 EXE（Ctrl+B）、查看 IR（F6）。Python/Tk 与 g++ 仍是临时借用。
+- **五种官方示例**：`hello`、`sum`、`flow`、`window`、`overflow`，覆盖控制台输出、有界整数求和、分支/循环、原生 MessageBox 和溢出诊断。
+- **Beta 版本标识**：`xlang.__version__ == "0.1.0-beta"`、`RELEASE_CHANNEL == "beta"`；CLI `version` 输出 `X v0.1.0; compiler 0.1.0-beta; xcf-ir/0.2`，X Studio 标题与品牌区显示 `X v0.1.0 Beta`。
+- **回归保护**：版本测试核对 beta 标识与通道；X Studio 测试核对实际窗口标题含 `Beta`。
+
+### 兼容性
+
+- 语言核心标识仍为 `X v0.1.0`；IR 格式与 IR 内 `language_version`（`"0.1.0"`）不因发布标签变化。
+- 官方样例的程序输出保持原口径；旧 `X-v0.1.0` 工程预览证据保留为历史记录，本次新增 Beta 复验证据与 Beta 截图。
+
+### 已知边界
+
+- 这是工程 Beta，不是完整语言、稳定版、自有标准库/后端、正式原生化、自举或 G4 验收。
+- 当前只支持有头表面、有界 `int`（`-16..+16` 实验口径）、`str` 字面量/拼接/`str(int)`、普通局部变量与算术、比较、`ifs/elif/else`、`while`、固定求和 `dif`、`printif`、原型内建 `uibox`。
+- 尚无 `loint`、浮点、`list`、`for`、通用函数返回/递归、输入/文件/模块、无头模式、自有标准库/后端或自举；`uibox` 是 DSH 原型内建，不是 Aster 审定的标准库函数。
+- 全部 230 条测试中 229 通过、1 条既有符号链接权限跳过；详见 [Beta 发布验收证据](docs/evidence/X-v0.1.0-beta发布验收-2026-12-19.md)。
+
+详见 [X v0.1.0 Beta 发布说明](docs/releases/X-v0.1.0-beta.md) 与 [ADR-0016](docs/decisions/0016-Xv0.1.0Beta发布与版本标识.md)。
