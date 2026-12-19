@@ -2,7 +2,7 @@
   "document": "X Studio 新建文件、任务栏图标与有头示例标识修复 · 验收证据",
   "date_local": "2026-12-20",
   "timezone": "Asia/Shanghai",
-  "status": "implemented and verified; ready to commit and push main",
+  "status": "implemented, verified, and delivered: UI-fix commit pushed to GitHub and Gitee main; tag v0.1.0-beta unchanged",
   "bug_report": {
     "reporter": "Aster (Aster-ded)",
     "observed_at": "2026-12-20 00:24 +08:00",
@@ -89,8 +89,8 @@
     },
     {
       "path": "docs/evidence/XStudio-新建与任务栏图标修复-2026-12-20.md",
-      "bytes": 11419,
-      "sha256": "1c6ee8b27d19dcaa44b5195e7eb969eb36ac28d3cf65c63d445d91c0bfc08702",
+      "bytes": 12321,
+      "sha256": "e0c8dead4aa2a069f0cbd5242eed30279d840fed4d78e0522db7034e73d4ce89",
       "role": "human-readable evidence"
     }
   ],
@@ -292,5 +292,27 @@
     "icon fix is not code signing",
     "no self-hosting completion or new language feature claimed",
     "no headless support added"
-  ]
+  ],
+  "git_delivery": {
+    "implementation_commit": "0833be338e676bea71427342186184abcfaacc33",
+    "commit_subject": "fix(ui): add new-file action and taskbar identity",
+    "github": {
+      "remote": "origin",
+      "url": "git@github.com:Aster-CN/X-Studio.git",
+      "main_at_verification": "0833be338e676bea71427342186184abcfaacc33",
+      "tag_object": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+      "tag_peeled": "bffa87cccad367939f233cbca9ddc54b4ac45766"
+    },
+    "gitee": {
+      "remote": "gitee",
+      "url": "git@gitee.com:Aster-home/X-Studio.git",
+      "main_at_verification": "0833be338e676bea71427342186184abcfaacc33",
+      "tag_object": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+      "tag_peeled": "bffa87cccad367939f233cbca9ddc54b4ac45766"
+    },
+    "push_summary": "origin main 4c16fda..0833be3; gitee main 4c16fda..0833be3; both push exit 0; git ls-remote verified main and annotated tag on both",
+    "tag_moved": false,
+    "followup": "this evidence/delivery bookkeeping is committed after the implementation commit; final main tip is the bookkeeping commit whose parent is 0833be3"
+  },
+  "documentation_sync_after_delivery": "Evidence Markdown gained a delivery receipt; JSON copy of its artifact hash was synchronized before this bookkeeping commit."
 }
