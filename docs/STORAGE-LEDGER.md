@@ -154,6 +154,8 @@
 
 | 2026-12-19 14:20–14:27 | DSH追问25j/25k合并口径；Aster选“其他（请写具体规则）”后自定义原答“允许：rtif（cpu）（单文件）rtifs（cpu）非法：若前N列有rtif（cpu）或rtifs（cpu）即为功能重复非法”，记为25l；再答三问：前N列=同一源文件中此前任意N条drdit调用（N不限）、已有同范围rtif/rtifs后再写rtif(cpu)也“非法”、已有gpu的rtif/rtifs后写rtifs(cpu)“不非法（按同一范围词判断）”，记为25m。DSH只做原文/选项登记与整理：同源文件同一范围词内两形式任一先前存在则后写任一形式为功能重复非法，不同范围互不影响；25e/25f原答保留，跨文件/报错等仍留白。同步填空录§25l、§25m、内核定义稿、ADR-0012、README、策略、AGENTS、历史册及本账本。验证：8文档关键原句/术语已核对、链接140条0缺失、`git diff --check`exit0（仅既有LF/CRLF提示）；全量 `Ran 145 tests in 17.209s / OK (skipped=1)` exit0（`.tmp/kernel-docs-25lm-baseline.log`）。14:25:02 xdisk：已用6,763,596 B、可用188,399,992,832 B、headroom81,025,810,432 B，ok/floor_ok/baseline_ok全true，无超基线/实验 | `D:\office\X` README、AGENTS、docs/specs、docs/decisions、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25lm-baseline.log` | 仅文档增量/复跑基线；不新增/修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改Aster原Word/AsterAI；继续待Aster逐项补义 |
 
+| 2026-12-19 14:27–14:28 | DSH追问跨文件：若另一源文件此前用过`drdit.rtif(cpu)`，当前源文件首次再写`drdit.rtif(cpu)`是否非法；Aster选“不非法（只看当前文件）”，选项说明“各源文件分别判断，其他文件用过不影响本文件”。登记为25n，原文/选项入填空录§25n，并同步内核定义稿/ADR-0012/README/策略/AGENTS/历史册/本账本；不改25m同文件内重复规则，不外推链接/报错/返回值/权限实现。验证：6正文文档25n与“只看当前文件”同步，8相关文档146条本地Markdown链接0缺失、`git diff --check`exit0（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 20.543s / OK (skipped=1)` exit0（`.tmp/kernel-docs-25n-baseline.log`）。14:28:15 xdisk：已用6,899,745 B、可用188,339,924,992 B、headroom80,965,742,592 B，ok/floor_ok/baseline_ok全true，无超基线/实验 | `D:\office\X` README、AGENTS、docs/specs、docs/decisions、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25n-baseline.log` | 仅文档增量/复跑基线；不新增/修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改Aster原Word/AsterAI；继续待Aster逐项补义 |
+
 ## 八、更新规则
 
 1. 每次构建、下载、批量生成或实验后：运行 `python tools/xdisk.py`（需要机器可读可加 `--json`），把时间、实际 X 用量、D 盘可用、结论追加到第二节（或新快照），并在第七节写一行操作摘要。
