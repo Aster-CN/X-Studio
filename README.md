@@ -13,14 +13,15 @@ Aster 先前的定名：“开始开发编译器+编译器UI，X语言库后期�
 
 - **编译器入口：** [`xlang/`](xlang/__init__.py)，`python -B -X utf8 -m xlang <version|info|check|ir|emit-cpp|build>`。`check/ir/emit-cpp` 不需要 g++；`build` 才调用借用后端。
 - **编译器 UI：** [`XStudio.pyw`](XStudio.pyw) / [`xlang/gui.py`](xlang/gui.py)，本机启动器 [`bin/XStudio.exe`](bin/XStudio.exe)（源码 [`tools/xstudio_launcher.cpp`](tools/xstudio_launcher.cpp)，二进制被 `.gitignore` 忽略，可按下方命令重建）。X Studio 提供深色三栏工作台、5 个内置示例、带行号和语法着色的编辑器、后台编译、输出/诊断面板、打开/保存/另存为、未保存确认、运行/生成 EXE/查看 IR；Beta 版窗口标题、品牌区、启动日志和 `version` 输出均标明 Beta。它是**用 Python/Tk 写的编译器工具**，不是由 X 自举的 UI。
+- **X 语言字典命令：** 在 X Studio 右栏底部的“命令”栏输入 `/?` 或 `help` 后按 Enter，打开可搜索的[X 语言字典](xlang/dictionary.py)窗口。Aster 原先把帮助命令写作 `holp`，随后指出可能为笔误并要求修改，最终标准拼写为 `help`；X 语言的英文标准名为 **X Studio**。15 条词条中 14 条“本版可用”覆盖当前真实语法、可编译示例与边界，1 条只列尚未实现的规划；全部可用示例通过当前前端回归。字典是只读工具窗口，不修改编辑器源码、不清空已有编译输出，不是新语言表面。见 [ADR-0017](docs/decisions/0017-XStudio语言字典与命令.md)。
 - **已实现表面（原型口径，未冻结）：** 有头 `#x headed`；有界有符号 `int`（实验闭区间 `[-16,+16]`，字面量静态检查、算术运行期检查）；`str` 字面量与拼接、`str(int)`；普通局部变量/首次赋值、算术 `+ - * / %`、比较、`ifs/elif/else`、`while`；原有 `dif 名称(int/int……)：/名称=a+b+……` 固定求和函数；`printif` 追加 LF 并刷新；DSH 原型内建 `uibox(标题,正文)` → 原生 Win32 `MessageBoxW`。
 - **实测产物：** `examples/x_v010_flow.x` 编译为本机控制台 PE，exit 0，输出 `X v0.1.0 · even=6, odd=4`、`add=11`、`precedence=7`；`examples/x_v010_window.x` 编译为 GUI PE，真实启动后原生窗口读到“你好，Aster！”及 `1 + 2 + 3 = 6`，WM_CLOSE 后 exit 0；`examples/x_v010_overflow.x` exit 4，已刷新输出保留，stderr 给 `XRT01` 越界诊断。这些功能口径在 Beta 版本标识改动中保持不变，并重新由全量回归覆盖。
-- **X Studio 实测：** 用本机启动器 `bin/XStudio.exe --auto-run` 启动，Tk 窗口真实可见；自动载入「分支与循环」示例，后台编译并运行，右侧显示“运行成功”、三行 stdout 与退出码 0。Beta 截图见 [X Studio Beta 原生工作台](docs/evidence/assets/X-v0.1.0-beta-XStudio-2026-12-19.png)；前一预览版截图保留为历史证据。
-- **测试：** `tests.test_xlang` 26 条全过；`tests.test_xstudio` 7 条全过；全量 `Ran 230 tests`，`OK (skipped=1)`（229 通过，1 条为既有符号链接权限跳过）。其中版本断言已改为核对 `0.1.0-beta` 与 `beta` 通道，X Studio 标题实际断言含 `Beta`。旧 XB0/XB1/XB2/XB3/XCF/X0 回归继续保留。
+- **X Studio 实测：** 用本机启动器 `bin/XStudio.exe --auto-run` 启动，Tk 窗口真实可见；自动载入「分支与循环」示例，后台编译并运行，右侧显示“运行成功”、三行 stdout 与退出码 0。发布前补强后再次实启，命令栏提示可读、`/?` 与 `help` 字典窗口和搜索已截图验收，关闭 UI 与启动器均退 0。Beta 截图见 [X Studio Beta 原生工作台](docs/evidence/assets/X-v0.1.0-beta-XStudio-2026-12-19.png)、[命令栏](docs/evidence/assets/X-v0.1.0-beta-XStudio-命令栏-2026-12-19.png)、[语言字典](docs/evidence/assets/X-v0.1.0-beta-X语言字典-2026-12-19.png)与[搜索 while](docs/evidence/assets/X-v0.1.0-beta-字典搜索-2026-12-19.png)；前一预览版截图保留为历史证据。
+- **测试：** `tests.test_xlang` 26 条全过；`tests.test_xstudio` 7 条全过；新增 `tests.test_dictionary` 8 条全过；全量 `Ran 238 tests`，`OK (skipped=1)`（237 通过，1 条为既有符号链接权限跳过）。其中版本断言核对 `0.1.0-beta` 与 `beta` 通道，X Studio 标题实际断言含 `Beta`。旧 XB0/XB1/XB2/XB3/XCF/X0 回归继续保留。
 - **归属：** 词法、语法/AST、静态检查、类型化 `xcf-ir/0.2`、降级、IR→C++ 文本映射、诊断、CLI 与 X Studio 编排为项目自有实验代码；**Python 3.14.2、Tkinter、g++ 16.2.0、C++/CRT/UCRT、Win32 API 是借宿主/系统工具/OS 边界**，按 ADR-0005 的临时借用许可；后端仍是计划退出的借用件。`uibox` 是原型内建，**不是 Aster 审定的标准库函数**；`printif` 当前仍由生成的 C++/CRT 落输出，不是自有库完成。
 - **尚未实现：** 完整 X 规范/无头表面；`loint`（定义已答，但编译器未接入，仅在越界诊断中提示它）；浮点、`list`、通用函数返回/递归、`for`、`andifs`/逻辑运算符、输入、文件、模块；标准库 `astdio.xh` 的实现；自有后端、自举、自有编译器 UI 工具链。`for`、`ruturn`/`return` 等当前明确拒绝或未接入，不静默当成宿主语义。
 
-实现沿革见 [ADR-0015](docs/decisions/0015-Xv0.1.0编译器与XStudio工程预览.md)，Beta 发布口径见 [ADR-0016](docs/decisions/0016-Xv0.1.0Beta发布与版本标识.md)；前一阶段工程验收记录为 [预览证据](docs/evidence/X-v0.1.0-编译器与XStudio-2026-12-19.md)、[JSON](docs/evidence/X-v0.1.0-编译器与XStudio-2026-12-19.json)，本次 Beta 复验见 [Beta 证据](docs/evidence/X-v0.1.0-beta发布验收-2026-12-19.md)、[JSON](docs/evidence/X-v0.1.0-beta发布验收-2026-12-19.json)。
+实现沿革见 [ADR-0015](docs/decisions/0015-Xv0.1.0编译器与XStudio工程预览.md)，Beta 发布口径见 [ADR-0016](docs/decisions/0016-Xv0.1.0Beta发布与版本标识.md)，发布前语言字典见 [ADR-0017](docs/decisions/0017-XStudio语言字典与命令.md)；前一阶段工程验收记录为 [预览证据](docs/evidence/X-v0.1.0-编译器与XStudio-2026-12-19.md)、[JSON](docs/evidence/X-v0.1.0-编译器与XStudio-2026-12-19.json)，首次 Beta 复验见 [Beta 证据](docs/evidence/X-v0.1.0-beta发布验收-2026-12-19.md)、[JSON](docs/evidence/X-v0.1.0-beta发布验收-2026-12-19.json)，最终字典补强复验见 [字典命令证据](docs/evidence/X-v0.1.0-beta语言字典命令-2026-12-19.md)、[JSON](docs/evidence/X-v0.1.0-beta语言字典命令-2026-12-19.json)。
 
 ## 运行 X v0.1.0 Beta
 
@@ -48,6 +49,7 @@ Start-Process .\.tmp\window.exe
 # 编译器桌面 UI（二进制不存在时先按下方命令重建）
 Start-Process .\bin\XStudio.exe
 # 或直接：& 'D:\Dev\Python\pythonw.exe' -B -X utf8 -m xlang.gui
+# UI 内：右栏底部“命令”输入 /? 或 help，按 Enter 打开并搜索 X 语言字典
 
 # 专项与全量回归
 & $py -B -X utf8 -m unittest tests.test_xlang -v
@@ -87,7 +89,7 @@ X/
 ├─ xlang/                     # X v0.1.0 Beta 编译器（自有前端/语义/类型化 IR/借用 C++ 后端）
 │  ├─ lexer.py parser.py ast.py sema.py
 │  ├─ ir.py lower.py backends/base.py backends/cpp.py
-│  ├─ driver.py __main__.py
+│  ├─ driver.py __main__.py dictionary.py
 │  └─ gui.py                  # X Studio 桌面编译器 UI（Python/Tk，借用宿主）
 ├─ XStudio.pyw                # UI 模块入口
 ├─ bin/XStudio.exe            # 本机构建的原生启动器（不进 Git，可由 tools/xstudio_launcher.cpp 重建）
@@ -95,8 +97,9 @@ X/
 ├─ examples/x_v010_*.x        # hello / sum / flow / window / overflow 官方示例
 ├─ tests/test_xlang.py        # 26 条编译器专项
 ├─ tests/test_xstudio.py      # 7 条 X Studio/样例/原生 PE 回归
+├─ tests/test_dictionary.py   # 8 条语言字典与命令回归
 ├─ xcf/ xb3.py xb2.py xb1.py xb0.py x.py   # 历史框架与实验回归
-├─ docs/decisions/            # ADR-0001..0016
+├─ docs/decisions/            # ADR-0001..0017
 ├─ docs/releases/             # 版本发布说明
 ├─ CHANGELOG.md               # 变更录
 ├─ docs/specs/               # Aster 原稿、逐项定义底稿、需求表
@@ -114,6 +117,6 @@ X/
 
 ## Beta 发布与下一步
 
-1. **Beta 已就绪：** 本地提交与附注标签 `v0.1.0-beta` 只覆盖已实测的最小闭环；Git 远端推送以 Aster 提供/确认的 X 仓库地址为准（当前仓库尚未配置 remote，不推送到 AsterAI 仓库）。
+1. **Beta 与发布前字典已就绪：** 本地提交与附注标签 `v0.1.0-beta` 覆盖已实测的最小闭环以及 Aster 要求的 `/?`、`help` 语言字典命令。Aster 已授权推出到 GitHub 与 Gitee；X 使用独立仓库，不推送到 AsterAI。实际远端与推送结果以最新证据和交付记录为准。
 2. 由 Aster 试用 Beta 并决定后续优先项；需要扩充/修订的语法与库名继续逐项确认，不从 C/Python 同名推断。
 3. `loint` 已定义但未实现；`for`、通用函数返回/递归、逻辑运算、`list`、输入/文件等后续按已答定义逐片实现并补测试。库后期慢慢以 X 自举添加；编译器 UI 与后端当前借用 Python/Tk 与 g++，后续按可验收阶段换血，最终目标是自有编译器/库/标准函数与自举。当前不称完整 X、稳定版、G4 或原生化完成。

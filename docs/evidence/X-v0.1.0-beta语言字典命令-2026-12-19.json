@@ -1,0 +1,216 @@
+{
+  "document": "X v0.1.0 Beta 发布前补强验收 · X Studio 语言字典命令（帮助拼写更正版）",
+  "release": {
+    "tag": "v0.1.0-beta",
+    "display_name": "X v0.1.0 Beta",
+    "date_local": "2026-12-19",
+    "channel": "beta",
+    "package_version": "0.1.0-beta",
+    "language_version": "X v0.1.0",
+    "ir_format": "xcf-ir/0.2",
+    "parent_commit": "d066363b45f2aae7552f654caf777929d54d5ee8"
+  },
+  "authorization": {
+    "from": "Aster (Aster-ded)",
+    "quote": "允许推出到github和gitee，但在之前，需要在加入UI命令，左斜杠问号和holp指令，调出X语言字典，以方便用户编译X语言程序",
+    "original_spelling_note": "The quotation is preserved verbatim for history. Aster later identified the help word as a likely typo and asked DSH to correct it; holp is no longer accepted as a command.",
+    "correction": {
+      "from": "Aster (Aster-ded)",
+      "quote": "你来创建，其次帮助单词可能存在笔误，你修改，X语言，英文标准名就用X studio",
+      "final_command": "help",
+      "english_standard_name": "X Studio",
+      "repository_path": "X-Studio",
+      "repository_creation_requested_from_dsh": true
+    }
+  },
+  "environment": {
+    "python": "Python 3.14.2",
+    "g++": "g++.exe (Rev4, Built by MSYS2 project) 16.2.0",
+    "platform": "Windows x86-64",
+    "scope": "pre-release UI command bar and read-only language dictionary; help spelling and X Studio English name corrected; no compiler language/IR/backend change"
+  },
+  "feature": {
+    "name": "X 语言字典",
+    "commands": [
+      "/?",
+      "help"
+    ],
+    "command_key": "Enter",
+    "dismiss_key": "Esc",
+    "search_focus_key": "Ctrl+F",
+    "case_insensitive_ascii": true,
+    "trim_outer_whitespace": true,
+    "singleton": true,
+    "unknown_command_clears_output": false,
+    "dictionary_entries": 15,
+    "status_ready": 14,
+    "status_reference": 1,
+    "ready_examples_checked_by_xlang_compiler_frontend": true,
+    "gui_command_entry_focus_placeholder": "/? 或 help → X 语言字典",
+    "unknown_command_message": "未知命令。可用：/? 或 help 调出 X 语言字典。",
+    "rejected_legacy_spelling": [
+      "holp"
+    ],
+    "english_standard_name": "X Studio"
+  },
+  "tests": {
+    "focused": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_dictionary -v",
+      "ran": 8,
+      "passed": 8,
+      "result": "OK",
+      "elapsed_seconds": 1.506,
+      "log": ".tmp/dictionary-focused-test.log",
+      "log_bytes": 3508,
+      "log_sha256": "e29140ea14845ab083be9ba06f67bf781f5224d3427531d09150262cbf6e12b8"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "ran": 238,
+      "passed": 237,
+      "skipped": 1,
+      "result": "OK",
+      "elapsed_seconds": 49.127,
+      "wall_seconds": 49.7373469,
+      "log": ".tmp/dictionary-full-test.log",
+      "log_bytes": 62382,
+      "log_sha256": "0cd19590f9d87cdaa30a3c14c79a0e47555798168dc8eda1f763be775f170b5e",
+      "known_skip": "one pre-existing symlink-permission skip in the full suite; no new skip"
+    },
+    "correction_run": "Focused and full suites rerun after help/X Studio correction; previous first-version runs are historical only."
+  },
+  "ui_smoke": {
+    "command": "bin\\XStudio.exe --auto-run",
+    "title": "X Studio · X v0.1.0 Beta",
+    "launcher_exit": 0,
+    "ui_process_exit_after_wm_close": 0,
+    "capture_method": "Win32 PrintWindow on actual launcher-started main window (1416x939) and real DictionaryWindow (1136x779); no compositing or redrawing",
+    "observed": "command bar placeholder /? 或 help → X 语言字典 visible; existing branch-and-loop sample compiled and ran; stdout complete and exit code 0; UI and launcher exited 0 on WM_CLOSE",
+    "dictionary_observation": "Tk test harness opens the real DictionaryWindow through XStudio._submit_command with help; dictionary home and search help (matched 2/15, first entry 工作台命令：/? 与 help) captured from the real window with Win32 PrintWindow",
+    "screenshots": [
+      {
+        "role": "启动器实启主窗；右栏命令栏占位 /? 或 help → X 语言字典；编译运行成功",
+        "path": "docs/evidence/assets/X-v0.1.0-beta-XStudio-命令栏-2026-12-19.png",
+        "bytes": 129298,
+        "sha256": "7baa47dc52c35076138be9f59b66793b9f9f51cf99edb627d120cbd4ebd7cbb8"
+      },
+      {
+        "role": "字典首页；15条索引、入门（提示 /? 或 help）、示例与边界",
+        "path": "docs/evidence/assets/X-v0.1.0-beta-X语言字典-2026-12-19.png",
+        "bytes": 116812,
+        "sha256": "cef4b63f321a4ceab0b99d94f32992112b854dfe204349a62af1f7fb780585bc"
+      },
+      {
+        "role": "输入help后的搜索过滤（2/15），选中“工作台命令：/? 与 help”并显示命令说明",
+        "path": "docs/evidence/assets/X-v0.1.0-beta-字典搜索-2026-12-19.png",
+        "bytes": 96442,
+        "sha256": "85b1100630ae7d32addc4e53c656b2eabeb28569061ce6ec9874aec5d8cea9e5"
+      }
+    ]
+  },
+  "hashes_sha256": {
+    "xlang/dictionary.py": {
+      "bytes": 33905,
+      "sha256": "3911b829b3dda9f689b3da945fb08f13726355301d2668d0ff3bfcd88f2b1b11"
+    },
+    "xlang/gui.py": {
+      "bytes": 49018,
+      "sha256": "0afaaf411815ac1eeb5b0c61528c12129ae22f9ebc63820fbb41dc654045d00c"
+    },
+    "tests/test_dictionary.py": {
+      "bytes": 6711,
+      "sha256": "f2a0ae51c2e4f4fc7c4e46166f9b745864cd6f138543248b6df11d54b572de29"
+    },
+    "docs/decisions/0017-XStudio语言字典与命令.md": {
+      "bytes": 4991,
+      "sha256": "e86605f44435f02f56a5dd56c1da7117b1f969c297712eb6083616358e0692b4"
+    },
+    "docs/evidence/X-v0.1.0-beta语言字典命令-2026-12-19.md": {
+      "bytes": 6787,
+      "sha256": "499727c76bf992ddc1a4a5ed331d025f3ef12594d0ec48371c5affe68e875241"
+    },
+    "README.md": {
+      "bytes": 13123,
+      "sha256": "971d8da837c6e97680f14b160362cf825483cf55f9a2f365f7894d3ab0c1f5e6"
+    },
+    "CHANGELOG.md": {
+      "bytes": 3435,
+      "sha256": "7bef1cd0a2d4eb4a0a475a94b033ab190be863f0400e449f49ef4ab2f6295705"
+    },
+    "docs/releases/X-v0.1.0-beta.md": {
+      "bytes": 6250,
+      "sha256": "b8b61fb94ac120e17ec7869cf41ac91fcc1e0ccdfddd9f62db0e5d6881a42aa0"
+    },
+    "docs/00-开发策略.md": {
+      "bytes": 26159,
+      "sha256": "378ab2b10f070b0470752003794e7b58aaf72c10f7ad70366b96c0c41dba7a98"
+    },
+    "AGENTS.md": {
+      "bytes": 26137,
+      "sha256": "dd03d8471ccf9985558f7055f952c6c4de5990f333e8bb1908f93d5ec0ce3968"
+    },
+    "docs/history/历史册.md": {
+      "bytes": 127524,
+      "sha256": "13f9979e01f59cb82763c7660515056f9fa1467143e04ffd38c81a006284049c"
+    },
+    "docs/evidence/assets/X-v0.1.0-beta-XStudio-命令栏-2026-12-19.png": {
+      "bytes": 129298,
+      "sha256": "7baa47dc52c35076138be9f59b66793b9f9f51cf99edb627d120cbd4ebd7cbb8"
+    },
+    "docs/evidence/assets/X-v0.1.0-beta-X语言字典-2026-12-19.png": {
+      "bytes": 116812,
+      "sha256": "cef4b63f321a4ceab0b99d94f32992112b854dfe204349a62af1f7fb780585bc"
+    },
+    "docs/evidence/assets/X-v0.1.0-beta-字典搜索-2026-12-19.png": {
+      "bytes": 96442,
+      "sha256": "85b1100630ae7d32addc4e53c656b2eabeb28569061ce6ec9874aec5d8cea9e5"
+    }
+  },
+  "storage_snapshot": {
+    "checked_at": "2026-12-19T23:37:53+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 187432345600,
+    "need_bytes": 0,
+    "projected_free_bytes": 187432345600,
+    "headroom_bytes": 80058163200,
+    "projected_headroom_bytes": 80058163200,
+    "used_bytes": 32887571,
+    "projected_used_bytes": 32887571,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  },
+  "git": {
+    "parent_commit": "d066363b45f2aae7552f654caf777929d54d5ee8",
+    "remote_names": [],
+    "planned_remotes": {
+      "github": "git@github.com:Aster-CN/X-Studio.git",
+      "gitee": "git@gitee.com:Aster-home/X-Studio.git"
+    },
+    "remote_push_done": false,
+    "remote_creation_done": false,
+    "local_commit_and_tag": "correction committed after this machine-readable evidence; see git log and tag v0.1.0-beta",
+    "publication_boundary": "Aster authorized GitHub/Gitee publication and asked DSH to create independent X Studio repositories. SSH owner authentication works for Aster-CN and Aster-home; no repository-creation API credential was available and the local Edge browser could not present a usable window under the sandbox. Repositories were not created and no push was performed; do not push X to AsterAI or claim an external release."
+  },
+  "limits": [
+    "not complete X",
+    "not stable release",
+    "no own standard library/backend/self-hosting/G4",
+    "uibox is DSH prototype builtin; printif currently lands through generated C++/CRT/Win32",
+    "dictionary is a read-only help window for the implemented Beta subset, not a shell or a syntax extension",
+    "dictionary examples and editor hints describe the implemented X Beta surface only; host C++/CRT/Win32 remain borrowed scaffolding",
+    "help is the corrected standard help spelling; holp appears only as a rejected legacy input in regression tests and in preserved historical quotations"
+  ],
+  "evidence_markdown": {
+    "bytes": 6787,
+    "sha256": "499727c76bf992ddc1a4a5ed331d025f3ef12594d0ec48371c5affe68e875241"
+  }
+}

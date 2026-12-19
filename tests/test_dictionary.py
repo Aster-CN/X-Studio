@@ -1,0 +1,156 @@
+"""Regression tests for the X Studio /? and help language dictionary."""
+from __future__ import annotations
+
+import tkinter as tk
+import unittest
+
+from xlang import dictionary as xd
+from xlang import gui as xg
+from xlang.driver import Compiler
+
+
+class DictionaryDataTests(unittest.TestCase):
+    def test_keys_and_statuses_are_unique_and_classified(self) -> None:
+        keys = [entry.key for entry in xd.DICTIONARY_ENTRIES]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(set(xd.DICTIONARY_BY_KEY), set(keys))
+        self.assertGreaterEqual(sum(e.status == xd.READY for e in xd.DICTIONARY_ENTRIES), 10)
+        for entry in xd.DICTIONARY_ENTRIES:
+            self.assertIn(entry.status, {xd.READY, xd.REFERENCE}, entry.key)
+            self.assertTrue(entry.title and entry.summary and entry.tagline, entry.key)
+
+    def test_every_implemented_example_passes_the_real_front_end(self) -> None:
+        compiler = Compiler()
+        checked = 0
+        for entry in xd.DICTIONARY_ENTRIES:
+            if entry.status != xd.READY or not entry.example:
+                continue
+            with self.subTest(entry=entry.key):
+                module = compiler.frontend(entry.example)
+                self.assertTrue(module.statements or module.functions)
+                checked += 1
+        self.assertGreaterEqual(checked, 10)
+
+    def test_search_ranks_title_hits_before_passing_mentions(self) -> None:
+        self.assertEqual(xd.search_entries("while")[0].key, "while")
+        self.assertEqual(xd.search_entries("printif")[0].key, "printif")
+        self.assertEqual(xd.search_entries("uiBOX")[0].key, "uibox")
+        self.assertEqual(xd.search_entries("/?")[0].key, "commands")
+        self.assertEqual(xd.search_entries("help")[0].key, "commands")
+        self.assertEqual(xd.search_entries("没有这个条目"), ())
+        self.assertEqual(len(xd.search_entries("   ")), len(xd.DICTIONARY_ENTRIES))
+
+    def test_dictionary_distinguishes_available_from_documented_only(self) -> None:
+        ready = {entry.key for entry in xd.search_entries("") if entry.status == xd.READY}
+        for key in {"start", "int", "str", "variables", "ifs", "while", "dif", "uibox", "commands"}:
+            self.assertIn(key, ready)
+        planned = xd.find_entry("planned")
+        self.assertIsNotNone(planned)
+        assert planned is not None
+        self.assertEqual(planned.status, xd.REFERENCE)
+        text = planned.summary + "\n" + "\n".join(planned.notes)
+        self.assertIn("尚未实现", text)
+        self.assertIn("loint", text)
+        self.assertIn("for", text)
+        plain = xd.dictionary_text()
+        self.assertIn("本版已实现", plain)
+        self.assertIn("定义已登记 · 本版尚未实现", plain)
+
+
+class DictionaryUiTests(unittest.TestCase):
+    def setUp(self) -> None:
+        try:
+            self.app = xg.XStudio()
+            self.app.withdraw()
+            self.app.update()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk display unavailable: {exc}")
+
+    def tearDown(self) -> None:
+        try:
+            for after_id in self.app.tk.call("after", "info"):
+                self.app.after_cancel(after_id)
+            self.app.destroy()
+        except tk.TclError:
+            pass
+
+    def _submit(self, command: str) -> None:
+        self.app.command_var.set(command)
+        self.app._submit_command()
+        self.app.update()
+
+    def test_placeholder_is_visible_but_not_a_command(self) -> None:
+        self.assertEqual(self.app.command_entry.get(), xg.COMMAND_HINT)
+        self.assertIn("/?", xg.COMMAND_HINT)
+        self.assertIn("help", xg.COMMAND_HINT)
+        initial = self.app.output.get("1.0", "end")
+        self.assertIn("/? 或 help", initial)
+        self.app._submit_command()  # Enter on untouched placeholder does nothing.
+        self.app.update()
+        self.assertIsNone(self.app._dictionary_window)
+
+    def test_both_commands_open_one_searchable_dictionary_and_keep_output(self) -> None:
+        self._submit("help")
+        window = self.app._dictionary_window
+        self.assertIsNotNone(window)
+        assert window is not None
+        self.assertEqual(window.title(), "X 语言字典 · X v0.1.0 Beta")
+        self.assertTrue(window.winfo_exists())
+        detail = window.detail.get("1.0", "end")
+        self.assertIn("快速开始 · 第一个 X 程序", detail)
+        self.assertIn("本版已实现", detail)
+
+        window.search_var.set("while")
+        self.app.update()
+        self.assertEqual(window._shown[0].key, "while")
+        self.assertEqual(window.index_list.get(0).strip(), "●  while · 当型循环")
+        detail = window.detail.get("1.0", "end")
+        self.assertIn("while · 当型循环", detail)
+        self.assertIn("while 条件:", detail)
+
+        window.search_var.set("不存在zzz")
+        self.app.update()
+        self.assertEqual(window._shown, ())
+        self.assertIn("没有找到匹配条目", window.detail.get("1.0", "end"))
+
+        output_before = self.app.output.get("1.0", "end-1c")
+        self._submit("/?")  # Case-sensitive command; also clears the filter.
+        self.assertIs(self.app._dictionary_window, window)
+        self.assertEqual(window.search_var.get(), "")
+        self.assertEqual(window._shown[0].key, "start")
+        output_after = self.app.output.get("1.0", "end-1c")
+        self.assertIn(output_before, output_after)
+        self.assertIn("已调出 X 语言字典", output_after)
+
+        self._submit("  HELP  ")
+        self.assertIs(self.app._dictionary_window, window)
+        self.assertIn("已调出 X 语言字典", self.app.output.get("1.0", "end-1c"))
+
+    def test_unknown_command_hints_without_clearing_or_executing(self) -> None:
+        before = self.app.output.get("1.0", "end-1c")
+        self._submit("holp")
+        self.assertIsNone(self.app._dictionary_window)
+        after = self.app.output.get("1.0", "end-1c")
+        self.assertTrue(after.startswith(before))
+        self.assertIn("未知命令", after)
+        self.assertIn("/? 或 help", after)
+        self.assertEqual(self.app.command_var.get(), "")
+
+    def test_closed_dictionary_reopens_as_a_fresh_window(self) -> None:
+        self._submit("/?")
+        old = self.app._dictionary_window
+        self.assertIsNotNone(old)
+        assert old is not None
+        old.close()
+        self.app.update()
+        self.assertIsNone(self.app._dictionary_window)
+        self._submit("help")
+        new = self.app._dictionary_window
+        self.assertIsNotNone(new)
+        assert new is not None
+        self.assertIsNot(new, old)
+        self.assertTrue(new.winfo_exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

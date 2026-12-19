@@ -1,0 +1,782 @@
+"""The user-facing X language dictionary shown by X Studio.
+
+This module is deliberately data-first: every entry is reviewable in tests and
+the Tk window is only a view.  Beta entries describe what the compiler in this
+repository accepts today; reference entries describe a documented boundary or
+an Aster-defined feature that this Beta does not implement yet.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from textwrap import dedent
+
+import tkinter as tk
+import tkinter.font as tkfont
+from tkinter import ttk
+
+
+READY = "ready"
+REFERENCE = "reference"
+STATUS_LABEL = {
+    READY: "本版已实现",
+    REFERENCE: "定义已登记 · 本版尚未实现",
+}
+
+
+def _block(text: str) -> str:
+    return dedent(text).strip("\n")
+
+
+@dataclass(frozen=True, slots=True)
+class DictEntry:
+    key: str
+    title: str
+    category: str
+    status: str
+    tagline: str
+    summary: str
+    syntax: tuple[str, ...] = ()
+    example: str = ""
+    notes: tuple[str, ...] = ()
+
+    def search_text(self) -> str:
+        parts = [
+            self.key,
+            self.title,
+            self.category,
+            self.tagline,
+            self.summary,
+            *self.syntax,
+            self.example,
+            *self.notes,
+        ]
+        return "\n".join(parts).casefold()
+
+
+def _entry(
+    key: str,
+    title: str,
+    category: str,
+    status: str,
+    tagline: str,
+    summary: str,
+    *,
+    syntax: tuple[str, ...] = (),
+    example: str = "",
+    notes: tuple[str, ...] = (),
+) -> DictEntry:
+    return DictEntry(
+        key=key,
+        title=title,
+        category=category,
+        status=status,
+        tagline=tagline,
+        summary=summary,
+        syntax=tuple(dedent(line).strip("\n") for line in syntax),
+        example=_block(example) if example else "",
+        notes=notes,
+    )
+
+
+DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
+    _entry(
+        "start", "快速开始 · 第一个 X 程序", "入门", READY,
+        "有头 · 变量 · 函数 · printif",
+        "X v0.1.0 Beta 是一个可编译、可运行、带原生窗口的工程小切片。"
+        "下面这段程序可以直接放进 X Studio，按 F5 编译运行。",
+        example=r"""
+            #x headed
+            dif add（int/int……）：
+                add=a+b+……
+            answer = add(1, 2, 3)
+            printif("1 + 2 + 3 = " + str(answer))
+        """,
+        notes=(
+            "F5 编译并运行；Ctrl+B 生成 EXE；F6 查看结构化 IR。",
+            "在右下面板的「命令」栏输入 /? 或 help，再按 Enter，就能重新调出本字典。",
+            "当前是 Beta 小切片，不是完整 X：未实现的语言保留字不会自动生效。",
+        ),
+    ),
+    _entry(
+        "program", "程序结构、注释与缩进", "入门", READY,
+        "UTF-8 · 有头模式 · 冒号块 · 四空格缩进",
+        "一个 .x 源文件由可选的模式头、顶层赋值、函数定义、分支/循环与调用组成。"
+        "X 用冒号加缩进表示代码块；Beta 只接入有头模式。",
+        syntax=(
+            "#x headed       ← 有头模式标记；可省略",
+            "# 从井号到行尾是单行注释",
+            "语句",
+            "ifs 条件:",
+            "    缩进的语句",
+        ),
+        example=r"""
+            #x headed
+            # 这一行是注释
+            message = "你好，X"
+            printif(message)
+        """,
+        notes=(
+            "源文件使用 UTF-8；允许带 BOM 的 UTF-8。",
+            "代码块用冒号结尾，块内用空格缩进（推荐每级 4 个空格）。不接受制表符缩进。",
+            "圆括号、逗号、冒号可写半角 ( , : ，也可用 X 示例里的全角 （ ， ：。",
+        ),
+    ),
+    _entry(
+        "int", "int · 有界整数", "类型", READY,
+        "实验范围 -16 到 +16 · 上下限来自定义补答",
+        "Beta 的 int 是有界有符号整数，实验按闭区间 [-16, +16] 执行。"
+        "字面量与每一步算术都会检查范围；越界不会静默回绕。",
+        syntax=(
+            "十进制整数：0、5、16、-16",
+            "int 实验范围：[-16, +16]",
+        ),
+        example=r"""
+            #x headed
+            high = 16
+            low = -16
+            total = high + low
+            printif(total)
+        """,
+        notes=(
+            "字面量超出范围：编译期诊断会提示改用 loint（loint 本版尚未实现）。",
+            "加减乘以及函数求和等每一步遇到溢出：运行时报错并停止，不返回越界值。",
+            "多个正整数相加时每一步都要在范围内；例如 16 + 1 会运行期溢出。",
+            "int 的类型名也是赋值、比较与 printif 推断使用的基础类型。",
+        ),
+    ),
+    _entry(
+        "str", "str · 文本与转义", "类型", READY,
+        "字符串字面量 · 拼接 · == / !=",
+        "str 表示文本。可以用单引号或双引号写单行文本，用 + 拼接两个 str，"
+        "或用 str(整数表达式) 把 int 转成 str。",
+        syntax=(
+            '"你好"    \'X\'',
+            '"左" + "右"         ← 拼接',
+            '"a\\nb"              ← 常用转义',
+        ),
+        example=r"""
+            #x headed
+            name = "Aster"
+            printif("你好，" + name + "！")
+            printif("第一行\n第二行\t完成")
+            ifs name == "Aster":
+                printif("文本相等")
+        """,
+        notes=(
+            r"可用的转义：\\、\'、\"、\n、\r、\t、\uXXXX。",
+            "字面量必须在本行闭合；三引号多行字符串属于已登记定义，本版尚未实现。",
+            "str 只支持 + 拼接与 == / != 比较，不支持 - * / % 或大小排序。",
+            "str(表达式) 只能接收一个 int 表达式并返回十进制文本。",
+        ),
+    ),
+    _entry(
+        "variables", "变量与赋值", "类型", READY,
+        "首次赋值确定类型 · 块内变量不外泄",
+        "普通变量用 = 赋值。第一次赋值会创建变量并固定类型为 int 或 str，"
+        "之后再赋另一种类型的值会产生类型诊断。",
+        syntax=(
+            "名称 = 表达式",
+            "counter = counter + 1",
+        ),
+        example=r"""
+            #x headed
+            count = 0
+            count = count + 1
+            label = "count="
+            printif(label + str(count))
+        """,
+        notes=(
+            "控制块（ifs/while）里首次创建的局部变量不会泄漏到外层；外层已有变量可在块内更新。",
+            "变量名由字母、数字、下划线组成，不以数字开头。",
+            "名称不能是语言保留字（如 dif、ifs、while、printif、uibox、int、str 等）。",
+        ),
+    ),
+    _entry(
+        "operators", "运算、优先级与比较", "表达式", READY,
+        "算术 + - * / % · 比较 == != < <= > >=",
+        "Beta 已接入整数算术、str 拼接和条件比较。乘、除、取模先于加、减；"
+        "一元负号与括号改变计算顺序。",
+        syntax=(
+            "+  -  *  /  %",
+            "-表达式         ← 一元负号",
+            "( 表达式 )       ← 分组",
+            "比较：== != < <= > >=（用于条件）",
+        ),
+        example=r"""
+            #x headed
+            printif(2 + 3 * 4)
+            printif((2 + 3) * 3)
+            printif(16 / 3)
+            printif(16 % 3)
+            printif(-(2 + 3))
+        """,
+        notes=(
+            "算术只用于 int；+ 也可用于两个 str（拼接）。",
+            "整数除数为零或取模除数为零会运行期报错并停止。",
+            "比较结果用于 ifs / elif / while 条件；str 只允许 == 与 !=。",
+            "Beta 未接入的逻辑运算、 &&、||、! 等不在这里；不要按 C/Python 习惯猜语义。",
+        ),
+    ),
+    _entry(
+        "ifs", "ifs / elif / else · 条件分支", "流程控制", READY,
+        "条件为一项比较 · 分支用缩进",
+        "用 ifs 开始一个条件分支，elif 继续判断，else 处理其余情况。"
+        "Beta 的条件只接受一个比较表达式（必要时用括号分组）。",
+        syntax=(
+            "ifs 条件:",
+            "    语句",
+            "elif 另一条件:",
+            "    语句",
+            "else:",
+            "    语句",
+        ),
+        example=r"""
+            #x headed
+            score = 8
+            ifs score > 10:
+                printif("high")
+            elif score >= 5:
+                printif("pass")
+            else:
+                printif("retry")
+        """,
+        notes=(
+            "条件需使用 ==、!=、<、<=、> 或 >=；不接受直接写 ifs 1 或 and/or 逻辑组合。",
+            "elif / else 必须对应同一缩进层的 ifs；同一个 ifs 可以有多个 elif 和一个 else。",
+            "分支内语句比 ifs 多缩进一级；缩进不一致会产生编译诊断。",
+        ),
+    ),
+    _entry(
+        "while", "while · 当型循环", "流程控制", READY,
+        "先判断条件 · 循环体缩进 · 手动更新变量",
+        "while 在条件为真时反复执行缩进块。Beta 没有 break / continue"
+        "等循环跳转；循环变量通常需要在循环体内手动更新。",
+        syntax=(
+            "while 条件:",
+            "    语句",
+            "    更新循环变量",
+        ),
+        example=r"""
+            #x headed
+            i = 0
+            total = 0
+            while i < 5:
+                total = total + i
+                i = i + 1
+            printif(total)
+        """,
+        notes=(
+            "条件与 ifs 相同：用一个比较表达式，不接受逻辑连接或布尔字面量。",
+            "循环体内更新 int 时同样按 [-16, +16] 检查；不要把循环计数推到范围之外。",
+            "while 属于当前可用功能；for 已在定义稿登记，但本版尚未实现。",
+        ),
+    ),
+    _entry(
+        "dif", "dif · 有界求和函数", "函数", READY,
+        "int/int…… · 2 到 16 个实参 · 每步有界",
+        "Beta 只接入一种函数形状：dif 名称（int/int……）： 后跟单行缩进体 名称=a+b+……。"
+        "调用时前两个实参绑定 a、b，其余实参从左到右逐个加到和里，每一步检查 int 范围。",
+        syntax=(
+            "dif add（int/int……）：",
+            "    add=a+b+……",
+            "printif(add(1, 2, 3))",
+        ),
+        example=r"""
+            #x headed
+            dif add（int/int……）：
+                add=a+b+……
+            result = add(1, 2, 3, 4)
+            printif(result)
+        """,
+        notes=(
+            "函数定义只能放在顶层；必须先定义后调用。函数名不能与保留字/内建重名。",
+            "实际参数数量为 2～16 个（包括 a、b）；返回值仍是同一个有界 int。",
+            "求和途中有一步越界，就会运行期报错并停止，不继续计算后面的实参。",
+            "这是固定的有界求和形，不是通用函数定义；普通参数、ruturn/return、递归尚未接线。",
+        ),
+    ),
+    _entry(
+        "printif", "printif · 控制台输出", "输入输出", READY,
+        "控制台程序 · 自动换行 LF · 立即刷新",
+        "printif(表达式) 把 int 或 str 写到控制台并追加一个换行 LF（0x0A），随后刷新输出。"
+        "Beta 的控制台程序使用 printif；同一程序不能再调用 uibox。",
+        syntax=(
+            "printif(int 或 str 表达式)",
+            "printif(\"hello\")",
+            "printif(1 + 2)",
+        ),
+        example=r"""
+            #x headed
+            printif("X v0.1.0 Beta")
+            printif(1 + 2 * 3)
+            printif("sum=" + str(4 + 5))
+        """,
+        notes=(
+            "只能传一个实参，类型必须为 int 或 str。",
+            "每条 printif 固定追加 LF；Windows 上也按 LF 输出，不转换 CRLF。",
+            "自动刷新意味着报错前已经输出的行不会因崩溃而全部丢失。",
+            "printif 目前在生成代码里借用 C++/CRT 写入，是临时脚手架，不是自有标准库完成。",
+        ),
+    ),
+    _entry(
+        "str-call", "str(int) · 整数转文本", "内建", READY,
+        "把一个 int 表达式变成十进制 str",
+        "str(整数表达式) 返回该 int 的最短有符号十进制文本，"
+        "可和其他 str 用 + 拼接后交给 printif 或 uibox。",
+        syntax=(
+            "str(整数表达式)",
+            "printif(\"answer=\" + str(1 + 2))",
+        ),
+        example=r"""
+            #x headed
+            count = 3
+            printif("count=" + str(count))
+            printif("neg=" + str(-16))
+        """,
+        notes=(
+            "只接受恰好一个 int 表达式；str(\"a\")、str() 或多实参均会产生类型诊断。",
+            "结果没有多余符号、前导零或空格；负数带一个 -。",
+            "str 同时是类型名；变量/函数不能覆盖它。",
+        ),
+    ),
+    _entry(
+        "uibox", "uibox · 原生 Windows 窗口", "原生界面", READY,
+        "DSH 原型内建 · MessageBoxW · 与控制台模式二选一",
+        "uibox(标题, 正文) 是 Beta 原型内建：由编译出的原生 Windows GUI 程序显示真实 MessageBoxW 对话框。"
+        "它是 DSH 原型接口，不是 Aster 已审定的标准库函数；但确实可以编译运行。",
+        syntax=(
+            "uibox(标题表达式, 正文表达式)   ← 两个都须为 str",
+            "uibox(\"问候\", \"你好，Aster！\")",
+        ),
+        example=r"""
+            #x headed
+            title = "X v0.1.0 Beta"
+            message = "你好，Aster！\n这个窗口由 X 源程序编译并运行。"
+            uibox(title, message)
+        """,
+        notes=(
+            "必须恰好两个 str 实参；包含 uibox 的程序编译为 Windows GUI 子系统。",
+            "uibox 与 printif 不能出现在同一源程序（诊断 XV3320）；控制台演示请看 Hello X 示例。",
+            "在 X Studio 按 F5 会生成 exe、启动原生窗口并等待它关闭；关闭窗口后进程退出。",
+            "目前仅 Windows x64；没有按钮、输入框、布局等通用 GUI 控件，也不是完整 GUI 框架。",
+        ),
+    ),
+    _entry(
+        "limits", "常见边界与错误提示", "排错", READY,
+        "范围 / 缩进 / 类型 / 模式 / 诊断",
+        "编写 Beta 程序时，这些边界最常遇到。出现诊断时，先看问题面板里的位置与错误码。",
+        notes=(
+            "int 常量写超范围：编译诊断 XV3101，并提示改用 loint；运行时越界：退出码 4，stderr 有 runtime error。",
+            "除零/取模零：也是明确的运行期错误并停止，不产生宿主异常文本冒充结果。",
+            "缩进必须用空格；控制块后的首条语句必须缩进，同一块缩进一致。",
+            "if/if s 分支必须带比较条件；不满足时不是“假”，而是诊断。字符串不能做大小排序。",
+            "同时出现 printif 与 uibox 会被拒绝；只调用 uibox 才是 GUI 子系统。",
+            "Beta 只接受有头模式；不要以其他 #x 模式头启动。",
+            "有些保留字仍在定义/路线图中；X Studio 不会把未实现表面静默翻译成宿主语义。",
+        ),
+    ),
+    _entry(
+        "commands", "工作台命令：/? 与 help", "工作台", READY,
+        "在「命令」栏输入 · Enter 调出本字典",
+        "看到这份字典的两种命令写法。它们都是 X Studio 界面的命令，不是 X 源程序语句。",
+        syntax=(
+            "命令栏  ›  /?    Enter",
+            "命令栏  ›  help  Enter",
+        ),
+        notes=(
+            "两个命令等价：调出（或提起）这份可搜索的 X 语言字典；命令不区分大小写，首尾空白会忽略。",
+            "字典是独立窗口：左边浏览条目，顶部搜索函数、关键字或中文说明，右侧看语法、示例与边界。",
+            "关闭字典用 Esc 或右上角 ×；回到 X Studio 后命令栏仍可再次输入。",
+            "其他文本会显示“未知命令”提示，不会当 X 代码执行，也不会覆盖已有编译结果。",
+        ),
+    ),
+    _entry(
+        "planned", "已定义但本版尚未实现 · 速览", "边界", REFERENCE,
+        "定义稿有登记 ≠ Beta 编译器可用",
+        "Aster 正在逐项给出 X 的完整定义；X v0.1.0 Beta 只实现上面的最小闭环。"
+        "下面这些词已在定义/讨论里出现，但当前编译器不接入，不要把它们当作可用语法。",
+        syntax=(
+            "更大整数与浮点：loint · float · floats · dabou",
+            "更多流程：for · ruturn / return · 递归",
+            "数据结构与输入：list · scunif / ifinput",
+            "其它：andifs · 逻辑运算 · ifos / rootos · afts · 无头模式",
+        ),
+        notes=(
+            "loint 的上下限已在定义稿出现，但 Beta 只在 int 越界诊断里提示它。",
+            "for、ruturn/return、list、输入函数、标准库 astdio.xh 的实现与 X 自举都尚未完成。",
+            "当前 Beta 的 printif、str、uibox 是编译器接入的实验表面；其中 uibox 是 DSH 原型内建，不是定稿标准库。",
+            "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
+            "完整定义以仓库的《X 标准库与函数定义 v0.2-draft》《X-定义填空录 v0.1》为准；本字典是编译器的实用速查。",
+        ),
+    ),
+)
+
+DICTIONARY_BY_KEY = {entry.key: entry for entry in DICTIONARY_ENTRIES}
+
+
+def find_entry(key: str) -> DictEntry | None:
+    return DICTIONARY_BY_KEY.get(key)
+
+
+def search_entries(query: str) -> tuple[DictEntry, ...]:
+    """Search every field; title/key matches rank ahead of passing mentions."""
+    needle = query.strip().casefold()
+    if not needle:
+        return DICTIONARY_ENTRIES
+    ranked: list[tuple[int, int, DictEntry]] = []
+    for order, entry in enumerate(DICTIONARY_ENTRIES):
+        key = entry.key.casefold()
+        title = entry.title.casefold()
+        if needle in (key, title):
+            rank = 0
+        elif needle in key or needle in title:
+            rank = 1
+        elif needle in (entry.category + "\n" + entry.tagline).casefold():
+            rank = 2
+        elif needle in entry.search_text():
+            rank = 3
+        else:
+            continue
+        ranked.append((rank, order, entry))
+    ranked.sort(key=lambda item: (item[0], item[1]))
+    return tuple(entry for _rank, _order, entry in ranked)
+
+
+def dictionary_text() -> str:
+    """Plain-text rendering used in evidence and quick exports."""
+    lines: list[str] = []
+    for entry in DICTIONARY_ENTRIES:
+        lines.append(f"{entry.title}  [{entry.category} · {STATUS_LABEL[entry.status]}]")
+        lines.append(entry.tagline)
+        lines.append(entry.summary)
+        if entry.syntax:
+            lines.append("语法 / 写法：")
+            lines.extend("  " + line for line in entry.syntax)
+        if entry.example:
+            lines.append("示例：")
+            lines.extend("  " + line for line in entry.example.splitlines())
+        if entry.notes:
+            lines.append("说明：")
+            lines.extend("  - " + note for note in entry.notes)
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+# ---------------------------------------------------------------------------
+# The visual dictionary window
+# ---------------------------------------------------------------------------
+_BG = "#07111f"
+_PANEL = "#0c1b2e"
+_CONSOLE = "#050b15"
+_BORDER = "#1c3350"
+_TEXT = "#e2e8f0"
+_MUTED = "#8fa5bf"
+_SUBTLE = "#64748b"
+_ACCENT = "#2dd4bf"
+_SKY = "#38bdf8"
+_GREEN = "#34d399"
+_GOLD = "#fbbf24"
+_UI = "Microsoft YaHei UI"
+_CODE = "Consolas"
+
+
+class DictionaryWindow(tk.Toplevel):
+    """A searchable, dark-themed quick reference opened by /? or help."""
+
+    def __init__(self, master: tk.Misc, release_label: str = "X v0.1.0 Beta") -> None:
+        super().__init__(master)
+        self.withdraw()
+        self.title(f"X 语言字典 · {release_label}")
+        self.configure(bg=_BG)
+        self.geometry("1120x740+240+120")
+        self.minsize(900, 580)
+        self.transient(master)
+        self.protocol("WM_DELETE_WINDOW", self.close)
+        self.font_ui = tkfont.Font(self, family=_UI, size=10)
+        self.font_ui_bold = tkfont.Font(self, family=_UI, size=10, weight="bold")
+        self.font_code = tkfont.Font(self, family=_CODE, size=10)
+        self._shown: tuple[DictEntry, ...] = ()
+        self._build()
+        self.bind("<Escape>", lambda _event: self.close())
+        self.bind("<Control-f>", lambda _event: self.focus_search())
+        self.search_var.trace_add("write", self._on_search)
+        self._apply_dark_titlebar()
+        self._refresh()
+
+    # --------------------------------------------------------------- build
+    def _build(self) -> None:
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_rowconfigure(2, weight=1)
+
+        header = tk.Frame(self, bg="#0c1a2e", height=88)
+        header.grid(row=0, column=0, sticky="ew")
+        header.grid_propagate(False)
+        header.grid_columnconfigure(1, weight=1)
+        tk.Label(
+            header, text="X", bg=_ACCENT, fg="#052027",
+            font=("Segoe UI", 23, "bold"), padx=12, pady=2,
+        ).grid(row=0, column=0, rowspan=2, padx=(22, 14), pady=15)
+        tk.Label(
+            header, text="X 语言字典", bg="#0c1a2e", fg="#f8fafc",
+            font=(_UI, 20, "bold"),
+        ).grid(row=0, column=1, sticky="sw", pady=(14, 0))
+        tk.Label(
+            header, text="为写 X 程序而查 · 当前为 Beta 工程预览", bg="#0c1a2e",
+            fg=_MUTED, font=(_UI, 9),
+        ).grid(row=1, column=1, sticky="nw", pady=(1, 0))
+        ready = sum(entry.status == READY for entry in DICTIONARY_ENTRIES)
+        self.summary_pill = tk.Label(
+            header,
+            text=f"● {ready} 个本版可用   ·   ◌ {len(DICTIONARY_ENTRIES) - ready} 个边界/路线",
+            bg="#123248", fg="#a9d7e8", font=(_UI, 9, "bold"), padx=12, pady=7,
+        )
+        self.summary_pill.grid(row=0, column=2, rowspan=2, padx=(12, 16), pady=22)
+        close_btn = tk.Button(
+            header, text="关闭  Esc", command=self.close, bg="#10243d", fg="#b7c8dc",
+            activebackground="#183a60", activeforeground="#ffffff", relief="flat",
+            bd=0, highlightthickness=0, padx=12, pady=7, cursor="hand2",
+            font=(_UI, 9, "bold"),
+        )
+        close_btn.grid(row=0, column=3, rowspan=2, padx=(0, 16), pady=22)
+
+        search_bar = tk.Frame(self, bg="#0d1b30", height=58)
+        search_bar.grid(row=1, column=0, sticky="ew")
+        search_bar.grid_propagate(False)
+        search_bar.grid_columnconfigure(1, weight=1)
+        tk.Label(
+            search_bar, text="搜索", bg="#0d1b30", fg=_ACCENT,
+            font=(_UI, 10, "bold"),
+        ).grid(row=0, column=0, padx=(22, 10), pady=14)
+        self.search_var = tk.StringVar()
+        self.search_entry = tk.Entry(
+            search_bar, textvariable=self.search_var, bg="#10243d", fg=_TEXT,
+            insertbackground=_ACCENT, selectbackground="#155e75", selectforeground="white",
+            relief="flat", bd=0, highlightthickness=1, highlightbackground=_BORDER,
+            highlightcolor=_ACCENT, font=(_UI, 11), width=48,
+        )
+        self.search_entry.grid(row=0, column=1, sticky="ew", pady=11, ipady=5)
+        tk.Label(
+            search_bar, text="输入函数、关键字或中文说明，例如： while / 窗口 / 溢出",
+            bg="#0d1b30", fg=_SUBTLE, font=(_UI, 9),
+        ).grid(row=0, column=2, padx=(14, 22), pady=14)
+
+        body = tk.Frame(self, bg=_BG)
+        body.grid(row=2, column=0, sticky="nsew", padx=16, pady=(14, 10))
+        body.grid_rowconfigure(0, weight=1)
+        body.grid_columnconfigure(1, weight=1)
+
+        index_card = tk.Frame(
+            body, bg=_PANEL, highlightbackground=_BORDER, highlightthickness=1,
+            width=290,
+        )
+        index_card.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+        index_card.grid_propagate(False)
+        index_card.grid_rowconfigure(1, weight=1)
+        index_card.grid_columnconfigure(0, weight=1)
+        top = tk.Frame(index_card, bg=_PANEL, height=46)
+        top.grid(row=0, column=0, columnspan=2, sticky="ew")
+        top.grid_propagate(False)
+        tk.Label(
+            top, text="条目索引", bg=_PANEL, fg="#f1f5f9", font=(_UI, 10, "bold"),
+        ).pack(side="left", padx=14, pady=12)
+        self.count_label = tk.Label(
+            top, text="", bg=_PANEL, fg=_SUBTLE, font=(_UI, 8),
+        )
+        self.count_label.pack(side="right", padx=12)
+        self.index_list = tk.Listbox(
+            index_card, bg=_PANEL, fg="#dbeafe", selectbackground="#0e7490",
+            selectforeground="#ffffff", activestyle="none", relief="flat", bd=0,
+            highlightthickness=0, font=(_UI, 10), exportselection=False,
+            selectmode="browse", takefocus=True, cursor="hand2",
+        )
+        self.index_list.grid(row=1, column=0, sticky="nsew", padx=(8, 0), pady=(0, 8))
+        iscr = ttk.Scrollbar(
+            index_card, orient="vertical", command=self.index_list.yview,
+            style="X.Vertical.TScrollbar",
+        )
+        iscr.grid(row=1, column=1, sticky="ns", pady=(0, 8))
+        self.index_list.configure(yscrollcommand=iscr.set)
+        self.index_list.bind("<<ListboxSelect>>", self._on_select)
+        self.index_list.bind("<Return>", lambda _event: self._focus_detail())
+        tk.Label(
+            index_card,
+            text="● 本版可用     ◌ 定义已登记 / 边界说明",
+            bg=_PANEL, fg=_SUBTLE, font=(_UI, 8), anchor="w",
+        ).grid(row=2, column=0, columnspan=2, sticky="ew", padx=14, pady=(0, 10))
+
+        detail_card = tk.Frame(
+            body, bg=_CONSOLE, highlightbackground=_BORDER, highlightthickness=1,
+        )
+        detail_card.grid(row=0, column=1, sticky="nsew")
+        detail_card.grid_rowconfigure(0, weight=1)
+        detail_card.grid_columnconfigure(0, weight=1)
+        self.detail = tk.Text(
+            detail_card, bg=_CONSOLE, fg="#cbd5e1", relief="flat", bd=0,
+            highlightthickness=0, wrap="word", padx=30, pady=23,
+            font=(_UI, 11), spacing1=3, spacing3=4, cursor="arrow",
+            selectbackground="#155e75", selectforeground="#ffffff",
+            insertbackground=_ACCENT,
+        )
+        self.detail.grid(row=0, column=0, sticky="nsew")
+        dscr = ttk.Scrollbar(
+            detail_card, orient="vertical", command=self.detail.yview,
+            style="X.Vertical.TScrollbar",
+        )
+        dscr.grid(row=0, column=1, sticky="ns")
+        self.detail.configure(yscrollcommand=dscr.set, state="disabled")
+        self.detail.tag_configure("title", font=(_UI, 23, "bold"), foreground="#f8fafc", spacing3=6)
+        self.detail.tag_configure("tagline", font=(_UI, 10, "bold"), foreground=_ACCENT, spacing3=8)
+        self.detail.tag_configure("meta", font=(_UI, 9), foreground=_SUBTLE, spacing3=10)
+        self.detail.tag_configure("body", font=(_UI, 11), foreground="#cbd5e1", spacing1=2, spacing3=7)
+        self.detail.tag_configure("label", font=(_UI, 10, "bold"), foreground=_SKY, spacing1=8, spacing3=5)
+        self.detail.tag_configure(
+            "code", font=(_CODE, 11), foreground="#bae6fd", background="#0b1d32",
+            lmargin1=16, lmargin2=16, rmargin=20, spacing1=4, spacing3=4,
+        )
+        self.detail.tag_configure("note", font=(_UI, 10), foreground="#cbd5e1", lmargin1=4, lmargin2=17, spacing1=2, spacing3=3)
+        self.detail.tag_configure("ready", font=(_UI, 9, "bold"), foreground=_GREEN, background="#0d332c")
+        self.detail.tag_configure("reference", font=(_UI, 9, "bold"), foreground=_GOLD, background="#3a2d12")
+
+        footer = tk.Frame(self, bg="#0a1829", height=34)
+        footer.grid(row=3, column=0, sticky="ew")
+        footer.grid_propagate(False)
+        tk.Label(
+            footer,
+            text="↑↓ 选择条目   ·   点击左侧浏览   ·   Ctrl+F 聚焦搜索   ·   Esc 关闭   ·   本字典随 Beta 一起交付",
+            bg="#0a1829", fg=_SUBTLE, font=(_UI, 8),
+        ).pack(side="left", padx=22, pady=8)
+
+    def _apply_dark_titlebar(self) -> None:
+        try:
+            import ctypes
+
+            self.update_idletasks()
+            hwnd = ctypes.windll.user32.GetParent(self.winfo_id())
+            value = ctypes.c_int(1)
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                hwnd, 20, ctypes.byref(value), ctypes.sizeof(value)
+            )
+        except Exception:
+            pass
+
+    # ---------------------------------------------------------------- API
+    def show(self, topic: str | None = None) -> None:
+        """Show, lift and focus the dictionary; optionally select an entry."""
+        self.search_var.set("")
+        self._refresh()
+        if topic in DICTIONARY_BY_KEY:
+            self._select_key(topic)
+            self._render(DICTIONARY_BY_KEY[topic])
+        self.deiconify()
+        self.lift()
+        self.focus_search()
+
+    def focus_search(self) -> str:
+        self.search_entry.focus_set()
+        self.search_entry.select_range(0, "end")
+        self.search_entry.icursor("end")
+        return "break"
+
+    def close(self) -> None:
+        try:
+            parent = self.master
+            self.withdraw()
+            self.destroy()
+            if getattr(parent, "_dictionary_window", None) is self:
+                parent._dictionary_window = None
+        except tk.TclError:
+            pass
+
+    # ------------------------------------------------------------ rendering
+    def _select_key(self, key: str) -> None:
+        for index, entry in enumerate(self._shown):
+            if entry.key == key:
+                self.index_list.selection_clear(0, "end")
+                self.index_list.selection_set(index)
+                self.index_list.activate(index)
+                self.index_list.see(index)
+                return
+
+    def _refresh(self) -> None:
+        self._shown = search_entries(self.search_var.get())
+        self.index_list.delete(0, "end")
+        for index, entry in enumerate(self._shown):
+            marker = "●" if entry.status == READY else "◌"
+            self.index_list.insert("end", f" {marker}  {entry.title}")
+            self.index_list.itemconfigure(
+                index, foreground="#dbeafe" if entry.status == READY else _MUTED
+            )
+        total = len(DICTIONARY_ENTRIES)
+        if self.search_var.get().strip():
+            self.count_label.configure(text=f"匹配 {len(self._shown)} / {total}")
+        else:
+            self.count_label.configure(text=f"共 {total} 条")
+        if self._shown:
+            self.index_list.selection_set(0)
+            self.index_list.activate(0)
+            self._render(self._shown[0])
+        else:
+            self._render_empty()
+
+    def _on_search(self, *_args) -> None:
+        if hasattr(self, "index_list"):
+            self._refresh()
+
+    def _on_select(self, _event=None) -> None:
+        selection = self.index_list.curselection()
+        if selection and selection[0] < len(self._shown):
+            self._render(self._shown[selection[0]])
+
+    def _focus_detail(self) -> None:
+        self.detail.focus_set()
+
+    def _render_empty(self) -> None:
+        self.detail.configure(state="normal")
+        self.detail.delete("1.0", "end")
+        self.detail.insert("end", "没有找到匹配条目\n", "title")
+        self.detail.insert(
+            "end",
+            "\n试试 printif、dif、while、窗口、溢出，或清空搜索查看全部条目。\n",
+            "body",
+        )
+        self.detail.configure(state="disabled")
+        self.detail.yview_moveto(0)
+
+    def _render(self, entry: DictEntry) -> None:
+        self.detail.configure(state="normal")
+        self.detail.delete("1.0", "end")
+        self.detail.insert("end", entry.title + "\n", "title")
+        self.detail.insert("end", entry.tagline + "\n", "tagline")
+        self.detail.insert(
+            "end", f"{entry.category}   ·   ", "meta"
+        )
+        badge = f"● {STATUS_LABEL[READY]}" if entry.status == READY else f"◌ {STATUS_LABEL[REFERENCE]}"
+        self.detail.insert("end", f" {badge} \n\n", entry.status)
+        self.detail.insert("end", entry.summary + "\n", "body")
+        if entry.syntax:
+            self.detail.insert("end", "语法 / 写法\n", "label")
+            for line in entry.syntax:
+                self.detail.insert("end", line + "\n", "code")
+        if entry.example:
+            self.detail.insert("end", "\n示例 · 可在 X Studio 直接编译运行\n", "label")
+            self.detail.insert("end", entry.example + "\n", "code")
+        if entry.notes:
+            self.detail.insert("end", "\n使用说明与边界\n", "label")
+            for note in entry.notes:
+                self.detail.insert("end", "• " + note + "\n", "note")
+        self.detail.configure(state="disabled")
+        self.detail.yview_moveto(0)
+
+
+__all__ = [
+    "READY",
+    "REFERENCE",
+    "STATUS_LABEL",
+    "DictEntry",
+    "DICTIONARY_ENTRIES",
+    "DICTIONARY_BY_KEY",
+    "DictionaryWindow",
+    "find_entry",
+    "search_entries",
+    "dictionary_text",
+]

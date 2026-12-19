@@ -24,6 +24,7 @@ import tkinter.font as tkfont
 from tkinter import filedialog, messagebox, ttk
 
 from . import RELEASE_LABEL, X_LANGUAGE_VERSION, __version__
+from .dictionary import DictionaryWindow
 from .driver import Compiler
 
 
@@ -52,6 +53,7 @@ PINK = "#f472b6"
 UI = "Microsoft YaHei UI"
 CODE = "Consolas"
 BUILD_DIR = ROOT / ".tmp" / "xstudio-builds"
+COMMAND_HINT = "/? 或 help → X 语言字典"
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,6 +201,7 @@ class XStudio(tk.Tk):
         self._active_sample: str | None = None
         self._action_seen_ir = False
         self._build_counter = 0
+        self._dictionary_window: DictionaryWindow | None = None
 
         self.font_ui = tkfont.Font(family=UI, size=10)
         self.font_ui_bold = tkfont.Font(family=UI, size=10, weight="bold")
@@ -612,14 +615,38 @@ class XStudio(tk.Tk):
         self.output.tag_configure("stdout", foreground="#e2e8f0")
         self.output.tag_configure("ir", foreground="#93c5fd")
 
-        footer = tk.Frame(card, bg="#0a1829", height=36)
+        footer = tk.Frame(card, bg="#0a1829", height=40)
         footer.pack(fill="x")
         footer.pack_propagate(False)
         tk.Label(
             footer,
-            text="自有  前端 · 语义 · IR       借用  g++ 后端 · CRT · Win32 边界",
-            bg="#0a1829", fg=SUBTLE, font=(UI, 8),
-        ).pack(side="left", padx=13, pady=9)
+            text="命令",
+            bg="#0a1829", fg=ACCENT, font=(UI, 9, "bold"),
+        ).pack(side="left", padx=(13, 8), pady=10)
+        self.command_var = tk.StringVar(value=COMMAND_HINT)
+        self.command_entry = tk.Entry(
+            footer,
+            textvariable=self.command_var,
+            bg="#10243d",
+            fg=SUBTLE,
+            insertbackground=ACCENT,
+            selectbackground="#155e75",
+            selectforeground="#ffffff",
+            relief="flat",
+            bd=0,
+            highlightthickness=1,
+            highlightbackground="#1c3350",
+            highlightcolor=ACCENT,
+            font=(CODE, 10),
+        )
+        self.command_entry.pack(side="left", fill="x", expand=True, pady=8, ipady=3)
+        self.command_entry.bind("<FocusIn>", self._on_command_focus_in)
+        self.command_entry.bind("<FocusOut>", self._on_command_focus_out)
+        self.command_entry.bind("<Return>", self._submit_command)
+        self.command_entry.bind("<KP_Enter>", self._submit_command)
+        tk.Label(
+            footer, text="↵", bg="#0a1829", fg=SUBTLE, font=(UI, 10),
+        ).pack(side="right", padx=(6, 12), pady=10)
 
         self._output_clear()
         self._output_write("X Studio", "accent")
@@ -631,6 +658,10 @@ class XStudio(tk.Tk):
         self._output_write(" 生成 EXE     ", "muted")
         self._output_write("F6", "teal")
         self._output_write(" 查看结构化 IR\n", "muted")
+        self._output_write("\n/?", "teal")
+        self._output_write(" 或 ", "muted")
+        self._output_write("help", "teal")
+        self._output_write(" 调出 X 语言字典（在下方的命令栏输入并回车）\n", "muted")
         self._output_write(f"\n提示：当前仅实现 {RELEASE_LABEL} 工程小切片；这不是完整 X。\n", "muted")
 
     # ----------------------------------------------------------- bindings
@@ -949,6 +980,52 @@ class XStudio(tk.Tk):
         state = "disabled" if busy else "normal"
         for button in (self.btn_run, self.btn_build, self.btn_ir):
             button.configure(state=state)
+
+    # ------------------------------------------------------ UI commands
+    def _on_command_focus_in(self, _event=None) -> None:
+        if self.command_var.get() == COMMAND_HINT:
+            self.command_var.set("")
+        self.command_entry.configure(fg=TEXT)
+
+    def _on_command_focus_out(self, _event=None) -> None:
+        if not self.command_var.get().strip():
+            self.command_var.set(COMMAND_HINT)
+            self.command_entry.configure(fg=SUBTLE)
+
+    def _open_dictionary(self, topic: str | None = None) -> DictionaryWindow:
+        window = self._dictionary_window
+        try:
+            alive = window is not None and bool(window.winfo_exists())
+        except tk.TclError:
+            alive = False
+        if not alive:
+            window = DictionaryWindow(self, RELEASE_LABEL)
+            self._dictionary_window = window
+        assert window is not None
+        window.show(topic)
+        return window
+
+    def _submit_command(self, _event=None) -> str:
+        raw = self.command_var.get().strip()
+        self.command_var.set("")
+        self.command_entry.configure(fg=TEXT)
+        if not raw or raw == COMMAND_HINT:
+            return "break"
+        command = raw.casefold()
+        shown = raw[:80]
+        self._output_write("\n› ", "muted")
+        self._output_write(shown, "accent")
+        if command in {"/?", "help"}:
+            self._open_dictionary()
+            self._output_write("  →  已调出 X 语言字典（独立窗口）\n", "teal")
+            self._output_write("   提示：在字典顶部搜索函数；Esc 关闭后回到编辑器。\n", "muted")
+        else:
+            self._output_write("  →  未知命令。可用：", "warn")
+            self._output_write("/?", "teal")
+            self._output_write(" 或 ", "muted")
+            self._output_write("help", "teal")
+            self._output_write(" 调出 X 语言字典。\n", "muted")
+        return "break"
 
     # ----------------------------------------------------------- actions
     def _action_run(self) -> None:
