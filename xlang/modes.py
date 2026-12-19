@@ -48,25 +48,46 @@ class SourceMode:
         return "● 有头 · X 头 #xiflook<>"
 
 
+@dataclass(frozen=True, slots=True)
+class HeaderSpan:
+    """A valid mode header in normalized source text.
+
+    ``start`` and ``end`` are character offsets into ``text`` with CRLF/CR
+    normalized to LF.  Indentation is excluded so editors highlight the
+    actual header token, not the spaces before it.
+    """
+
+    start: int
+    end: int
+    kind: str
+    line: int
+
+
+def header_spans(text: str) -> tuple[HeaderSpan, ...]:
+    """Return valid C/X mode headers, using the same rule as mode detection."""
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    spans: list[HeaderSpan] = []
+    offset = 0
+    for number, raw in enumerate(normalized.split("\n"), start=1):
+        prefix = 1 if number == 1 and raw.startswith("\ufeff") else 0
+        match = _HEADER.match(raw[prefix:])
+        if match is not None:
+            token = match.group(0)
+            indent = len(token) - len(token.lstrip(" \t"))
+            start = offset + prefix + match.start() + indent
+            end = offset + prefix + match.end()
+            spans.append(HeaderSpan(start, end, match.group("kind"), number))
+        offset += len(raw) + 1
+    return tuple(spans)
+
+
 def inspect_source(text: str) -> SourceMode:
     """Return the mode and matching physical line numbers (1-based)."""
-    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
-    c_lines: list[int] = []
-    x_lines: list[int] = []
-    for number, raw in enumerate(normalized.split("\n"), start=1):
-        # build_file/load_path already decode UTF-8-SIG; accepting a leading
-        # BOM here also covers direct Compiler.frontend callers.
-        if number == 1 and raw.startswith("\ufeff"):
-            raw = raw[1:]
-        match = _HEADER.match(raw)
-        if match is None:
-            continue
-        if match.group("kind") == "include":
-            c_lines.append(number)
-        else:
-            x_lines.append(number)
+    spans = header_spans(text)
+    c_lines = tuple(span.line for span in spans if span.kind == "include")
+    x_lines = tuple(span.line for span in spans if span.kind == "xiflook")
     name = HEADED if (c_lines or x_lines) else HEADLESS
-    return SourceMode(name, tuple(c_lines), tuple(x_lines))
+    return SourceMode(name, c_lines, x_lines)
 
 
 def detect_mode(text: str) -> str:

@@ -1,0 +1,192 @@
+{
+  "schema": "x-evidence/1",
+  "id": "X-v0.1.1-beta-default-general-mode-headers-2026-12-20",
+  "checked_at": "2026-12-20T01:44:22+08:00",
+  "subject": "X v0.1.1 Beta · X1-0.1.0 语法代、默认通用函数总则与有效模式头高亮",
+  "decision": "docs/decisions/0023-X1-0.1.0语法代默认通用函数与模式头高亮.md",
+  "evidence_markdown": "docs/evidence/X-v0.1.1-beta默认通用规则与模式头高亮-2026-12-20.md",
+  "authors": {
+    "theory_and_project_founder": "Aster-ded (Aster)",
+    "code_development_support": "DSH Agent"
+  },
+  "notice": [
+    "早期版本：功能与兼容性不完整，不是稳定版或完整 X。",
+    "可执行程序：X Studio 启动器与编译生成物为 Windows PE（.exe）。",
+    "没有数字证书：没有 Authenticode 签名，SmartScreen/防病毒可能提示未知发布者或安全警告；不要求关闭安全防护；不承诺生产、关键或高安全场景适用。模式头高亮、图标、AppID 均不是代码签名。"
+  ],
+  "baseline": {
+    "commit": "0cbc62f",
+    "tag": "v0.1.1-beta",
+    "compiler_version": "0.1.1-beta",
+    "language_version": "X v0.1.1",
+    "ir_format": "xcf-ir/0.2",
+    "ir_language_version": "0.1.1",
+    "note": "Version, IR and existing tags are not changed by this maintenance change."
+  },
+  "normative_first_hand": {
+    "speaker": "Aster-ded (Aster)",
+    "date": "2026-12-20",
+    "grammar_generation": "X1-0.1.0",
+    "quotes": [
+      "X1-0.1.0语法代成立，新变动，除原始定义已声明仅有头模式才可用的函数等类，均视为通用函数",
+      "补充，#号头在UI成灰色状态，可能会被误判为注释，需要解决此隐患"
+    ],
+    "recorded_in": "docs/specs/X-定义填空录-v0.1.md §49",
+    "standard_library_note": "docs/specs/X-标准库与函数定义-v0.2.md 顶部 Aster 第一手总则附记"
+  },
+  "rule": {
+    "generation_declared": "X1-0.1.0",
+    "default_mode_availability": "general (both headed and headless) unless the original definition explicitly states a function/category is available only in headed mode.",
+    "scope": "Only mode availability. Does not freeze U semantics or turn unimplemented features into implementations.",
+    "exceptions_and_open_questions": [
+      {
+        "name": "andifs",
+        "original_definition": "无头模式下此函数无效",
+        "classification": "explicit headed-only exception",
+        "implementation": "not implemented; unchanged"
+      },
+      {
+        "name": "ifos",
+        "original_definition": "此函数为无头函数使用；有头对应待定新函数",
+        "classification": "explicit headless-only prior answer; new general rule names only headed-only exceptions and does not explicitly revoke this limit; pending Aster clarification",
+        "implementation": "not implemented; unchanged; not auto-reclassified as headed or general"
+      }
+    ]
+  },
+  "implementation": {
+    "shared_header_tokens": "xlang/modes.py: HeaderSpan, header_spans(text); inspect_source consumes the same scanner.",
+    "gui_style": "xlang/gui.py: mode_header foreground #032f2b on background #2dd4bf, code bold font; tag_raise after comment; cleared/rebuilt on full highlighter redraw.",
+    "valid_headers_examples": [
+      "#include<>",
+      "  #include <raw payload>",
+      "#xiflook<>"
+    ],
+    "invalid_headers_remain_comments": [
+      "#x headed",
+      "#x headless",
+      "# includex<>",
+      "string containing #include<>"
+    ],
+    "semantic_change": false,
+    "version_changed": false,
+    "ir_changed": false,
+    "tag_moved": false
+  },
+  "changed_code": [
+    {
+      "path": "xlang/modes.py",
+      "bytes": 3401,
+      "sha256": "5472d842dd8e99e7dc02f9d87025519210649bf8e02dc30f0a8997223a445e1c"
+    },
+    {
+      "path": "xlang/gui.py",
+      "bytes": 55128,
+      "sha256": "577e3d8f8cf9154ded5ea4e89b8a5be94651ee171b5a326c55c1421b9073dd59"
+    },
+    {
+      "path": "tests/test_xlang.py",
+      "bytes": 24483,
+      "sha256": "9bb55ceac91a493ddf2826649505df15ce8c9047d34e9877bacfb34bab2937c6"
+    },
+    {
+      "path": "tests/test_xstudio.py",
+      "bytes": 15774,
+      "sha256": "01002b8e7db0460fc1a9d25668fa7aabc41ee30a21bb3d429247d24d1bf2fa0f"
+    }
+  ],
+  "tests": {
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+    "result": "OK (skipped=1)",
+    "ran": 252,
+    "passed": 251,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skip_reason": "pre-existing symlink-privilege test skip",
+    "seconds": 53.388,
+    "log": {
+      "path": ".tmp/v0.1.1-header-highlight-tests-2026-12-20.log",
+      "bytes": 66592,
+      "sha256": "e38f5849a535a74f7c3dc1e046452f16429222ef678d607c5cdb03b12e6a9aaa"
+    },
+    "added": [
+      "test_currently_implemented_general_surface_is_mode_neutral",
+      "test_header_spans_cover_only_valid_mode_header_tokens",
+      "test_valid_mode_headers_are_highlighted_above_comments"
+    ],
+    "focused_issue": "First targeted command misspelled class XStudioTests instead of StudioTkTests (AttributeError); command corrected, tests passed; product code unaffected."
+  },
+  "screenshots": [
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-模式头高亮-实际运行-2026-12-20.png",
+      "bytes": 130688,
+      "sha256": "9c0737524a1cd2881beb81b27f305e80807a69884018a9fa3192809ebfe0c211"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-新模板模式头高亮-2026-12-20.png",
+      "bytes": 85715,
+      "sha256": "cd6080b1f2075c5d0dd502cd2f924fa1f71d057d53720ed558cd9dcfcc6e6713"
+    }
+  ],
+  "ui_runtime": {
+    "launcher": "bin/XStudio.exe",
+    "actual_window_capture": true,
+    "captured_with": "GDI PrintWindow from real Tk window",
+    "flow_run": {
+      "success_badge": true,
+      "exit_code": 0,
+      "output": [
+        "X v0.1.1 · even=6, odd=4",
+        "add=11",
+        "precedence=7"
+      ],
+      "header_highlighted": true,
+      "adjacent_comment_gray_italic": true
+    },
+    "new_template": {
+      "filename": "untitled.x",
+      "valid_header_highlighted": true
+    },
+    "ui_exit_code": 0
+  },
+  "storage": {
+    "measured_at": "2026-12-20T01:42:06+08:00",
+    "tool": "D:\\Dev\\Python\\python.exe -B -X utf8 tools\\xdisk.py --json",
+    "x_used_bytes": 50060169,
+    "d_free_bytes": 187413897216,
+    "headroom_bytes": 80039714816,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "warnings": [],
+    "reasons": []
+  },
+  "boundaries": {
+    "written_only_in": "D:\\office\\X",
+    "downloads": false,
+    "new_dependencies": false,
+    "asterai_written": false,
+    "c_drive_written": false,
+    "over_baseline_experiment": false,
+    "still_borrowed": [
+      "Python 3.14.2",
+      "Tkinter",
+      "g++ 16.2.0",
+      "C++/CRT/UCRT",
+      "Win32 API"
+    ],
+    "no_self_hosting_completion_claim": true,
+    "era": "自举原始时代 is an Aster direction declaration, not technical acceptance."
+  },
+  "publication": {
+    "status": "local implementation verified; commit and remote receipt pending",
+    "branches": {
+      "origin": "GitHub Aster-CN/X-Studio",
+      "gitee": "Gitee Aster-home/X-Studio"
+    },
+    "old_tag_preserved": "v0.1.1-beta",
+    "new_tag_created": false
+  }
+}

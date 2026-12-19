@@ -22,7 +22,13 @@ from xcf.diagnostics import BackendError, DiagnosticError
 from xlang import RELEASE_CHANNEL, __version__
 from xlang.backends.base import BackendInfo, EmitOnlyBackend
 from xlang.driver import Compiler
-from xlang.modes import HEADED, HEADLESS, detect_mode, inspect_source
+from xlang.modes import (
+    HEADED,
+    HEADLESS,
+    detect_mode,
+    header_spans,
+    inspect_source,
+)
 
 SUM = "dif sum（int/int……）：\n    sum=a+b+……\n"
 
@@ -57,6 +63,24 @@ class FrontendTests(unittest.TestCase):
         for index, text in enumerate(variants):
             with self.subTest(variant=index):
                 self.assertEqual(self.compiler.emit(self.ir(text)), expected)
+
+    def test_currently_implemented_general_surface_is_mode_neutral(self) -> None:
+        # Aster's default-general rule (2026-12-20): these implemented
+        # functions are not declared headed-only, so both modes may call them.
+        cases = {
+            "printif + str": 'printif("value=" + str(1 + 2))\n',
+            "dif": SUM + "printif(sum(1, 2, 3))\n",
+            "uibox": 'uibox("标题", "正文")\n',
+        }
+        for name, body in cases.items():
+            with self.subTest(surface=name):
+                plain = self.ir(body)
+                self.assertEqual(plain.mode, HEADLESS)
+                baseline = self.compiler.emit(plain)
+                for header in ("#include<>", "#xiflook<>"):
+                    headed = self.ir(header + "\n" + body)
+                    self.assertEqual(headed.mode, HEADED)
+                    self.assertEqual(self.compiler.emit(headed), baseline)
 
     def test_program_not_empty_and_lexical_diagnostics(self) -> None:
         for text, code in [
@@ -99,6 +123,33 @@ class FrontendTests(unittest.TestCase):
                 obj = json.loads(module.to_json())
                 self.assertEqual(obj["mode"], mode)
                 self.assertEqual(obj["format"], "xcf-ir/0.2")
+
+    def test_header_spans_cover_only_valid_mode_header_tokens(self) -> None:
+        text = (
+            "\ufeff#include<>\r\n"
+            "# ordinary\r\n"
+            "  #xiflook<raw payload>\r\n"
+            "#x headed\r\n"
+            'printif("#include<>")\r\n'
+            "\t# include <x> trailing\r\n"
+        )
+        normalized = text.replace("\r\n", "\n")
+        spans = header_spans(text)
+        self.assertEqual(
+            [
+                (span.kind, span.line, normalized[span.start:span.end])
+                for span in spans
+            ],
+            [
+                ("include", 1, "#include<>"),
+                ("xiflook", 3, "#xiflook<raw payload>"),
+                ("include", 6, "# include <x>"),
+            ],
+        )
+        self.assertEqual(
+            [(span.kind, span.line) for span in spans],
+            [("include", 1), ("xiflook", 3), ("include", 6)],
+        )
 
     def test_headless_first_slice_uses_the_shared_typed_core(self) -> None:
         source = (

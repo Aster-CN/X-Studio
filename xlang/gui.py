@@ -26,7 +26,7 @@ from tkinter import filedialog, messagebox, ttk
 from . import RELEASE_LABEL, X_LANGUAGE_VERSION, __version__
 from .dictionary import DictionaryWindow
 from .driver import Compiler
-from .modes import inspect_source
+from .modes import header_spans, inspect_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -629,6 +629,15 @@ class XStudio(tk.Tk):
         )
 
         self.text.tag_configure("comment", foreground="#6f88a6", font=self.font_code_italic)
+        # A valid #include<> / #xiflook<> line is a mode directive, not a comment.
+        # Give the token a bright, solid "chip" so it cannot be mistaken for the
+        # muted italic comment colour.  It is raised above the comment tag below.
+        self.text.tag_configure(
+            "mode_header",
+            foreground="#032f2b",
+            background=ACCENT,
+            font=self.font_code_bold,
+        )
         self.text.tag_configure("string", foreground=GOLD)
         self.text.tag_configure("keyword", foreground="#7dd3fc", font=self.font_code_bold)
         self.text.tag_configure("builtin", foreground=ACCENT)
@@ -640,6 +649,7 @@ class XStudio(tk.Tk):
         self.text.tag_raise("keyword")
         self.text.tag_raise("string")
         self.text.tag_raise("comment")
+        self.text.tag_raise("mode_header")
 
         self.text.bind("<<Modified>>", self._on_modified)
         self.text.bind("<KeyRelease>", self._on_cursor_event)
@@ -889,7 +899,10 @@ class XStudio(tk.Tk):
         self._highlight_job = None
         if not self.text.winfo_exists():
             return
-        for tag in ("comment", "string", "keyword", "builtin", "number", "operator"):
+        for tag in (
+            "comment", "mode_header", "string", "keyword", "builtin",
+            "number", "operator",
+        ):
             self.text.tag_remove(tag, "1.0", "end")
         content = self.text.get("1.0", "end-1c")
         patterns = (
@@ -907,12 +920,19 @@ class XStudio(tk.Tk):
                     f"1.0+{match.start()}c",
                     f"1.0+{match.end()}c",
                 )
+        for span in header_spans(content):
+            self.text.tag_add(
+                "mode_header",
+                f"1.0+{span.start}c",
+                f"1.0+{span.end}c",
+            )
         self.text.tag_raise("operator")
         self.text.tag_raise("number")
         self.text.tag_raise("builtin")
         self.text.tag_raise("keyword")
         self.text.tag_raise("string")
         self.text.tag_raise("comment")
+        self.text.tag_raise("mode_header")
 
     def _on_cursor_event(self, _event=None) -> None:
         self._update_cursor()

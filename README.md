@@ -37,6 +37,7 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 - 本版的 `#include<...>` / `#xiflook<...>` **只是模式标记**，不承诺 include 文件、C 预处理器或标准库绑定。
 - 两种模式共享同一个 parser、AST、语义检查、lowering、类型化 IR 与 C++ 文本后端；模式不会绕过检查或开启第二套语义。
 - “无头已接线”指当前核心子集都可以无头编译运行；**不等于定义稿中所有无头设施均已实现**。`ifos`、`andifs`、`loint`、`for`、通用返回 / 递归、`list`、输入 / 文件、标准库实现仍待后续。
+- **X1-0.1.0 语法代 · 默认通用总则（2026-12-20 Aster 第一手）：** Aster 宣布“X1-0.1.0语法代成立”，并明确：除原始定义已声明仅有头模式才可用的函数等类，均视为通用函数。该规则是模式可用性的默认；未定语义、未实现项、版本与标签不变。原始定义明确“无头模式下此函数无效”的 `andifs` 保留为仅有头例外；`ifos` 原有“无头使用，有头待定新函数”的限定尚未被新总则明确改写，标待 Aster 确认，不自动归有头或通用。当前编译器两者都未实现，不因本总则新增语言功能。见 [ADR-0023](docs/decisions/0023-X1-0.1.0语法代默认通用函数与模式头高亮.md)。
 
 ### 当前实现表面
 
@@ -52,6 +53,7 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 - 工具栏**新建** / `Ctrl+N` 创建可编译的有头模板（`#xiflook<>`），提示删去模式头即为无头；取消未保存询问不丢编辑。
 - 右栏底部命令栏输入 `/?` 或 `help` 打开可搜索的 **X 语言字典**（15 条：14 条本版可用，1 条仅登记未实现路线）。`holp` 是较早笔误，现已不接受。
 - 示例按 v0.1.1 重排：`hello` 用 `#include<>`；`flow`、`window` 用 `#xiflook<>`；`sum`、`overflow` 无头。编辑器徽标分别显示 C 头、X 头、双头或无头。
+- **有效模式头不再显示成灰色注释：** `#include<...>` / `#xiflook<...>` 的 token 以亮青绿底、深色粗体 `mode_header` 高亮；缩进后的合法头同样生效，失效旧头、普通 `#` 注释、字符串内的头仍按普通文本。模式判定和编译语义不变；头本身仍只是模式标记，不是代码签名或 include 实现。
 - 原生启动器嵌入七帧 X 图标并与 GUI 共用 Windows AppID `Aster.XStudio`；主窗与字典标题栏使用同一青绿白 X 图标。图标只是身份呈现，**不是代码签名**。
 
 ## 快速开始
@@ -106,6 +108,7 @@ Copy-Item .tmp\XStudio-new.exe bin\XStudio.exe -Force
 ## 验证状态
 
 - 2026-12-20 v0.1.1：`tests.test_xlang` 28、`tests.test_xstudio` 11、`tests.test_dictionary` 9、`tests.test_xstudio_icon` 4；全量 **249 条，248 通过、1 条既有符号链接权限 skip，0 FAIL / 0 ERROR**（`Ran 249 tests in 52.888s / OK (skipped=1)`，日志 SHA-256 `8a7091e08efa0b34be51adfa77bced9a87f4e7c7af2c4037f1e097b309722001`）。
+- 2026-12-20 v0.1.1 发布后维护（默认通用总则登记 + 模式头高亮）：`tests.test_xlang` 30、`tests.test_xstudio` 12、`tests.test_dictionary` 9、`tests.test_xstudio_icon` 4；全量 **252 条，251 通过、1 条既有符号链接权限 skip，0 FAIL / 0 ERROR**（`Ran 252 tests in 53.388s / OK (skipped=1)`，日志 SHA-256 `e38f5849a535a74f7c3dc1e046452f16429222ef678d607c5cdb03b12e6a9aaa`）。真实 X Studio 有头 flow 显示亮青绿有效头并运行成功；新建模板有效头同样高亮。版本仍 `0.1.1-beta`、IR `xcf-ir/0.2`、旧 `v0.1.1-beta` 标签不移动。详见 [本轮证据](docs/evidence/X-v0.1.1-beta默认通用规则与模式头高亮-2026-12-20.md)。
 - 新增覆盖：UTF-8 BOM、C/X 头等价、双头/旧标记注释/无头/仅包含注释的判定、BOM 与词法诊断、`dif` 求和体、五样例头分布与徽标、全部字典 READY 示例过新前端、版本同步。
 - 真实启动器 `bin\XStudio.exe --auto-run`（有头 flow）与 `--sample sum --auto-run`（无头 sum）均显示 `X Studio · X v0.1.1 Beta`，后台构建运行成功并正常退出。
 - 复现排障：成套连续实启 Tk 时发现交叉线程回收会触发 `_tkinter.Tcl_Obj` / 主线程 Tk 资源错误并导致后续测试占位超时。修为主线程显式销毁 UI 资源、后台只交回纯数据与释放线程；早期临时延长等待已撤回。完整失败与最终结果见证据。
@@ -120,7 +123,7 @@ Copy-Item .tmp\XStudio-new.exe bin\XStudio.exe -Force
 ## 文档与历史
 
 - [开发策略 v0.4 及后续执行更新](docs/00-开发策略.md)
-- [当前 v0.1.1 Beta 发布说明](docs/releases/X-v0.1.1-beta.md) · [CHANGELOG](CHANGELOG.md) · [ADR-0022](docs/decisions/0022-Xv0.1.1Beta双模式编码与版本更新.md)
+- [当前 v0.1.1 Beta 发布说明](docs/releases/X-v0.1.1-beta.md) · [CHANGELOG](CHANGELOG.md) · [ADR-0022](docs/decisions/0022-Xv0.1.1Beta双模式编码与版本更新.md) · [本轮规则与高亮 ADR-0023](docs/decisions/0023-X1-0.1.0语法代默认通用函数与模式头高亮.md)
 - [定义填空录 v0.1-draft](docs/specs/X-定义填空录-v0.1.md) · [标准库与函数定义 v0.2-draft](docs/specs/X-标准库与函数定义-v0.2.md) · [内核编译库定义 v0.1-draft](docs/specs/X-内核编译库定义-v0.1.md)（Aster 第一手定义原稿不改、未冻结项不自动实现）
 - [历史册](docs/history/历史册.md) · [存储账本](docs/STORAGE-LEDGER.md) · [并线协议](docs/01-并线协议.md)
 - 历史版本：[v0.1.0-beta 发布说明](docs/releases/X-v0.1.0-beta.md) · [v0.1.0-beta GitHub/Gitee 发布回执](docs/evidence/X-v0.1.0-beta-GitHub-Gitee发布回执-2026-12-19.md)
@@ -139,7 +142,7 @@ X/
 ├─ examples/              # 有头 / 无头官方样例（文件名沿用 x_v010_*，内容版本 0.1.1）
 ├─ tests/                 # 编译器 / UI / 字典 / 图标与历史回归
 ├─ xcf/ xb*.py x.py       # 历史框架与实验，保留回归，不冒充当前主线
-├─ docs/decisions/        # ADR-0001..0022
+├─ docs/decisions/        # ADR-0001..0023
 ├─ docs/releases/         # 当前与历史发布说明、时代宣言
 ├─ docs/specs/ docs/evidence/ docs/history/
 └─ tools/                 # 存储守卫、发布校验、UI 构建辅助

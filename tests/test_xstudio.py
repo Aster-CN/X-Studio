@@ -241,6 +241,57 @@ class StudioTkTests(unittest.TestCase):
             app = None
             gc.collect()
 
+    def test_valid_mode_headers_are_highlighted_above_comments(self) -> None:
+        app = None
+        try:
+            try:
+                app = xg.XStudio()
+                app.withdraw()
+            except tk.TclError as exc:
+                self.skipTest(f"Tk display unavailable: {exc}")
+            app._load_text(
+                "#include<>\n"
+                "# ordinary\n"
+                "  #xiflook<raw # payload>\n"
+                "#x headed\n"
+                'printif("#xiflook<>")\n',
+                "headers.x",
+                None,
+            )
+            app._highlight_all()
+            app.update()
+            # Only the two valid directive tokens get the chip style.  The
+            # leading indentation, trailing comments and legacy/string text do not.
+            self.assertEqual(
+                tuple(str(i) for i in app.text.tag_ranges("mode_header")),
+                ("1.0", "1.10", "3.2", "3.25"),
+            )
+            self.assertIn("mode_header", app.text.tag_names("1.0"))
+            self.assertEqual(app.text.tag_names("1.0")[-1], "mode_header")
+            self.assertIn("mode_header", app.text.tag_names("3.2"))
+            self.assertEqual(app.text.tag_names("3.2")[-1], "mode_header")
+            for position in ("2.2", "4.2", "5.13"):
+                self.assertNotIn("mode_header", app.text.tag_names(position))
+            self.assertEqual(app.text.tag_cget("mode_header", "background"), xg.ACCENT)
+            self.assertNotEqual(
+                app.text.tag_cget("mode_header", "foreground"),
+                app.text.tag_cget("comment", "foreground"),
+            )
+            self.assertNotEqual(
+                app.text.tag_cget("mode_header", "font"),
+                app.text.tag_cget("comment", "font"),
+            )
+            # Editing the file rehighlights with the same distinction.
+            app.text.delete("1.0", "1.end")
+            app.text.insert("1.0", "#xiflook<>\n")
+            app._highlight_all()
+            self.assertIn("mode_header", app.text.tag_names("1.0"))
+        finally:
+            if app is not None:
+                app.destroy()
+            app = None
+            gc.collect()
+
     def test_window_edit_ir_and_console_run_workflow(self) -> None:
         old_build = xg.BUILD_DIR
         tmp = ROOT / ".testtmp" / ("xstudio-gui-" + uuid.uuid4().hex[:10])
