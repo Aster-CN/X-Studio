@@ -17,6 +17,8 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 > **自举原始时代已开启。** Aster-ded（Aster）于 2026-12-19 宣告：“经过我们的共同合作努力现在起，X 语言（X Studio）正式进入自举原始时代”。这是 Aster 对当前发展阶段的正式命名与方向宣告，**不是自举已完成的技术验收**；现有标准库/后端等借用边界仍如实保留。
 
+**正式发布入口（2026-12-20 00:02–00:03 +08:00 已推送并复核）：** [GitHub · Aster-CN/X-Studio](https://github.com/Aster-CN/X-Studio) 与 [Gitee · Aster-home/X-Studio](https://gitee.com/Aster-home/X-Studio)。两处独立的 X 仓库均已有 `main` 与附注标签 `v0.1.0-beta`；实际提交、标签对象、推送日志和发布回执见[GitHub/Gitee 发布回执](docs/evidence/X-v0.1.0-beta-GitHub-Gitee发布回执-2026-12-19.md)。GitHub/Gitee 是镜像托管，不是 AsterAI 仓库。
+
 ## 当前状态（2026-12-19 深夜）· X v0.1.0 Beta
 
 **Aster 已祝贺并授权 Beta 发布：“现在确保最小功能完整，允许发布到git上，版本为beta”。本版把已经跑通的最小闭环冻结为 X v0.1.0 Beta，不新增语言表面。** 闭环是：X 源码 → 自有前端/语义/IR → 暂时借用 C++20/g++ 后端 → Windows 原生 `.exe`；同时有可实际使用的原生桌面编译器 UI「X Studio」。这是 Beta 工程预览，不是 X 语言、标准库、后端或自举的完成声明。
@@ -132,7 +134,7 @@ X/
 
 ## Beta 发布与下一步
 
-1. **Beta、字典、图标与时代宣告纳入最终发布：** 附注标签 `v0.1.0-beta` 覆盖已实测的最小闭环、`/?`/`help` 语言字典命令、图标/快捷方式集成、早期版本告知与 Aster 的“自举原始时代”宣告。Aster 已确认 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 就绪并授权推送；X 使用独立仓库，不推送到 AsterAI。实际远端、提交/标签哈希与核验结果以[Git发布回执](docs/evidence/X-v0.1.0-beta-GitHub-Gitee发布回执-2026-12-19.md)为准。
+1. **Beta、字典、图标与时代宣告纳入最终发布：** 附注标签 `v0.1.0-beta` 覆盖已实测的最小闭环、`/?`/`help` 语言字典命令、图标/快捷方式集成、早期版本告知与 Aster 的“自举原始时代”宣告。Aster 已确认 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 就绪并授权推送；X 使用独立仓库，不推送到 AsterAI。2026-12-20 00:02–00:03 已向两处 `main` 与标签实际推送成功，并经两处 `git ls-remote` 核验；实际远端、提交/标签哈希与核验结果以[Git发布回执](docs/evidence/X-v0.1.0-beta-GitHub-Gitee发布回执-2026-12-19.md)为准。
 2. **图标与快捷方式：** 已装用户图标、桌面 `.lnk`，应用与字典标题栏均显示 X 标识；仓库提交图标资产、生成器、测试与 GUI 集成。本机原生启动器仍在 `.gitignore`，由仓库源码重建；它是**未签名的早期可执行程序**，告示见上。
 3. 由 Aster 试用 Beta 并决定后续优先项；需要扩充/修订的语法与库名继续逐项确认，不从 C/Python 同名推断。
 4. `loint` 已定义但未实现；`for`、通用函数返回/递归、逻辑运算、`list`、输入/文件等后续按已答定义逐片实现并补测试。库后期慢慢以 X 自举添加；编译器 UI 与后端当前借用 Python/Tk 与 g++，后续按可验收阶段换血，最终目标是自有编译器/库/标准函数与自举。当前不称完整 X、稳定版、G4 或原生化完成。

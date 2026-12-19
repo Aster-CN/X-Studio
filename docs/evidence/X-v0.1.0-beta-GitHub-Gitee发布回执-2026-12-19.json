@@ -1,0 +1,171 @@
+{
+  "schema": "x-release-receipt/1",
+  "id": "X-RELEASE-BETA-2026-12-19",
+  "status": "published_to_both_remotes",
+  "verified_at": "2026-12-20T00:03:50+08:00",
+  "author": {
+    "first_author_theory_founder": "Aster-ded (Aster)",
+    "code_development_support": "DSH Agent",
+    "git_committer_name": "DSH Agent",
+    "git_committer_email": "dsh-agent@local.invalid"
+  },
+  "authorization": {
+    "speaker": "Aster-ded (Aster)",
+    "user_message_ref": "m06850",
+    "date_local": "2026-12-19",
+    "quote": "git端均已准备就绪，其次我们要知道这是早期版本且是可执行程序，我们没有数字证书，这些不足要明文告知。最后宣布，经过我们的共同合作努力现在起，X 语言（X Studio）正式进入自举原始时代",
+    "decision_record": "docs/decisions/0019-自举原始时代与发布告知.md",
+    "public_declaration": "docs/releases/自举原始时代宣言-2026-12-19.md"
+  },
+  "release": {
+    "name": "X v0.1.0 Beta",
+    "compiler_version": "0.1.0-beta",
+    "release_channel": "beta",
+    "language_version": "X v0.1.0",
+    "ir_format": "xcf-ir/0.2",
+    "version_cli_output": "X v0.1.0; compiler 0.1.0-beta; xcf-ir/0.2",
+    "branch": "main",
+    "release_commit": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+    "release_commit_short": "bffa87c",
+    "commit_time": "2026-12-20T00:02:30+08:00",
+    "commit_subject": "release: prepare X v0.1.0 beta with X Studio branding and bootstrap-era notice",
+    "tag": "v0.1.0-beta",
+    "tag_type": "annotated",
+    "tag_object": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+    "tag_peeled_commit": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+    "tag_message": "X v0.1.0 Beta — X Studio; 自举原始时代启幕（2026-12-19）",
+    "includes": [
+      "X Studio language dictionary commands /? and help",
+      "X Studio desktop icon, C-drive user icon and desktop shortcut integration",
+      "early-version, executable-program and no-code-signing-certificate notice",
+      "Aster declaration of the 自举原始时代 and non-self-hosting boundary"
+    ],
+    "language_surface_changed_in_this_increment": false,
+    "self_hosting_complete": false
+  },
+  "remotes": [
+    {
+      "name": "origin",
+      "platform": "GitHub",
+      "https_url": "https://github.com/Aster-CN/X-Studio",
+      "ssh_remote": "git@github.com:Aster-CN/X-Studio.git",
+      "push_command": "git push -u origin refs/heads/main:refs/heads/main refs/tags/v0.1.0-beta",
+      "push_exit_code": 0,
+      "push_observations": ["[new branch] main -> main", "[new tag] v0.1.0-beta -> v0.1.0-beta", "branch main set up to track origin/main"],
+      "ls_remote_exit_code": 0,
+      "refs": {
+        "HEAD": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+        "refs/heads/main": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+        "refs/tags/v0.1.0-beta": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+        "refs/tags/v0.1.0-beta^{}": "bffa87cccad367939f233cbca9ddc54b4ac45766"
+      },
+      "ls_remote_log_path": ".tmp/final-lsremote-github.txt",
+      "ls_remote_log_bytes": 474,
+      "ls_remote_log_sha256": "4CB71FF6CB447AD0F9831CA247F3ABADCF60630A897AAAB196B75CB3359E0A6E",
+      "anonymous_web_fetch": "timed out in this session; not used as proof; SSH ls-remote and successful push verify the Git refs"
+    },
+    {
+      "name": "gitee",
+      "platform": "Gitee",
+      "https_url": "https://gitee.com/Aster-home/X-Studio",
+      "ssh_remote": "git@gitee.com:Aster-home/X-Studio.git",
+      "push_command": "git push gitee refs/heads/main:refs/heads/main refs/tags/v0.1.0-beta",
+      "push_exit_code": 0,
+      "push_observations": ["[new branch] main -> main", "[new tag] v0.1.0-beta -> v0.1.0-beta"],
+      "ls_remote_exit_code": 0,
+      "refs": {
+        "HEAD": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+        "refs/heads/main": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+        "refs/tags/v0.1.0-beta": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+        "refs/tags/v0.1.0-beta^{}": "bffa87cccad367939f233cbca9ddc54b4ac45766"
+      },
+      "ls_remote_log_path": ".tmp/final-lsremote-gitee.txt",
+      "ls_remote_log_bytes": 474,
+      "ls_remote_log_sha256": "4CB71FF6CB447AD0F9831CA247F3ABADCF60630A897AAAB196B75CB3359E0A6E",
+      "anonymous_web_fetch": "HTTP 200; page showed Aster-home/X-Studio, main, v0.1.0-beta, commit bffa87c and published tree"
+    }
+  ],
+  "pre_push_remote_state": {
+    "github_ls_remote": "exit 0, empty repository (no refs)",
+    "gitee_ls_remote": "exit 0, empty repository (no refs)",
+    "note": "Aster confirmed both independent remotes were prepared; DSH configured local remotes, pushed and verified without touching any AsterAI repository."
+  },
+  "git_evidence": {
+    "push_log_path": ".tmp/final-push-github-gitee.log",
+    "push_log_bytes": 2206,
+    "push_log_sha256": "417E787B97F085D44E32078E285C216A0480C499F7D7FE9CE9FAC730C340CDB9",
+    "previously_verified_old_local_head": "96628f6260158315ed8f790b2d46feacbd99a1c4",
+    "tag_moved_from": "a960d4ae is final tag object; prior unpushed local tag object was ea98248 and pointed to 96628f6",
+    "note_on_pushed_state": "release refs verified above; later receipt/documentation commits may advance main, while annotated tag v0.1.0-beta stays fixed at bffa87c. Final main tip is reported from git ls-remote at delivery."
+  },
+  "tests": {
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+    "cwd": "D:\\office\\X",
+    "ran": 241,
+    "passed": 240,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "result": "OK (skipped=1)",
+    "elapsed_seconds": 50.309,
+    "exit_code": 0,
+    "log_path": ".tmp/final-beta-full-tests.log",
+    "log_bytes": 63144,
+    "log_sha256": "5B46BC1C7CB8AF5BDB0BC8A9A6309C632CD7125B4D6641D480CE84EAAC5A7F1A",
+    "specialized": {"test_xlang": 26, "test_xstudio": 7, "test_dictionary": 8, "test_xstudio_icon": 3},
+    "skip_note": "existing Windows symbolic-link privilege skip"
+  },
+  "required_public_notice": {
+    "headline": "X 语言与 X Studio 目前是早期版本，是可执行程序，我们没有数字证书。",
+    "early_version": true,
+    "incomplete_features_and_compatibility": true,
+    "may_have_defects_and_incompatible_changes": true,
+    "executable_deliverables": "Windows PE .exe, including X Studio launcher and compiler-generated executables",
+    "code_signing_certificate": false,
+    "authenticode_signed": false,
+    "possible_os_warning": true,
+    "production_critical_high_security_suitability_claimed": false,
+    "do_not_disable_security_protection": true,
+    "prominent_locations": ["README.md top", "docs/releases/X-v0.1.0-beta.md top", "CHANGELOG.md top", "docs/releases/自举原始时代宣言-2026-12-19.md", "this receipt"],
+    "full_text_document": "docs/releases/自举原始时代宣言-2026-12-19.md"
+  },
+  "era_declaration": {
+    "name": "自举原始时代",
+    "declared_by": "Aster-ded (Aster)",
+    "effective_from": "2026-12-19",
+    "quote": "经过我们的共同合作努力现在起，X 语言（X Studio）正式进入自举原始时代",
+    "meaning": "Aster's official name and direction for the current stage; not a technical self-hosting acceptance certificate",
+    "self_hosting_complete": false,
+    "standard_library_complete": false,
+    "own_backend_complete": false,
+    "current_hosted_components": ["Python", "Tkinter/Tk", "g++ 16.2.0", "C++20", "CRT/UCRT", "Win32"],
+    "notes": ["No language surface, version or IR change caused by this declaration", "uibox remains a DSH prototype builtin, not a finalized standard-library function", "target remains own compiler, libraries, standard functions, gradual replacement and bootstrapping"]
+  },
+  "storage_snapshot_before_receipt": {
+    "tool": "tools/xdisk.py --json",
+    "checked_at": "2026-12-20T00:03:55+08:00",
+    "root": "D:\\office\\X",
+    "used_bytes": 34949060,
+    "free_bytes": 187430047744,
+    "headroom_bytes": 80055865344,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": []
+  },
+  "not_done": [
+    "No digital certificate purchased/generated and no executable was Authenticode-signed",
+    "No hosted web Release object was created; Git branch and annotated tag were pushed",
+    "No repository LICENSE was added in this turn",
+    "No claim of finished self-hosting, complete language, stable production readiness, G4, or universal antivirus clearance",
+    "No AsterAI repository or file was modified"
+  ],
+  "markdown_receipt": "docs/evidence/X-v0.1.0-beta-GitHub-Gitee发布回执-2026-12-19.md",
+  "markdown_receipt_bytes": 7292,
+  "markdown_receipt_sha256": "41A817F4B584795073D3611FE0DDE3A68840F91F394168EC74585EB26D751C0F"
+}
