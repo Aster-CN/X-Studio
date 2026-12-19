@@ -1,0 +1,3 @@
+// Embedded application icon for bin/XStudio.exe.
+// Build with GNU windres; numeric ID 1 is the executable's main icon.
+1 ICON "../assets/xstudio.ico"

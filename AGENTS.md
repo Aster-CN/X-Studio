@@ -51,6 +51,8 @@
 
 21. **当前自举实践暂用有头模式（2026-12-20 00:20 Aster 第一手，ADR-0020）。** Aster：“确认有头模式可用，暂用有头模式自举，后期无头模式接通后，编译将会简单化”。当前实测（HEAD `60100f6`）`xlang` 对有头 `examples/x_v010_hello.x` 的 check/build/run 均 exit0，原生 PE 497,263 B、输出两行正确；`#x headless` 的 check/build 仍 exit1、`XV2003` 无头未接线。**近期语言/库/换血工作先在有头模式落地，不等待无头；长期仍保留有头/无头共享 AST/HIR/ABI/标准库的目标，无头接通留到后期并由 Aster 再指定推进。** 不把早期 `astdio.xh` 等定义稿整体当作完整已实现库；不把旧 X0 `parity_headless.x` 的 CPython 样例冒充当前无头能力；不因暂用有头而冻结未定语义或宣称自举完成。此决定不改版本/IR/标签、不新增语法；记录见 `docs/decisions/0020-暂用有头模式自举.md` 与 `docs/evidence/X-双模式可用性与暂用有头路线自检-2026-12-20.md/.json`。
 
+22. **X Studio 发布后 UI 修复：新建、任务栏身份与有头标识（2026-12-20 00:24 Aster 缺陷报告，ADR-0021）。** 用户实测报告：没有新建文件按钮；运行中任务栏显示 AsterAI 样式而非注册的 X 图标；示例看起来是无头写法。已修：`xlang/gui.py` 工具栏“新建”/`Ctrl+N` 建合法有头模板 `untitled.x`，取消未保存询问不丢编辑；原生启动器嵌入七帧 `assets/xstudio.ico`（`tools/xstudio.rc`、`tools/xstudio_launcher.cpp` 重建）并与 GUI 显式使用同一 Windows AppUserModelID `Aster.XStudio`；只补既有授权桌面 `X Studio.lnk` 的 AppID，保留目标/工作目录/图标位置。C 盘只动已授权用户图标/快捷方式两路径；本次修改既有 `.lnk` 从 1,694→1,805 B，旧备份 `.tmp/XStudio.before-icon-fix.exe` / `X Studio.before-icon-fix.lnk`。五项内置示例与官方 `examples/x_v010_*.x` 实际源码首行均 `#x headed`，当前 `#x headless` 仍被 `XV2003` 拒绝；本轮增强侧栏“有头示例程序”、编辑器“● 有头模式 · #x headed”和新文件提示，不改语言语义，不虚构把无头示例改成有头。最终专项 `test_xstudio`9 + `test_xstudio_icon`4 + `test_dictionary`8 =21 全过；全量 `Ran 244 tests in 50.171 s / OK (skipped=1)`（243过1既有skip），真实桌面快捷方式启动时任务栏高亮为 X 并截图留证。版本/IR/后端均不改，标签 `v0.1.0-beta` 不移动；仅修复提交推进 `main` 并推 GitHub/Gitee。见 `docs/decisions/0021-XStudio新建文件与任务栏身份修复.md` 与 `docs/evidence/XStudio-新建与任务栏图标修复-2026-12-20.md/.json`。早期版本、可执行程序、没有数字证书的告知仍须显著保留；图标呈现修复不是代码签名。
+
 ## 四、署名与权限
 
 - 第一署名（理论开发者 / 项目发起人）：**Aster-ded（Aster）**；第二署名（代码开发支持）：**DSH Agent**。两个身份不合并、不互相替代，不冒充 Aster 做个人提交或决定。

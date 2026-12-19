@@ -1,6 +1,7 @@
 """Behavioural tests for the X Studio workbench and every built-in sample."""
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import time
@@ -8,6 +9,7 @@ import tkinter as tk
 import unittest
 import uuid
 from pathlib import Path
+from unittest import mock
 
 from xlang import gui as xg
 from xlang.driver import Compiler
@@ -45,6 +47,7 @@ class StudioSampleTests(unittest.TestCase):
 
     def test_editor_samples_match_the_examples_directory(self) -> None:
         for sample in xg.SAMPLES:
+            self.assertTrue(sample.code.startswith("#x headed\n"), sample.key)
             disk = ROOT / "examples" / f"x_v010_{sample.key}.x"
             self.assertTrue(disk.is_file(), disk)
             self.assertEqual(disk.read_bytes().decode("utf-8-sig"), sample.code)
@@ -99,6 +102,77 @@ class StudioSampleTests(unittest.TestCase):
 
 
 class StudioTkTests(unittest.TestCase):
+    def test_new_button_and_shortcut_are_exposed(self) -> None:
+        app = None
+        try:
+            try:
+                app = xg.XStudio()
+                app.withdraw()
+            except tk.TclError as exc:
+                self.skipTest(f"Tk display unavailable: {exc}")
+            self.assertEqual(app.btn_new.cget("text"), "新建")
+            self.assertTrue(app.bind_all("<Control-n>"))
+            self.assertIn("有头模式", app.mode_label.cget("text"))
+            self.assertIn("#x headed", app.mode_label.cget("text"))
+            parsed = Compiler().frontend(xg.NEW_SOURCE_TEMPLATE, "untitled.x")
+            self.assertEqual(parsed.format, "xcf-ir/0.2")
+            self.assertIn("IRPrint", {type(stmt).__name__ for stmt in parsed.statements})
+            if os.name == "nt":
+                self.assertTrue(app._app_identity_applied)
+        finally:
+            if app is not None:
+                app.destroy()
+
+    def test_new_file_is_headed_and_can_be_saved_without_overwriting_sample(self) -> None:
+        tmp = ROOT / ".testtmp" / ("xstudio-new-" + uuid.uuid4().hex[:10])
+        tmp.mkdir(parents=True, exist_ok=True)
+        app = None
+        try:
+            try:
+                app = xg.XStudio()
+                app.withdraw()
+            except tk.TclError as exc:
+                self.skipTest(f"Tk display unavailable: {exc}")
+            deadline = time.time() + 0.6
+            while time.time() < deadline:
+                app.update()
+                time.sleep(0.03)
+            self.assertEqual(app._active_sample, "flow")
+            self.assertTrue(app._action_new())
+            self.assertEqual(app.text.get("1.0", "end-1c"), xg.NEW_SOURCE_TEMPLATE)
+            self.assertTrue(xg.NEW_SOURCE_TEMPLATE.startswith("#x headed\n"))
+            self.assertIsNone(app._active_sample)
+            self.assertIsNone(app._current_path)
+            self.assertFalse(app._dirty)
+            self.assertEqual(app.file_title.cget("text"), "untitled.x")
+            self.assertIn("新文件", app.dirty_label.cget("text"))
+            self.assertIn("有头模式", app.output.get("1.0", "end"))
+
+            target = tmp / "fresh.x"
+            with mock.patch.object(xg.filedialog, "asksaveasfilename", return_value=str(target)):
+                self.assertTrue(app._action_save_as())
+            self.assertEqual(target.read_text(encoding="utf-8"), xg.NEW_SOURCE_TEMPLATE)
+            self.assertEqual(app._current_path, target.resolve())
+            self.assertIsNone(app._active_sample)
+            self.assertIn("已保存", app.dirty_label.cget("text"))
+
+            # Declining "save changes?" keeps the edited new file in memory.
+            app.text.insert("end", 'printif("kept")\n')
+            app.update()
+            self.assertTrue(app._dirty)
+            with mock.patch.object(xg.messagebox, "askyesnocancel", return_value=None) as ask:
+                self.assertFalse(app._action_new())
+                ask.assert_called_once()
+            self.assertIn('printif("kept")', app.text.get("1.0", "end-1c"))
+            self.assertEqual(app._current_path, target.resolve())
+        finally:
+            if app is not None:
+                try:
+                    app.destroy()
+                except tk.TclError:
+                    pass
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_window_edit_ir_and_console_run_workflow(self) -> None:
         old_build = xg.BUILD_DIR
         tmp = ROOT / ".testtmp" / ("xstudio-gui-" + uuid.uuid4().hex[:10])

@@ -1,0 +1,296 @@
+{
+  "document": "X Studio 新建文件、任务栏图标与有头示例标识修复 · 验收证据",
+  "date_local": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "status": "implemented and verified; ready to commit and push main",
+  "bug_report": {
+    "reporter": "Aster (Aster-ded)",
+    "observed_at": "2026-12-20 00:24 +08:00",
+    "quote": "发现UI的bug，没有新建文件按钮，注册的图标在任务栏发现AsterAI的图标，UI中示例为无头模式的写法",
+    "triage": {
+      "new_file_button": "confirmed missing; fixed",
+      "taskbar_icon": "confirmed: launcher had no embedded icon resource and no explicit AppUserModelID; fixed",
+      "examples_headed": "all five current built-in source samples begin with #x headed and pass the current headed front end; not rewritten; UI mode labels strengthened",
+      "headless_available": false
+    }
+  },
+  "baseline": {
+    "head": "4c16fda624f7297180dc5cd838df77dfaf79a14c",
+    "worktree_clean_before_fix": true,
+    "tag": "v0.1.0-beta",
+    "tag_object": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+    "tag_peeled": "bffa87cccad367939f233cbca9ddc54b4ac45766"
+  },
+  "scope": {
+    "adr": "docs/decisions/0021-XStudio新建文件与任务栏身份修复.md",
+    "compiler_language_ir_backend_changed": false,
+    "version": "0.1.0-beta",
+    "release_label": "X v0.1.0 Beta",
+    "ir_format": "xcf-ir/0.2",
+    "tag_moved": false,
+    "c_drive_files": [
+      "C:\\Users\\22685\\AppData\\Local\\XStudio\\XStudio.ico (unchanged)",
+      "C:\\Users\\22685\\Desktop\\X Studio.lnk (AppUserModelID added only)"
+    ],
+    "registry_or_system_wide_writes": false,
+    "asterai_writes": false,
+    "third_party_packages_installed": false,
+    "downloads": false
+  },
+  "environment": {
+    "python": "D:\\Dev\\Python\\python.exe Python 3.14.2",
+    "platform": "Windows x86-64",
+    "compiler": "D:\\Dev\\C-MSYS\\ucrt64\\bin\\g++.exe GNU g++ 16.2.0",
+    "windres": "windres 2.47",
+    "ui": "Python/Tkinter, borrowed host; native launcher C++20, borrowed host"
+  },
+  "changed_source_artifacts": [
+    {
+      "path": "xlang/gui.py",
+      "bytes": 51697,
+      "sha256": "a7d6fd411853922f69397b578a5aa2350fe335870de312d0f4e4f13ae744c994",
+      "role": "new button/Ctrl+N, headed template, mode label, explicit Windows AppUserModelID"
+    },
+    {
+      "path": "tools/xstudio_launcher.cpp",
+      "bytes": 3198,
+      "sha256": "21c6ec7fa476b7ee2583ec9ce7c20b16cb9516c29ece71069904226c0e1ee95c",
+      "role": "native launcher: embedded icon resource and explicit AppUserModelID"
+    },
+    {
+      "path": "tools/xstudio.rc",
+      "bytes": 152,
+      "sha256": "ec6aa38c253b47b54da4cf8f03da683f86b26453d88590cbe46361dff7b5cd96",
+      "role": "Win32 icon resource: 1 ICON ../assets/xstudio.ico"
+    },
+    {
+      "path": "tests/test_xstudio.py",
+      "bytes": 9951,
+      "sha256": "f21c54b3c41443b1758eff6741f5fb2ea4ae90c42dfae4606f09948b85223614",
+      "role": "UI, template, new-file and headed-mode regressions"
+    },
+    {
+      "path": "tests/test_xstudio_icon.py",
+      "bytes": 2838,
+      "sha256": "387f694d28fbb4dea98b0b88c0b2510c7a83055f6bd2d685e348baa61e99f8e9",
+      "role": "icon/launcher/AppID consistency regression"
+    },
+    {
+      "path": "tests/test_dictionary.py",
+      "bytes": 6711,
+      "sha256": "f2a0ae51c2e4f4fc7c4e46166f9b745864cd6f138543248b6df11d54b572de29",
+      "role": "existing dictionary regressions retained"
+    },
+    {
+      "path": "docs/decisions/0021-XStudio新建文件与任务栏身份修复.md",
+      "bytes": 5501,
+      "sha256": "0bb82de45c7696adc32eb2af4ccf2e8ee6d20fef368bd5b7f8d656b2537374df",
+      "role": "decision record"
+    },
+    {
+      "path": "docs/evidence/XStudio-新建与任务栏图标修复-2026-12-20.md",
+      "bytes": 11419,
+      "sha256": "1c6ee8b27d19dcaa44b5195e7eb969eb36ac28d3cf65c63d445d91c0bfc08702",
+      "role": "human-readable evidence"
+    }
+  ],
+  "built_executable": {
+    "path": "bin/XStudio.exe",
+    "bytes": 666306,
+    "sha256": "bce108ccb5f6a6f738112974ba949f59db9b6cef53c27a3d8de381b28880834f",
+    "role": "ignored native launcher rebuilt with embedded X icon and AppUserModelID; not tracked in Git",
+    "after_fix": true
+  },
+  "launcher_backup": {
+    "path": ".tmp/XStudio.before-icon-fix.exe",
+    "bytes": 629550,
+    "sha256": "a37802a13b24c1e093eb39a585b16bd1cbefcb0cc740a39e447c65d57a380a1b",
+    "role": "ignored backup of previous launcher"
+  },
+  "template": {
+    "constant": "NEW_SOURCE_TEMPLATE",
+    "source": "#x headed\n# 新 X 源程序：在这里编写有头模式的 X 代码\nprintif(\"你好，X！\")\n",
+    "backend": "borrowed g++ cpp backend",
+    "build_bytes": 493417,
+    "run_exit": 0,
+    "stdout": "你好，X！\n",
+    "stderr": "",
+    "front_end_ir_format": "xcf-ir/0.2"
+  },
+  "examples": {
+    "built_in_count": 5,
+    "all_begin_with_headed_header": true,
+    "official_examples_match_built_in": true,
+    "samples": [
+      "hello",
+      "sum",
+      "flow",
+      "window",
+      "overflow"
+    ],
+    "headed_compiler_available": true,
+    "headless_available": false,
+    "headless_error": "XV2003"
+  },
+  "taskbar_identity": {
+    "app_user_model_id": "Aster.XStudio",
+    "launcher_uses_explicit_id": true,
+    "gui_uses_explicit_id": true,
+    "icon_resource": "tools/xstudio.rc",
+    "icon_frames": [
+      16,
+      24,
+      32,
+      48,
+      64,
+      128,
+      256
+    ],
+    "icon_master": {
+      "path": "assets/xstudio.ico",
+      "bytes": 35539,
+      "sha256": "36d83b793a3edf644d539770829837312276e785160bd19c744f6a979056c6f5"
+    },
+    "before_observed": "gold sparkle-like host/AsterAI-style icon, not X",
+    "after_observed": "teal rounded-square with white X, active taskbar button",
+    "real_launch": "os.startfile on existing desktop shortcut; found titled Tk window; captured all screens with PIL ImageGrab; WM_CLOSE exit 0"
+  },
+  "shortcut_modification": {
+    "authorized_path": "C:\\Users\\22685\\Desktop\\X Studio.lnk",
+    "before_bytes": 1694,
+    "before_sha256": "1f8944cb7796bd2a8f35186d80c7f57ea12a0a10e51c76b2a980481ebb1b599d",
+    "after_bytes": 1805,
+    "after_sha256": "0038051624121563983145d8aa95b314729d144d01cf6b41205f59cb949e619e",
+    "backup": {
+      "path": ".tmp/X Studio.before-icon-fix.lnk",
+      "bytes": 1694,
+      "sha256": "1f8944cb7796bd2a8f35186d80c7f57ea12a0a10e51c76b2a980481ebb1b599d",
+      "role": "ignored backup of prior shortcut"
+    },
+    "app_id": "Aster.XStudio",
+    "target_preserved": "D:\\office\\X\\bin\\XStudio.exe",
+    "working_directory_preserved": "D:\\office\\X",
+    "icon_location_preserved": "C:\\Users\\22685\\AppData\\Local\\XStudio\\XStudio.ico,0",
+    "description_preserved": "X Studio - X v0.1.0 Beta compiler workbench"
+  },
+  "screenshots": [
+    {
+      "path": "docs/evidence/assets/XStudio-任务栏图标-修复前后-2026-12-20.png",
+      "bytes": 323640,
+      "sha256": "fdf2118e56e69757a13830380e6a315ec954982bd80ec1549cfa97b60b461aea",
+      "role": "actual ImageGrab crops before/after, labelled comparison",
+      "width": 1800,
+      "height": 516
+    },
+    {
+      "path": "docs/evidence/assets/XStudio-任务栏修复前-2026-12-20.png",
+      "bytes": 149079,
+      "sha256": "000e8f59de46fecb7d1fe973680ba36962bebc5b060cc271943c8f043ccd715f",
+      "role": "actual taskbar crop before fix, enlarged",
+      "width": 900,
+      "height": 220
+    },
+    {
+      "path": "docs/evidence/assets/XStudio-任务栏修复后-2026-12-20.png",
+      "bytes": 148559,
+      "sha256": "3b3c152d698db097ca53c126972cd3a5652e958ca34ae3b9f18614a4efafe00c",
+      "role": "actual taskbar crop after fix, enlarged",
+      "width": 900,
+      "height": 220
+    },
+    {
+      "path": "docs/evidence/assets/XStudio-新建按钮与有头标识-2026-12-20.png",
+      "bytes": 125641,
+      "sha256": "747291d6df3404b5c88a4a6d4755733537acaf5843b90ffea82da9d07aee3abd",
+      "role": "actual Tk window at startup via rebuilt native launcher",
+      "width": 1416,
+      "height": 939
+    },
+    {
+      "path": "docs/evidence/assets/XStudio-新建有头源文件-2026-12-20.png",
+      "bytes": 85089,
+      "sha256": "28169e5c08b8e661c0f1ef54d03b1c2fe1164a470f5113bbfab02fceace3e5e9",
+      "role": "actual Tk window after real _action_new callback",
+      "width": 1416,
+      "height": 939
+    }
+  ],
+  "tests": {
+    "focused": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xstudio tests.test_xstudio_icon tests.test_dictionary -v",
+      "ran": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 9.429,
+      "per_module": {
+        "tests.test_xstudio": 9,
+        "tests.test_xstudio_icon": 4,
+        "tests.test_dictionary": 8
+      },
+      "log": {
+        "path": ".tmp/focused-ui-fixes.log",
+        "bytes": 8576,
+        "sha256": "b3c9f9d8dbc8b28adbc4ed275448e6cb602c0bec95036a086ee0a5685c6b8a95"
+      }
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "ran": 244,
+      "passed": 243,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "skipped_note": "pre-existing test requiring symbolic-link privileges",
+      "seconds": 50.171,
+      "result": "OK (skipped=1)",
+      "log": {
+        "path": ".tmp/full-suite-ui-fixes.log",
+        "bytes": 65062,
+        "sha256": "4dc33ed1d4f5b27a25207ef447ac34f56d0d8da5e8674fe446d39e167487cf39"
+      }
+    },
+    "initial_failures_recorded": [
+      "test_template_requires_nonempty_frontend_before_template_fixed",
+      "asserted IRModule.module/mode instead of IRModule.statements/format in new test",
+      "mocked cancel new-document confirmation returned False instead of None in new test"
+    ],
+    "final_rerun_after_template_and_test_fixes": true,
+    "tk_shutdown_stderr_noise": "some invalid command name ... after callbacks remain on stderr after multiple Tk tests; exit 0 and no test failure"
+  },
+  "storage_snapshots": [
+    {
+      "checked_at": "2026-12-20T00:39:10+08:00",
+      "used_bytes": 41932461,
+      "free_bytes": 187422924800,
+      "headroom_bytes": 80048742400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    },
+    {
+      "checked_at": "2026-12-20T00:41:28+08:00",
+      "used_bytes": 41960109,
+      "free_bytes": 187422892032,
+      "headroom_bytes": 80048709632,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    }
+  ],
+  "remote_plan": {
+    "github": "git@github.com:Aster-CN/X-Studio.git",
+    "gitee": "git@gitee.com:Aster-home/X-Studio.git",
+    "tag_push": false,
+    "main_push": "pending final commit",
+    "note": "Advance main with post-tag compatibility fix only; do not move v0.1.0-beta."
+  },
+  "limitations_and_notices": [
+    "early Beta software",
+    "Windows PE executables are delivered/generated",
+    "no Authenticode certificate or code signing; SmartScreen/AV warnings possible",
+    "icon fix is not code signing",
+    "no self-hosting completion or new language feature claimed",
+    "no headless support added"
+  ]
+}

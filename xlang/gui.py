@@ -55,6 +55,12 @@ UI = "Microsoft YaHei UI"
 CODE = "Consolas"
 BUILD_DIR = ROOT / ".tmp" / "xstudio-builds"
 COMMAND_HINT = "/? 或 help → X 语言字典"
+APP_USER_MODEL_ID = "Aster.XStudio"
+NEW_SOURCE_TEMPLATE = (
+    "#x headed\n"
+    "# 新 X 源程序：在这里编写有头模式的 X 代码\n"
+    'printif("你好，X！")\n'
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -173,6 +179,25 @@ def _safe_output(text: str) -> str:
     return text.replace("\x00", "\\x00").replace("\r\n", "\n")
 
 
+def _set_windows_app_identity() -> bool:
+    """Give the pythonw-hosted workbench its own Windows taskbar identity.
+
+    Without an explicit AppUserModelID every pythonw window can be grouped
+    under another Python-hosted application's taskbar button and icon.
+    """
+    if os.name != "nt":
+        return False
+    try:
+        import ctypes
+
+        function = ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID
+        function.argtypes = [ctypes.c_wchar_p]
+        function.restype = ctypes.c_long
+        return function(APP_USER_MODEL_ID) == 0
+    except Exception:
+        return False
+
+
 class XStudio(tk.Tk):
     """The complete single-window workbench."""
 
@@ -182,6 +207,9 @@ class XStudio(tk.Tk):
         sample_key: str | None = None,
         auto_run: bool = False,
     ) -> None:
+        # Must happen before the first Tk window is created: a distinct
+        # Windows AppUserModelID keeps X Studio out of AsterAI/pythonw groups.
+        self._app_identity_applied = _set_windows_app_identity()
         super().__init__()
         self.title(f"X Studio · {RELEASE_LABEL}")
         # Give the Tk window (including later Toplevels) the same X mark shown
@@ -372,6 +400,11 @@ class XStudio(tk.Tk):
         )
         self.btn_ir.pack(side="left", padx=4)
         tk.Frame(bar, bg=BORDER, width=1, height=26).pack(side="left", padx=13)
+        self.btn_new = self._button(
+            bar, "新建", self._action_new, bg=TOOLBAR, fg="#b9cbe0",
+            active_bg="#172c45", padx=11,
+        )
+        self.btn_new.pack(side="left", padx=2)
         for label, command in (
             ("打开", self._action_open),
             ("保存", self._action_save),
@@ -423,11 +456,11 @@ class XStudio(tk.Tk):
         side.grid_propagate(False)
 
         tk.Label(
-            side, text="示例程序", bg=PANEL, fg=SKY,
+            side, text="有头示例程序", bg=PANEL, fg=SKY,
             font=(UI, 10, "bold"), anchor="w",
         ).pack(fill="x", padx=15, pady=(15, 1))
         tk.Label(
-            side, text="选一个片段，按 F5 运行", bg=PANEL, fg=SUBTLE,
+            side, text="均以 #x headed 开头 · 按 F5 运行", bg=PANEL, fg=SUBTLE,
             font=(UI, 8), anchor="w",
         ).pack(fill="x", padx=15, pady=(0, 10))
 
@@ -498,9 +531,11 @@ class XStudio(tk.Tk):
             head, text="", bg=PANEL, fg=GOLD, font=(UI, 8)
         )
         self.dirty_label.pack(side="left")
-        tk.Label(
-            head, text="X 源代码   ·   UTF-8", bg=PANEL, fg=SUBTLE, font=(UI, 8)
-        ).pack(side="right", padx=15)
+        self.mode_label = tk.Label(
+            head, text="● 有头模式 · #x headed", bg=PANEL, fg=ACCENT,
+            font=(UI, 8, "bold"),
+        )
+        self.mode_label.pack(side="right", padx=15)
 
         code = tk.Frame(card, bg=EDITOR)
         code.pack(fill="both", expand=True)
@@ -662,7 +697,7 @@ class XStudio(tk.Tk):
         self._output_clear()
         self._output_write("X Studio", "accent")
         self._output_write(f"  ·  {RELEASE_LABEL} 编译器工作台\n", "muted")
-        self._output_write("\n前端就绪。选择一个示例，或打开你的 .x 源文件。", "stdout")
+        self._output_write("\n前端就绪。选择有头示例、新建或打开你的 .x 源文件。", "stdout")
         self._output_write("\n\nF5", "teal")
         self._output_write(" 编译并运行     ", "muted")
         self._output_write("Ctrl+B", "teal")
@@ -679,6 +714,7 @@ class XStudio(tk.Tk):
     def _bind_shortcuts(self) -> None:
         self.bind_all("<Control-s>", lambda _e: self._shortcut(self._action_save))
         self.bind_all("<Control-S>", lambda _e: self._shortcut(self._action_save_as))
+        self.bind_all("<Control-n>", lambda _e: self._shortcut(self._action_new))
         self.bind_all("<Control-o>", lambda _e: self._shortcut(self._action_open))
         self.bind_all("<Control-b>", lambda _e: self._shortcut(self._action_build))
         self.bind_all("<F5>", lambda _e: self._shortcut(self._action_run))
@@ -713,8 +749,8 @@ class XStudio(tk.Tk):
                 button.configure(bg="#10243d", fg="#d7e5f5", activebackground="#183a60")
 
     def _load_sample(self, sample: Sample) -> None:
-        self._load_text(sample.code, sample.file_name, None)
         self._set_active_sample(sample.key)
+        self._load_text(sample.code, sample.file_name, None)
         self.status_path.configure(text=f"示例 · {sample.file_name}    ·    {sample.expectation}")
 
     def _choose_sample(self, key: str) -> None:
@@ -738,22 +774,24 @@ class XStudio(tk.Tk):
         self._current_path = path
         self._current_title = title
         self._dirty = False
-        self._set_active_sample(None if path is not None else self._active_sample)
         self.file_title.configure(text=title)
         self._update_dirty_badge()
         self._highlight_all()
         self._draw_line_numbers()
         self._update_cursor()
-        self.status_path.configure(
-            text=str(path) if path is not None else f"示例 · {title}"
-        )
+        if path is not None:
+            status = str(path)
+        elif self._active_sample is not None:
+            status = f"示例 · {title}"
+        else:
+            status = f"新文件 · {title} · 尚未保存"
+        self.status_path.configure(text=status)
 
     def load_path(self, path: Path) -> None:
         path = path.resolve()
         text = _read_source(path)
-        was_active = self._active_sample
-        self._load_text(text, path.name, path)
         self._set_active_sample(None)
+        self._load_text(text, path.name, path)
         self.status_path.configure(text=str(path))
 
     def _insert_tab(self, _event=None) -> str:
@@ -776,7 +814,10 @@ class XStudio(tk.Tk):
         if self._dirty:
             self.dirty_label.configure(text="●  未保存", fg=GOLD)
         elif self._current_path is None:
-            self.dirty_label.configure(text="内置示例", fg=SUBTLE)
+            if self._active_sample is not None:
+                self.dirty_label.configure(text="内置示例", fg=SUBTLE)
+            else:
+                self.dirty_label.configure(text="新文件 · 未保存", fg=GOLD)
         else:
             self.dirty_label.configure(text="✓  已保存", fg=GREEN)
 
@@ -873,6 +914,22 @@ class XStudio(tk.Tk):
             return False
         if choice:
             return self._action_save()
+        return True
+
+    def _action_new(self) -> bool:
+        """Start a fresh, headed X source file in memory (Ctrl+N)."""
+        if self._busy or not self._confirm_discard():
+            return False
+        self._set_active_sample(None)
+        self._load_text(NEW_SOURCE_TEMPLATE, "untitled.x", None)
+        self.text.mark_set("insert", "end-1c")
+        self.text.see("insert")
+        self._update_cursor()
+        self._draw_line_numbers()
+        self._set_output_hint(
+            "已新建有头模式源文件（#x headed）。\n"
+            "编写完成后按 Ctrl+S 或“另存为”选择保存位置。"
+        )
         return True
 
     def _action_open(self) -> None:

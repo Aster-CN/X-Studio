@@ -15,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ICON = ROOT / "assets" / "xstudio.ico"
 PREVIEW = ROOT / "assets" / "xstudio-256.png"
+LAUNCHER_SOURCE = ROOT / "tools" / "xstudio_launcher.cpp"
+RESOURCE_SOURCE = ROOT / "tools" / "xstudio.rc"
 
 
 class XStudioIconTests(unittest.TestCase):
@@ -53,6 +55,16 @@ class XStudioIconTests(unittest.TestCase):
         self.assertNotEqual(icon[:8], preview[:8])
         self.assertGreater(len(icon), 5000)
         self.assertGreater(len(preview), 1000)
+
+    def test_native_launcher_embeds_the_icon_and_shares_the_gui_taskbar_id(self) -> None:
+        from xlang.gui import APP_USER_MODEL_ID
+
+        resource = RESOURCE_SOURCE.read_text(encoding="utf-8")
+        launcher = LAUNCHER_SOURCE.read_text(encoding="utf-8")
+        self.assertIn('1 ICON "../assets/xstudio.ico"', resource)
+        self.assertIn("SetCurrentProcessExplicitAppUserModelID", launcher)
+        self.assertIn(f'L"{APP_USER_MODEL_ID}"', launcher)
+        self.assertEqual(APP_USER_MODEL_ID, "Aster.XStudio")
 
 
 if __name__ == "__main__":
