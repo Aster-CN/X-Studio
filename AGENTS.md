@@ -49,6 +49,8 @@
 
 20. **自举原始时代、早期版本告知与正式对外推送（2026-12-19 23:58 Aster 第一手，ADR-0019）。** Aster：“git端均已准备就绪，其次我们要知道这是早期版本且是可执行程序，我们没有数字证书，这些不足要明文告知。最后宣布，经过我们的共同合作努力现在起，X 语言（X Studio）正式进入自举原始时代”。据此：①Aster 已确认 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 两独立仓库准备就绪，结束“Git 等待指令”；可提交并推送本项目 main 与 Beta 标签到这两处，仍绝不推 AsterAI、不把未核验的推送说成成功。②**所有对外入口必须显著告知：这是早期版本；交付/生成的程序是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），Windows SmartScreen/杀毒可能提示未知发布者或安全警告；不承诺生产/关键/高安全适用，不要求关闭安全防护。** README、Beta 发布说明、CHANGELOG、公开宣言、发布回执必须保留此信息，不能藏在脚注。③**Aster 正式宣告 X 语言（X Studio）从此刻起进入“自举原始时代”。** 这是 Aster 对阶段的命名与方向宣告，不是技术自举完成；当前仍是 X v0.1.0 Beta、自有前端/IR + 借用 Python/Tk 工具与 g++/C++/CRT/Win32 后端，无自有库/后端换血/G4，不新增语言功能、不改版本/IR、不冻结未定定义。④记录见 `docs/releases/自举原始时代宣言-2026-12-19.md`、`docs/decisions/0019-自举原始时代与发布告知.md`、`docs/evidence/X-v0.1.0-beta-GitHub-Gitee发布回执-2026-12-19.md/.json`；推送后把真实 URL/commit/tag/测试/时间与任何未完成项写回证据、历史与账本。
 
+21. **当前自举实践暂用有头模式（2026-12-20 00:20 Aster 第一手，ADR-0020）。** Aster：“确认有头模式可用，暂用有头模式自举，后期无头模式接通后，编译将会简单化”。当前实测（HEAD `60100f6`）`xlang` 对有头 `examples/x_v010_hello.x` 的 check/build/run 均 exit0，原生 PE 497,263 B、输出两行正确；`#x headless` 的 check/build 仍 exit1、`XV2003` 无头未接线。**近期语言/库/换血工作先在有头模式落地，不等待无头；长期仍保留有头/无头共享 AST/HIR/ABI/标准库的目标，无头接通留到后期并由 Aster 再指定推进。** 不把早期 `astdio.xh` 等定义稿整体当作完整已实现库；不把旧 X0 `parity_headless.x` 的 CPython 样例冒充当前无头能力；不因暂用有头而冻结未定语义或宣称自举完成。此决定不改版本/IR/标签、不新增语法；记录见 `docs/decisions/0020-暂用有头模式自举.md` 与 `docs/evidence/X-双模式可用性与暂用有头路线自检-2026-12-20.md/.json`。
+
 ## 四、署名与权限
 
 - 第一署名（理论开发者 / 项目发起人）：**Aster-ded（Aster）**；第二署名（代码开发支持）：**DSH Agent**。两个身份不合并、不互相替代，不冒充 Aster 做个人提交或决定。

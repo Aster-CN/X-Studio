@@ -1,0 +1,53 @@
+{
+  "schema": "x-selfcheck/1",
+  "id": "X-SELFCHECK-DUALMODE-2026-12-20",
+  "checked_at": "2026-12-20T00:20:19+08:00",
+  "decision": "docs/decisions/0020-暂用有头模式自举.md",
+  "workspace": "D:/office/X",
+  "baseline_commit": "60100f6",
+  "code_changed": false,
+  "version": {
+    "language": "X v0.1.0",
+    "compiler": "0.1.0-beta",
+    "ir": "xcf-ir/0.2"
+  },
+  "headed": {
+    "available": true,
+    "source": "examples/x_v010_hello.x",
+    "check_exit": 0,
+    "build_exit": 0,
+    "artifact": ".tmp/selfcheck-headed.exe",
+    "artifact_bytes": 497263,
+    "backend": "cpp",
+    "kind": "console",
+    "run_exit": 0,
+    "stdout": [
+      "你好，Aster！  X v0.1.0 已就绪。",
+      "1 + 2 + 3 + 4 = 10"
+    ],
+    "stderr": ""
+  },
+  "headless": {
+    "available": false,
+    "source": ".tmp/selfcheck-headless.x",
+    "source_text": "#x headless\nprintif(\"X early library self-check\")\n",
+    "check_exit": 1,
+    "build_exit": 1,
+    "diagnostic_code": "XV2003",
+    "diagnostic": "X v0.1.0 只接受可选的有头标头 #x headed；无头模式尚未接线",
+    "artifact_generated": false
+  },
+  "legacy_parity_headless": {
+    "counts_as_current_xlang_headless_evidence": false,
+    "reason": "属于早期 X0 原型，由 CPython 直接执行；不是当前 xlang 编译产物。"
+  },
+  "early_definitions": {
+    "astdio_xh_fully_implemented": false,
+    "reason": "仍有已实现、未实现、未冻结条目；不能整体称为已完成且双模式可用的原生库。"
+  },
+  "conclusion": {
+    "headed_bootstrap_adopted": true,
+    "both_modes_confirmed": false,
+    "headless_deferred": true
+  }
+}

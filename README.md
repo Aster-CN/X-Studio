@@ -17,6 +17,8 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 > **自举原始时代已开启。** Aster-ded（Aster）于 2026-12-19 宣告：“经过我们的共同合作努力现在起，X 语言（X Studio）正式进入自举原始时代”。这是 Aster 对当前发展阶段的正式命名与方向宣告，**不是自举已完成的技术验收**；现有标准库/后端等借用边界仍如实保留。
 
+> **当前自举实践暂走有头模式（2026-12-20）。** Aster 确认：“有头模式可用，暂用有头模式自举，后期无头模式接通后，编译将会简单化。”当前实测有头检查、构建与原生运行均成功；`#x headless` 仍以 `XV2003` 明确拒绝，无头尚未接线。暂用有头不代表双模式均可用，也不代表自举已完成；见 [ADR-0020](docs/decisions/0020-暂用有头模式自举.md) 与 [双模式自检证据](docs/evidence/X-双模式可用性与暂用有头路线自检-2026-12-20.md)。
+
 **正式发布入口（2026-12-20 00:02–00:03 +08:00 已推送并复核）：** [GitHub · Aster-CN/X-Studio](https://github.com/Aster-CN/X-Studio) 与 [Gitee · Aster-home/X-Studio](https://gitee.com/Aster-home/X-Studio)。两处独立的 X 仓库均已有 `main` 与附注标签 `v0.1.0-beta`；实际提交、标签对象、推送日志和发布回执见[GitHub/Gitee 发布回执](docs/evidence/X-v0.1.0-beta-GitHub-Gitee发布回执-2026-12-19.md)。GitHub/Gitee 是镜像托管，不是 AsterAI 仓库。
 
 ## 当前状态（2026-12-19 深夜）· X v0.1.0 Beta
