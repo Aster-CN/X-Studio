@@ -142,6 +142,8 @@
 
 | 2026-12-19 13:46–13:49 | Aster 补答25f：“至少一个参数，你的例子合法，但通常更推荐单参数使用rtif”。DSH 只登记 `rtifs` 至少一个参数、`drdit.rtifs(cpu)` 合法及“通常更推荐单参数使用rtif”为推荐而非强制；与25e合看为范围数量不限制、至少1个、同 `cpu` 重复示例非法。原文入填空录 §25f，更新内核定义 v0.1-draft、ADR-0012、README、策略、AGENTS、历史册与本账本。验证：8相关文档125本地链接0缺失，25f原句在填空录/内核定义/ADR各1次，内核目录3行，无 `.xh`假实现，`git diff --check`通过（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 29.040s / OK (skipped=1)` exit0（日志 `.tmp/kernel-docs-25f-baseline.log`）。13:48:47 xdisk：已用5,945,521 B、可用188,400,963,584 B、headroom81,026,781,184 B，ok/floor_ok/baseline_ok全true，无reasons/warnings；账本/历史收尾后13:49:04终读：已用5,948,494 B、可用188,400,963,584 B、headroom81,026,781,184 B，仍全绿/无reasons/warnings | `D:\office\X` docs/specs、docs/decisions、README、AGENTS、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25f-baseline.log` | 仅文档增量/复跑基线；不新增或修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改 Aster 原 Word/AsterAI；仍待 Aster 逐项补义 |
 
+| 2026-12-19 13:53–13:59 | Aster 补答25g：在选项中选“仍在 asdrt.xh 内，只解除受限范围”，所选说明“不切换到 asdrd.xh；drt 只是取消 rtif/rtifs 的范围限制”。DSH 只登记一般模式仍属 `asdrt.xh`、不转 `asdrd.xh`、只解除范围限制；不推断其他权限上限/并载/返回/失败。原文入填空录 §25g，更新内核定义 v0.1-draft、ADR-0012、README、策略、AGENTS、历史册与本账本。验证：8相关文档128本地链接0缺失，25g回答原文在填空录/内核定义/ADR各1次，内核目录3行，无 `.xh`假实现，`git diff --check`通过（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 29.454s / OK (skipped=1)` exit0（日志 `.tmp/kernel-docs-25g-baseline.log`）。13:58:50 xdisk：已用6,103,280 B、可用188,400,791,552 B、headroom81,026,609,152 B，ok/floor_ok/baseline_ok全true，无reasons/warnings | `D:\office\X` docs/specs、docs/decisions、README、AGENTS、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25g-baseline.log` | 仅文档增量/复跑基线；不新增或修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改 Aster 原 Word/AsterAI；仍待 Aster 逐项补义 |
+
 ## 八、更新规则
 
 1. 每次构建、下载、批量生成或实验后：运行 `python tools/xdisk.py`（需要机器可读可加 `--json`），把时间、实际 X 用量、D 盘可用、结论追加到第二节（或新快照），并在第七节写一行操作摘要。
