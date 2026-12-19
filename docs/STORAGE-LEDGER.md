@@ -218,6 +218,10 @@
 
 - **提交前终测快照（2026-12-19T22:10:38+08:00，`tools/xdisk.py --json`）：** X 已用 **11,705,028 B**；D 盘可用 **187,454,214,144 B**；距 100GiB 底线余量 **80,080,031,744 B**；`ok / floor_ok / baseline_ok` 均 true、`over_baseline / experiment` 均 false，无 reasons/warnings。此轮无下载、无第三方 Python 包、CPU-only；构建产物仅在 `.tmp`，用量 `<0.012%` 的 50GB 基线。
 
+| 2026-12-19 22:24 | XCF-0 统一编译框架首帧：新增 `xcf/` 包（前后端接口、类型化 IR、C++ 借用后端）、`tests/test_xcf.py` 31条、ADR-0014、证据MD/JSON与UI截图，更新 README/策略/AGENTS/历史册；控制台与原生UI实跑，专项31全过、全量197中196过1旧skip。仅 X 工作区，不改 AsterAI/原Word/全局工具链 | `D:\office\X` 的 xcf/、tests/test_xcf.py、docs、.tmp | 实验通过；自有框架/前端/IR/C++映射，借用Python/g++/CRT/UCRT/Win32；uibox仍是DSH原型非正式库；预写JSON快照 X used 13,136,769 B、D free 187,452,694,528 B、headroom 80,078,512,128 B，ok/floor/baseline均真，无超基线实验 |
+
+- **XCF-0 提交前快照（2026-12-19T22:23:48+08:00，`tools/xdisk.py --json`）：** X 已用 13,136,769 B（写正式 JSON 前；随后仅 JSON/历史/账本等文档字节）、D 盘可用 187,452,694,528 B、距 100GiB 余量 80,078,512,128 B；`ok / floor_ok / baseline_ok` 均 true、`over_baseline / experiment` 均 false，无 reasons/warnings；无下载/第三方包/超基线实验/后台驻留。
+
 ## 八、更新规则
 
 1. 每次构建、下载、批量生成或实验后：运行 `python tools/xdisk.py`（需要机器可读可加 `--json`），把时间、实际 X 用量、D 盘可用、结论追加到第二节（或新快照），并在第七节写一行操作摘要。

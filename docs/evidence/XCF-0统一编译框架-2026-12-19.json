@@ -1,0 +1,343 @@
+{
+  "schema": "x-evidence-xcf-v1",
+  "stage": "XCF-0",
+  "title": "统一编译框架与半原接线首帧",
+  "date_local": "2026-12-19",
+  "status": "passed-prototype-slice",
+  "decision": "docs/decisions/0014-XCF0统一编译框架与半原接线.md",
+  "evidence_markdown": "docs/evidence/XCF-0统一编译框架-2026-12-19.md",
+  "goal_quotes": {
+    "aster": "构建框架，将后端分开，如果可能，前端和后端留出接口以便换血，不直接写入xcf中，xcf仅做x语言开发与实现，一切为X语言服务",
+    "runtime_goal": "继续补，争取今天研发出可编译有UI的X语言"
+  },
+  "environment": {
+    "platform": "Windows x64",
+    "python_executable": "D:\\Dev\\Python\\python.exe",
+    "python_version": "3.14.2",
+    "gxx_executable": "D:\\Dev\\C-MSYS\\ucrt64\\bin\\g++.exe",
+    "gxx_version": "g++.exe (Rev4, Built by MSYS2 project) 16.2.0",
+    "subprocess_env_rebuild": false
+  },
+  "sources": [
+    {
+      "path": "xcf/__init__.py",
+      "bytes": 628,
+      "sha256": "a6a163d68f41cf47c73f24618a86d56c3c6586c6279901511a5ba2b2b60020df",
+      "lines": 15
+    },
+    {
+      "path": "xcf/__main__.py",
+      "bytes": 2949,
+      "sha256": "7ca4c12a1c1165bac1d0f3da8c702c7d2aebde6bbc0cd77392f3034d29b754ef",
+      "lines": 75
+    },
+    {
+      "path": "xcf/ast.py",
+      "bytes": 4238,
+      "sha256": "c308c47eb12bdde4de677a5df8ae298b2985d11d464875e2ab39e6889171217e",
+      "lines": 169
+    },
+    {
+      "path": "xcf/backends/__init__.py",
+      "bytes": 113,
+      "sha256": "bdb46c9f2263b6308cd0423a92ecc43ad56ff70074af9178e3bd6da8e0e521b8",
+      "lines": 3
+    },
+    {
+      "path": "xcf/backends/base.py",
+      "bytes": 1417,
+      "sha256": "c1a1dd944f78816718e70b38d6a44c5305a125edfa9706b5659fe79847c4a451",
+      "lines": 48
+    },
+    {
+      "path": "xcf/backends/cpp.py",
+      "bytes": 12421,
+      "sha256": "650578486389a6786e775c55afe4317698745f4d5563db3b132af2b0b3b1f0a1",
+      "lines": 310
+    },
+    {
+      "path": "xcf/diagnostics.py",
+      "bytes": 1958,
+      "sha256": "62083c3e27e9c5fb1508f0feb0a5a4ade5a19777da056d259a84835286aa0f35",
+      "lines": 67
+    },
+    {
+      "path": "xcf/driver.py",
+      "bytes": 3876,
+      "sha256": "579a79d9556fd5f1551099b6cbbd3a7ee6689231d2b55a5dc7e288587895a519",
+      "lines": 117
+    },
+    {
+      "path": "xcf/ir.py",
+      "bytes": 5042,
+      "sha256": "482ecbc5e886d3bf8a967dedc5797ab53456973b4bc5cec95e91841b93806858",
+      "lines": 180
+    },
+    {
+      "path": "xcf/lexer.py",
+      "bytes": 6033,
+      "sha256": "4c9da1466799013157eaea004764cbb8a230a418e87bf64f976122b315a3c1a3",
+      "lines": 155
+    },
+    {
+      "path": "xcf/lower.py",
+      "bytes": 3255,
+      "sha256": "d503c677396880497a2ca43c67402742a5f9f870c025fff57ac4020202301383",
+      "lines": 101
+    },
+    {
+      "path": "xcf/parser.py",
+      "bytes": 12293,
+      "sha256": "1e69ef6ebfda46c0c2bbf7e000a9c91f60294b7b85a0153c245afeee299032f9",
+      "lines": 292
+    },
+    {
+      "path": "xcf/sema.py",
+      "bytes": 6307,
+      "sha256": "54948b6a9b957c7e3e69b94b634a8246e86b3d0e7e4fff06cab159a04d49884e",
+      "lines": 178
+    },
+    {
+      "path": "xcf/tokens.py",
+      "bytes": 603,
+      "sha256": "29df4ef11c7e565242554c8691e282abb57a94e13351e3a526e434595f9e0f06",
+      "lines": 27
+    },
+    {
+      "path": "tests/test_xcf.py",
+      "bytes": 28410,
+      "sha256": "0fbffbb39a908d5470648d4e94c3a939436f4228b051d6678a2812218a4b0dd5",
+      "lines": 549
+    },
+    {
+      "path": "examples/xb3_console_str.x",
+      "bytes": 210,
+      "sha256": "7cb2e799394241d57cff517136c7d3866ac7573c0d7f242267c1f8427a7c45d9"
+    },
+    {
+      "path": "examples/xb3_ui_hello.x",
+      "bytes": 463,
+      "sha256": "0da17cd4d652a45d61dd21a03a447057273cf3d49f1fc04d1c0d8b4faadaa3d0"
+    },
+    {
+      "path": "docs/evidence/assets/XCF-原生UI首片-2026-12-19.png",
+      "bytes": 12699,
+      "sha256": "96c37a3064db53867ca5dddf6b41ba08287910f2fa053a09581e77510bf47b78"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".tmp/xcf-console.exe",
+      "bytes": 493963,
+      "sha256": "e89d2826632de2e783a36c2adc032ece65a3d617f5b1fa3460d284745ba893a2",
+      "pe_magic": "PE32+",
+      "machine": "x86-64",
+      "subsystem": "Windows CUI (3)",
+      "kind": "temporary experiment output",
+      "packaged": false
+    },
+    {
+      "path": ".tmp/xcf-ui.exe",
+      "bytes": 617775,
+      "sha256": "0df82980bf88491c15ebd720b6319dd6e57b73914f9b063dac2adcb63ba59298",
+      "pe_magic": "PE32+",
+      "machine": "x86-64",
+      "subsystem": "Windows GUI (2)",
+      "kind": "temporary experiment output",
+      "packaged": false,
+      "static_runtime_link": true
+    }
+  ],
+  "frontend_commands": [
+    {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m xcf check examples\\xb3_console_str.x",
+      "exit_code": 0,
+      "recorded_prefix": "CHECK OK",
+      "calls_gpp": false
+    },
+    {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m xcf emit-cpp examples\\xb3_ui_hello.x --out .tmp\\xcf-ui.cpp",
+      "exit_code": 0,
+      "calls_gpp": false
+    },
+    {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m xcf ir examples\\xb3_ui_hello.x --out .tmp\\xcf-ui-ir.json",
+      "exit_code": 0,
+      "calls_gpp": false
+    }
+  ],
+  "build_commands": [
+    "D:\\Dev\\Python\\python.exe -B -X utf8 -m xcf build examples\\xb3_console_str.x -o .tmp\\xcf-console.exe",
+    "D:\\Dev\\Python\\python.exe -B -X utf8 -m xcf build examples\\xb3_ui_hello.x -o .tmp\\xcf-ui.exe"
+  ],
+  "console_run": {
+    "returncode": 0,
+    "stdout_text": "X 的字符串已经能进入程序：3\n",
+    "stdout_hex": "5820e79a84e5ad97e7aca6e4b8b2e5b7b2e7bb8fe883bde8bf9be585a5e7a88be5ba8fefbc9a330a",
+    "stdout_ends_lf_only": true,
+    "stderr_hex": ""
+  },
+  "gui_run": {
+    "actual_process_launched": true,
+    "visible_window_found": true,
+    "visible_title": "X 语言 · 原生 UI 首片",
+    "native_control_texts": [
+      "你好，Aster！",
+      "这是由 X 源码经自有小前端编译成的 Windows 窗口。",
+      "1 + 2 + 3 = 6",
+      "关闭这个窗口后程序退出。"
+    ],
+    "native_button_text": "确定",
+    "closed_with_wm_close": true,
+    "exit_code": 0,
+    "screenshot": {
+      "path": "docs/evidence/assets/XCF-原生UI首片-2026-12-19.png",
+      "bytes": 12699,
+      "sha256": "96c37a3064db53867ca5dddf6b41ba08287910f2fa05309581e77510bf47b78",
+      "width": 375,
+      "height": 217,
+      "method": "Win32 PrintWindow(window,memoryDC,PW_RENDERFULLCONTENT=2); visually inspected"
+    }
+  },
+  "architecture": {
+    "frontend": "xcf lexer/tokens -> AST/parser -> sema -> lower -> typed xcf-ir/0.1",
+    "backends": [
+      "cpp (only currently registered; borrows g++ -static and CRT/UCRT)"
+    ],
+    "injection": "Compiler(backend=...); Backend.info/prepare/emit/build; backend consumes IRModule only; frontend does not import g++",
+    "pure_frontend_commands": [
+      "check",
+      "ir",
+      "emit-cpp"
+    ]
+  },
+  "tests": {
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xcf -v",
+      "tests_run": 31,
+      "passed": 31,
+      "skipped": 0,
+      "failed": 0,
+      "result": "OK",
+      "elapsed_seconds": 6.271,
+      "recorded_text": "Ran 31 tests in 6.271s; OK"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "tests_run": 197,
+      "passed": 196,
+      "skipped": 1,
+      "failed": 0,
+      "result": "OK (skipped=1)",
+      "elapsed_seconds": 32.802,
+      "exit_code": 0,
+      "log": ".tmp/xcf-full-test.log",
+      "log_encoding": "UTF-16LE (PowerShell redirection)",
+      "recorded_text": "Ran 197 tests in 32.802s; OK (skipped=1)",
+      "skip_note": "1 既有符号链接权限跳过，不是 XCF 新增",
+      "final_recheck": {
+        "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+        "tests_run": 197,
+        "passed": 196,
+        "skipped": 1,
+        "failed": 0,
+        "result": "OK (skipped=1)",
+        "elapsed_seconds": 32.556,
+        "exit_code": 0,
+        "log": ".tmp/xcf-full-final.log",
+        "log_encoding": "UTF-16LE (PowerShell redirection)",
+        "recorded_text": "Ran 197 tests in 32.556s / OK (skipped=1)",
+        "when": "after README/strategy/AGENTS/history/ledger updates; code unchanged"
+      }
+    },
+    "historical_coverage": [
+      "X0",
+      "XB0",
+      "XB1",
+      "XB2",
+      "XB3",
+      "tooling/Word guards"
+    ]
+  },
+  "failures_and_fixes": [
+    "XCF-0 首跑 tests.test_xcf 31 条中若干 expectations 失败：缺 IRStrConcat 导入、CLI 期望 xcf_ 前缀而实际输出 CHECK OK/IR JSON/YAML格式、STR 列期望10实为9、把可静态合法的 sum(16,1) 当字面量错误而实际为运行期溢出、重复模式头期望 XCF2003 实际先报未知 # XCF2001、非ASCII未知字符期望XCF2026实际词法XCF1001；已修正测试期望与导入",
+    "真实实现修订：C++ 字符串字面量生成改为 std::string(literal, sizeof(literal)-1) 保留嵌入 U+0000；Lexer 对任意 tab 报 XCF1003、对孤立代理项报 XCF1002；最终专项31/31、全量197中196+1skip"
+  ],
+  "ownership": {
+    "self_experimental": "xcf lexer/tokens/AST/parser/sema/lower/typed IR/diagnostics/driver/CLI, and C++ text mapping in backends/cpp.py",
+    "borrowed_host_planned_exit": [
+      "Python 3.14.2",
+      "g++ 16.2.0 as code generator/linker",
+      "C++20 CRT/UCRT runtime output/exit/diagnostics scaffolding",
+      "Win32 MessageBoxW/USER32 OS boundary"
+    ],
+    "prototype_builtin_not_standardized": "uibox (DSH temporary prototype builtin since XB3; not Aster-standardized, not claimed as standard library)",
+    "not_claimed": [
+      "complete X",
+      "unified all syntax surfaces",
+      "own backend",
+      "own standard library",
+      "self-hosting / G2 / G4"
+    ]
+  },
+  "limitations": [
+    "optional #x headed only; no headless surface",
+    "fixed sum-form dif only",
+    "bounded int experimental closed interval [-16,+16] with runtime addition checks",
+    "string literals and + concatenation only; no general variables/assignments/expressions",
+    "str(int expression) only",
+    "printif integer or string appends LF and flushes",
+    "uibox is DSH temporary prototype builtin, not Aster-standardized",
+    "no mixing printif and uibox in one program (XB3308)",
+    "no ordinary variables/assignments/general operators/returns/control flow/loops/recursion",
+    "no loint/floats/list/input/files/modules/own standard library/self-hosting"
+  ],
+  "generated_at_local": "2026-12-19T22:23:48+08:00",
+  "source_total_bytes": 102915,
+  "xdisk_snapshot_pre_json": {
+    "checked_at": "2026-12-19T22:23:48+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 187452694528,
+    "need_bytes": 0,
+    "projected_free_bytes": 187452694528,
+    "headroom_bytes": 80078512128,
+    "projected_headroom_bytes": 80078512128,
+    "used_bytes": 13136769,
+    "projected_used_bytes": 13136769,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": [],
+    "note": "captured immediately before writing this JSON; later history/ledger/JSON metadata are small doc bytes"
+  },
+  "xdisk_snapshot_final": {
+    "checked_at": "2026-12-19T22:24:48+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 187452624896,
+    "need_bytes": 0,
+    "projected_free_bytes": 187452624896,
+    "headroom_bytes": 80078442496,
+    "projected_headroom_bytes": 80078442496,
+    "used_bytes": 13204070,
+    "projected_used_bytes": 13204070,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  },
+  "updated_at_local": "2026-12-19T22:24:48+08:00"
+}
