@@ -146,6 +146,8 @@
 
 | 2026-12-19 14:02–14:05 | Aster 补答25h：“若以为成品文件（包括已编译打包为系统文件的）以操作系统指令为准，若在调试，则运行完成后失效”。DSH只登记成品以操作系统指令为准、调试运行完成后失效；不校正首句用字、不扩写“运行完成”的精确判定。原文入填空录§25h，同步内核定义v0.1-draft/ADR-0012/README/策略/AGENTS/历史册/本账本。验证：8相关文档128本地链接0缺失；25h原句在填空录/内核定义/ADR各1次；内核目录3行、无`.xh`假实现；`git diff --check`exit0（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 17.974s / OK (skipped=1)` exit0（`.tmp/kernel-docs-25h-baseline.log`）。14:03:32 xdisk：已用6,261,130 B、可用188,400,087,040 B、headroom81,025,904,640 B，ok/floor/baseline全true，无reasons/warnings | `D:\office\X` docs/specs、docs/decisions、README、AGENTS、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25h-baseline.log` | 仅文档增量/复跑基线；不新增/修改编译器、测试、标准库/内核库实现/权限或计时器；无下载/第三方包/实验；不改Aster原Word/AsterAI；其余仍待Aster逐项补义 |
 
+| 2026-12-19 14:06–14:09 | Aster 补答25i：“仅允许局参包含，其余均无效”。DSH只原文照录，注明“局参包含”未释、不能据此判定允许/禁止/位置/范围/权限等，相关规则仍列U；不解释为局部参数、普通参数、嵌套、重载或权限实现，不改25g/25h。原文入填空录§25i，同步内核定义v0.1-draft/ADR-0012/README/策略/AGENTS/历史册/本账本。验证：8相关文档134本地Markdown链接0缺失、引文同步核对通过、`git diff --check`exit0（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 19.041s / OK (skipped=1)` exit0（`.tmp/kernel-docs-25i-baseline.log`）。14:08:51 xdisk：已用6,420,491 B、可用188,400,418,816 B、headroom81,026,236,416 B，ok/floor/baseline全true，无reasons/warnings | `D:\office\X` docs/specs、docs/decisions、README、AGENTS、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25i-baseline.log` | 仅文档增量/复跑基线；不新增/修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改Aster原Word/AsterAI；继续待Aster逐项补义、先澄清“局参包含” |
+
 ## 八、更新规则
 
 1. 每次构建、下载、批量生成或实验后：运行 `python tools/xdisk.py`（需要机器可读可加 `--json`），把时间、实际 X 用量、D 盘可用、结论追加到第二节（或新快照），并在第七节写一行操作摘要。
