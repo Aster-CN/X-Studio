@@ -162,6 +162,8 @@
 
 | 2026-12-19 15:24–15:25 | DSH追问25h“调试则运行完成后失效”是否及于正常编译的.exe未连调试器、命令行直接运行一次；Aster选“算成品文件，以操作系统指令为准”，选项说明直接运行不属此处“在调试”，不因运行一次失效。登记为25q，原文/选项入填空录§25q，同步内核定义稿/ADR-0012/README/策略/AGENTS/历史册/本账本；不扩其他调试判定/OS指令内容。验证：6正文文档25q与“算成品文件”同步，8相关文档155条本地Markdown链接0缺失、`git diff --check`exit0（仅既有LF/CRLF提示）；全量复跑 `Ran 145 tests in 29.562s / OK (skipped=1)` exit0（`.tmp/kernel-docs-25q-baseline.log`）。15:25:11 xdisk：已用7,312,464 B、可用187,270,262,784 B、headroom79,896,080,384 B，ok/floor_ok/baseline_ok全true，无超基线/实验 | `D:\office\X` README、AGENTS、docs/specs、docs/decisions、docs/00、docs/history、本账本；忽略的 `.tmp/kernel-docs-25q-baseline.log` | 仅文档增量/复跑基线；不新增/修改编译器、测试、标准库/内核库实现/权限；无下载/第三方包/实验；不改Aster原Word/AsterAI；继续待Aster逐项补义 |
 
+| 2026-12-19 15:31 | Aster“术语暂时终止”：在填空录与AGENTS登记术语补问暂停，不再主动逐项提问，不补全未答术语；已有回答与未决项保持原样，仅Aster重新发起再继续。仅文档状态登记，无代码/测试/原Word/AsterAI改动；无新增实验 | `D:\office\X` 定义填空录、AGENTS、历史册、本账本 | 仅记录控制指令/文档增量，不产生实现或权限变更 |
+
 ## 八、更新规则
 
 1. 每次构建、下载、批量生成或实验后：运行 `python tools/xdisk.py`（需要机器可读可加 `--json`），把时间、实际 X 用量、D 盘可用、结论追加到第二节（或新快照），并在第七节写一行操作摘要。
