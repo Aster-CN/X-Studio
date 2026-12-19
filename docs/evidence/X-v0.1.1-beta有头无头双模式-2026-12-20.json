@@ -1,7 +1,7 @@
 {
   "schema": "x-evidence/1",
   "id": "X-v0.1.1-beta-headed-headless-2026-12-20",
-  "checked_at": "2026-12-20T01:23:50+08:00",
+  "checked_at": "2026-12-20T01:25:07+08:00",
   "subject": "X v0.1.1 Beta 有头 / 无头双模式",
   "decision": "docs/decisions/0022-Xv0.1.1Beta双模式编码与版本更新.md",
   "release_notes": "docs/releases/X-v0.1.1-beta.md",
@@ -19,7 +19,9 @@
     "short_commit": "7988a68",
     "tag": "v0.1.0-beta",
     "subject": "docs: record shipped UI fix and verification",
-    "committed_at": "2026-12-20T00:44:43+08:00"
+    "committed_at": "2026-12-20T00:44:43+08:00",
+    "tag_at_baseline": null,
+    "note": "v0.1.0-beta annotated tag points to older release commit bffa87c, not to this baseline; preserved untouched."
   },
   "release": {
     "tag": "v0.1.1-beta",
@@ -297,7 +299,7 @@
     ]
   },
   "storage": {
-    "checked_at": "2026-12-20T01:23:50+08:00",
+    "checked_at": "2026-12-20T01:25:07+08:00",
     "root": "D:\\office\\X",
     "drive": "D:\\",
     "experiment_tag": null,
@@ -306,19 +308,61 @@
     "baseline_ok": true,
     "over_baseline": false,
     "experiment": false,
-    "free_bytes": 187416014848,
+    "free_bytes": 187415527424,
     "need_bytes": 0,
-    "projected_free_bytes": 187416014848,
-    "headroom_bytes": 80041832448,
-    "projected_headroom_bytes": 80041832448,
-    "used_bytes": 48057100,
-    "projected_used_bytes": 48057100,
+    "projected_free_bytes": 187415527424,
+    "headroom_bytes": 80041345024,
+    "projected_headroom_bytes": 80041345024,
+    "used_bytes": 48439385,
+    "projected_used_bytes": 48439385,
     "quota_bytes": 50000000000,
     "floor_bytes": 107374182400,
     "reasons": [],
     "warnings": []
   },
   "publication": {
-    "status": "pending"
+    "status": "published_and_verified",
+    "release_commit": "b8616d83ea6a77994795ffa1157fe3d915c7b1df",
+    "release_commit_short": "b8616d8",
+    "release_commit_subject": "feat: release X v0.1.1 Beta with headed and headless modes",
+    "annotated_tag": "v0.1.1-beta",
+    "tag_object": "c3bea911d30898ccd364409e82334af98e5768e3",
+    "tag_peeled_commit": "b8616d83ea6a77994795ffa1157fe3d915c7b1df",
+    "tag_message": "X v0.1.1 Beta: headed and headless dual mode",
+    "main_before": "7988a68dd8a35561b8370932e913c63a490d3973",
+    "previous_tag": {
+      "name": "v0.1.0-beta",
+      "tag_object": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+      "peeled_commit": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+      "unchanged": true
+    },
+    "remotes": {
+      "github": {
+        "name": "origin",
+        "url": "https://github.com/Aster-CN/X-Studio",
+        "git_url": "git@github.com:Aster-CN/X-Studio.git",
+        "push_exit": 0,
+        "main": "b8616d83ea6a77994795ffa1157fe3d915c7b1df",
+        "tag_object": "c3bea911d30898ccd364409e82334af98e5768e3",
+        "tag_peeled": "b8616d83ea6a77994795ffa1157fe3d915c7b1df",
+        "old_tag_unchanged": true,
+        "ls_remote_exit": 0
+      },
+      "gitee": {
+        "name": "gitee",
+        "url": "https://gitee.com/Aster-home/X-Studio",
+        "git_url": "git@gitee.com:Aster-home/X-Studio.git",
+        "push_exit": 0,
+        "main": "b8616d83ea6a77994795ffa1157fe3d915c7b1df",
+        "tag_object": "c3bea911d30898ccd364409e82334af98e5768e3",
+        "tag_peeled": "b8616d83ea6a77994795ffa1157fe3d915c7b1df",
+        "old_tag_unchanged": true,
+        "ls_remote_exit": 0
+      }
+    },
+    "not_pushed_to_AsterAI": true,
+    "force_push": false,
+    "old_tags_deleted": false,
+    "post_push_note": "Receipt/evidence/history/ledger documentation commit may advance main after release commit; v0.1.1-beta remains attached to b8616d8. Final main tip to be reported after push. No web Release object or code-signing certificate is claimed."
   }
 }

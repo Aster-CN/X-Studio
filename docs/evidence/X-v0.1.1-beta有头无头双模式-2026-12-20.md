@@ -4,7 +4,7 @@
 - 依据：Aster 指示更新至 v0.1.1 Beta、补齐无头模式、确认有头 / 无头两种并直接向 v0.1.1 出发
 - 第一署名 / 发起人：Aster-ded（Aster）；代码开发支持：DSH Agent
 - 决定：[ADR-0022](../decisions/0022-Xv0.1.1Beta双模式编码与版本更新.md)、[发布说明](../releases/X-v0.1.1-beta.md)
-- 开工基线：`main` `7988a68dd8a35561b8370932e913c63a490d3973`（2026-12-20 00:44:43 +08:00，`docs: record shipped UI fix and verification`；当时附注标签 `v0.1.0-beta`）
+- 开工基线：`main` `7988a68dd8a35561b8370932e913c63a490d3973`（2026-12-20 00:44:43 +08:00，`docs: record shipped UI fix and verification`）；旧附注标签 `v0.1.0-beta` 指向更早的发布提交 `bffa87c`，本版不移动它
 - 结论：本地实现、自动化、CLI 原生构建 / 运行、真实 X Studio 双模式均通过；本版仍为早期未签名 Beta，不是完整 X 或自举验收。
 
 ## 1. 重要告知
@@ -108,4 +108,26 @@ owned-by-project: front-end; static semantics; typed IR lowering; IR-to-C++ mapp
 
 ## 8. Git 发布回执
 
-**执行中：** 待提交、附注标签 `v0.1.1-beta` 与 GitHub / Gitee 推送后补入实际对象与核验结果；未验证前不称已发布。旧标签 `v0.1.0-beta` 保持不动，不推 AsterAI。
+**已发布并核验。** 2026-12-20（Asia/Shanghai），Aster 要求直接更新到 v0.1.1 Beta；独立公开仓库为 GitHub `Aster-CN/X-Studio`（remote `origin`，`git@github.com:Aster-CN/X-Studio.git`）与 Gitee `Aster-home/X-Studio`（remote `gitee`，`git@gitee.com:Aster-home/X-Studio.git`）。
+
+| 对象 | 实际值 |
+|---|---|
+| v0.1.1 发布提交 | `b8616d83ea6a77994795ffa1157fe3d915c7b1df`（短 `b8616d8`），`feat: release X v0.1.1 Beta with headed and headless modes`；33 files changed, 1180 insertions(+), 235 deletions(-) |
+| v0.1.1 附注标签 | `v0.1.1-beta` → 标签对象 `c3bea911d30898ccd364409e82334af98e5768e3` → peeled 提交 `b8616d83ea6a77994795ffa1157fe3d915c7b1df` |
+| 发布前 `main` | `7988a68dd8a35561b8370932e913c63a490d3973`（旧 v0.1.0 发布后 UI 修复与回执） |
+| GitHub 推送 | `7988a68..b8616d8 main -> main`，exit 0；`[new tag] v0.1.1-beta -> v0.1.1-beta` |
+| Gitee 推送 | `7988a68..b8616d8 main -> main`，exit 0；`[new tag] v0.1.1-beta -> v0.1.1-beta` |
+| 旧 v0.1.0-beta 标签 | 标签对象 `a960d4ae1cc7859c4752c00e07c202983b326bf1`，peeled 提交 `bffa87cccad367939f233cbca9ddc54b4ac45766`，原样保留、不移动、不覆盖 |
+
+两端分别执行 `git ls-remote <remote> refs/heads/main 'refs/tags/v0.1.1-beta*' 'refs/tags/v0.1.0-beta*'` 均 exit0，返回完全一致：
+
+```text
+b8616d83ea6a77994795ffa1157fe3d915c7b1df        refs/heads/main
+a960d4ae1cc7859c4752c00e07c202983b326bf1        refs/tags/v0.1.0-beta
+bffa87cccad367939f233cbca9ddc54b4ac45766        refs/tags/v0.1.0-beta^{}
+c3bea911d30898ccd364409e82334af98e5768e3        refs/tags/v0.1.1-beta
+b8616d83ea6a77994795ffa1157fe3d915c7b1df        refs/tags/v0.1.1-beta^{}
+```
+
+- 本次实际推送使用工作区已有 SSH 包装脚本，仅推 X 的 GitHub / Gitee 独立仓库；**没有推或改 AsterAI、没有强推、没有删除旧标签**。
+- `v0.1.1-beta` 固定在发布提交 `b8616d8`。本回执、证据、历史册与账本的补记文档提交可在其后推进 `main`；最终远端 `main` 尖端以补记后的 `git ls-remote` 为准，发布标签不移动。
