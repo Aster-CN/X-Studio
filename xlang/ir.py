@@ -183,6 +183,14 @@ class IRWhile(IRStmt):
 
 
 @dataclass(frozen=True)
+class IRReturn(IRStmt):
+    value: IRExpr
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.return", "value": self.value.to_obj()}
+
+
+@dataclass(frozen=True)
 class IRSumFunction:
     name: str
     parameter_types: tuple[str, ...]
@@ -200,10 +208,33 @@ class IRSumFunction:
 
 
 @dataclass(frozen=True)
+class IRFunction:
+    """A checked, value-returning ``dif`` function with a statement body."""
+
+    name: str
+    parameter_types: tuple[XType, ...]
+    parameter_names: tuple[str, ...]
+    locals: tuple[tuple[str, XType], ...]
+    body: tuple[IRStmt, ...]
+
+    def to_obj(self) -> dict[str, object]:
+        return {
+            "kind": "ir.dif_function", "name": self.name,
+            "return_type": "int",
+            "parameters": [
+                {"name": name, "type": ty.value}
+                for name, ty in zip(self.parameter_names, self.parameter_types)
+            ],
+            "locals": [{"name": n, "type": t.value} for n, t in self.locals],
+            "body": [s.to_obj() for s in self.body],
+        }
+
+
+@dataclass(frozen=True)
 class IRModule:
     source: str
     symbols: tuple[tuple[str, XType], ...]
-    functions: tuple[IRSumFunction, ...]
+    functions: tuple[IRSumFunction | IRFunction, ...]
     statements: tuple[IRStmt, ...]
     format: str = IR_FORMAT
     language_version: str = "0.1.1"

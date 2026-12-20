@@ -1,0 +1,300 @@
+{
+  "schema": "x-evidence/1",
+  "id": "X-v0.1.1-XStudio-find-dif-return-2026-12-20",
+  "date": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "authorization": {
+    "speaker": "Aster",
+    "quote": "当前粮仓8.83￥，再给你1￥额度，任务为完善UI和dif函数能力",
+    "authorized_cny": 1.0
+  },
+  "status": "verified_pending_publication",
+  "release": {
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.2",
+    "compatibility_generation": "M-0.1.0",
+    "ir_format": "xcf-ir/0.2",
+    "version_or_tag_changed": false
+  },
+  "required_disclosure": [
+    "早期版本",
+    "可执行程序（Windows PE/.exe）",
+    "没有数字证书；可能被SmartScreen/杀毒提示未知发布者；不要求关闭防护"
+  ],
+  "implemented": {
+    "dif_return": {
+      "legacy_variadic_sum_preserved": true,
+      "fixed_parameters": "1-2",
+      "parameter_names": [
+        "a",
+        "b"
+      ],
+      "allowed_parameter_types": [
+        "int",
+        "str"
+      ],
+      "return_types": [
+        "int"
+      ],
+      "features": [
+        "local variables",
+        "bounded int arithmetic/comparison",
+        "ifs/elif/else",
+        "while",
+        "calls to previously defined functions",
+        "direct recursion",
+        "explicit ruturn"
+      ],
+      "not_in_this_increment": [
+        "function-body printif/uibox",
+        "string return",
+        "void ruturn",
+        "forward calls/mutual recursion",
+        "float/loint/list/for",
+        "standard-library implementation"
+      ],
+      "diagnostics": [
+        "XV2025",
+        "XV3400",
+        "XV3401",
+        "XV3402",
+        "XV3403",
+        "XV3404"
+      ],
+      "borrowed": [
+        "g++ 16.2.0",
+        "C++/CRT/UCRT/Win32 generated code"
+      ]
+    },
+    "ui": [
+      "toolbar 查找 Ctrl+F",
+      "bottom find bar",
+      "literal case-insensitive search",
+      "all-hit amber background/current selection",
+      "previous/next/wrap/count",
+      "selection seeds query",
+      "Esc close/edit refresh",
+      "ruturn autocomplete and syntax color",
+      "dif dictionary entry updated"
+    ]
+  },
+  "tests": {
+    "focused": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xlang tests.test_xstudio tests.test_xstudio_find tests.test_dictionary tests.test_multilang tests.test_xlang_dif",
+      "count": 86,
+      "ok": true,
+      "elapsed_s": 29.224
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "count": 287,
+      "passed": 286,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "ok": true,
+      "elapsed_s": 63.053,
+      "log": ".tmp/dif-full-tests.log",
+      "log_bytes": 77556,
+      "log_sha256": "65d1ca9ced209c78fa2f83e6c6a59b910d85a2bc118cb493cb5f6b77c3084d0f",
+      "previous_baseline": 276
+    },
+    "new_files": [
+      "tests/test_xlang_dif.py (8 tests)",
+      "tests/test_xstudio_find.py (3 tests)"
+    ],
+    "known_previous_skip": "既有符号链接权限测试，不在本轮新增"
+  },
+  "real_runtime": [
+    {
+      "what": "Tk X Studio current source loaded sumto/fib example and ran through _action_run",
+      "stdout": [
+        "sumto(5) = 15",
+        "fib(6) = 8"
+      ],
+      "exit_code": 0,
+      "compiled_pe_bytes": 497968,
+      "evidence": "docs/evidence/assets/X-v0.1.1-dif递归与ruturn-实际运行-2026-12-20.png"
+    },
+    {
+      "what": "Find bar Ctrl+F query ruturn in real Tk window",
+      "hits": 6,
+      "display_count": "1 / 6",
+      "evidence": "docs/evidence/assets/X-v0.1.1-XStudio-查找条-2026-12-20.png"
+    },
+    {
+      "what": "bin/XStudio.exe --auto-run native launcher",
+      "launcher_exit": 0,
+      "ui_exit": 0,
+      "title": "X Studio · X v0.1.1 Beta",
+      "evidence": "docs/evidence/assets/X-v0.1.1-XStudio-查找与dif-原生启动器-2026-12-20.png"
+    }
+  ],
+  "docs": [
+    "docs/decisions/0027-XStudio查找与dif值返回扩展.md",
+    "docs/evidence/X-v0.1.1-XStudio查找与dif值返回-2026-12-20.md"
+  ],
+  "files": [
+    {
+      "path": "xlang/ast.py",
+      "bytes": 5627,
+      "sha256": "683e2a66752b280d23430e6074467f1b9543282b2c853132dc40d5aaabd1ed08"
+    },
+    {
+      "path": "xlang/ir.py",
+      "bytes": 7348,
+      "sha256": "cfae1e8e3b7481a1f16ef2d95ea0469aa2c247472283d701b762b661e9ecd450"
+    },
+    {
+      "path": "xlang/parser.py",
+      "bytes": 17238,
+      "sha256": "0c9659c8f2ee2d01b9683ef66e827aec29b9207c49bf99a7d4206503808dcd69"
+    },
+    {
+      "path": "xlang/sema.py",
+      "bytes": 19089,
+      "sha256": "e2206971a208fd905feea060b0d1a4d35325b5648417dc1898e002ad73816ffa"
+    },
+    {
+      "path": "xlang/backends/cpp.py",
+      "bytes": 17459,
+      "sha256": "8b51fe9d33e25d0d9b58a2738a00124a352ac920fa3aeb80d45e8ca478f406e2"
+    },
+    {
+      "path": "xlang/gui.py",
+      "bytes": 79735,
+      "sha256": "3ec3e9f0d53788cfdb63745a7258178dc90aea7b0be88c129e0e6cbae0847b35"
+    },
+    {
+      "path": "xlang/dictionary.py",
+      "bytes": 47036,
+      "sha256": "c6ca5d26bc6a9e887005f8ab485992773a127ddea3a1697c1d0f162e4a745fdd"
+    },
+    {
+      "path": "xlang/multilang.py",
+      "bytes": 9995,
+      "sha256": "c1f14d80cae502163a87810ebd32a5d6cca58fb6fe7fef71540d59eb4f45b474"
+    },
+    {
+      "path": "tests/test_xlang_dif.py",
+      "bytes": 7507,
+      "sha256": "d759d10700869a6cfeab6a99afe0cf94bba5677aac52301560210a05290c483f"
+    },
+    {
+      "path": "tests/test_xstudio_find.py",
+      "bytes": 4686,
+      "sha256": "362aa585d71dcba0ee5426564468f8953fec11e6797d8b19488f0e33d2ccf062"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-dif递归与ruturn-实际运行-2026-12-20.png",
+      "bytes": 117012,
+      "sha256": "28be58d8f88e0152e6ff1bc96fec9d092cfa98f5befe6ccf21ed13112a65520c"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-XStudio-查找条-2026-12-20.png",
+      "bytes": 120764,
+      "sha256": "f206ccb1340a60087a29c6fd4370bec878c126d39dfea1c5bbc2638d5b5b7666"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-XStudio-查找与dif-原生启动器-2026-12-20.png",
+      "bytes": 136423,
+      "sha256": "3b265022d4431bd9022b5ec2d18ebf73a14fd98009757771b08a16afd33f3a98"
+    }
+  ],
+  "limitations": [
+    "early beta executable without code-signing certificate",
+    "no native standard library or own backend yet",
+    "uibox remains DSH prototype built-in; printif uses borrowed CRT through generated C++",
+    "no paid cloud API invoked; local work only"
+  ],
+  "storage_snapshot": {
+    "initial_pre_docs": {
+      "checked_at": "2026-12-20T14:24:13+08:00",
+      "used_bytes": 61990390,
+      "free_bytes": 187401973760,
+      "headroom_bytes": 80027791360,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false
+    },
+    "final_precommit": {
+      "checked_at": "2026-12-20T14:26:38+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 187401515008,
+      "need_bytes": 0,
+      "projected_free_bytes": 187401515008,
+      "headroom_bytes": 80027332608,
+      "projected_headroom_bytes": 80027332608,
+      "used_bytes": 62430462,
+      "projected_used_bytes": 62430462,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
+    }
+  },
+  "publication": {
+    "status": "pending_commit_and_push",
+    "software_version": "0.1.1-beta",
+    "grammar_generation": "X-0.1.2",
+    "compat_generation": "M-0.1.0",
+    "ir_format": "xcf-ir/0.2",
+    "new_tag": false
+  },
+  "pending": [
+    "commit this increment and push main to GitHub and Gitee",
+    "append actual commit/push receipt and re-verify remote refs"
+  ],
+  "delivery_docs": [
+    {
+      "path": "README.md",
+      "bytes": 20562,
+      "sha256": "d602d2bd63c3abe58912f9dc38af0cdaf8c708e204ddc328c73ce2439ac57b07"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 20915,
+      "sha256": "f7e5676c6aa980f52cd52ce7c3da02d19d3125cd1a0231c9c402ac50cd9c4973"
+    },
+    {
+      "path": "docs/00-开发策略.md",
+      "bytes": 34840,
+      "sha256": "6754805c086ffcf163baf01b3ef67ef80fd07873569b5fb53411bd4ff73a577e"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 43319,
+      "sha256": "2692eeb3d957c422a8c0db70ac9fbb16687057dab1081168a4f19a0bee5adbc3"
+    },
+    {
+      "path": "docs/history/历史册.md",
+      "bytes": 164523,
+      "sha256": "ceb6b08164e49da29d5371bb92f307090be6daa4cc79251db556a4d1dce79cfc"
+    },
+    {
+      "path": "docs/STORAGE-LEDGER.md",
+      "bytes": 92717,
+      "sha256": "9dfce40d9f247b97c7d413992d87156a5ba7f7547a52a3aa5c04604568da7234"
+    },
+    {
+      "path": "docs/decisions/0027-XStudio查找与dif值返回扩展.md",
+      "bytes": 4628,
+      "sha256": "c39def9f0d433b0346313e2d1e6d9094f751409bbc9a6ad23ec87784923054a0"
+    },
+    {
+      "path": "docs/evidence/X-v0.1.1-XStudio查找与dif值返回-2026-12-20.md",
+      "bytes": 9393,
+      "sha256": "1d32eae7bf8ab97d16dff871e0fe6e324c635bf98dc7bfc6b3ad89d6ba879931"
+    }
+  ]
+}

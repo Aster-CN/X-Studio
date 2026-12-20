@@ -31,7 +31,7 @@ PYTHON_SOURCE_TEMPLATE = (
 )
 
 _X_WORDS = (
-    "dif ifs if elif else while printif str uibox int scunif ifinput "
+    "dif ifs if elif else while ruturn printif str uibox int scunif ifinput "
     "andifs loint float floats dabou list afts ifos rootos"
 ).split()
 _C_KEYWORDS = (

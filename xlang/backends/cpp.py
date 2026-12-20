@@ -27,10 +27,12 @@ from ..ir import (
     IRIntToStr,
     IRModule,
     IRPrint,
+    IRReturn,
     IRShowMessage,
     IRStmt,
     IRStrConst,
     IRSumFunction,
+    IRFunction,
     IRUnaryNeg,
     IRVar,
     IRWhile,
@@ -271,6 +273,9 @@ class _Emitter:
             self.indent -= 1
             self.line("}")
             return
+        if isinstance(stmt, IRReturn):
+            self.line(f"return {self.expr(stmt.value)};")
+            return
         raise BackendError(f"cpp backend cannot emit statement {type(stmt).__name__}", code="XLANG9003")
 
     def if_chain(
@@ -315,6 +320,28 @@ class _Emitter:
         self.lines.append("}")
         self.lines.append("")
 
+    def value_function(self, fn: IRFunction) -> None:
+        self.plain_vars = False
+        self.indent = 1
+        params = ", ".join(
+            f"std::int64_t {_var(name)}" if ty is XType.INT else f"std::string {_var(name)}"
+            for name, ty in zip(fn.parameter_names, fn.parameter_types)
+        )
+        self.lines.extend([
+            f"std::int64_t xfn_{fn.name}({params}) {{",
+        ])
+        for name, ty in fn.locals:
+            if ty is XType.INT:
+                self.line(f"std::int64_t {_var(name)} = 0;")
+            elif ty is XType.STR:
+                self.line(f"std::string {_var(name)};")
+            else:
+                raise BackendError(f"cpp backend cannot declare local {name} of type {ty}", code="XLANG9004")
+        for stmt in fn.body:
+            self.stmt(stmt)
+        self.lines.append("}")
+        self.lines.append("")
+
 
 def generate_cpp(module: IRModule) -> str:
     has_ui = module.uses_gui
@@ -330,7 +357,11 @@ def generate_cpp(module: IRModule) -> str:
     if has_ui:
         out.extend(_ui_runtime())
     for fn in module.functions:
-        _Emitter(out).sum_function(fn)
+        emitter = _Emitter(out)
+        if isinstance(fn, IRFunction):
+            emitter.value_function(fn)
+        else:
+            emitter.sum_function(fn)
     out.extend(["}  // namespace", ""])
     if has_ui:
         out.append("int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {")

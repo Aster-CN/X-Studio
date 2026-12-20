@@ -9,6 +9,8 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 **X 语言与 X Studio 目前是早期版本，是可执行程序，我们没有数字证书。**
 
+**2026-12-20 本轮更新（ADR-0027）：** `dif` 保留固定求和体，新增带显式 `ruturn` 的固定参数值返回体（1–2 参数、返回 `int`、局部变量/分支/直接递归）；X Studio 新增文档内查找条（`Ctrl+F`、字面量搜索、命中计数、上下跳转与关闭清理），同步 `ruturn` 补全与 `dif` 字典说明。仍为 `X v0.1.1 Beta`，不改变语法代/兼容代/IR/标签；详见 [本轮证据](docs/evidence/X-v0.1.1-XStudio查找与dif值返回-2026-12-20.md)。
+
 - **早期版本：** 当前是 **X v0.1.1 Beta** 工程预览，功能与兼容性不完整，可能有缺陷或发生不兼容变更；不是稳定版、完整语言、安全审计背书，也不适合直接用于生产、关键或高安全场景。
 - **可执行程序：** X Studio 的原生启动器和当前编译器生成的程序是 Windows PE 可执行文件（`.exe`）；执行前请自行评估风险，只从独立 X 仓库的正式渠道取得，并核对版本与哈希。
 - **没有数字证书：** 项目没有 Authenticode 代码签名证书，无法证明“已验证发布者”。Windows SmartScreen、系统或防病毒软件可能提示未知发布者或安全警告。请勿为运行软件而关闭安全防护。
@@ -39,14 +41,15 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 - **`astdio.xh` 的边界：** 它是可读的基本库描述符，`exports` 仅列现有前端/IR/借用后端已能承载的入口（`printif`/`str`/`dif`/`if`/`ifs`/`elif`/`else`/`while`/`int`），不是新原生库实现；`declared_only` 的 `scunif`/`ifinput`/`andifs`/`loint`/`float`/`floats`/`dabou`/`for`/`list`/`afts`/`ifos`/`rootos` 仍未实现。`uibox` 仍是原型内建，不是 astdio 导出。
 - X 头的 `<...>` 在 X-0.1.2 中用于基本库选择（实验中只识别默认 `astdio.xh`），不是 C 预处理 include；C 文件仍由借用 GCC 正常预处理。
 - 两种模式共享同一个 parser、AST、语义检查、lowering、类型化 IR 与 C++ 文本后端；模式不会绕过检查或开启第二套语义。
-- “无头已接线”指当前核心子集都可以无头编译运行；**不等于定义稿中所有无头设施均已实现**。`ifos`、`andifs`、`loint`、`for`、通用返回 / 递归、`list`、输入 / 文件、标准库实现仍待后续。
+- “无头已接线”指当前核心子集都可以无头编译运行；**不等于定义稿中所有无头设施均已实现**。`ifos`、`andifs`、`loint`、`for`、浮点、`list`、输入 / 文件、标准库实现仍待后续；`dif` 的新增值返回体已支持显式 `ruturn`、1–2 个固定参数、局部变量、分支与直接递归（返回 `int`，函数体内暂禁输出），不等于完整 `dif`。
 - **X1-0.1.0 语法代 · 默认通用总则（2026-12-20 Aster 第一手）：** Aster 宣布“X1-0.1.0语法代成立”，并明确：除原始定义已声明仅有头模式才可用的函数等类，均视为通用函数。该规则是模式可用性的默认；未定语义、未实现项、版本与标签不变。原始定义明确“无头模式下此函数无效”的 `andifs` 保留为仅有头例外；`ifos` 原有“无头使用，有头待定新函数”的限定尚未被新总则明确改写，标待 Aster 确认，不自动归有头或通用。当前编译器两者都未实现，不因本总则新增语言功能。见 [ADR-0023](docs/decisions/0023-X1-0.1.0语法代默认通用函数与模式头高亮.md)。
 - **X1-0.1.1 注释语法代（2026-12-20 Aster 任务）：** `##` 到行尾为推荐单行注释；`#……#` 为推荐多行块注释（可跨行，不嵌套）；单个 `#` 不再吞掉行尾，孤立或未闭合的 `#` 是词法诊断，字符串内的 `#` 不开始注释。模式头仍按独立规则识别。本次只改注释规则及编辑器/字典易用性，不改变 `0.1.1-beta` 版本字符串、IR 或标签。见 [ADR-0024](docs/decisions/0024-X1-0.1.1语法代注释与XStudio便利功能.md)。
 
 ### 当前实现表面
 
 - 有界有符号 `int`（实验区间 `[-16,+16]`；字面量静态检查，算术 / 除零 / 取模零检查）；`str` 字面量 / 拼接 / `str(int)`；局部变量、`+ - * / %`、比较、`ifs/elif/else`、`while`。
-- 当前 `dif 名称(int/int……)：` / `名称=a+b+……` 固定求和体；`printif` 追加 LF 并刷新。
+- `dif` 两种形式：旧的 `dif 名称(int/int……)：` / `名称=a+b+……` 固定求和体保留；值返回体为 `dif 名称(参数表)：` + 缩进体，支持 `int`/`str` 固定参数（1–2 个，名称 `a`/`b`）、局部变量、`ifs/elif/else`、`while`、调用已定义函数/直接递归，每条路径须 `ruturn <int表达式>`；`printif`/`uibox` 暂不可在值返回体内使用。
+- `printif` 追加 LF 并刷新；`ruturn` 是 X 的显式返回拼写，不是 C 的 `return`。
 - DSH 临时原型内建 `uibox(标题,正文)` → Win32 `MessageBoxW`；**不是审定标准库函数**，不写入正式库定义冒充实现。
 - `printif` / `uibox` 当前仍由生成的 C++ / CRT / Win32 落地；自有前端和 IR 已完成，后端仍是借用件。没有自有库换血、代码证书或自举完成声明。`astdio.xh` 描述符装载不等于完成标准库。
 
@@ -60,6 +63,7 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 - 右栏底部命令栏输入 `/?` 或 `help` 打开可搜索的 **X 语言字典**（18 条：15 条 READY + 3 条仅登记未实现/路线）。`astdio.xh` 条目说明“X-0.1.2 默认库·描述符实验装载·不等于完整标准库”；`asdrd.xh`、`asdrt.xh` 仍是未装载的 REFERENCE。`holp` 是较早笔误，现已不接受。
 - 示例按新规则更新：`hello`、`flow`、`window` 用 `#xiflook<>`（`hello` 用空头默认 astdio）；`sum`、`overflow` 与无文件片段无头。侧栏按首字母折叠分组，条目注明“带文件/无文件”；编辑器徽标显示“有头 · X头 #xiflook<>”或“无头 · 默认 astdio.xh”等。
 - **编辑与索引便利：** Enter 延续缩进（行尾 `:` 再进一级四空格）；`Ctrl+/` 对当前行或选区多行切换 `##` 注释；示例侧栏按首字母分组开合并明确“带文件/无文件”，新 `无文件片段 · Hello` 可直接 F5 运行。字典空白搜索按首字母分组开合，输入搜索词时按相关度平铺并支持文件名/说明搜索；示例正文明确 `带文件（文件名）` 或 `无文件`。三个基本库条目是 `REFERENCE`，本版未加载，不能据此宣称标准库已实现。
+- **文档内查找（2026-12-20 新增）：** 工具栏“查找 Ctrl+F”或 `Ctrl+F` 打开编辑器底栏；不区分大小写的字面量搜索（非正则），全部命中琥珀底高亮、当前命中选中并滚入视野。`Enter` 下一个、`Shift+Enter` 上一个、`Esc` 关闭；显示 `1 / N`/无匹配提示，有选区先搜所选，编辑或切换文件后重算，关闭清高亮。查找不改源码或编译结果。
 - **模式头采用普通语法着色（2026-12-20 更新）：** X 的 `#xiflook<...>` 与 C 的预处理器头共用 `mode_header`：天空蓝 `#38bdf8`、Consolas 粗体、**无背景色**，不再以青绿底 chip 承托。C 的整条预处理器行与 X 的合法头同样显示；缩进后的合法头同样生效，注释/字符串内的文本不误标。只改呈现，不改变模式判定、语法或编译。
 - 原生启动器嵌入七帧 X 图标并与 GUI 共用 Windows AppID `Aster.XStudio`；主窗与字典标题栏使用同一青绿白 X 图标。图标只是身份呈现，**不是代码签名**。
 
@@ -114,6 +118,7 @@ Copy-Item .tmp\XStudio-new.exe bin\XStudio.exe -Force
 
 ## 验证状态
 
+- 2026-12-20 `dif` 值返回（`ruturn`/局部变量/分支/直接递归）与 X Studio 查找条：新增 `test_xlang_dif` 8、`test_xstudio_find` 3；全量 **287 条中 286 通过、1 条既有符号链接权限 skip、0 失败/错误**（`Ran 287 tests in 63.053s / OK (skipped=1)`，日志 SHA-256 `65D1CA9CED209C78FA2F83E6C6A59B910D85A2BC118CB493CB5F6B77C3084D0F`）。真实 X Studio 运行递归示例输出 `sumto(5) = 15`/`fib(6) = 8`，查找 `ruturn` 命中6处，原生启动器自动运行退出0。未改版本/IR/标签。详见 [本轮证据](docs/evidence/X-v0.1.1-XStudio查找与dif值返回-2026-12-20.md) 与 [ADR-0027](docs/decisions/0027-XStudio查找与dif值返回扩展.md)。
 - 2026-12-20 v0.1.1：`tests.test_xlang` 28、`tests.test_xstudio` 11、`tests.test_dictionary` 9、`tests.test_xstudio_icon` 4；全量 **249 条，248 通过、1 条既有符号链接权限 skip，0 FAIL / 0 ERROR**（`Ran 249 tests in 52.888s / OK (skipped=1)`，日志 SHA-256 `8a7091e08efa0b34be51adfa77bced9a87f4e7c7af2c4037f1e097b309722001`）。
 - 2026-12-20 v0.1.1 发布后维护（默认通用总则登记 + 模式头高亮）：`tests.test_xlang` 30、`tests.test_xstudio` 12、`tests.test_dictionary` 9、`tests.test_xstudio_icon` 4；全量 **252 条，251 通过、1 条既有符号链接权限 skip，0 FAIL / 0 ERROR**（`Ran 252 tests in 53.388s / OK (skipped=1)`，日志 SHA-256 `e38f5849a535a74f7c3dc1e046452f16429222ef678d607c5cdb03b12e6a9aaa`）。真实 X Studio 有头 flow 显示亮青绿有效头并运行成功；新建模板有效头同样高亮。版本仍 `0.1.1-beta`、IR `xcf-ir/0.2`、旧 `v0.1.1-beta` 标签不移动。详见 [本轮证据](docs/evidence/X-v0.1.1-beta默认通用规则与模式头高亮-2026-12-20.md)。
 - 2026-12-20 X1-0.1.1 注释语法代 + X Studio 便利 + 基本库字典：`tests.test_dictionary` 13、`tests.test_xstudio` 15、`tests.test_xlang` 30（本轮最终全量如下）；全量 **`Ran 262 tests in 51.757s / OK (skipped=1)`**（261 通过、1 既有 skip、0 fail/error；日志 SHA-256 `947a15ad125e6e79e57aa31af30cb98500893253bb313573544bf1a7e33ed34b`）。真实 `bin\XStudio.exe --auto-run` 与真实字典分组/搜索截图留证。版本仍 `0.1.1-beta`、IR `xcf-ir/0.2`、旧标签不移动。详见 [本轮证据](docs/evidence/X-v0.1.1-X1-0.1.1语法代与XStudio便利-2026-12-20.md)。

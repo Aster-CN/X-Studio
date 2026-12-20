@@ -292,27 +292,37 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "dif", "dif · 定义函数", "函数", READY,
-        "X 定义函数 · 本片只接入固定求和体",
+        "X 定义函数 · 固定求和体 / ruturn 值返回体",
         "dif 是 X 语言的定义函数，不是“有界求和函数”这一独立函数名。"
-        "Beta 只接入它的一种当前求和形状：dif 名称（int/int……）： 后跟单行缩进体 名称=a+b+……。"
-        "调用时前两个实参绑定 a、b，其余实参从左到右逐个加到和里，每一步检查 int 范围。",
+        "本片接入两种形状：旧的 dif 名称（int/int……）： 后跟单行求和体 名称=a+b+……；"
+        "以及非变参的 ruturn 值返回型 dif 名称（参数类型）： 后跟缩进语句体，用 ruturn 显式返回 int。"
+        "值返回型支持 1～2 个固定参数（依次绑定 a、b）、局部变量、分支/循环与直接递归。",
         syntax=(
+            "## 旧式：变参求和",
             "dif add（int/int……）：",
             "    add=a+b+……",
             "printif(add(1, 2, 3))",
+            "## 新式：显式 ruturn 的值返回函数",
+            "dif sumto（int）：",
+            "    ifs a == 0:",
+            "        ruturn 0",
+            "    ruturn a + sumto（a - 1）",
         ),
         example=r"""
             #xiflook<>
-            dif add（int/int……）：
-                add=a+b+……
-            result = add(1, 2, 3, 4)
-            printif(result)
+            dif sumto(int):
+                ifs a == 0:
+                    ruturn 0
+                ruturn a + sumto(a - 1)
+            printif(sumto(4))
         """,
         notes=(
             "函数定义只能放在顶层；必须先定义后调用。函数名不能与保留字/内建重名。",
-            "实际参数数量为 2～16 个（包括 a、b）；返回值仍是同一个有界 int。",
+            "旧求和体：实际参数数量为 2～16 个（包括 a、b）；返回值仍是同一个有界 int。",
             "求和途中有一步越界，就会运行期报错并停止，不继续计算后面的实参。",
-            "本版仅接通固定求和体；这不等同于完整 dif 定义函数能力，普通参数、ruturn/return、递归等尚未接线。",
+            "新值返回体：固定参数 1～2 个（a、b），支持 int 或 str 参数，返回值只支持 int；每条路径必须以 ruturn 结束。",
+            "值返回体可声明局部变量、调用此前定义的函数或直接递归；可调用自身的递归必须像 sumto 一样有可达的终止分支。",
+            "这不等同于完整 dif：值返回体的函数体内暂不能 printif / uibox；普通无返回值、字符串返回与其他 ruturn 形式后续再扩。",
         ),
     ),
     _entry(

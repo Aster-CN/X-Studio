@@ -17,6 +17,8 @@ from .ast import (
     PrintStmt,
     Program,
     RestTail,
+    ReturnStmt,
+    DifFunction,
     StrLiteral,
     Stmt,
     SumFunction,
@@ -55,7 +57,7 @@ class Parser:
 
     def parse(self) -> Program:
         i = 0
-        functions: list[SumFunction] = []
+        functions: list[SumFunction | DifFunction] = []
         statements: list[Stmt] = []
         while True:
             i = self._skip_noise(i)
@@ -283,6 +285,15 @@ class Parser:
             return self._parse_printif(tokens), line_index + 1
         if word == "uibox":
             return self._parse_uibox(tokens), line_index + 1
+        if word == "ruturn":
+            if len(tokens) < 2 or tokens[1].kind == "EOF":
+                raise error(
+                    "XV2025", "本版 dif 的 ruturn 须带一个 int 返回值",
+                    first.span,
+                )
+            expression, j = self._parse_expr(tokens, 1)
+            self._expect(tokens, j, "EOF", "ruturn 行末有多余记号")
+            return ReturnStmt(expression, first.span), line_index + 1
         if len(tokens) > 1 and tokens[1].kind == "ASSIGN":
             expression, j = self._parse_expr(tokens, 2)
             self._expect(tokens, j, "EOF", "赋值语句行末有多余记号")
@@ -315,7 +326,7 @@ class Parser:
             left = BinaryOp("+", left, right, left.span)
         return left, i
 
-    def _parse_sum_function(self, line_index: int) -> tuple[SumFunction, int]:
+    def _parse_sum_function(self, line_index: int) -> tuple[SumFunction | DifFunction, int]:
         line = self.lines[line_index]
         tokens = line.tokens
         first = tokens[0]
@@ -337,6 +348,13 @@ class Parser:
         self._expect(tokens, j, "RPAREN", "dif 参数类型列表缺少右括号")
         self._expect(tokens, j + 1, "COLON", "dif 头部末尾须有 :")
         self._expect(tokens, j + 2, "EOF", "dif 头部以 : 结束，函数体须另起缩进行")
+
+        if not variadic:
+            # New value-returning form: ordinary statements followed by
+            # ``ruturn <int-expression>``.  Legacy variadic sum bodies stay
+            # on their original single-line path below.
+            body, next_i = self._parse_suite(line_index + 1, 0, first.span)
+            return DifFunction(name_tok.value, tuple(types), body, first.span), next_i
 
         i = self._skip_noise(line_index + 1)
         if i >= len(self.lines) or self.lines[i].indent == 0:

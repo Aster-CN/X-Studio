@@ -102,7 +102,13 @@ class WhileStmt:
     span: SourceSpan
 
 
-Stmt: TypeAlias = Assignment | PrintStmt | UiStmt | IfStmt | WhileStmt
+@dataclass(frozen=True, slots=True)
+class ReturnStmt:
+    value: Expr
+    span: SourceSpan
+
+
+Stmt: TypeAlias = Assignment | PrintStmt | UiStmt | IfStmt | WhileStmt | ReturnStmt
 
 
 # ---- declarations and program -------------------------------------------
@@ -121,8 +127,18 @@ class SumFunction:
 
 
 @dataclass(frozen=True, slots=True)
+class DifFunction:
+    """Value-returning X ``dif`` with an explicit ``ruturn`` body."""
+
+    name: str
+    parameter_types: tuple[str, ...]
+    body: tuple[Stmt, ...]
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
 class Program:
-    functions: tuple[SumFunction, ...]
+    functions: tuple[SumFunction | DifFunction, ...]
     statements: tuple[Stmt, ...]
     source: str
     mode: str = "headed"
@@ -176,13 +192,21 @@ def pretty(node: object) -> str:
                 for x in s.else_body:
                     lines.extend(stmt_lines(x, indent + 4))
             return lines
+        if isinstance(s, ReturnStmt):
+            return [f"{pad}ruturn {expr_text(s.value)}"]
         return [pad + repr(s)]
 
     if isinstance(node, Program):
         lines = [f"Program source={node.source!r}"]
         for fn in node.functions:
-            params = "/".join(fn.parameter_types) + ("……" if fn.variadic else "")
-            lines.append(f"  dif {fn.name}({params}): {fn.target}={expr_text(fn.expression)}")
+            if isinstance(fn, DifFunction):
+                params = "/".join(fn.parameter_types)
+                lines.append(f"  dif {fn.name}({params}):")
+                for st in fn.body:
+                    lines.extend(stmt_lines(st, 4))
+            else:
+                params = "/".join(fn.parameter_types) + ("……" if fn.variadic else "")
+                lines.append(f"  dif {fn.name}({params}): {fn.target}={expr_text(fn.expression)}")
         for st in node.statements:
             lines.extend(stmt_lines(st, 2))
         return "\n".join(lines)

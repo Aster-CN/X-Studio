@@ -284,6 +284,9 @@ class XStudio(tk.Tk):
         self._completion_values: tuple[str, ...] = ()
         self._completion_prefix = ""
         self._sample_expanded: str | None = "F"
+        self._find_visible = False
+        self._find_index = -1
+        self._find_spans: list[tuple[int, int]] = []
 
         self.font_ui = tkfont.Font(family=UI, size=10)
         self.font_ui_bold = tkfont.Font(family=UI, size=10, weight="bold")
@@ -330,10 +333,11 @@ class XStudio(tk.Tk):
             font = getattr(self, attr, None)
             if font is not None:
                 font.delete_font = False
-        var = getattr(self, "command_var", None)
-        if var is not None:
-            var._tk = None
-            var._tclCommands = None
+        for attr in ("command_var", "find_var"):
+            var = getattr(self, attr, None)
+            if var is not None:
+                var._tk = None
+                var._tclCommands = None
         super().destroy()
 
     # ------------------------------------------------------------------ UI
@@ -503,6 +507,7 @@ class XStudio(tk.Tk):
             ("打开", self._action_open),
             ("保存", self._action_save),
             ("另存为", self._action_save_as),
+            ("查找 Ctrl+F", self._open_find),
         ):
             self._button(
                 bar, label, command, bg=TOOLBAR, fg="#b9cbe0",
@@ -729,6 +734,7 @@ class XStudio(tk.Tk):
         self.text.tag_configure("builtin", foreground=ACCENT)
         self.text.tag_configure("number", foreground=PINK)
         self.text.tag_configure("operator", foreground="#a7b7cc")
+        self.text.tag_configure("find_hit", background="#b45309", foreground="#fff7ed")
         self.text.tag_raise("operator")
         self.text.tag_raise("number")
         self.text.tag_raise("builtin")
@@ -736,6 +742,40 @@ class XStudio(tk.Tk):
         self.text.tag_raise("string")
         self.text.tag_raise("comment")
         self.text.tag_raise("mode_header")
+        self.text.tag_raise("find_hit")
+
+        # Hidden until Ctrl+F or the toolbar button opens it.  Packed after
+        # ``code`` so it sits below the editor/horizontal scrollbar.
+        self.find_bar = tk.Frame(card, bg="#0b1b2e")
+        tk.Label(
+            self.find_bar, text="查找", bg="#0b1b2e", fg=SKY,
+            font=(UI, 9, "bold"),
+        ).pack(side="left", padx=(12, 6), pady=5)
+        self.find_var = tk.StringVar(self, value="")
+        self.find_entry = tk.Entry(
+            self.find_bar, textvariable=self.find_var, bg="#081322", fg="#e2e8f0",
+            insertbackground=ACCENT, relief="flat", highlightthickness=1,
+            highlightbackground=BORDER, highlightcolor=ACCENT, font=(UI, 10),
+        )
+        self.find_entry.pack(side="left", fill="x", expand=True, ipady=3)
+        for label, step in (("↑ 上一个", -1), ("↓ 下一个", 1)):
+            self._button(
+                self.find_bar, label, lambda n=step: self._find_refresh(n),
+                bg="#17304b", fg="#cfe3f5", active_bg="#26496b", padx=8, pady=4,
+            ).pack(side="left", padx=(6, 0))
+        self.find_count = tk.Label(
+            self.find_bar, text="输入关键词", bg="#0b1b2e", fg=GOLD,
+            font=(UI, 8), width=11,
+        )
+        self.find_count.pack(side="left", padx=4)
+        self._button(
+            self.find_bar, "关闭 Esc", self._close_find,
+            bg="#17304b", fg="#cfe3f5", active_bg="#26496b", padx=8, pady=4,
+        ).pack(side="left", padx=(0, 8))
+        self.find_entry.bind("<Return>", lambda _e: self._find_shortcut(1))
+        self.find_entry.bind("<Shift-Return>", lambda _e: self._find_shortcut(-1))
+        self.find_entry.bind("<Escape>", lambda _e: self._find_shortcut(0))
+        self.find_var.trace_add("write", lambda *_args: self._find_query_changed())
 
         self.text.bind("<<Modified>>", self._on_modified)
         self.text.bind("<KeyRelease>", self._on_key_release)
@@ -858,6 +898,7 @@ class XStudio(tk.Tk):
         self._output_write(" 调出 X 语言字典（在下方的命令栏输入并回车）\n", "muted")
         self._output_write("\nX-0.1.2：C 头 #include 不再能编译 X；#xiflook<> 留空默认 astdio.xh，其他 X 库必须填名。\n", "muted")
         self._output_write("Ctrl+Space 可手动补全；输入标识符前缀也会弹出候选。\n", "muted")
+        self._output_write("Ctrl+F 可在当前编辑器中查找；Enter 下一处，Shift+Enter 上一处，Esc 关闭。\n", "muted")
         self._output_write(f"\n提示：当前仅实现 {RELEASE_LABEL} 工程小切片；这不是完整 X。\n", "muted")
 
     # ----------------------------------------------------------- bindings
@@ -871,6 +912,7 @@ class XStudio(tk.Tk):
         self.bind_all("<F6>", lambda _e: self._shortcut(self._action_ir))
         self.bind_all("<Control-slash>", self._toggle_line_comment)
         self.bind_all("<Control-space>", lambda _e: (self._show_completions(True), "break")[1])
+        self.bind_all("<Control-f>", lambda _e: self._shortcut(self._open_find))
 
     @staticmethod
     def _shortcut(callback) -> str:
@@ -955,6 +997,8 @@ class XStudio(tk.Tk):
         self.file_title.configure(text=title)
         self._update_dirty_badge()
         self._highlight_all()
+        if self._find_visible:
+            self._find_refresh(None)
         self._draw_line_numbers()
         self._update_cursor()
         if path is not None:
@@ -1079,6 +1123,8 @@ class XStudio(tk.Tk):
             self._update_dirty_badge()
         self._refresh_mode_label()
         self._schedule_highlight()
+        if self._find_visible:
+            self._find_refresh(None)
         self._update_cursor()
 
     def _update_dirty_badge(self) -> None:
@@ -1115,13 +1161,13 @@ class XStudio(tk.Tk):
                 self.text.tag_add(tag, f"1.0+{start}c", f"1.0+{end}c")
             for tag in (
                 "operator", "number", "builtin", "keyword", "string", "comment",
-                "mode_header",
+                "mode_header", "find_hit",
             ):
                 self.text.tag_raise(tag)
             return
         patterns = (
             ("string", r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''),
-            ("keyword", r"\b(?:dif|ifs|if|elif|else|while)\b"),
+            ("keyword", r"\b(?:dif|ifs|if|elif|else|while|ruturn)\b"),
             ("builtin", r"\b(?:printif|uibox|int|str)\b"),
             ("number", r"\b\d+\b"),
             ("operator", r"==|!=|<=|>=|[+\-*/%=<>]"),
@@ -1153,6 +1199,88 @@ class XStudio(tk.Tk):
         self.text.tag_raise("string")
         self.text.tag_raise("comment")
         self.text.tag_raise("mode_header")
+        self.text.tag_raise("find_hit")
+
+    def _open_find(self) -> str:
+        """Open the in-editor find bar and seed it with a single-line selection."""
+        self._hide_completions()
+        try:
+            selected = self.text.get("sel.first", "sel.last")
+        except tk.TclError:
+            selected = ""
+        if selected and "\n" not in selected and len(selected) <= 80:
+            self.find_var.set(selected)
+        self.find_bar.pack(fill="x")
+        self._find_visible = True
+        self.find_entry.focus_set()
+        self.find_entry.selection_range(0, "end")
+        self._find_refresh(None)
+        self.text.focus_set()
+        self.find_entry.focus_set()
+        return "break"
+
+    def _close_find(self) -> str:
+        self.find_bar.pack_forget()
+        self._find_visible = False
+        self._find_index = -1
+        self._find_spans = []
+        self.text.tag_remove("find_hit", "1.0", "end")
+        self.text.tag_remove("sel", "1.0", "end")
+        self.text.focus_set()
+        return "break"
+
+    def _find_query_changed(self) -> None:
+        if getattr(self, "_find_visible", False):
+            self._find_refresh(None)
+
+    def _find_shortcut(self, step: int | None) -> str:
+        if step == 0:
+            return self._close_find()
+        self._find_refresh(step)
+        return "break"
+
+    def _find_refresh(self, step: int | None) -> None:
+        """Literal, case-insensitive search over the visible source text.
+
+        All hits get a non-intrusive amber tag; the current hit is also the
+        editor selection and is scrolled into view.  ``None`` restarts at the
+        first hit, +1/-1 wraps through hits, so the find bar stays responsive.
+        """
+        if not self._find_visible:
+            return
+        self.text.tag_remove("find_hit", "1.0", "end")
+        query = self.find_var.get()
+        content = self.text.get("1.0", "end-1c")
+        spans = [
+            (m.start(), m.end())
+            for m in re.finditer(re.escape(query), content, re.IGNORECASE)
+        ] if query else []
+        self._find_spans = spans
+        if not query:
+            self._find_index = -1
+            self.find_count.configure(text="输入关键词")
+            self.text.tag_remove("sel", "1.0", "end")
+            return
+        if not spans:
+            self._find_index = -1
+            self.find_count.configure(text="无匹配")
+            self.text.tag_remove("sel", "1.0", "end")
+            return
+        if step is None or not 0 <= self._find_index < len(spans):
+            index = 0
+        else:
+            index = (self._find_index + step) % len(spans)
+        self._find_index = index
+        for start, end in spans:
+            self.text.tag_add("find_hit", f"1.0+{start}c", f"1.0+{end}c")
+        self.text.tag_raise("find_hit")
+        start, end = spans[index]
+        first, last = f"1.0+{start}c", f"1.0+{end}c"
+        self.text.tag_remove("sel", "1.0", "end")
+        self.text.tag_add("sel", first, last)
+        self.text.mark_set("insert", last)
+        self.text.see(first)
+        self.find_count.configure(text=f"{index + 1} / {len(spans)}")
 
     def _on_cursor_event(self, _event=None) -> None:
         self._update_cursor()
