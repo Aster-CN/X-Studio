@@ -2,6 +2,14 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 发布后维护 · 2026-12-20（宿主兼容依赖探测与仅编写降级；仍是 X v0.1.1 Beta）
+
+**早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护。** 本轮不改软件版本、语法代、IR、标签或宿主工具本身。
+
+- **为什么检查：** C/Python 目前是借用本机宿主，未内置编译器/解释器。新增 `python -B -X utf8 -m xlang doctor [--json]`，不编译用户代码；本机实报 C = GCC 16.2.0（`D:\Dev\C-MSYS\ucrt64\bin\gcc.exe`）、Python = CPython 3.14.2（`D:\Dev\Python\python.exe`），均 READY，退出 0；缺失时退出 3。
+- **明确降级：** X Studio 启动显示真实就绪状态，缺失以警示色“仅可编写”标识；按运行/编译时重新探测，缺失则拒绝并说明原因、保留编辑内容/打开/保存，不建临时产物，不进入 busy。恢复工具后重试即可。Python 是当前工作台自身借用的运行时；整机没有 CPython 时界面自身无法启动，本守卫只防御运行时失效/错误实现/旧版本，不称已经内置 Python。
+- **验证：** 新增 `tests/test_host_dependencies.py` 6 项；全量 **301 条中 300 通过、1 条既有 skip**（`Ran 301 tests in 80.396s / OK (skipped=1)`）。实际界面与缺失 GCC 的 mock 截图见 [证据](docs/evidence/X-v0.1.1-宿主兼容依赖探测与仅编写降级-2026-12-20.md) 与 [ADR-0030](docs/decisions/0030-宿主兼容依赖探测与仅编写降级.md)。无下载、无新第三方包、无后台常驻；Aster 本轮最后额度 ¥1.5，未独立取得新 bili 数字，不虚构实际金额。
+
 ## 发布后维护 · 2026-12-20（语法代 X-0.1.3：初始基本数值、条件族与增强 `dif`；仍是 X v0.1.1 Beta；含 15:06 更正）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产/关键/高安全适用。** 仍为 `X v0.1.1 Beta`、`xcf-ir/0.2`、兼容代 `M-0.1.0`；本轮只更新执行语法代 `X-0.1.3`，不重打旧标签。

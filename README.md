@@ -11,6 +11,8 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 **2026-12-20 本轮更新（ADR-0029，语法代 X-0.1.3，含同日 15:06 Aster 更正）：** `dif` 增强为固定 1–32 个 Python 风类型参数（`int`/`loint`/`float`/`floats`/`dabou`/`str`），支持局部变量、条件、`while`、调用与直接递归，值返回支持 `int`/`loint`/`float`/`floats`/`dabou`/`str`（`loint` 返回仍受范围检查）；`int`、`float`、`floats`、`dabou` 为闭区间 ±2^32，`loint` 为闭区间 ±2^64，均接入算术、转换和 `printif`。`if……elif……else` 的 `elif` 只接到 `if` 链；X 风多分支写作 `ifs……ifs……else`（重复 `ifs`，不是 `elif`），并支持 `if/else`、`if`、`ifs…else`。`lib/astdio.xh` 描述符、字典与 X Studio 模板同步标注，仍为 `X v0.1.1 Beta`，不改软件版本/IR/标签；详见 [本轮证据](docs/evidence/X-v0.1.1-X-0.1.3初始基本数值与dif增强-2026-12-20.md)。
 
+**2026-12-20 15:31 宿主兼容依赖更新（ADR-0030）：** C 与 Python 仍为借用宿主、尚未内置。新增 `python -B -X utf8 -m xlang doctor [--json]` 与 X Studio 启动/运行前实时检查：本机已就绪为 GCC 16.2.0 与 CPython 3.14.2；缺少 C 编译器时仍可编写和保存 `.c`，但运行/编译明确拒绝并提示“仅可编写”，不会伪造成功或进入编译；工具恢复后重新检查即可使用。当前整机没有 CPython 时 X Studio 自身（借用 Tk/CPython）尚无法启动，内置运行时留待后续，不夸大降级范围。详见 [兼容依赖证据](docs/evidence/X-v0.1.1-宿主兼容依赖探测与仅编写降级-2026-12-20.md)。
+
 - **早期版本：** 当前是 **X v0.1.1 Beta** 工程预览，功能与兼容性不完整，可能有缺陷或发生不兼容变更；不是稳定版、完整语言、安全审计背书，也不适合直接用于生产、关键或高安全场景。
 - **可执行程序：** X Studio 的原生启动器和当前编译器生成的程序是 Windows PE 可执行文件（`.exe`）；执行前请自行评估风险，只从独立 X 仓库的正式渠道取得，并核对版本与哈希。
 - **没有数字证书：** 项目没有 Authenticode 代码签名证书，无法证明“已验证发布者”。Windows SmartScreen、系统或防病毒软件可能提示未知发布者或安全警告。请勿为运行软件而关闭安全防护。

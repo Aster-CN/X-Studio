@@ -1,4 +1,4 @@
-"""CLI for X v0.1.1 Beta: check | ir | emit-cpp | build | version."""
+"""CLI for X v0.1.1 Beta: check | ir | emit-cpp | build | version | doctor."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,7 @@ from xcf.diagnostics import BackendError, DiagnosticError
 from . import (M_COMPATIBILITY_GENERATION, X_GRAMMAR_GENERATION,
                X_LANGUAGE_VERSION, __version__)
 from .driver import Compiler
+from .multilang import host_dependencies
 
 
 def _configure() -> None:
@@ -40,6 +41,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("version", help="print language/compiler version")
     sub.add_parser("info", help="show backend and borrowing boundary")
+    p_doctor = sub.add_parser(
+        "doctor", help="probe borrowed C/Python host dependencies without compiling"
+    )
+    p_doctor.add_argument("--json", action="store_true", dest="as_json")
     p_check = sub.add_parser("check", help="parse + static check + lower, no g++")
     p_check.add_argument("source")
     p_check.add_argument("--json", action="store_true", dest="as_json")
@@ -64,6 +69,35 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{X_LANGUAGE_VERSION}; compiler {__version__}; xcf-ir/0.2; "
                   f"grammar {X_GRAMMAR_GENERATION}; compat {M_COMPATIBILITY_GENERATION}")
             return 0
+        if args.command == "doctor":
+            dependencies = host_dependencies()
+            ok = all(item.available for item in dependencies)
+            if args.as_json:
+                payload = {
+                    "ok": ok,
+                    "borrowed": True,
+                    "tools": [
+                        {
+                            "language": item.language, "tool": item.tool,
+                            "available": item.available, "executable": item.executable,
+                            "version": item.version, "detail": item.detail,
+                        }
+                        for item in dependencies
+                    ],
+                }
+                print(json.dumps(payload, ensure_ascii=False))
+            else:
+                print("X Studio 宿主兼容依赖检查（C/Python 暂为借用，不是内置；不编译用户代码）")
+                for item in dependencies:
+                    if item.available:
+                        print(f"[READY] {item.language}: {item.tool} {item.version}")
+                        print(f"        {item.executable}")
+                    else:
+                        print(f"[MISSING] {item.language}: 无法编译/运行；仍可编辑源文件。")
+                        print(f"        {item.detail}")
+                if not ok:
+                    print("提示：补齐宿主依赖后重新检测；缺失时源文件仍可编辑和保存。")
+            return 0 if ok else 3
         compiler = Compiler()
         if args.command == "info":
             info = compiler.backend.info

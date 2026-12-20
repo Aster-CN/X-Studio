@@ -71,6 +71,22 @@ class HostOutcome:
     stderr: bytes = b""
 
 
+@dataclass(frozen=True, slots=True)
+class HostDependency:
+    """Result of an honest probe of a borrowed C/Python host tool."""
+
+    language: str
+    tool: str
+    available: bool
+    executable: str = ""
+    version: str = ""
+    detail: str = ""
+
+
+DEFAULT_GCC = r"D:\Dev\C-MSYS\ucrt64\bin\gcc.exe"
+MINIMUM_PYTHON = (3, 10)
+
+
 def language_for_name(name: str) -> str:
     suffix = Path(name).suffix.lower()
     if suffix == ".c":
@@ -97,7 +113,15 @@ def badge(language: str) -> str:
 
 
 def _gcc() -> Path:
-    candidate = Path(os.environ.get("XSTUDIO_GCC", r"D:\Dev\C-MSYS\ucrt64\bin\gcc.exe"))
+    override = os.environ.get("XSTUDIO_GCC")
+    if override:
+        candidate = Path(override)
+        if candidate.is_file():
+            return candidate
+        raise HostToolError(
+            f"XSTUDIO_GCC 指向的 GCC 不存在或不是文件：{candidate}"
+        )
+    candidate = Path(DEFAULT_GCC)
     if candidate.is_file():
         return candidate
     found = shutil.which("gcc")
@@ -107,9 +131,101 @@ def _gcc() -> Path:
 
 
 def _python() -> Path:
-    executable = Path(sys.executable)
+    executable = Path(sys.executable) if sys.executable else None
+    if executable is None:
+        raise HostToolError("没有可用的 CPython 解释器；此构建仅能编辑 Python 源代码。")
     plain = executable.with_name("python.exe")
-    return plain if plain.is_file() else executable
+    candidate = plain if plain.is_file() else executable
+    if not candidate.is_file():
+        raise HostToolError(
+            "未找到 CPython 解释器；此构建仅能编辑 Python 源代码，不能调试或编译。"
+        )
+    return candidate
+
+
+def check_host_dependency(language: str) -> HostDependency:
+    """Probe one borrowed toolchain without compiling user code.
+
+    A missing or incompatible host tool is reported as data, not raised.
+    Editing stays available: only compiling/running needs the borrowed tool.
+    """
+    if language == C:
+        try:
+            gcc = _gcc()
+        except HostToolError as exc:
+            return HostDependency(C, "GCC", False, detail=str(exc))
+        try:
+            probe = subprocess.run(
+                [str(gcc), "--version"], cwd=str(gcc.parent),
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, timeout=5,
+                env=_tool_env(gcc.parent, gcc.parent),
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return HostDependency(
+                C, "GCC", False, str(gcc), detail=f"GCC 无法启动或版本检查超时：{exc}"
+            )
+        output = _decode(probe.stdout) or _decode(probe.stderr)
+        first_line = next((line.strip() for line in output.splitlines() if line.strip()), "")
+        if probe.returncode != 0 or not first_line:
+            return HostDependency(
+                C, "GCC", False, str(gcc),
+                detail=f"GCC 版本检查失败（退出码 {probe.returncode}）；仅可编写 C 源文件。",
+            )
+        match = re.search(r"(\d+(?:\.\d+)+)\s*$", first_line)
+        return HostDependency(C, "GCC", True, str(gcc), match.group(1) if match else first_line)
+    if language == PYTHON:
+        try:
+            python = _python()
+        except HostToolError as exc:
+            return HostDependency(PYTHON, "CPython", False, detail=str(exc))
+        probe_code = (
+            "import platform,sys;"
+            "print(platform.python_implementation());"
+            "print(platform.python_version());"
+            "print(sys.version_info.major, sys.version_info.minor)"
+        )
+        try:
+            probe = subprocess.run(
+                [str(python), "-B", "-X", "utf8", "-c", probe_code],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE, timeout=5,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return HostDependency(
+                PYTHON, "CPython", False, str(python), detail=f"CPython 无法启动或版本检查超时：{exc}"
+            )
+        lines = _decode(probe.stdout).splitlines()
+        if probe.returncode != 0 or len(lines) < 3:
+            detail = (_decode(probe.stderr) or _decode(probe.stdout)).strip()
+            return HostDependency(
+                PYTHON, "CPython", False, str(python),
+                detail="CPython 版本检查失败" + (f"：{detail}" if detail else "。"),
+            )
+        implementation, version = lines[0].strip(), lines[1].strip()
+        if implementation != "CPython":
+            return HostDependency(
+                PYTHON, "CPython", False, str(python),
+                detail=f"当前解释器是 {implementation or '未知实现'}，不是 CPython；仅可编辑 Python 源文件。",
+            )
+        try:
+            major, minor = (int(part) for part in lines[2].split()[:2])
+        except (TypeError, ValueError):
+            return HostDependency(
+                PYTHON, "CPython", False, str(python), detail="无法识别 CPython 版本；仅可编辑 Python 源文件。"
+            )
+        if (major, minor) < MINIMUM_PYTHON:
+            return HostDependency(
+                PYTHON, "CPython", False, str(python),
+                detail=f"需要 CPython {MINIMUM_PYTHON[0]}.{MINIMUM_PYTHON[1]}+，当前 {version}；仅可编辑 Python 源文件。",
+            )
+        return HostDependency(PYTHON, "CPython", True, str(python), version)
+    raise HostToolError(f"不是宿主语言：{language}")
+
+
+def host_dependencies() -> tuple[HostDependency, ...]:
+    """Return the live borrowed C/Python dependency report (no caching)."""
+    return tuple(check_host_dependency(language) for language in (C, PYTHON))
 
 
 def _decode(data: bytes | None) -> str:
@@ -132,6 +248,12 @@ def run_host_action(
 ) -> HostOutcome:
     """Compile (and for ``run`` execute) C or Python using borrowed tools."""
     start = time.perf_counter()
+    if language == C:
+        gcc = _gcc()                 # fail before writing a temporary source
+    elif language == PYTHON:
+        python = _python()
+    else:
+        raise HostToolError(f"不是宿主语言：{language}")
     build_dir.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", Path(label).stem) or "program"
     token = f"{stem}-{os.getpid()}-{time.time_ns()}"
@@ -140,7 +262,6 @@ def run_host_action(
         output = build_dir / f"{token}.exe"
         source.write_text(text, encoding="utf-8", newline="\n")
         try:
-            gcc = _gcc()
             built = subprocess.run(
                 [str(gcc), "-std=c11", "-O0", "-static", "-o", str(output), str(source)],
                 cwd=base_dir, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -161,7 +282,7 @@ def run_host_action(
         if action == "build":
             try:
                 built = subprocess.run(
-                    [str(_python()), "-B", "-m", "py_compile", str(source)], cwd=base_dir,
+                    [str(python), "-B", "-m", "py_compile", str(source)], cwd=base_dir,
                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                     timeout=30,
                 )
@@ -176,10 +297,8 @@ def run_host_action(
                                elapsed, elapsed)
         executable = source
         compile_seconds = 0.0
-    else:
-        raise HostToolError(f"不是宿主语言：{language}")
 
-    command = [str(executable)] if language == C else [str(_python()), "-B", "-X", "utf8", str(executable)]
+    command = [str(executable)] if language == C else [str(python), "-B", "-X", "utf8", str(executable)]
     try:
         completed = subprocess.run(
             command, cwd=base_dir, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,

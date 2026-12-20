@@ -288,6 +288,12 @@ class XStudio(tk.Tk):
         self._find_visible = False
         self._find_index = -1
         self._find_spans: list[tuple[int, int]] = []
+        # C and Python are borrowed languages, not built-in yet.  Probe for
+        # the welcome panel; retry at action time in case the user installs
+        # or repairs the host tool without restarting Studio.
+        self._host_dependencies = {
+            item.language: item for item in ml.host_dependencies()
+        }
 
         self.font_ui = tkfont.Font(family=UI, size=10)
         self.font_ui_bold = tkfont.Font(family=UI, size=10, weight="bold")
@@ -897,6 +903,17 @@ class XStudio(tk.Tk):
         self._output_write(" 或 ", "muted")
         self._output_write("help", "teal")
         self._output_write(" 调出 X 语言字典（在下方的命令栏输入并回车）\n", "muted")
+        for dependency in self._host_dependencies.values():
+            if dependency.available:
+                self._output_write(
+                    f"\n{dependency.language} 兼容依赖 · ✓ {dependency.tool} {dependency.version}（借用，未内置）",
+                    "muted",
+                )
+            else:
+                self._output_write(
+                    f"\n{dependency.language} 兼容依赖 · ✕ {dependency.tool} 不可用；仅可编写，不能调试或编译",
+                    "warn",
+                )
         self._output_write("\nX-0.1.3：C 头 #include 不再能编译 X；#xiflook<> 留空默认 astdio.xh，其他 X 库必须填名。\n", "muted")
         self._output_write("Ctrl+Space 可手动补全；输入标识符前缀也会弹出候选。\n", "muted")
         self._output_write("Ctrl+F 可在当前编辑器中查找；Enter 下一处，Shift+Enter 上一处，Esc 关闭。\n", "muted")
@@ -1015,7 +1032,13 @@ class XStudio(tk.Tk):
         if text is None:
             text = self.text.get("1.0", "end-1c")
         if self._language != ml.X:
-            self.mode_label.configure(text=ml.badge(self._language), fg=ACCENT)
+            dependency = self._host_dependencies.get(self._language)
+            if dependency is not None and not dependency.available:
+                self.mode_label.configure(
+                    text=f"✕ {dependency.tool} 不可用 · 仅可编写", fg=ROSE
+                )
+            else:
+                self.mode_label.configure(text=ml.badge(self._language), fg=ACCENT)
             return
         info = inspect_source(text)
         self._source_mode = info
@@ -1657,6 +1680,26 @@ class XStudio(tk.Tk):
         if language != ml.X and action == "ir":
             self._set_output_hint(f"{language} 是借用宿主语言，没有 X 结构化 IR；请按 F5 或 Ctrl+B。")
             return
+        if language != ml.X:
+            dependency = ml.check_host_dependency(language)
+            self._host_dependencies[language] = dependency
+            self._refresh_mode_label(text)
+            if not dependency.available:
+                self._output_clear()
+                self._output_write("X Studio", "accent")
+                self._output_write(f"  /  {__version__}\n", "muted")
+                self._output_write("────────────────────────────────────────\n", "line")
+                self._output_write(
+                    f"✕ {language} 宿主兼容依赖不可用 · 当前仅可编写\n", "error"
+                )
+                self._output_write(f"  {dependency.tool}：{dependency.detail}\n", "warn")
+                self._output_write(
+                    "  源文件仍可编辑、打开与保存；由于 C/Python 暂为借用、尚未内置，"
+                    "本机缺少兼容宿主依赖时不能调试或编译。\n",
+                    "muted",
+                )
+                self._set_status("error", "✕ 宿主依赖不可用 · 仅编写")
+                return
         self._set_busy(True)
         self._action_seen_ir = False
         self._output_clear()
