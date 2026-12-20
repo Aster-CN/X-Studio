@@ -29,6 +29,7 @@ from .dictionary import DictionaryWindow
 from .driver import Compiler
 from .basiclib import resolve_libraries
 from . import multilang as ml
+from .frozen_host import is_frozen_app
 from .modes import comment_spans, header_spans, inspect_source
 
 
@@ -905,8 +906,13 @@ class XStudio(tk.Tk):
         self._output_write(" 调出 X 语言字典（在下方的命令栏输入并回车）\n", "muted")
         for dependency in self._host_dependencies.values():
             if dependency.available:
+                runtime_note = (
+                    "随便携包附带，仍是借用宿主"
+                    if dependency.language == ml.PYTHON and is_frozen_app()
+                    else "借用，未内置"
+                )
                 self._output_write(
-                    f"\n{dependency.language} 兼容依赖 · ✓ {dependency.tool} {dependency.version}（借用，未内置）",
+                    f"\n{dependency.language} 兼容依赖 · ✓ {dependency.tool} {dependency.version}（{runtime_note}）",
                     "muted",
                 )
             else:
@@ -1694,8 +1700,8 @@ class XStudio(tk.Tk):
                 )
                 self._output_write(f"  {dependency.tool}：{dependency.detail}\n", "warn")
                 self._output_write(
-                    "  源文件仍可编辑、打开与保存；由于 C/Python 暂为借用、尚未内置，"
-                    "本机缺少兼容宿主依赖时不能调试或编译。\n",
+                    "  源文件仍可编辑、打开与保存；C/Python 暂为借用宿主，"
+                    "当前缺少可用依赖时不能调试或编译。\n",
                     "muted",
                 )
                 self._set_status("error", "✕ 宿主依赖不可用 · 仅编写")

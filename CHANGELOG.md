@@ -2,6 +2,16 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 发布后维护 · 2026-12-20（M-0.1.1：X Studio 自携借用 CPython/Tk 运行时，三语言便携包；仍是 X v0.1.1 Beta）
+
+**早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`，语法代仍 `X-0.1.3`，IR 仍 `xcf-ir/0.2`；本轮只更新 Aster 指定的长期 Beta 兼容代为 `M-0.1.1`，不移动旧发布标签。
+
+- **自身可启动：** 修复“整机没有 Python 就开不了 X Studio”的发布缺口。Windows x64 onedir 便携包 `dist\XStudio-v0.1.1-beta-Windows-x64.zip` 随包附带借用 CPython 3.14.2 与 Tk；双击 `XStudio.exe` 启动，不依赖系统 python.exe。包内 `README-离线便携版.txt` 与 `SHA256SUMS.txt` 显著告知早期版本、可执行程序、无数字证书与依赖边界。没有引入第三方 Python 库，使用本机既有 PyInstaller 6.22.3 与 Pillow 打包/图标工具；打包脚本、产物和 `.tmp` 不入 Git。
+- **Python 工作模式：** 打包后的同一个 `XStudio.exe` 增加内部 `--xstudio-python-host` worker；运行时/`.py` 编译按打包状态调用自带 CPython，源码工作树仍调用开发环境 Python。隔离 PATH、清除 `PYTHONHOME/PYTHONPATH` 后，自带 Python 3.14.2 worker、脚本运行（`frozen-python-ok 42`）、`py_compile` 与 X Studio Python 模式均实测成功，UI 退出码 0。
+- **X / C 协同与借用边界：** X 仍自有前端/语义/IR→生成阶段借本机 g++/GCC；打包 GUI 内 X 流控示例、C 的 GCC 编译运行（`frozen-c-ok 42`）均实测成功。C++ 未实践兼容性、不保证兼容开发。C 仍使用本机 GCC，不随包；`XSTUDIO_GCC` 指向无效路径时实际显示“GCC不可用·仅可编写”并允许编辑，不能调试/编译。Python 的 `.pyc` 生成不是原生独立发布物；三语言只是同一工作台按各自规则开发/运行，没有统一跨语言 ABI、自动链接或 X 自举完成声明。
+- **边界不变：** 随包 CPython/Tk 仍是借用宿主，未切换到自有库/后端换血；软件不因此脱离“早期版本/可执行程序/没有数字证书”的告知。onedir 是自携文件夹（约 28 MB，ZIP 约 12.3 MB），不是 onefile 单 EXE、安装器或代码签名。
+- **验证：** `tests/test_frozen_host.py` 7 条 + 更新后的多语言/宿主依赖/版本期望；全量 `Ran 308 tests in 99.472s / OK (skipped=1)`，308 条中 307 通过、1 条既有符号链接权限 skip、0 失败；日志 SHA-256 `0cef6fd0fc0db3a98ecc39c89348970f5466d98204341e26f33971fdf1c9a272`。onefile 实测失败（静默退出 -1）留档并弃用，正式交付为 onedir。便携 ZIP 973 文件，12,260,821 B，SHA-256 `914619bfed17a308e1039ff15ed41e93bf510a5bc6c09cd9c816f48fd6882c9f`。证据 [X-v0.1.1-M-0.1.1自携运行时与三语言便携工作台](docs/evidence/X-v0.1.1-M-0.1.1自携运行时与三语言便携工作台-2026-12-20.md) 与 [ADR-0031](docs/decisions/0031-M-0.1.1自携CPython运行时与三语言便携工作台.md)。
+
 ## 发布后维护 · 2026-12-20（宿主兼容依赖探测与仅编写降级；仍是 X v0.1.1 Beta）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护。** 本轮不改软件版本、语法代、IR、标签或宿主工具本身。

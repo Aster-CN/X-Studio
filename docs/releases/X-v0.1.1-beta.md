@@ -101,3 +101,12 @@ sum(-16, 16, 16) = 16
 - 独立公开镜像：[GitHub · Aster-CN/X-Studio](https://github.com/Aster-CN/X-Studio) 与 [Gitee · Aster-home/X-Studio](https://gitee.com/Aster-home/X-Studio)；不推 AsterAI。
 - `v0.1.1-beta` 为新版本附注标签；不移动旧 `v0.1.0-beta`。实际提交、标签对象、两处推送与远端核验以 [v0.1.1 Beta 证据](../evidence/X-v0.1.1-beta有头无头双模式-2026-12-20.md) 的发布回执为准。
 - 回退：通过 Git 回退代码 / 文档或 revert 发布提交，不默认强推改历史；若已公开的标签需要删除 / 重打，应由 Aster 决定后再处理。
+
+## 发布后维护 · 2026-12-20（M-0.1.1 便携交付）
+
+**重要告知继续显著保留：这是早期版本，不是完整 X 或稳定版；X Studio 与生成的程序是可执行程序（Windows PE/.exe）；我们没有数字证书 / Authenticode 签名，SmartScreen 或防病毒软件可能提示未知发布者。不承诺生产、关键或高安全适用，不应关闭安全防护。**
+
+- 软件仍 X v0.1.1 Beta、编译器 0.1.1-beta、语法代 X-0.1.3、IR xcf-ir/0.2；长期 Beta 的兼容代由 M-0.1.0 更新为 **M-0.1.1**，旧 `v0.1.1-beta` 标签不移动、不另打新标签。
+- Windows x64 随包借用 CPython 3.14.2/Tk 的 onedir 便携包：`dist\XStudio-v0.1.1-beta-Windows-x64\XStudio.exe`（需保持该目录完整）或同目录名 ZIP。不需要系统安装 Python；随包运行时仍为借用宿主，不是自有库/后端换血、不是代码签名，也不是 onefile 单 EXE/安装器。
+- 同一 X Studio 支持 X/C/Python 按各自规则开发；X 生成仍需本机 g++/GCC，C 仍需本机 GCC（包不带），缺失时界面仅可编写、保留源码、不伪造编译；C++ 未实践保证；无统一跨语言 ABI/自动链接或自举完成。
+- 详见 [ADR-0031](../decisions/0031-M-0.1.1自携CPython运行时与三语言便携工作台.md)、[证据](../evidence/X-v0.1.1-M-0.1.1自携运行时与三语言便携工作台-2026-12-20.md) 与 CHANGELOG 顶部。

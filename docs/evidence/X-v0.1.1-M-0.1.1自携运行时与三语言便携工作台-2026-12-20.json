@@ -1,0 +1,185 @@
+{
+  "schema": "xstudio.evidence/1",
+  "id": "X-v0.1.1-M-0.1.1-2026-12-20",
+  "date": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "authors": [
+    "Aster-ded（Aster）— 理论开发者 / 项目发起人",
+    "DSH Agent — 代码开发支持"
+  ],
+  "notice": [
+    "早期实验版本，不是完整 X 或稳定版",
+    "交付与生成程序是 Windows PE/.exe 可执行程序",
+    "没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者；不承诺生产、关键或高安全适用，不要求关闭防护"
+  ],
+  "decision": "ADR-0031；Aster 要求 X Studio 自身可启动，长期 Beta 兼容代更新为 M-0.1.1，C/X/Python 在同一工作台各自规则协同开发",
+  "versions": {
+    "software": "X v0.1.1 Beta",
+    "compiler": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir_format": "xcf-ir/0.2",
+    "tag_moved": false,
+    "version_output": [
+      "X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2; grammar X-0.1.3; compat M-0.1.1"
+    ]
+  },
+  "implementation": {
+    "new_files": [
+      "xlang/frozen_host.py",
+      "tests/test_frozen_host.py",
+      "docs/decisions/0031-M-0.1.1自携CPython运行时与三语言便携工作台.md",
+      "docs/evidence/X-v0.1.1-M-0.1.1自携运行时与三语言便携工作台-2026-12-20.md",
+      "docs/evidence/X-v0.1.1-M-0.1.1自携运行时与三语言便携工作台-2026-12-20.json"
+    ],
+    "modified_code": [
+      "XStudio.pyw",
+      "xlang/__init__.py",
+      "xlang/gui.py",
+      "xlang/multilang.py",
+      "tests/test_host_dependencies.py",
+      "tests/test_multilang.py",
+      "tests/test_xlang.py",
+      "tests/test_xlang_v013.py"
+    ],
+    "frozen_python": "same packaged XStudio.exe internal --xstudio-python-host worker; source worktree still uses development CPython",
+    "gcc": "external local GCC only; XSTUDIO_GCC override; absent means write-only; GCC not bundled",
+    "runtime": "embedded CPython 3.14.2/Tk borrowed; no new dependency or compiler installed"
+  },
+  "packaging": {
+    "tool": "preinstalled PyInstaller 6.22.3; assets/Pillow icon tooling preexisting",
+    "mode_delivered": "onedir",
+    "onefile_attempt": {
+      "result": "failed in isolation: silent exit -1; rejected; recorded not delivered"
+    },
+    "output_dir": "dist/XStudio-v0.1.1-beta-Windows-x64",
+    "zip": {
+      "path": "dist/XStudio-v0.1.1-beta-Windows-x64.zip",
+      "bytes": 12260821,
+      "sha256": "914619bfed17a308e1039ff15ed41e93bf510a5bc6c09cd9c816f48fd6882c9f"
+    },
+    "exe": {
+      "path": "dist/XStudio-v0.1.1-beta-Windows-x64/XStudio.exe",
+      "bytes": 2548008,
+      "sha256": "f74eed00f32ef0c3b6a154aa3c751fa8746810f5c9ef3b4c11e5ec68f3a89b2f"
+    },
+    "manifest": {
+      "path": "dist/XStudio-v0.1.1-beta-Windows-x64/SHA256SUMS.txt",
+      "bytes": 103494,
+      "sha256": "644818bc5a4ffc46d59ed0f193c1d1a3614cecae93ac05d1febbc9b29840a347"
+    },
+    "bundle_files_including_manifest": 973,
+    "bundle_bytes": 27991914,
+    "manifest_lines": 972,
+    "zip_entries": 973,
+    "zip_testzip": null,
+    "bundle_readme": "dist/XStudio-v0.1.1-beta-Windows-x64/README-离线便携版.txt",
+    "tracked_in_git": false
+  },
+  "verification": {
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests",
+    "cwd": "D:\\office\\X",
+    "returncode": 0,
+    "ran": 308,
+    "passed": 307,
+    "skipped": 1,
+    "failed": 0,
+    "errors": 0,
+    "duration_seconds": 99.472,
+    "summary_lines": [
+      "Ran 308 tests in 99.472s",
+      "OK (skipped=1)"
+    ],
+    "log": {
+      "path": ".tmp/frozen-full.log",
+      "bytes": 1562,
+      "sha256": "0cef6fd0fc0db3a98ecc39c89348970f5466d98204341e26f33971fdf1c9a272"
+    },
+    "log_encoding": "UTF-16LE BOM (PowerShell redirect); raw bytes hashed; content test runner output is OK",
+    "initial_failure": "first full run had one stale expected phrase; updated tests/test_host_dependencies.py:140 to 暂为借用宿主 then full suite passed",
+    "new_test_file": "tests/test_frozen_host.py (7 methods)"
+  },
+  "manual_checks": [
+    {
+      "case": "frozen startup in isolated environment",
+      "result": "window launched without external Python; top shows X v0.1.1 Beta / X-0.1.3; M-0.1.1 confirmed by version/test, not claimed as screenshot text"
+    },
+    {
+      "case": "frozen bundled worker",
+      "result": "bundled CPython 3.14.2; UTF-8 output and exit codes; -m py_compile creates .pyc for smoke script"
+    },
+    {
+      "case": "frozen Python mode",
+      "result": "frozen-python-ok 42; exit 0; borrow-CPython banner"
+    },
+    {
+      "case": "frozen C mode with real GCC",
+      "result": "frozen-c-ok 42; exit 0; borrow-GCC banner"
+    },
+    {
+      "case": "frozen C mode with missing GCC via XSTUDIO_GCC mock",
+      "result": "GCC unavailable / write-only; source preserved; no compile output or fake success"
+    },
+    {
+      "case": "frozen X flow example",
+      "result": "even=6, odd=4 / add=11 / precedence=7; exit 0"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-M-0.1.1-自携运行时-启动-2026-12-20.png",
+      "bytes": 146612,
+      "sha256": "5f7a78fe1ef2ad015269f6e0ae18ebe5a572fde961f65812742a2a7176b5d20e"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-M-0.1.1-自携运行时-Python模式-2026-12-20.png",
+      "bytes": 90711,
+      "sha256": "e559451b91df807e7f9cc560bc353c12eae50a6ecc560770abe003d7c2da1adb"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-M-0.1.1-自携运行时-C模式-2026-12-20.png",
+      "bytes": 95667,
+      "sha256": "05d6ce1cedcc99cf97703dd56923f3f673fc64967f792df36069ade0ad0ae1c9"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-M-0.1.1-自携运行时-C缺失仅编写-2026-12-20.png",
+      "bytes": 95859,
+      "sha256": "4fd3a6ad834fa92be2378a9befd0d93a1f39de8621ae931678d351619fc83e8c"
+    }
+  ],
+  "boundaries": [
+    "Bundled CPython 3.14.2/Tk is borrowed host, not self-owned runtime/library or G4/native bootstrap completion",
+    "X generation still borrows local g++/GCC/CRT/Win32; C still needs local GCC; portable bundle does not include GCC",
+    "C++ not practically proven compatible",
+    "Three languages share a workbench but have no cross-language ABI/automatic linking",
+    "Python .pyc is not standalone native package",
+    "Early version, executable program, no code-signing certificate notice remains prominent",
+    "No AsterAI/system changes; build/dist under X only; artifacts not committed"
+  ],
+  "storage": {
+    "checked_at": "2026-12-20T16:03:48+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 187213426688,
+    "need_bytes": 0,
+    "projected_free_bytes": 187213426688,
+    "headroom_bytes": 79839244288,
+    "projected_headroom_bytes": 79839244288,
+    "used_bytes": 246105006,
+    "projected_used_bytes": 246105006,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  },
+  "cost": {
+    "note": "Aster provided budget earlier and explicitly authorized this delivery; no paid cloud API/download/training; DSH has no new trustworthy bili cumulative delta and reports no invented actual RMB amount"
+  }
+}

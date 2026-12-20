@@ -43,7 +43,7 @@ class X013Tests(unittest.TestCase):
 
     def test_grammar_generation_0_1_3_keeps_runtime_version_and_ir(self) -> None:
         self.assertEqual(X_GRAMMAR_GENERATION, "X-0.1.3")
-        self.assertEqual(M_COMPATIBILITY_GENERATION, "M-0.1.0")
+        self.assertEqual(M_COMPATIBILITY_GENERATION, "M-0.1.1")
         model = self.compiler.frontend("printif(1)\n", "v013-version.x")
         self.assertEqual(model.format, "xcf-ir/0.2")
         self.assertEqual(model.to_obj()["language_version"], "0.1.1")

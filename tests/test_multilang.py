@@ -1,4 +1,4 @@
-"""X-0.1.3 / M-0.1.0 regression tests: X generation, C/Python host modes."""
+"""X-0.1.3 / M-0.1.1 regression tests: X generation, C/Python host modes."""
 from __future__ import annotations
 
 import gc
@@ -33,7 +33,7 @@ class GenerationAndLibraryTests(unittest.TestCase):
         self.assertEqual(__version__, "0.1.1-beta")
         self.assertEqual(X_LANGUAGE_VERSION, "X v0.1.1")
         self.assertEqual(X_GRAMMAR_GENERATION, "X-0.1.3")
-        self.assertEqual(M_COMPATIBILITY_GENERATION, "M-0.1.0")
+        self.assertEqual(M_COMPATIBILITY_GENERATION, "M-0.1.1")
 
     def test_empty_x_header_selects_default_astdio_and_removes_c_header_semantics(self) -> None:
         for text in ("#xiflook<>\nprintif(1)\n", "## 无头\nprintif(1)\n"):

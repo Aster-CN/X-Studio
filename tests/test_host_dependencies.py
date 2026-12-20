@@ -137,7 +137,7 @@ class MissingDependencyStudioTests(unittest.TestCase):
             self.assertIn("宿主兼容依赖不可用 · 当前仅可编写", output)
             self.assertIn("模拟：本机没有兼容 GCC", output)
             self.assertIn("不能调试或编译", output)
-            self.assertIn("尚未内置", output)
+            self.assertIn("暂为借用宿主", output)
             self.assertIn("宿主依赖不可用", app.status_badge.cget("text"))
             self.assertIsNone(app._current_path)   # writing/save target choice is unchanged
         finally:

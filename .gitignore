@@ -6,6 +6,7 @@ __pycache__/
 .build/
 .xbuild/
 build/
+/dist/
 # WPS/Office 打开文档时生成的属主锁文件（例如 docs/specs/~$....docx）
 ~$*
 

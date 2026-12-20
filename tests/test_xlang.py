@@ -549,15 +549,15 @@ class CliTests(unittest.TestCase):
         self.assertEqual(version.returncode, 0)
         self.assertEqual(
             version.stdout,
-        "X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2; grammar X-0.1.3; compat M-0.1.0\n",
+        "X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2; grammar X-0.1.3; compat M-0.1.1\n",
         )
         self.assertEqual(X_GRAMMAR_GENERATION, "X-0.1.3")
-        self.assertEqual(M_COMPATIBILITY_GENERATION, "M-0.1.0")
+        self.assertEqual(M_COMPATIBILITY_GENERATION, "M-0.1.1")
         info = self.run_cli("info")
         self.assertEqual(info.returncode, 0)
         self.assertIn("compiler: 0.1.1-beta", info.stdout)
         self.assertIn("grammar-generation: X-0.1.3", info.stdout)
-        self.assertIn("compatibility-generation: M-0.1.0", info.stdout)
+        self.assertIn("compatibility-generation: M-0.1.1", info.stdout)
         self.assertIn("borrowed:", info.stdout)
         self.assertIn("planned exit", info.stdout)
         tmp = ROOT / ".testtmp" / ("xlang-cli-" + uuid.uuid4().hex[:8])

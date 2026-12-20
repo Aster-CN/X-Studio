@@ -14,6 +14,8 @@ import subprocess
 import sys
 import time
 
+from .frozen_host import is_frozen_app, python_argv
+
 X, C, PYTHON = "X", "C", "Python"
 LANGUAGES = (X, C, PYTHON)
 
@@ -131,6 +133,10 @@ def _gcc() -> Path:
 
 
 def _python() -> Path:
+    if is_frozen_app():
+        # The observable host tool is the packaged X Studio executable itself.
+        # Its --xstudio-python-host entry reuses the bundled CPython runtime.
+        return Path(sys.executable)
     executable = Path(sys.executable) if sys.executable else None
     if executable is None:
         raise HostToolError("没有可用的 CPython 解释器；此构建仅能编辑 Python 源代码。")
@@ -187,7 +193,7 @@ def check_host_dependency(language: str) -> HostDependency:
         )
         try:
             probe = subprocess.run(
-                [str(python), "-B", "-X", "utf8", "-c", probe_code],
+                python_argv("-c", probe_code),
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, timeout=5,
             )
@@ -282,7 +288,7 @@ def run_host_action(
         if action == "build":
             try:
                 built = subprocess.run(
-                    [str(python), "-B", "-m", "py_compile", str(source)], cwd=base_dir,
+                    python_argv("-m", "py_compile", str(source)), cwd=base_dir,
                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                     timeout=30,
                 )
@@ -298,7 +304,7 @@ def run_host_action(
         executable = source
         compile_seconds = 0.0
 
-    command = [str(executable)] if language == C else [str(python), "-B", "-X", "utf8", str(executable)]
+    command = [str(executable)] if language == C else python_argv(str(executable))
     try:
         completed = subprocess.run(
             command, cwd=base_dir, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,

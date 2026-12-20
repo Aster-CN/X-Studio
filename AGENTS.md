@@ -68,6 +68,10 @@
 
 30. **借用宿主的兼容依赖探测与“仅编写”降级（2026-12-20 15:31 Aster 最后额度 ¥1.5，ADR-0030）。** C/Python 仍是借用宿主而非内置。`xlang/multilang.py` 实时检查 GCC（显式 `XSTUDIO_GCC` 必须有效，否则默认 D 盘 gcc 再 PATH）与 CPython ≥3.10；`python -B -X utf8 -m xlang doctor [--json]` 只读，全部 READY 退 0、缺失退 3；`run_host_action` 在创建生成目录/临时源之前先验依赖。X Studio 启动显示真实两项状态；缺依赖为警示色“仅可编写”，运行时复探并拒绝，保留编辑文本，不产生产物、不进入 busy；工具恢复后复探可正常动作。实机 GCC 16.2.0 与 CPython 3.14.2 均 READY；缺失 GCC 用 `XSTUDIO_GCC`/mock 实测，不把它当实机缺依赖。**当前整机没有 CPython 时 X Studio 自身（借用 CPython/Tk）不能启动；守卫只防御运行时失效/错误实现/旧版本，不称已内置/独立可携。** C++ 未扩大兼容承诺。全量 301 条中 300 通过、1 既有 skip；软件/语法代/IR/标签不变，继续显著告知早期版本/可执行程序/没有数字证书。
 
+## 三（续）. 规则31
+
+31. **长期 Beta 兼容代 M-0.1.1、自携借用运行时与三语言便携工作台（2026-12-20，Aster 指示，ADR-0031）。** Aster 要求 X Studio 自身能够启动，并允许 C / X / Python 在同一工作台按各自规则协同开发；长期 Beta 的兼容代更新为 **M-0.1.1**。已新增 `xlang/frozen_host.py`：PyInstaller **onedir** 打包后的同一个 `XStudio.exe` 加内部 `--xstudio-python-host` worker，Python 模式在冻结态用随包 CPython 3.14.2/Tk 运行脚本、`-m`/`-c`、`py_compile` 等，源码工作树仍用开发环境 Python；`xlang/__init__.py` 的 `M_COMPATIBILITY_GENERATION`、GUI 顶栏/依赖提示与测试同步。软件仍 `X v0.1.1 Beta` / `0.1.1-beta` / `X v0.1.1`，语法代 `X-0.1.3`，IR `xcf-ir/0.2`，旧标签不移动。**随包 CPython/Tk 仍为借用宿主，不是自研运行时/标准库；X 生成仍借本机 g++/GCC，C 仍借本机 GCC（包不带 GCC），C++ 没有扩大兼容承诺；三种语言共用一个工作台不等于统一 ABI/自动链接/自举完成。** onefile 隔离启动静默退出 -1，失败留档并弃用；正式交付 `dist\XStudio-v0.1.1-beta-Windows-x64\` 与 `dist\XStudio-v0.1.1-beta-Windows-x64.zip` 为不入 Git 的生成物，包内 `README-离线便携版.txt` 保留早期版本/可执行程序/没有数字证书的显著告知。隔离环境实测启动、X flow、Python `frozen-python-ok 42`、有 GCC 的 C `frozen-c-ok 42`、缺 GCC 仅可编写；新增 `tests/test_frozen_host.py` 7 条，最终全量 **308 条中 307 通过、1 条既有 skip、0 失败/错误**（`Ran 308 tests in 99.472s / OK (skipped=1)`，日志 SHA-256 `0cef6fd0fc0db3a98ecc39c89348970f5466d98204341e26f33971fdf1c9a272`）。规则30关于“整机无 CPython 时不能启动”保留为源码工作树/当时历史；便携包由规则31补充，不宣称系统独立安装或代码签名。证据见 `docs/evidence/X-v0.1.1-M-0.1.1自携运行时与三语言便携工作台-2026-12-20.md/.json`，ADR-0031。
+
 ## 四、署名与权限
 
 - 第一署名（理论开发者 / 项目发起人）：**Aster-ded（Aster）**；第二署名（代码开发支持）：**DSH Agent**。两个身份不合并、不互相替代，不冒充 Aster 做个人提交或决定。

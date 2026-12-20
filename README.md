@@ -13,6 +13,8 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 **2026-12-20 15:31 宿主兼容依赖更新（ADR-0030）：** C 与 Python 仍为借用宿主、尚未内置。新增 `python -B -X utf8 -m xlang doctor [--json]` 与 X Studio 启动/运行前实时检查：本机已就绪为 GCC 16.2.0 与 CPython 3.14.2；缺少 C 编译器时仍可编写和保存 `.c`，但运行/编译明确拒绝并提示“仅可编写”，不会伪造成功或进入编译；工具恢复后重新检查即可使用。当前整机没有 CPython 时 X Studio 自身（借用 Tk/CPython）尚无法启动，内置运行时留待后续，不夸大降级范围。详见 [兼容依赖证据](docs/evidence/X-v0.1.1-宿主兼容依赖探测与仅编写降级-2026-12-20.md)。
 
+**2026-12-20 15:45 自携运行时与兼容代 M-0.1.1（ADR-0031）：** 新增 Windows x64 便携包 `dist\XStudio-v0.1.1-beta-Windows-x64.zip`（生成物不入 Git），用 PyInstaller **onedir（不是 onefile）** 将 X Studio 与借用 CPython 3.14.2/Tk 一起交付；隔离环境中不依赖系统安装 Python，应用自身、X/C 和 Python 工作模式均可启动。打包后的同一个 `XStudio.exe` 增加内部 worker 入口，Python 模式运行/编译使用随包 CPython，不再调用外部 Python。软件仍 `X v0.1.1 Beta`、语法代 `X-0.1.3`、IR `xcf-ir/0.2`；仅 Aster 指定的**长期 Beta 兼容代更新为 `M-0.1.1`**。**借用边界不变：随包的 CPython/Tk 仍是借用宿主，不是 X 自有库；X 生成仍借本机 g++/GCC，C 仍借本机 GCC（包不带 GCC），缺失时仅可编写；C++ 未实践不保证；尚无跨语言 ABI/自动链接或自举完成。**早期版本、可执行程序、没有数字证书的告知继续显著保留；自携运行时不等于代码签名。
+
 - **早期版本：** 当前是 **X v0.1.1 Beta** 工程预览，功能与兼容性不完整，可能有缺陷或发生不兼容变更；不是稳定版、完整语言、安全审计背书，也不适合直接用于生产、关键或高安全场景。
 - **可执行程序：** X Studio 的原生启动器和当前编译器生成的程序是 Windows PE 可执行文件（`.exe`）；执行前请自行评估风险，只从独立 X 仓库的正式渠道取得，并核对版本与哈希。
 - **没有数字证书：** 项目没有 Authenticode 代码签名证书，无法证明“已验证发布者”。Windows SmartScreen、系统或防病毒软件可能提示未知发布者或安全警告。请勿为运行软件而关闭安全防护。
@@ -22,9 +24,9 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 > **自举原始时代已开启。** Aster-ded（Aster）于 2026-12-19 宣告：“经过我们的共同合作努力现在起，X 语言（X Studio）正式进入自举原始时代。”这是 Aster 对发展阶段的正式命名与方向宣告，**不是自举已完成的技术验收**。当前仍借 Python / Tk 实现工具，借 g++ / C++ / CRT / UCRT / Win32 完成后端落地；标准库、自有后端换血与最终自举尚未完成。
 
-## 当前版本：X v0.1.1 Beta · 语法代 X-0.1.3 / 兼容代 M-0.1.0
+## 当前版本：X v0.1.1 Beta · 语法代 X-0.1.3 / 兼容代 M-0.1.1
 
-软件版本仍为 **X v0.1.1 Beta**，不重打旧版本/标签。当前实验语法代为 **X-0.1.3**（兼容代仍 **M-0.1.0**）：在 X-0.1.2 三语言工作台、无背景头着色与自动补全之上，实装初代基本数值、完整条件族与增强 `dif`。输入/文件、`for`、`list`、`andifs`、完整 `astdio.xh` 原生库、自有后端与 G4 仍未完成。详见 [ADR-0029](docs/decisions/0029-X-0.1.3初始基本数值与dif增强.md)。
+软件版本仍为 **X v0.1.1 Beta**，不重打旧版本/标签。当前实验语法代为 **X-0.1.3**，长期 Beta 兼容代更新为 **M-0.1.1**：在 X-0.1.2 三语言工作台、无背景头着色与自动补全之上，实装初代基本数值、完整条件族与增强 `dif`，并提供随包借用 CPython/Tk 的可启动便携版。输入/文件、`for`、`list`、`andifs`、完整 `astdio.xh` 原生库、自有后端与 G4 仍未完成。详见 [ADR-0029](docs/decisions/0029-X-0.1.3初始基本数值与dif增强.md) 与 [ADR-0031](docs/decisions/0031-M-0.1.1自携CPython运行时与三语言便携工作台.md)。
 
 | 项 | 当前值 |
 |---|---|
@@ -32,7 +34,7 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 | 编译器 / 渠道 / 显示名 | `0.1.1-beta` / `beta` / `X v0.1.1 Beta` |
 | 语言核心标识 | `X v0.1.1` |
 | IR 格式 | `xcf-ir/0.2`；`IRModule.language_version = "0.1.1"`，并带 `mode` |
-| 语法代 / 兼容代 | `X-0.1.3` / `M-0.1.0`（执行代名；不是新 Beta 版本或新标签） |
+| 语法代 / 兼容代 | `X-0.1.3` / `M-0.1.1`（执行代名；不是新 Beta 版本或新标签） |
 
 ### 模式规则
 
@@ -57,10 +59,11 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 ### X Studio
 
-`XStudio.pyw` / `xlang/gui.py` / 本机启动器 `bin\XStudio.exe`（源码在 `tools/`，二进制不入 Git，可按下文重建）。提供深色三栏工作台、语法着色与行号、示例片段、新建 / 打开 / 保存 / 另存为、后台编译、输出与诊断、F5 编译运行、Ctrl+B 生成 EXE、F6 查看 IR、查找条、自动补全与三语言开关。顶栏显示“语法代 X-0.1.3 · 兼容代 M-0.1.0”。
+`XStudio.pyw` / `xlang/gui.py` / 本机启动器 `bin\XStudio.exe`（源码在 `tools/`，二进制不入 Git，可按下文重建）。提供深色三栏工作台、语法着色与行号、示例片段、新建 / 打开 / 保存 / 另存为、后台编译、输出与诊断、F5 编译运行、Ctrl+B 生成 EXE、F6 查看 IR、查找条、自动补全与三语言开关。顶栏显示“语法代 X-0.1.3 · 兼容代 M-0.1.1”。
 
 - 工具栏**新建** / `Ctrl+N` 创建 `untitled.x` 有头模板（`#xiflook<>`）；另设 **新建 C**（`untitled.c`，C11 借用 GCC 模板）与 **新建 Python**（`untitled.py`，借用 CPython 模板）。保存/打开按扩展名 `.x`/`.c`/`.py` 切换语言，其余仍按 X 扩展名习惯处理。
 - **三语言运行边界：** X 走自有前端/IR→借用 g++；C 用借用 GCC `-std=c11 -O0 -static`，C++ 未实践不保证兼容；Python “运行”由借用 CPython 执行，“生成 EXE”实际为 `.pyc` 字节码检查（不是原生/独立打包）。C/Python 不经过 X 前端/IR，不能把三者成果混称 X 自举。
+- **随包运行时（便携交付）：** `dist\XStudio-v0.1.1-beta-Windows-x64\XStudio.exe` 内置借用 CPython/Tk，应用与 Python 模式用同一个打包后的宿主 worker；隔离 PATH、无 `PYTHONHOME/PYTHONPATH` 实测 X/Python 成功，外部 GCC 可用时 C 也成功。它不是 onefile 单 EXE，也不是安装器、自有库或新后端；不需要系统 Python 的是这个便携包，源码工作树仍按开发环境运行。详见 [本轮证据](docs/evidence/X-v0.1.1-M-0.1.1自携运行时与三语言便携工作台-2026-12-20.md)。
 - **自动补全（VSCode 式基础便利）：** `Ctrl+Space` 或输入 ASCII 标识符前缀弹出当前语言词表与本文档标识符；上下选择、`Enter`/`Tab` 接受、`Esc` 关闭。三语言候选隔离；C/Python 有相应关键字/常用内建着色。不是 LSP/语义级补全，不保证覆盖全部宿主库 API。
 - 右栏底部命令栏输入 `/?` 或 `help` 打开可搜索的 **X 语言字典**（18 条：15 条 READY + 3 条仅登记未实现/路线）。`astdio.xh` 条目说明“X-0.1.3 默认库·描述符实验装载·不等于完整标准库”；`asdrd.xh`、`asdrt.xh` 仍是未装载的 REFERENCE。`holp` 是较早笔误，现已不接受。
 - 示例按新规则更新：`hello`、`flow`、`window` 用 `#xiflook<>`（`hello` 用空头默认 astdio）；`sum`、`overflow` 与无文件片段无头。侧栏按首字母折叠分组，条目注明“带文件/无文件”；编辑器徽标显示“有头 · X头 #xiflook<>”或“无头 · 默认 astdio.xh”等。
@@ -79,7 +82,7 @@ $py = 'D:\Dev\Python\python.exe'
 
 # 版本与归属
 & $py -B -X utf8 -m xlang version
-# X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2; grammar X-0.1.3; compat M-0.1.0
+# X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2; grammar X-0.1.3; compat M-0.1.1
 & $py -B -X utf8 -m xlang info
 
 # 有头 X 示例：#xiflook<>（不再允许在 X 里使用 C 头 #include）
