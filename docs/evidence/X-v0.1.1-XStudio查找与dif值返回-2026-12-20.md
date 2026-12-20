@@ -125,3 +125,10 @@ fib(6) = 8
 `D:\Dev\Python\python.exe -B -X utf8 tools\xdisk.py --json`（2026-12-20T14:24:13+08:00，写文档前）：X used **61,990,390 B**，D free **187,401,973,760 B**，headroom **80,027,791,360 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、reasons/warnings 为空。
 
 写文档、截图及最终验证后重跑（2026-12-20T14:26:38+08:00）：X used **62,430,462 B**，D free **187,401,515,008 B**，headroom **80,027,332,608 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、reasons/warnings 为空。仅写 `D:\office\X`；本证据自身和最终 Git 收讫字节以本 JSON/账本随附快照为准。
+
+## 7. Git 发布回执（2026-12-20）
+
+- 代码/测试/文档增量提交：`d7cb4a1aaad078ba6ccd29996f2393ef35d778bb`（`feat: add dif value returns and studio find`，22 个文件，+1197 / −35 相对 `ddf28b8`）。
+- GitHub：<https://github.com/Aster-CN/X-Studio>，`main` 从 `ddf28b8` 快进到 `d7cb4a1`，推送后 `git ls-remote origin refs/heads/main` 核对为同一完整 SHA。
+- Gitee：<https://gitee.com/Aster-home/X-Studio>，`main` 从 `ddf28b8` 快进到 `d7cb4a1`，推送后 `git ls-remote gitee refs/heads/main` 核对为同一完整 SHA。
+- 2026-12-20 14:28（Asia/Shanghai）Git 发布已核对：两边仅更新独立 X-Studio 仓库的 `main`，没有向 AsterAI 推送，没有移动 `v0.1.0-beta` / `v0.1.1-beta`，本提交不在任何发布标签上。回执/账本收尾以随后一个 docs 提交发布，不改变上述代码提交与测试结论。

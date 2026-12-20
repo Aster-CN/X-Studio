@@ -8,7 +8,7 @@
     "quote": "当前粮仓8.83￥，再给你1￥额度，任务为完善UI和dif函数能力",
     "authorized_cny": 1.0
   },
-  "status": "verified_pending_publication",
+  "status": "verified_published",
   "release": {
     "software": "0.1.1-beta",
     "language": "X v0.1.1",
@@ -241,19 +241,58 @@
       "floor_bytes": 107374182400,
       "reasons": [],
       "warnings": []
+    },
+    "post_publication_receipt": {
+      "checked_at": "2026-12-20T14:29:08+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 187400294400,
+      "need_bytes": 0,
+      "projected_free_bytes": 187400294400,
+      "headroom_bytes": 80026112000,
+      "projected_headroom_bytes": 80026112000,
+      "used_bytes": 63046934,
+      "projected_used_bytes": 63046934,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
     }
   },
   "publication": {
-    "status": "pending_commit_and_push",
+    "status": "published",
+    "verified_at": "2026-12-20T14:28:47+08:00",
+    "commit": "d7cb4a1aaad078ba6ccd29996f2393ef35d778bb",
+    "branch": "main",
+    "previous_remote_main": "ddf28b82b9ae6ea5d3dfabef9275b9bad8e29ec0",
     "software_version": "0.1.1-beta",
     "grammar_generation": "X-0.1.2",
     "compat_generation": "M-0.1.0",
     "ir_format": "xcf-ir/0.2",
-    "new_tag": false
+    "new_tag": false,
+    "remotes": [
+      {
+        "name": "origin",
+        "url": "git@github.com:Aster-CN/X-Studio.git",
+        "web": "https://github.com/Aster-CN/X-Studio",
+        "ls_remote_main": "d7cb4a1aaad078ba6ccd29996f2393ef35d778bb"
+      },
+      {
+        "name": "gitee",
+        "url": "git@gitee.com:Aster-home/X-Studio.git",
+        "web": "https://gitee.com/Aster-home/X-Studio",
+        "ls_remote_main": "d7cb4a1aaad078ba6ccd29996f2393ef35d778bb"
+      }
+    ]
   },
   "pending": [
-    "commit this increment and push main to GitHub and Gitee",
-    "append actual commit/push receipt and re-verify remote refs"
+    "publish receipt docs commit to both remotes"
   ],
   "delivery_docs": [
     {
@@ -278,13 +317,13 @@
     },
     {
       "path": "docs/history/历史册.md",
-      "bytes": 164523,
-      "sha256": "ceb6b08164e49da29d5371bb92f307090be6daa4cc79251db556a4d1dce79cfc"
+      "bytes": 165039,
+      "sha256": "410554e99c82a42fef397cfd3eae04376ca1d54731bedc0faceb3467907670c5"
     },
     {
       "path": "docs/STORAGE-LEDGER.md",
-      "bytes": 92717,
-      "sha256": "9dfce40d9f247b97c7d413992d87156a5ba7f7547a52a3aa5c04604568da7234"
+      "bytes": 93474,
+      "sha256": "b6f683ef082eca665194adc9c6d9912e303c1db55db3369fa05f19e7e315d601"
     },
     {
       "path": "docs/decisions/0027-XStudio查找与dif值返回扩展.md",
@@ -293,8 +332,8 @@
     },
     {
       "path": "docs/evidence/X-v0.1.1-XStudio查找与dif值返回-2026-12-20.md",
-      "bytes": 9393,
-      "sha256": "1d32eae7bf8ab97d16dff871e0fe6e324c635bf98dc7bfc6b3ad89d6ba879931"
+      "bytes": 10282,
+      "sha256": "982c0d5503c9f2cf9a17bea56e6564fb160b5b4c7c05b6a31a18444720b45708"
     }
   ]
 }
