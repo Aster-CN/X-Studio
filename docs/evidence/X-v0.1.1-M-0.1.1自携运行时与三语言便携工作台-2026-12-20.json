@@ -181,5 +181,38 @@
   },
   "cost": {
     "note": "Aster provided budget earlier and explicitly authorized this delivery; no paid cloud API/download/training; DSH has no new trustworthy bili cumulative delta and reports no invented actual RMB amount"
+  },
+  "delivery": {
+    "commit": "068dbc0188a7f64f93cfaf1be52af1299df86fe0",
+    "branch": "main",
+    "remotes": {
+      "origin": "github.com:Aster-CN/X-Studio.git",
+      "gitee": "gitee.com:Aster-home/X-Studio.git"
+    },
+    "push": "git push origin main; git push gitee main (GIT_SSH established native Windows OpenSSH wrapper)",
+    "remote_verification_time": "2026-12-20T16:07:21+08:00",
+    "remote_main_both": "068dbc0188a7f64f93cfaf1be52af1299df86fe0",
+    "tags_unchanged": {
+      "v0.1.0-beta": {
+        "object": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+        "target": "未移动；两远端与本地一致"
+      },
+      "v0.1.1-beta": {
+        "object": "c3bea911d30898ccd364409e82334af98e5768e3",
+        "target": "b8616d83ea6a77994795ffa1157fe3d915c7b1df",
+        "note": "未移动、未新打标签；两远端与本地一致"
+      }
+    },
+    "post_push_storage": {
+      "checked_at": "2026-12-20T16:07:21+08:00",
+      "used_bytes": 246797821,
+      "free_bytes": 187212632064,
+      "headroom_bytes": 79838449664,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    },
+    "distributables_in_git": false,
+    "receipt_note": "实现与证据提交068dbc0（26 files changed, 593 insertions+, 21 deletions-）已推两处main；此回执作为后续文档提交。"
   }
 }

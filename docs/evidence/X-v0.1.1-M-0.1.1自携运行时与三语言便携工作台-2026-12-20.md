@@ -83,3 +83,10 @@
 - 构建和复制只在 `D:\office\X\.tmp` / `dist`，未写 AsterAI、C 盘或系统全局工具链；未下载/安装新第三方运行时/编译器，仅使用本机既有 PyInstaller 与资源/工具。产物不入 Git，发布 main 仅代码/文档/截图；旧 tags 不移动。
 - 存储检查（本文档/JSON定稿前的 `tools\xdisk.py --json`，时间与数值见配套 JSON）：`ok/floor_ok/baseline_ok=true`，`used_bytes=246,091,464`，`free_bytes=187,213,447,168`（约 174.36 GiB），`headroom_bytes=79,839,264,768`，高于 100 GiB 底线且在 X 50GB 常态基线内。后续少量文档/Git对象字节见账本与配套 JSON。
 - 费用：本轮任务由 Aster 在 14:14 给 ¥1，并在后续明确授权本次交付；无付费云端API/下载/训练。DSH 未独立取得新的可信 bili 累计差额，不虚构实际人民币金额或剩余，最终以用户侧粮仓实测为准。
+
+## 交付回执（2026-12-20 16:07，Asia/Shanghai）
+
+- 实现+ADR/证据/四截图提交：`068dbc0188a7f64f93cfaf1be52af1299df86fe0`（`feat: bundle borrowed CPython runtime for M-0.1.1`，26 文件，+593/-21）；提交前 `git diff --check` 通过，Python 核验关键 UTF-8 文件可读、证据 JSON 可解析、本轮修改的 Markdown 本地链接目标存在。
+- 已推 `main`：`origin` = `git@github.com:Aster-CN/X-Studio.git`、`gitee` = `git@gitee.com:Aster-home/X-Studio.git`。两条 `git ls-remote` 回执均为 `refs/heads/main = 068dbc0188a7f64f93cfaf1be52af1299df86fe0`。首次直接 Git SSH 通道报 Win32 signal pipe 错误，改用本项目既有 `.tmp\git-ssh-wrapper.cmd` + 原生 Windows OpenSSH `GIT_SSH` 后两处推送成功；不是凭据缺失或代码失败。
+- 远端与本地标签均未动：`v0.1.0-beta` 对象 `a960d4ae1cc7859c4752c00e07c202983b326bf1`；`v0.1.1-beta` 附注对象 `c3bea911d30898ccd364409e82334af98e5768e3`、指向 `b8616d83ea6a77994795ffa1157fe3d915c7b1df`；GitHub/Gitee 回执一致，不另打新标签。
+- 交付目录/ZIP 是 `dist/` 下不入 Git 的本地生成物（ZIP 校验值见上）。账本16:07:21快照：X used **246,797,821 B**、D free **187,212,632,064 B**、headroom **79,838,449,664 B**，ok/floor_ok/baseline_ok=true、无超基线/告警。此回执落账作为后继纯文档提交；不改代码、测试结果或运行时边界。
