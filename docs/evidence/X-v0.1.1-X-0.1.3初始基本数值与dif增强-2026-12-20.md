@@ -1,20 +1,25 @@
-# X-0.1.3 初始基本数值、条件族与 `dif` 增强 · 验收证据
+# X-0.1.3 初始基本数值、条件族与 `dif` 增强 · 更正验收证据
 
-日期：2026-12-20；软件仍 `X v0.1.1 Beta`，执行语法代 `X-0.1.3`。
+日期：2026-12-20；软件仍 `X v0.1.1 Beta`，执行语法代 `X-0.1.3`、兼容代 `M-0.1.0`。
 
-## 原始指示与范围
+## 第一手指示与更正
 
-Aster 指示（14:38）：继续增强 `dif`（可借鉴 Python 风）、实装 `int`/`float`/`loint`/`dabou`（按笔误授权更正 `flout`/`debuo` 拼写）、初代基本标准库完整化、条件更新为 `if……elif……else` / `ifs……else` / `if……else`，除 `loint` 上下限为 ±2^8 外均 ±2^4，本次语法代 0.1.3。详见 [ADR-0029](../decisions/0029-X-0.1.3初始基本数值与dif增强.md)。
+Aster 的 14:38 指示要求继续增强 `dif`（可借鉴 Python 风）、实装 `int`/`float`/`loint`/`dabou`（按笔误授权更正 `flout`/`debuo` 拼写）、初代基本标准库完整化、更新条件族并指定语法代 0.1.3。初版曾按 `int`/`float`/`floats`/`dabou` ±2^4、`loint` ±2^8 落地；同日 15:06 Aster 更正：
 
-本轮为实验初始基本子集，不冒称完整标准库、完整浮点规范、自有后端换血或 G4。`dabou` 当前按 ±16 范围；`float`/`floats` 为单精度风舍入/范围实现。
+> ifs……else语句已自带包含elif，因写法为ifs……ifs……else，数值极限还是太小，更换为2的32次方和2的64次方
 
-## 代码落地
+**最终口径（覆盖上面的旧数值/分支表述）：** `int`、`float`、`floats`、`dabou` 闭区间 ±2^32；`loint` 闭区间 ±2^64。`if……elif……else` 的 `elif` 只接到 `if` 链；X 风多分支写作重复 `ifs`：`ifs……ifs……else`，并支持 `if/else`、单独 `if`、`ifs…else`。详见 [ADR-0029](../decisions/0029-X-0.1.3初始基本数值与dif增强.md)。
 
-- `xlang/`：版本代名 `X-0.1.3`；`lexer`/`parser`/`ast`/`sema`/`ir`/`backends/cpp.py` 接入数值类型、转换/算术/范围检查、Python 风命名类型参数和返回类型、`if/elif/else` 与 `ifs` 兼容形式及递归值返回。
-- `lib/astdio.xh`：描述符 `exports` 增已承载的初始基本入口，仍未实现项留 `declared_only`；`xlang/basiclib.py` 同步说明。
-- `xlang/dictionary.py`、`xlang/gui.py`：字典/模板/提示/顶栏 `X-0.1.3`；初代数值与条件不再列为未实现。
-- 新增 `examples/x_v013_initial_stdlib.x` 与 `tests/test_xlang_v013.py`（7 项，覆盖数值/转换/范围/浮点、`dif` 类型化多参数与递归、条件族、运行期错误、静态边界）；旧测试期望随新能力更新（`test_xlang`、`test_multilang`、`test_xlang_dif`）。
-- 新增 ADR-0029、本证据、截图；更新 README/CHANGELOG/AGENTS/历史/账本。软件版本、IR、兼容代、旧标签不改。
+本轮为实验初始基本子集，不冒称完整标准库、完整浮点规范、自有后端换血或 G4。`float`/`floats` 为单精度风舍入/范围实现，`dabou` 为双精度风范围实现；名称、范围、精度相等不等于完整 IEEE 754。
+
+## 代码与 UI 落地
+
+- 自有前端/IR：`xlang/ir.py`、`parser.py`、`sema.py`、`backends/cpp.py` 等把数值类型改为新闭区间；整型加减乘除/取模、负号、字面量解析、显式转换、返回值边界均检查。运行期错误优先报告 `int` 溢出码 `XRT01` 并提示改用 `loint`，其余数值越界或除零等为 `XRT04`。
+- 修复了更正验证时发现的真实负数浮点 bug：`-4294967296` 这类负字面量转浮点曾被内部重复取负，现已由回归覆盖负的 `float`/`floats`/`dabou` 边界。
+- 条件语法：`if…elif…else`、`if…else`、`if` 以及 X 风 `ifs…ifs…else`/`ifs…else`。`elif` 后接 `ifs` 链时诊断 `XV2021`（诊断 `XV2020` 归 `if` 链），不把两种引导语法混成同一链。
+- `xlang/gui.py`：示例、快捷说明、补全/语法词表与语言速览更新到新范围和 `if / ifs` 分支；`xlang/dictionary.py` 的词条、示例和提示同步。
+- `examples/x_v013_initial_stdlib.x`：展示 `ifs…ifs…else` 的 `classify`、`if…elif…else` 的 `grade`、类型化递归 `sumto`、`int` 边界、`loint` 边界及浮点运算。
+- 更新测试期望与回归：`tests/test_xlang.py`、`test_xlang_dif.py`、`test_xlang_v013.py`、`test_xstudio.py` 及示例；没有删除检查，只把旧范围/旧错误码/旧语法期望更新为现行口径，并增加边界测试。软件版本、IR、兼容代、旧标签不改。
 
 ## 真实运行
 
@@ -26,40 +31,43 @@ cd D:\office\X
 .tmp\x013_example.exe
 ```
 
-实际输出：
+实际输出（exit 0）：
 
 ```text
-BUILT D:\office\X\.tmp\x013_example.exe (499425 bytes, backend=cpp, console)
+BUILT D:\office\X\.tmp\x013_example.exe (502290 bytes, backend=cpp, console)
+4294967296
+-4294967296
+18446744073709551616
+18446744073709551615
 15
 negative
-83
+pass
 3.00
 3.75
-run_exit=0
 ```
 
-PE SHA-256：`3793146b001792505d5e56b164087759dc4b8196e3268be4ed27cfdf043e8cfe`（499,425 B）。真实 X Studio 载入同文件并 F5 运行成功（输出同样五项、退出码0），截图：
+- PE：`.tmp/x013_example.exe`，502,290 B，SHA-256 `b26d77689e33976397f8b762fdec03fbf8fc8ac0fb3a3292246c27f1e3409994`。
+- stdout 台账：`.tmp/x013-run-final.out`，204 B，SHA-256 `28d876d4fe3c68e15ed44cc0259aee498ac50b5d5531a373da27db88629c179`。
+- 真实 X Studio 以同一示例 F5 编译运行成功、退出码 0，并重拍界面。截图已替换为该更正的最终运行画面：
+  `docs/evidence/assets/X-v0.1.1-X-0.1.3-初始基本数值与dif-实跑-2026-12-20.png`，151,754 B，SHA-256 `4c616375541a6bbeb78344d7a1dad1e3b8fe30dffddee5c85d4aaef0e8c28300`。
 
-![X-0.1.3 初始基本数值与 dif 在真实 X Studio 运行](assets/X-v0.1.1-X-0.1.3-初始基本数值与dif-实跑-2026-12-20.png)
+## 回归与失败记录
 
-截图 SHA-256：`1ad719112e7b210ad4b57a742a69e6297e7e23781f1952e3ff7cefa85e7763af`。界面仍显示软件 `X v0.1.1 Beta`，顶栏语法代 `X-0.1.3`。
-
-## 回归
-
-- 聚焦：`tests.test_xlang tests.test_xlang_v013 tests.test_xlang_dif tests.test_multilang tests.test_dictionary` 首跑 74 项仅 1 个旧期望失败（`dif f(int/int/int)` 预期 `XV3104`，新规则旧无名形式超参改以 `XV3108` 报错）；将该旧断言更新后通过。无隐藏跳过。
-- 全量：`& 'D:\Dev\Python\python.exe' -B -X utf8 -m unittest discover -s tests > .tmp\x013-full-tests.log 2>&1`
-  - `Ran 294 tests in 107.798s`
-  - `OK (skipped=1)`（293 通过、1 条既有符号链接权限 skip、0 fail/error）
-  - 日志 1,536 B，SHA-256 `a7553be39ed54e78e09112cb2aa7ddeb8c86aef044155be2887c148a6dac3e11`。
-
-测试发生在最终示例/文档追加之前，代码回归基线即所测工作树；示例与文档新增不再改变编译器语义。曾见旧 `test_xlang_dif` 一处失败，已作为规则演进的预期更新，不删弱旧测试，仅把旧无名超参的错误码断言更新到现行 `XV3108`。
+- 更正过程中，旧测试自然暴露了旧口径断言（±16/±256、`ifs/elif`、旧错误码与旧示例输出）；同步更新了这些断言，而不是隐藏或删除测试。还发现并修复负浮点转换双重取负的编译器 bug，增加了负边界回归。
+- 聚焦重跑：`tests.test_xlang tests.test_xlang_dif tests.test_xlang_v013 tests.test_xstudio tests.test_dictionary`，`Ran 77 tests in 39.730s / OK`。
+- 最终全量：
+  `D:\Dev\Python\python.exe -B -X utf8 -m unittest discover -s tests`
+  - `Ran 295 tests in 78.024s`
+  - `OK (skipped=1)`：294 通过、1 条既有符号链接权限 skip、0 fail/error。
+  - 日志 `.tmp/x013-corrected-final.log`，1,536 B，SHA-256 `ddb25b29d90f21cc8d5cf19e104be8dfdc82d4d052be6a575fe8abc12823f752`。
+- `git diff --check` 无空白错误；改动文件均为自有前端、借用后端映射、UI/字典、示例、测试及本阶段文档。
 
 ## 存储与告知
 
-`tools\xdisk.py --json`（2026-12-20T15:00:08+08:00）：X used **65,869,073 B**；D free **187,397,967,872 B**；headroom **80,023,785,472 B**；`ok/floor_ok/baseline_ok=true`，无超基线实验、无 warnings/reasons。文档与证据落盘后的收尾快照（2026-12-20T15:01:02+08:00）：X used **66,022,696 B**；D free **187,397,799,936 B**；headroom **80,023,617,536 B**，仍全部 `ok/floor_ok/baseline_ok=true`。仅本地写入/编译/测试，无下载、第三方新依赖、后台常驻或付费 API。
+`tools\xdisk.py --json`（2026-12-20T15:20:27+08:00）：X used **71,606,884 B**；D free **187,392,094,208 B**；D headroom **80,017,911,808 B**；`ok/floor_ok/baseline_ok=true`，无超基线实验、无 warnings/reasons。仅本地写入/编译/测试，无下载、第三方新依赖、后台常驻或付费 API。
 
 对外告知保持显著：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者；请勿关闭安全防护。仍借 Python/Tk 与 g++/C++/CRT/UCRT/Win32，不声称自有库/后端换血/G4/自举验收。
 
-## Git 发布回执
+## 发布状态
 
-提交 `404567cfe06c7af13812de5c5d34cb411f794a89`（`feat: implement X-0.1.3 initial numeric stdlib and enhanced dif`，26 文件 +1012/-172）已推送 GitHub `origin`（`Aster-CN/X-Studio`，`https://github.com/Aster-CN/X-Studio`）和 Gitee `gitee`（`Aster-home/X-Studio`，`https://gitee.com/Aster-home/X-Studio`）的 `main`。推送后 `git ls-remote origin refs/heads/main` 与 `git ls-remote gitee refs/heads/main` 均返回该完整 SHA。旧 `v0.1.0-beta`/`v0.1.1-beta` 标签未移动，没有创建新标签；回执文档以随后 docs 提交同步，不改变已验证提交内容。
+更正已落在本地提交并待同步到 GitHub `origin`（`Aster-CN/X-Studio`）与 Gitee `gitee`（`Aster-home/X-Studio`）；旧 `v0.1.0-beta`、`v0.1.1-beta` 标签保持在原历史点，未新打标签。远端 SHA 以推送后的 `git ls-remote` 实测回执为准；本证据不把未测到的远端状态写成成功。

@@ -116,7 +116,7 @@ printif("1 + 2 + 3 + 4 = " + str(answer))
         "◆",
         "branch-and-loop.x",
         r'''#xiflook<>
-## X v0.1.1 · int / 分支 / 循环 / dif 当前求和体
+## X v0.1.1 · int（±2^32）/ 分支 / 循环 / dif 当前求和体
 greeting = "X v0.1.1"
 dif add（int/int……）：
     add=a+b+……
@@ -146,11 +146,11 @@ printif("precedence=" + str(1 + 2 * 3))
         "∑",
         "bounded-sum.x",
         r'''## 无头示例：不使用 C/X 头。dif 是 X 的定义函数，本片只接入求和体。
-## 省略号实参按顺序逐个累加，每一步都检查 ±16
+## 省略号实参按顺序逐个累加，每一步都检查 ±2^32
 dif sum（int/int……）：
     sum=a+b+……
 printif("sum(1, 2, 3, 4) = " + str(sum(1, 2, 3, 4)))
-printif("sum(-16, 16, 16) = " + str(sum(-16, 16, 16)))
+printif("sum(4294967294, 2, -1) = " + str(sum(4294967294, 2, -1)))
 ''',
         "控制台",
     ),
@@ -177,11 +177,12 @@ uibox(title, message)
         "int 溢出 · 无头",
         "!",
         "bounded-overflow.x",
-        r'''## 无头示例：不使用 C/X 头。运行一下：int 的范围是 ±16，越界会明确报错
-total = 10
-total = total + 4
+        r'''## 无头示例：不使用 C/X 头。int 上限是 ±2^32，越界会明确报错
+total = 4294967295
 printif("before overflow: " + str(total))
-total = total + 3
+total = total + 1
+printif("at limit: " + str(total))
+total = total + 1
 printif("this line is never reached")
 ''',
         "运行错误",
@@ -625,8 +626,8 @@ class XStudio(tk.Tk):
             font=(UI, 10, "bold"), anchor="w",
         ).pack(fill="x", padx=15, pady=(0, 6))
         for token, description in (
-            ("dif", "定义函数 · 当前实现求和体"),
-            ("ifs / elif / else", "条件分支"),
+            ("dif", "定义函数 · 求和体 / 值返回体"),
+            ("if / ifs", "elif / else · 条件分支"),
             ("while", "有界循环"),
             ("printif", "UTF-8 控制台输出"),
             ("uibox", "原生窗口（原型内建）"),

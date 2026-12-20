@@ -2,17 +2,17 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
-## 发布后维护 · 2026-12-20（语法代 X-0.1.3：初始基本数值、条件族与增强 `dif`；仍是 X v0.1.1 Beta）
+## 发布后维护 · 2026-12-20（语法代 X-0.1.3：初始基本数值、条件族与增强 `dif`；仍是 X v0.1.1 Beta；含 15:06 更正）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产/关键/高安全适用。** 仍为 `X v0.1.1 Beta`、`xcf-ir/0.2`、兼容代 `M-0.1.0`；本轮只更新执行语法代 `X-0.1.3`，不重打旧标签。
 
-- **初代基本数值（实验实装）：** `int`（±16）、`loint`（±256）、`float`/`floats`（±16）、`dabou`（±16）均可作为类型/转换与变量类型；支持 `+ - * / %`、一元正负、比较、显式数值转换、`str(数值)`、`printif`。字面量静态检查、运行期加法/减法/乘法/除法/取模、转换和除零/取模零检查；越界报错而非静默回绕或饱和。`float`/`floats` 为单精度风实验实现（含舍入到单精度风精度和范围），`dabou` 当前也按 ±16 的双精度风范围，不宣称完整 IEEE/已冻结 ABI。源码 `X-0.1.3` 中 `loint` 上限下限均为 ±256，其余整型为 ±16；用 `loint`/`float`/`floats`/`dabou` 转换在范围不符时报错。
-- **条件族：** 支持 `if 条件:`、`elif 条件:`、`else:`，以及 `ifs/elif/else`、`if/else`、`if`（旧 `ifs/else` 无括号形式保留）；无括号/等价括号条件与混合数值比较均可用。`andifs` 仍为未实现的有头例外，逻辑运算未新增。
-- **增强 `dif`：** 保留旧 `dif f(int/int……):` 固定求和体；值返回体支持 Python 风 `name: type` 参数表（1–32 个，类型 `int`/`loint`/`float`/`floats`/`dabou`/`str`）与可选 `-> 类型`；支持局部变量、`if/elif/else`、`ifs/elif/else`、`while`、已定义函数调用与直接递归，返回 `int`/`loint`/`float`/`floats`/`dabou`/`str`（`loint` 返回值范围检查与 `str` 实际返回能力需通过测试与边界证据）；`ruturn` 拼写不改，函数体内仍暂禁 `printif`/`uibox`；未实现前向调用/互递归。
-- **库与 UI：** `lib/astdio.xh` 描述符 `exports` 增加已接入的 `loint`/`float`/`floats`/`dabou`/`if`/`elif`/`else` 等，`declared_only` 保留未实现项；字典/模板/顶栏显示 `X-0.1.3`。新增官方示例 `examples/x_v013_initial_stdlib.x`，真实 X Studio 运行输出 `15 / negative / 83 / 3.00 / 3.75` 并截图。
-- **验证：** 新增 `tests/test_xlang_v013.py`，更新旧测试期望；全量 `Ran 294 tests in 107.798s / OK (skipped=1)`（293 通过、1 既有符号链接权限 skip、0 失败/错误；日志 `.tmp/x013-full-tests.log` 1,536 B SHA-256 `a7553be39ed54e78e09112cb2aa7ddeb8c86aef044155be2887c148a6dac3e11`）；CLI 示例构建原生产物 499,425 B 输出正确，真实 X Studio 运行截图归档。仍借用 Python/Tk、g++/C++/CRT/UCRT/Win32；仍不称自有库、后端换血、G4 或完整标准库。
-- **文档：** 新增 ADR-0029 与证据 MD/JSON，更新 README/AGENTS/历史/本变更录；见 [ADR-0029](docs/decisions/0029-X-0.1.3初始基本数值与dif增强.md) 与 [证据](docs/evidence/X-v0.1.1-X-0.1.3初始基本数值与dif增强-2026-12-20.md)。
-
+- **同日 15:06 更正优先：** Aster 明确 `ifs……else` 的多分支写作 `ifs……ifs……else`（`elif` 只属于 `if……elif……else`），并因范围太小将极限换为 2^32 和 2^64。最终口径为 `int`/`float`/`floats`/`dabou` 闭区间 ±2^32，`loint` 闭区间 ±2^64；`elif` 接在 `ifs` 链后报 `XV2021`。
+- **初代基本数值（实验实装）：** `int`、`loint`、`float`、`floats`、`dabou` 均可作为类型、显式转换与变量类型；支持 `+ - * / %`、一元正负、比较、`str(数值)`、`printif`。字面量静态检查，运行期算术/负号/转换/返回值与除零、取模零检查；越界报错而非静默回绕或饱和，`int` 溢出给 `XRT01` 并提示改用 `loint`。`float`/`floats` 为单精度风实验实现（含舍入到单精度风精度），`dabou` 为双精度风实现，不宣称完整 IEEE 或已冻结 ABI。
+- **条件族：** 支持 `if 条件:`、`elif 条件:`、`else:`（`elif` 只接 `if` 链）；X 风多分支为 `ifs 条件:`、再次 `ifs 条件:`、可选 `else:`；另支持 `if/else`、单独 `if`、`ifs/else`。无括号/等价括号条件与混合数值比较均可用。`andifs` 及逻辑运算仍未新增。
+- **增强 `dif`：** 保留旧 `dif f(int/int……):` 固定求和体；值返回体支持 Python 风 `name: type` 参数表（1–32 个，类型 `int`/`loint`/`float`/`floats`/`dabou`/`str`）与可选 `-> 类型`；支持局部变量、条件、`while`、已定义函数调用与直接递归，返回 `int`/`loint`/`float`/`floats`/`dabou`/`str`；`ruturn` 拼写不改，函数体内仍暂禁 `printif`/`uibox`；未实现前向调用/互递归。
+- **库与 UI：** `lib/astdio.xh` 描述符 `exports` 增加已接入的 `loint`/`float`/`floats`/`dabou`/`if`/`elif`/`else` 等，`declared_only` 保留未实现项；字典、示例、模板和顶栏更新为 `X-0.1.3` 的更正口径。官方示例 `examples/x_v013_initial_stdlib.x` 在真实 X Studio 编译运行成功（九行：`4294967296 / -4294967296 / 18446744073709551616 / 18446744073709551615 / 15 / negative / pass / 3.00 / 3.75`），截图归档。
+- **验证：** 更新 `tests/test_xlang.py`、`test_xlang_dif.py`、`test_xlang_v013.py`、`test_xstudio.py` 的期望并新增边界回归；修复负浮点转换双重取负 bug。全量 `Ran 295 tests in 78.024s / OK (skipped=1)`（294 通过、1 既有符号链接权限 skip、0 失败/错误；日志 `.tmp/x013-corrected-final.log` 1,536 B SHA-256 `ddb25b29d90f21cc8d5cf19e104be8dfdc82d4d052be6a575fe8abc12823f752`）；CLI 更正示例原生产物 502,290 B，SHA-256 `b26d77689e33976397f8b762fdec03fbf8fc8ac0fb3a3292246c27f1e3409994`，输出正确 exit0。仍借用 Python/Tk、g++/C++/CRT/UCRT/Win32；仍不称自有库、后端换血、G4 或完整标准库。
+- **文档：** 更新 ADR-0029 与证据 MD/JSON、README/AGENTS/历史/本变更录；见 [ADR-0029](docs/decisions/0029-X-0.1.3初始基本数值与dif增强.md) 与 [证据](docs/evidence/X-v0.1.1-X-0.1.3初始基本数值与dif增强-2026-12-20.md)。
 ## 发布后维护 · 2026-12-20（`dif` 值返回体与 X Studio 查找条；仍是 X v0.1.1 Beta）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产/关键/高安全适用。** 本轮不改软件版本、语法代、兼容代、IR 或标签。

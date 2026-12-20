@@ -12,11 +12,13 @@ import json
 from typing import TypeAlias
 
 IR_FORMAT = "xcf-ir/0.2"
-INT_MIN = -16
-INT_MAX = 16
-LOINT_MIN = -256
-LOINT_MAX = 256
-FLOAT_LIMIT = 16.0
+## X-0.1.3 (Aster correction, 2026-12-20): symmetrical closed limits.
+## ASTER 2**32 applies to ordinary numeric types; loint alone gets 2**64.
+INT_MIN = -(2**32)
+INT_MAX = 2**32
+LOINT_MIN = -(2**64)
+LOINT_MAX = 2**64
+FLOAT_LIMIT = float(2**32)
 
 
 class XType(str, Enum):

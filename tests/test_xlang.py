@@ -270,7 +270,7 @@ class FrontendTests(unittest.TestCase):
         self.assertEqual(len(module.functions), 1)
 
     def test_int_literal_range_is_checked_with_helpful_loint_hint(self) -> None:
-        for text in ["x=17\n", "printif(100)\n", "x=-17\n"]:
+        for text in ["x=4294967297\n", "x=-4294967297\n"]:
             try:
                 self.ir(text)
             except DiagnosticError as exc:
@@ -278,8 +278,8 @@ class FrontendTests(unittest.TestCase):
                 self.assertIn("loint", exc.render())
             else:
                 self.fail(text)
-        self.ir("printif(-16+1)\n")
-        self.ir("printif(16-1)\n")
+        self.ir("printif(-4294967296+1)\n")
+        self.ir("printif(4294967296-1)\n")
 
     def test_dif_forms_aliases_and_multiline_body_limit(self) -> None:
         module = self.ir(SUM)
@@ -295,7 +295,7 @@ class FrontendTests(unittest.TestCase):
         module = self.ir(
             "i=0\n"
             "while i<3:\n"
-            "    ifs i==0:\n"
+            "    if i==0:\n"
             "        printif(\"zero\")\n"
             "    elif i==1:\n"
             "        printif(\"one\")\n"
@@ -385,20 +385,20 @@ class NativeXTests(unittest.TestCase):
                 "while i<6:\n"
                 "    ifs i%2==0:\n"
                 "        even=even+i\n"
-                "    elif i==5:\n"
+                "    ifs i==5:\n"
                 "        odd=odd+3\n"
                 "    else:\n"
                 "        odd=odd+i\n"
                 "    i=i+1\n"
                 'ifs even==6:\n    printif(greeting+" even="+str(even)+", odd="+str(odd))\nelse:\n    printif("wrong branch")\n'
                 'printif("add="+str(sum(even,odd,1)))\n'
-                'printif("div="+str(-16/3)+" mod="+str(-16%3))\n'
+                'printif("div="+str(-4294967296/3)+" mod="+str(-4294967296%3))\n'
                 'printif("prec="+str(1+2*3-(4-5)))\n'
             ),
             "overflow_step": (
-                "x=16\nprintif(x)\nx=x+1\nprintif(x)\n"
+                "x=4294967296\nprintif(x)\nx=x+1\nprintif(x)\n"
             ),
-            "overflow_func": "printif(sum(-16,-1))\n" + SUM,
+            "overflow_func": "printif(sum(-4294967296,-1))\n" + SUM,
             "divzero": 'printif("before")\nq=1/0\nprintif(q)\n',
             "modzero": 'printif("before")\nx=1%0\nprintif(x)\n',
             "bytes": 's="A\\u4f60\\u0000B\\nC"\nprintif(s)\n',
@@ -431,16 +431,16 @@ class NativeXTests(unittest.TestCase):
         self.assertEqual(result.stderr, b"")
         self.assertEqual(
             result.stdout.decode("utf-8"),
-            "X v0.1.1 even=6, odd=7\nadd=14\ndiv=-5 mod=-1\nprec=8\n",
+            "X v0.1.1 even=6, odd=7\nadd=14\ndiv=-1431655765 mod=-1\nprec=8\n",
         )
 
     def test_runtime_overflow_stops_after_flushed_output(self) -> None:
         result = self.run_exe("overflow_step")
         self.assertEqual(result.returncode, 4)
-        self.assertEqual(result.stdout, b"16\n")
+        self.assertEqual(result.stdout, b"4294967296\n")
         self.assertEqual(
             result.stderr,
-            b"runtime error XRT01: int overflow in + (16 + 1 = 17); use loint\n",
+            b"runtime error XRT01: int overflow in + (4294967296 + 1 = 4294967297); use loint\n",
         )
 
     def test_overflow_inside_variadic_function(self) -> None:
@@ -449,7 +449,7 @@ class NativeXTests(unittest.TestCase):
         self.assertEqual(result.stdout, b"")
         self.assertEqual(
             result.stderr,
-            b"runtime error XRT01: int overflow in + (-16 + -1 = -17); use loint\n",
+            b"runtime error XRT01: int overflow in + (-4294967296 + -1 = -4294967297); use loint\n",
         )
 
     def test_division_and_modulo_by_zero_are_checked(self) -> None:
@@ -572,7 +572,7 @@ class CliTests(unittest.TestCase):
             self.assertEqual(obj["ir"], "xcf-ir/0.2")
             self.assertEqual(obj["symbols"], [])
             bad = tmp / "bad.x"
-            bad.write_text("printif(17)\n", encoding="utf-8")
+            bad.write_text("printif(4294967297)\n", encoding="utf-8")
             err = self.run_cli("check", str(bad))
             self.assertEqual(err.returncode, 1)
             self.assertIn("error XV3101", err.stderr)

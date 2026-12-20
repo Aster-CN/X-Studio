@@ -9,7 +9,7 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 **X 语言与 X Studio 目前是早期版本，是可执行程序，我们没有数字证书。**
 
-**2026-12-20 本轮更新（ADR-0029，语法代 X-0.1.3）：** `dif` 增强为固定 1–32 个 Python 风类型参数（`int`/`loint`/`float`/`floats`/`dabou`/`str`），支持局部变量、条件、`while`、调用与直接递归，值返回支持 `int`/`loint`/`float`/floats/`dabou`/`str`（`loint` 返回仍受范围检查）；`loint`（±256）、`float`/`floats`（±16）、`dabou`（±16）实装并接入算术、转换和 `printif`；条件支持 `if/elif/else`、`ifs/elif/else`、`if/else`、`if`（`ifs` 旧无括号形式保留）。`lib/astdio.xh` 描述符、字典与 X Studio 模板同步标注，仍为 `X v0.1.1 Beta`，不改软件版本/IR/标签；详见 [本轮证据](docs/evidence/X-v0.1.1-X-0.1.3初始基本数值与dif增强-2026-12-20.md)。
+**2026-12-20 本轮更新（ADR-0029，语法代 X-0.1.3，含同日 15:06 Aster 更正）：** `dif` 增强为固定 1–32 个 Python 风类型参数（`int`/`loint`/`float`/`floats`/`dabou`/`str`），支持局部变量、条件、`while`、调用与直接递归，值返回支持 `int`/`loint`/`float`/`floats`/`dabou`/`str`（`loint` 返回仍受范围检查）；`int`、`float`、`floats`、`dabou` 为闭区间 ±2^32，`loint` 为闭区间 ±2^64，均接入算术、转换和 `printif`。`if……elif……else` 的 `elif` 只接到 `if` 链；X 风多分支写作 `ifs……ifs……else`（重复 `ifs`，不是 `elif`），并支持 `if/else`、`if`、`ifs…else`。`lib/astdio.xh` 描述符、字典与 X Studio 模板同步标注，仍为 `X v0.1.1 Beta`，不改软件版本/IR/标签；详见 [本轮证据](docs/evidence/X-v0.1.1-X-0.1.3初始基本数值与dif增强-2026-12-20.md)。
 
 - **早期版本：** 当前是 **X v0.1.1 Beta** 工程预览，功能与兼容性不完整，可能有缺陷或发生不兼容变更；不是稳定版、完整语言、安全审计背书，也不适合直接用于生产、关键或高安全场景。
 - **可执行程序：** X Studio 的原生启动器和当前编译器生成的程序是 Windows PE 可执行文件（`.exe`）；执行前请自行评估风险，只从独立 X 仓库的正式渠道取得，并核对版本与哈希。
@@ -47,8 +47,8 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 ### 当前实现表面
 
-- 初代数值可用：有符号 `int`（±16）、`loint`（±256）、单精度风 `float`/`floats`（±16）与 `dabou`（±16）；字面量/运算静态范围或运行期范围检查，除零/取模零报错；`str`、`str(数值)`、数值间显式转换、局部变量、算术、比较与 `printif` 均接通。浮点范围/舍入是当前实验实现，不等于完整 IEEE/已冻结浮点 ABI。
-- 条件：`if 条件:`、`elif 条件:`、`else:`、`ifs` 旧形式与 `ifs/elif/else`、`if/elif/else`、`if/else`、`if` 均可用；无括号条件与等价括号条件均可。`dif` 两种形式：旧的 `dif 名称(int/int……)：` / `名称=a+b+……` 固定求和体保留；增强值返回体为 `dif 名称(参数表)：`（可带 `-> 类型`）+ 缩进体，参数为 1–32 个 Python 风 `name: type`（类型含 `int`/`loint`/`float`/`floats`/`dabou`/`str`），支持局部变量、条件、`while`、调用已定义函数/直接递归；每条路径须 `ruturn`，返回类型遵循调用签名并进行边界检查；函数体内仍暂禁 `printif`/`uibox`。
+- 初代数值可用：有符号 `int`、`loint`、单精度风 `float`/`floats` 与 `dabou`；闭区间范围分别是 `int`/`float`/`floats`/`dabou` ±2^32、`loint` ±2^64。字面量/运算静态范围或运行期范围检查，除零/取模零报错；`str`、`str(数值)`、数值间显式转换、局部变量、算术、比较与 `printif` 均接通。浮点范围/舍入是当前实验实现，不等于完整 IEEE/已冻结浮点 ABI。
+- 条件：`if 条件:`、`elif 条件:`、`else:` 属于 `if` 链；X 风多分支为 `ifs 条件:`、再次 `ifs 条件:`、`else:`（即 `ifs……ifs……else`），并支持 `if/else`、`if`、`ifs/else`；把 `elif` 接到 `ifs` 链报 `XV2021`。无括号条件与等价括号条件均可。`dif` 两种形式：旧的 `dif 名称(int/int……)：` / `名称=a+b+……` 固定求和体保留；增强值返回体为 `dif 名称(参数表)：`（可带 `-> 类型`）+ 缩进体，参数为 1–32 个 Python 风 `name: type`（类型含 `int`/`loint`/`float`/`floats`/`dabou`/`str`），支持局部变量、条件、`while`、调用已定义函数/直接递归；每条路径须 `ruturn`，返回类型遵循调用签名并进行边界检查；函数体内仍暂禁 `printif`/`uibox`。
 - `printif` 追加 LF 并刷新；`ruturn` 是 X 的显式返回拼写，不是 C 的 `return`。
 - DSH 临时原型内建 `uibox(标题,正文)` → Win32 `MessageBoxW`；**不是审定标准库函数**，不写入正式库定义冒充实现。
 - `printif` / `uibox` 当前仍由生成的 C++ / CRT / Win32 落地；自有前端和 IR 已完成，后端仍是借用件。没有自有库换血、代码证书或自举完成声明。`astdio.xh` 描述符装载不等于完成标准库。

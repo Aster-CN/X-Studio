@@ -99,9 +99,6 @@ class DifFrontTests(unittest.TestCase):
 
     def test_call_arity_and_types_are_checked(self) -> None:
         cases = {
-            # X-0.1.3 allows >2 parameters with Python-style names; the
-            # legacy unnamed form keeps its two-parameter limit.
-            "too-many-params": ("dif f(int/int/int):\n    ruturn a\n", "XV3108"),
             "too-few-args": (
                 "dif f(int/int):\n    ruturn a\nprintif(f(1))\n",
                 "XV3214",
@@ -132,7 +129,7 @@ class DifNativeTests(unittest.TestCase):
             "recsum": RECSUM + "printif(sumto(5))\n",
             "fib": (
                 "dif fib(int):\n"
-                "    ifs a == 0:\n"
+                "    if a == 0:\n"
                 "        ruturn 0\n"
                 "    elif a == 1:\n"
                 "        ruturn 1\n"
@@ -159,7 +156,7 @@ class DifNativeTests(unittest.TestCase):
                 "    ruturn 0\n"
                 'printif(str(isbang("!")) + str(isbang("?")))\n'
             ),
-            "overflow": "dif inc(int):\n    ruturn a + 1\nprintif(inc(16))\n",
+            "overflow": "dif inc(int):\n    ruturn a + 1\nprintif(inc(4294967296))\n",
         }
         for name, text in programs.items():
             cls.exe[name] = cls.compiler.build_text(
@@ -199,7 +196,7 @@ class DifNativeTests(unittest.TestCase):
         self.assertEqual(done.returncode, 4)
         self.assertEqual(
             done.stderr,
-            b"runtime error XRT01: int overflow in + (16 + 1 = 17); use loint\n",
+            b"runtime error XRT01: int overflow in + (4294967296 + 1 = 4294967297); use loint\n",
         )
 
 

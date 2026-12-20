@@ -34,6 +34,7 @@ from .ast import (
     WhileStmt,
 )
 from .ir import (
+    FLOAT_LIMIT,
     FLOAT_TYPES,
     INT_MAX,
     INT_MIN,
@@ -141,11 +142,12 @@ class SemanticAnalyzer:
         return IRIntConst(expr.value)
 
     def _float_literal(self, expr: FloatLiteral) -> IRFloatConst:
-        if not math.isfinite(expr.value) or abs(expr.value) > 16.0:
+        if not math.isfinite(expr.value) or abs(expr.value) > FLOAT_LIMIT:
             self._fail(
                 "XV3106",
-                f"float 字面量 {expr.value} 超出本语法代浮点范围 [-16, 16]；"
-                "本版 float/floats/dabou 共用上下限 2**4，但保留各自精度",
+                f"float 字面量 {expr.value} 超出本语法代浮点范围 "
+                f"[{INT_MIN}, {INT_MAX}]；"
+                "本版 float/floats/dabou 共用上下限 2**32，但保留各自精度",
                 expr.span,
             )
         return IRFloatConst(expr.value, XType.FLOAT)
@@ -367,14 +369,22 @@ class SemanticAnalyzer:
                 if isinstance(atom, IntLiteral) and target in (XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DABOU):
                     number = sign * atom.value
                     if target is XType.LOINT:
-                        if not (-256 <= number <= 256):
-                            self._fail("XV3105", "loint 有界范围 [-256, 256] 溢出", atom.span)
+                        if not (LOINT_MIN <= number <= LOINT_MAX):
+                            self._fail(
+                                "XV3105",
+                                f"loint 有界范围 [{LOINT_MIN}, {LOINT_MAX}] 溢出",
+                                atom.span,
+                            )
                         arg = IRIntConst(number, XType.LOINT)
                         return arg
-                    if abs(number) > 16:
-                        self._fail("XV3106", f"{expr.name} 有界范围 [-16, 16] 溢出", atom.span)
+                    if abs(number) > FLOAT_LIMIT:
+                        self._fail(
+                            "XV3106",
+                            f"{expr.name} 有界范围 [{INT_MIN}, {INT_MAX}] 溢出",
+                            atom.span,
+                        )
                     arg = IRFloatConst(float(number), target)
-                    return IRUnaryNeg(arg, target) if number < 0 else arg
+                    return arg
                 arg = self._expr(raw)
                 if arg.ty not in NUMERIC_TYPES:
                     self._fail("XV3211", f"{expr.name}(...) 只接受数值参数，不接受 str 或其它类型", expr.span)

@@ -1,5 +1,7 @@
 # X 标准库与函数定义 v0.2-draft
 
+> **2026-12-20 15:06 Aster 第一手更正（优先于本稿旧数值/条件表述，旧原文保留不改）：** “ifs……else语句已自带包含elif，因写法为ifs……ifs……else，数值极限还是太小，更换为2的32次方和2的64次方”。据此 `int`/`float`/`floats`/`dabou` 闭区间 ±2^32，`loint` 闭区间 ±2^64；`if……elif……else` 属 `if` 链，X 风多分支写作 `ifs……ifs……else`/`ifs…else`。实现状态见 ADR-0029；本稿仍为定义草案，不因实现而冻结未定语义。
+
 - 日期：2026-12-15（Asia/Shanghai）
 - 第一署名 / 定义者：**Aster-ded（Aster）**
 - 代码开发支持、执笔：**DSH Agent**

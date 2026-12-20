@@ -143,30 +143,31 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "int", "int · 有界整数", "类型", READY,
-        "int -16..+16 · loint -256..+256 · float/floats/dabou ±16",
-        "X-0.1.3 的 int 是有界有符号整数，按闭区间 [-16, +16] 执行；"
-        "同时实装 loint（[-256,+256]）、float（单精度）、floats 与 dabou（双精度）。"
+        "int/float/floats/dabou ±2^32 · loint ±2^64",
+        "X-0.1.3 的 int 是有界有符号整数，按闭区间 [-2^32, +2^32] 执行；"
+        "loint 放宽到 [-2^64, +2^64]，float（单精度）、floats 与 dabou（双精度）的范围为 ±2^32。"
         "字面量、转换与每一步算术都会检查范围；越界不会静默回绕。",
         syntax=(
-            "十进制整数：0、5、16、-16",
-            "int 范围：[-16, +16]",
-            "loint 范围：[-256, +256]　例：loint(200)",
-            "float / floats / dabou：[-16, +16]　例：float(1.25) · dabou(-3.5)",
+            "十进制整数：0、5、4294967296、-4294967296",
+            "int 范围：[-2^32, +2^32] = [-4294967296, +4294967296]",
+            "loint 范围：[-2^64, +2^64]　例：loint(18446744073709551616)",
+            "float / floats / dabou：±2^32　例：float(1.25) · dabou(-3.5)",
             "转换：int(x) · loint(x) · float(x) · floats(x) · dabou(x)",
             "str(x) 把数值转成 str；浮点输出固定两位小数",
         ),
         example=r"""
             #xiflook<>
-            high = 16
-            low = -16
+            high = 4294967296
+            low = -4294967296
             total = high + low
             printif(total)
+            printif(loint(18446744073709551616))
         """,
         notes=(
-            "普通 int 字面量超出 ±16：编译期诊断会提示改用 loint(...) 或显式转换。",
-            "loint(200)、float(3) 这类转换调用可直接写更宽的字面量；结果仍受目标类型范围检查。",
+            "普通 int 字面量超出 ±2^32：编译期诊断 XV3101 会提示改用 loint(...) 或显式转换。",
+            "裸大整数不自动升级为 loint；loint(...)、float(...) 等显式转换的结果仍受目标类型范围检查。",
             "加减乘以及函数求和等每一步遇到溢出：运行时报错并停止，不返回越界值。",
-            "多个正整数相加时每一步都要在范围内；例如 16 + 1 会运行期溢出。",
+            "多个正整数相加时每一步都要在范围内；例如 4294967296 + 1 会运行期溢出。",
             "不同数值类型可比较大小，但普通算术要求两边同型；float↔floats↔dabou 不做隐式混算。",
         ),
     ),
@@ -238,15 +239,15 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         notes=(
             "算术只用于 int；+ 也可用于两个 str（拼接）。",
             "整数除数为零或取模除数为零会运行期报错并停止。",
-            "比较结果用于 ifs / elif / while 条件；str 只允许 == 与 !=。",
+            "比较结果用于 if/ifs、elif 与 while 条件；str 只允许 == 与 !=。",
             "Beta 未接入的逻辑运算、 &&、||、! 等不在这里；不要按 C/Python 习惯猜语义。",
         ),
     ),
     _entry(
-        "ifs", "ifs / elif / else · 条件分支", "流程控制", READY,
-        "if / ifs · elif · else · 分支用缩进",
-        "X-0.1.3 起 if 与 ifs 都可开始条件分支，elif 继续判断，else 处理其余情况。"
-        "支持 if…elif…else、ifs…else、if…else 及不带 else 的分支；条件只接受一个比较表达式（必要时用括号分组）。",
+        "ifs", "if / ifs · 条件分支", "流程控制", READY,
+        "if…elif…else · ifs…ifs…else · 分支用缩进",
+        "X-0.1.3 的两条条件链：if 开头用 elif 连续判断；ifs 开头时，后续分支仍写 ifs。"
+        "两者都可以用 else 收尾或省略 else。条件只接受一个比较表达式（必要时用括号分组）。",
         syntax=(
             "if 条件:",
             "    语句",
@@ -254,22 +255,34 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "    语句",
             "else:",
             "    语句",
+            "## ifs 链的延续也写 ifs，不写 elif",
             "ifs 条件:",
+            "    语句",
+            "ifs 另一条件:",
+            "    语句",
+            "else:",
             "    语句",
         ),
         example=r"""
             #xiflook<>
             score = 8
-            ifs score > 10:
+            if score > 10:
                 printif("high")
             elif score >= 5:
                 printif("pass")
             else:
                 printif("retry")
+            ifs score < 5:
+                printif("low")
+            ifs score == 8:
+                printif("eight")
+            else:
+                printif("other")
         """,
         notes=(
             "条件需使用 ==、!=、<、<=、> 或 >=；不接受直接写 ifs 1 或 and/or 逻辑组合。",
-            "elif / else 必须对应同一缩进层的 if 或 ifs；同一个分支链可以有多个 elif 和一个 else。",
+            "if…elif…elif…else 可继续追加 elif；ifs 链用 ifs…ifs…else。ifs 后直接写 elif 会报 XV2021。",
+            "else 必须对应同一缩进层的 if 或 ifs；不同链之间靠缩进与关键字区分。",
             "不同数值类型（int/loint/float/floats/dabou）之间可比较；str 只支持 == 和 !=。",
             "分支内语句比 if/ifs 多缩进一级；缩进不一致会产生编译诊断。",
         ),
@@ -295,7 +308,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         """,
         notes=(
             "条件与 ifs 相同：用一个比较表达式，不接受逻辑连接或布尔字面量。",
-            "循环体内更新 int 时同样按 [-16, +16] 检查；不要把循环计数推到范围之外。",
+            "循环体内更新 int 时同样按 [-2^32, +2^32] 检查；不要把循环计数推到范围之外。",
             "while 属于当前可用功能；for 已在定义稿登记，但本版尚未实现。",
         ),
     ),
@@ -304,34 +317,34 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "X 定义函数 · 固定求和体 / ruturn 值返回体",
         "dif 是 X 语言的定义函数，不是“有界求和函数”这一独立函数名。"
         "本片接入两种形状：旧的 dif 名称（int/int……）： 后跟单行求和体 名称=a+b+……；"
-        "以及非变参的 ruturn 值返回型 dif 名称（参数类型）： 后跟缩进语句体，用 ruturn 显式返回 int。"
-        "值返回型支持 1～2 个固定参数（依次绑定 a、b）、局部变量、分支/循环与直接递归。",
+        "以及 Python 风命名参数、可选返回类型的 ruturn 值返回体：dif 名称(a: int, b: float) -> float:。"
+        "值返回型支持带类型注解的局部变量、两种条件链、while、调用已有函数与直接递归。",
         syntax=(
             "## 旧式：变参求和",
             "dif add（int/int……）：",
             "    add=a+b+……",
             "printif(add(1, 2, 3))",
-            "## 新式：显式 ruturn 的值返回函数",
-            "dif sumto（int）：",
-            "    ifs a == 0:",
+            "## 新式：Python 风类型注解 + 显式 ruturn",
+            "dif sumto(n: int) -> int:",
+            "    ifs n == 0:",
             "        ruturn 0",
-            "    ruturn a + sumto（a - 1）",
+            "    ruturn n + sumto(n - 1)",
         ),
         example=r"""
             #xiflook<>
-            dif sumto(int):
-                ifs a == 0:
+            dif sumto(n: int) -> int:
+                ifs n == 0:
                     ruturn 0
-                ruturn a + sumto(a - 1)
+                ruturn n + sumto(n - 1)
             printif(sumto(4))
         """,
         notes=(
             "函数定义只能放在顶层；必须先定义后调用。函数名不能与保留字/内建重名。",
-            "旧求和体：实际参数数量为 2～16 个（包括 a、b）；返回值仍是同一个有界 int。",
+            "旧求和体：实际参数数量为 2～16 个（包括 a、b）；返回值仍是同一个有界 int（现为 ±2^32）。",
             "求和途中有一步越界，就会运行期报错并停止，不继续计算后面的实参。",
-            "新值返回体：固定参数 1～2 个（a、b），支持 int 或 str 参数，返回值只支持 int；每条路径必须以 ruturn 结束。",
-            "值返回体可声明局部变量、调用此前定义的函数或直接递归；可调用自身的递归必须像 sumto 一样有可达的终止分支。",
-            "这不等同于完整 dif：值返回体的函数体内暂不能 printif / uibox；普通无返回值、字符串返回与其他 ruturn 形式后续再扩。",
+            "新值返回体：支持 1～32 个 Python 风命名参数，可注解 int/loint/float/floats/dabou/str 与对应返回类型；每条路径必须以 ruturn 结束。",
+            "值返回体可声明局部变量、使用 if/ifs 条件链与 while、调用此前定义的函数或直接递归；递归必须有可达的终止分支。",
+            "这不等同于完整 dif：函数体内暂不能 printif / uibox；没有前向调用、互递归、无返回值或默认参数等后续扩展。",
         ),
     ),
     _entry(
@@ -433,7 +446,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "planned", "已定义但本版尚未实现 · 速览", "边界", REFERENCE,
         "定义稿有登记 ≠ Beta 编译器可用",
         "Aster 正在逐项给出 X 的完整定义；初始基本数值与条件在本语法代 X-0.1.3 已实装。"
-        "loint、float、floats、dabou、if/ifs/elif/else 已可用，不再属于下面的未实现清单。",
+        "loint、float、floats、dabou、if…elif…else 与 ifs…ifs…else 已可用，不再属于下面的未实现清单。",
         syntax=(
             "未实装流程：for · 逻辑运算",
             "数据结构与输入：list · scunif / ifinput",
@@ -452,7 +465,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "astdio.xh", "astdio.xh · 基本库（实验性实装）", "基本库文件", READY,
         "X-0.1.3 默认库 · 描述符实验装载 · 不等于完整标准库",
         "X-0.1.3 实验性装载 astdio.xh：空 X 头默认包含它，编译器读取仓库内描述符并校验显式库名。"
-        "当前导出的是编译器已经实现的初始基本接口（printif、str、dif、int/loint/float/floats/dabou、if/ifs/elif/else、while）；"
+        "当前导出的是编译器已经实现的初始基本接口（printif、str、dif、int/loint/float/floats/dabou、if…elif…else/ifs…ifs…else、while）；"
         "定义稿中的其他名称仅登记，未实现，不能因为出现在本字典里就调用。",
         syntax=(
             "astdio.xh  ← 第一手列出的基本库文件",
@@ -463,7 +476,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "整数：int　长整数：loint",
             "浮点：float（原 fulaot）· floats / dabou",
             "字符串：str（原 ste）",
-            "条件：if / ifs … elif / else",
+            "条件：if…elif…else · ifs…ifs…else",
             "循环：for · while（原 wlier）",
             "数据结构与打包：list · afts",
             "无头 OS 入口：ifos · rootos（简写 rtos）",

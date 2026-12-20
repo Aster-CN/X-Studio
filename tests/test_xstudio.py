@@ -100,16 +100,20 @@ class StudioSampleTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(
             run.stdout.decode("utf-8"),
-            "sum(1, 2, 3, 4) = 10\nsum(-16, 16, 16) = 16\n",
+            "sum(1, 2, 3, 4) = 10\nsum(4294967294, 2, -1) = 4294967295\n",
         )
 
     def test_overflow_sample_shows_the_formal_runtime_diagnostic(self) -> None:
         run = self._run("overflow")
         self.assertEqual(run.returncode, 4)
-        self.assertEqual(run.stdout, b"before overflow: 14\n")
+        self.assertEqual(
+            run.stdout,
+            b"before overflow: 4294967295\nat limit: 4294967296\n",
+        )
         self.assertEqual(
             run.stderr.decode("utf-8"),
-            "runtime error XRT01: int overflow in + (14 + 3 = 17); use loint\n",
+            "runtime error XRT01: int overflow in + "
+            "(4294967296 + 1 = 4294967297); use loint\n",
         )
 
     def test_window_sample_builds_as_native_gui_subsystem(self) -> None:

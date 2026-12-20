@@ -238,11 +238,14 @@ class Parser:
             branch_line = self.lines[k]
             branch_tokens = branch_line.tokens
             head = branch_tokens[0]
-            if head.kind != "IDENT" or head.value != "elif":
+            ## `if` continues with `elif`; `ifs` carries its own elif by
+            ## repeating `ifs` at the chain's indentation (Aster, 2026-12-20).
+            continuation = "elif" if first.value == "if" else "ifs"
+            if head.kind != "IDENT" or head.value != continuation:
                 break
             cond, j = self._parse_condition(branch_tokens, 1)
-            self._expect(branch_tokens, j, "COLON", "elif 条件末尾须有 :")
-            self._expect(branch_tokens, j + 1, "EOF", "elif 条件行末有多余记号")
+            self._expect(branch_tokens, j, "COLON", f"{continuation} 条件末尾须有 :")
+            self._expect(branch_tokens, j + 1, "EOF", f"{continuation} 条件行末有多余记号")
             branch_body, i = self._parse_suite(k + 1, indent, head.span)
             branches.append((cond, branch_body))
 
@@ -305,7 +308,7 @@ class Parser:
             return Assignment(first.value, expression, first.span), line_index + 1
         raise error(
             "XV2001",
-            "这条语句尚不支持；v0.1.1 支持赋值、ifs/elif/else、while、printif、uibox 与当前 dif 求和体",
+            "这条语句尚不支持；X-0.1.3 支持赋值、if…elif…else、ifs…ifs…else、while、printif、uibox 与 dif",
             first.span,
         )
 

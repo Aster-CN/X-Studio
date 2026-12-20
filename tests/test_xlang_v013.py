@@ -105,6 +105,34 @@ printif(float(1.25) + float(2.5))
         )
         self.assertEqual(err, b"")
 
+    def test_2_pow_32_and_64_are_the_new_closed_numeric_limits(self) -> None:
+        source = """#xiflook<>
+printif(4294967296)
+printif(-4294967296)
+printif(4294967296 - 1)
+printif(loint(18446744073709551616))
+printif(loint(-18446744073709551616))
+printif(loint(18446744073709551616) - loint(1))
+printif(loint(18446744073709551616) * loint(-1))
+printif(str(loint(-18446744073709551616)))
+printif(float(4294967296))
+printif(floats(-4294967296))
+printif(dabou(4294967296))
+"""
+        _, code, out, err = self.build(source, "limits-2pow")
+        self.assertEqual(code, 0, err.decode("utf-8", "replace"))
+        self.assertEqual(
+            out.decode("utf-8").splitlines(),
+            [
+                "4294967296", "-4294967296", "4294967295",
+                "18446744073709551616", "-18446744073709551616",
+                "18446744073709551615", "-18446744073709551616",
+                "-18446744073709551616", "4294967296.00",
+                "-4294967296.00", "4294967296.00",
+            ],
+        )
+        self.assertEqual(err, b"")
+
     def test_typed_dif_python_style_parameters_recursion_and_returns(self) -> None:
         source = """#xiflook<>
 dif add3(a: int, b: loint, c: float) -> float:
@@ -168,6 +196,10 @@ ifs small < 3:
     printif("bad-ifs")
 else:
     printif("ifs-else")
+ifs small == 7:
+    printif("ifs-elif")
+else:
+    printif("bad-ifs-elif")
 if approx > 1:
     printif("float-cond")
 else:
@@ -187,41 +219,47 @@ else:
         self.assertEqual(code, 0, err.decode("utf-8", "replace"))
         self.assertEqual(
             out.decode("utf-8").splitlines(),
-            ["elif", "ifs-else", "float-cond", "if-without-else", "wide-cross", "real-equal"],
+            ["elif", "ifs-else", "ifs-elif", "float-cond", "if-without-else", "wide-cross", "real-equal"],
         )
         self.assertEqual(err, b"")
 
     def test_runtime_overflow_and_zero_division_are_reported(self) -> None:
         cases = {
             "loint-add": (
-                "x = loint(256)\nprintif(x + loint(1))\n", "loint overflow in +"
+                "x = loint(18446744073709551616)\nprintif(x + loint(1))\n", "loint overflow in +", "XRT04"
+            ),
+            "loint-mul": (
+                "x = loint(18446744073709551616)\nprintif(x * loint(2))\n", "loint overflow in *", "XRT04"
+            ),
+            "int-add": (
+                "x = 4294967296\nprintif(x + 1)\n", "int overflow in +", "XRT01"
             ),
             "float-mul": (
-                "x = float(15)\nprintif(x * 2.0)\n", "float overflow in *"
+                "x = float(4294967296)\nprintif(x * 2.0)\n", "float overflow in *", "XRT04"
             ),
             "wide-conversion": (
-                "x = loint(200)\nprintif(float(x))\n", "float overflow in conversion"
+                "x = loint(4294967297)\nprintif(float(x))\n", "float overflow in conversion", "XRT04"
             ),
             "narrow-conversion": (
-                "x = loint(200)\nprintif(int(x))\n", "int overflow in conversion"
+                "x = loint(4294967297)\nprintif(int(x))\n", "int overflow in conversion", "XRT04"
             ),
             "float-div-zero": (
-                "printif(float(1) / float(0))\n", "division by zero"
+                "printif(float(1) / float(0))\n", "division by zero", "XRT04"
             ),
         }
-        for name, (source, needle) in cases.items():
+        for name, (source, needle, error_code) in cases.items():
             with self.subTest(name=name):
                 _, code, out, err = self.build(source, name)
                 self.assertEqual(code, 4)
                 self.assertEqual(out, b"")
-                self.assertIn("runtime error XRT04", err.decode("utf-8"))
+                self.assertIn("runtime error " + error_code, err.decode("utf-8"))
                 self.assertIn(needle, err.decode("utf-8"))
 
     def test_static_bounds_and_typed_return_diagnostics(self) -> None:
         cases = {
-            "XV3101": "printif(17)\n",
-            "XV3105": "x = loint(257)\n",
-            "XV3106": "x = dabou(-17)\n",
+            "XV3101": "printif(4294967297)\n",
+            "XV3105": "x = loint(18446744073709551617)\n",
+            "XV3106": "x = dabou(-4294967297)\n",
             "XV3401": "dif f(a: int) -> int:\n    if a > 0:\n        ruturn a\n",
             "XV3402": "dif f(a: int) -> float:\n    ruturn a\n",
             "XV3403": 'dif f(a: int) -> str:\n    printif("x")\n    ruturn "x"\n',
@@ -237,7 +275,11 @@ else:
         ):
             with self.subTest(invalid_type=source):
                 self.assertEqual(self.failure(source).code, "XV3104")
-        self.assertEqual(self.failure("x = float(17)\n").code, "XV3106")
+        self.assertEqual(self.failure("x = float(4294967297)\n").code, "XV3106")
+        self.assertEqual(
+            self.failure("ifs 1 == 1:\n    printif(1)\nelif 0 == 0:\n    printif(2)\n").code,
+            "XV2021",
+        )
         self.assertEqual(self.failure("x = float(1.5)\nprintif(x + 1)\n").code, "XV3203")
 
 

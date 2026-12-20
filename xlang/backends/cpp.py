@@ -15,6 +15,7 @@ import uuid
 from xcf.diagnostics import BackendError
 
 from ..ir import (
+    FLOAT_LIMIT,
     INT_MAX,
     INT_MIN,
     IRAssign,
@@ -68,12 +69,41 @@ def _runtime() -> list[str]:
         f"constexpr std::int64_t xrt_int_max = {INT_MAX};",
         f"constexpr int xrt_runtime_exit = {RUNTIME_EXIT};",
         "",
-        "[[noreturn]] void xrt_overflow(std::int64_t left, std::int64_t right,",
-        "                               std::int64_t result, const char* op) {",
+        "std::string xrt_i128_to_str(__int128 value) {",
+        "    if (value == 0) return \"0\";",
+        "    const bool negative = value < 0;",
+        "    unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)",
+        "                                         : static_cast<unsigned __int128>(value);",
+        "    char buf[64];",
+        "    std::size_t used = 0u;",
+        "    while (magnitude != 0) {",
+        "        buf[used++] = static_cast<char>('0' + static_cast<int>(magnitude % 10));",
+        "        magnitude /= 10;",
+        "    }",
+        "    std::string out;",
+        "    out.reserve(used + (negative ? 1u : 0u));",
+        "    if (negative) out.push_back('-');",
+        "    while (used != 0) out.push_back(buf[--used]);",
+        "    return out;",
+        "}",
+        "",
+        "__int128 xrt_loint_from_str(const char* text) {",
+        "    const bool negative = text[0] == '-';",
+        "    if (negative) ++text;",
+        "    unsigned __int128 value = 0;",
+        "    while (*text >= '0' && *text <= '9') {",
+        "        value = value * 10u + static_cast<unsigned int>(*text - '0');",
+        "        ++text;",
+        "    }",
+        "    return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);",
+        "}",
+        "",
+        "[[noreturn]] void xrt_overflow(__int128 left, __int128 right,",
+        "                               __int128 result, const char* op) {",
         "    (void)_setmode(_fileno(stderr), _O_BINARY);",
-        "    std::fprintf(stderr, \"runtime error XRT01: int overflow in %s (%lld %s %lld = %lld); use loint\\n\",",
-        "                 op, static_cast<long long>(left), op,",
-        "                 static_cast<long long>(right), static_cast<long long>(result));",
+        "    std::fprintf(stderr, \"runtime error XRT01: int overflow in %s (%s %s %s = %s); use loint\\n\",",
+        "                 op, xrt_i128_to_str(left).c_str(), op,",
+        "                 xrt_i128_to_str(right).c_str(), xrt_i128_to_str(result).c_str());",
         "    std::fflush(stderr);",
         "    std::exit(xrt_runtime_exit);",
         "}",
@@ -85,25 +115,25 @@ def _runtime() -> list[str]:
         "    std::exit(xrt_runtime_exit);",
         "}",
         "",
-        "std::int64_t xrt_checked(std::int64_t result, std::int64_t left, std::int64_t right, const char* op) {",
+        "std::int64_t xrt_checked(__int128 result, std::int64_t left, std::int64_t right, const char* op) {",
         "    if (result < xrt_int_min || result > xrt_int_max) {",
         "        xrt_overflow(left, right, result, op);",
         "    }",
         "    return result;",
         "}",
         "",
-        "std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(a + b, a, b, \"+\"); }",
-        "std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(a - b, a, b, \"-\"); }",
-        "std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(a * b, a, b, \"*\"); }",
+        "std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }",
+        "std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }",
+        "std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }",
         "std::int64_t xrt_div(std::int64_t a, std::int64_t b) {",
         "    if (b == 0) xrt_zero_divisor(\"division\");",
-        "    return xrt_checked(a / b, a, b, \"/\");",
+        "    return xrt_checked(static_cast<__int128>(a) / b, a, b, \"/\");",
         "}",
         "std::int64_t xrt_mod(std::int64_t a, std::int64_t b) {",
         "    if (b == 0) xrt_zero_divisor(\"modulo\");",
-        "    return xrt_checked(a % b, a, b, \"%\");",
+        "    return xrt_checked(static_cast<__int128>(a) % b, a, b, \"%\");",
         "}",
-        "std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-a, 0, a, \"neg\"); }",
+        "std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }",
         "",
         "void xrt_printif_int(std::int64_t value) {",
         "    (void)_setmode(_fileno(stdout), _O_BINARY);",
@@ -125,6 +155,10 @@ def _runtime() -> list[str]:
         "    std::fflush(stdout);",
         "}",
         "",
+        "void xrt_printif_loint(__int128 value) {",
+        "    xrt_printif_str(xrt_i128_to_str(value));",
+        "}",
+        "",
         "std::string xrt_int_to_str(std::int64_t value) {",
         "    char buf[32];",
         "    const auto result = std::to_chars(buf, buf + sizeof(buf), value);",
@@ -138,10 +172,10 @@ def _runtime() -> list[str]:
 def _numeric_runtime() -> list[str]:
     """Checked loint/float/dabou helpers; still borrowed C++ runtime glue."""
     return [
-        "constexpr std::int64_t xrt_loint_min = -256;",
-        "constexpr std::int64_t xrt_loint_max = 256;",
-        "constexpr long double xrt_float_min = -16.0L;",
-        "constexpr long double xrt_float_max = 16.0L;",
+        "constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);",
+        "constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;",
+        f"constexpr long double xrt_float_min = -{FLOAT_LIMIT:.1f}L;",
+        f"constexpr long double xrt_float_max = {FLOAT_LIMIT:.1f}L;",
         "",
         "[[noreturn]] void xrt_range_error(const char* kind, const char* op) {",
         "    (void)_setmode(_fileno(stderr), _O_BINARY);",
@@ -150,39 +184,50 @@ def _numeric_runtime() -> list[str]:
         "    std::exit(xrt_runtime_exit);",
         "}",
         "",
-        "std::int64_t xrt_lo_checked(std::int64_t result, const char* op) {",
+        "__int128 xrt_lo_checked(__int128 result, const char* op) {",
         "    if (result < xrt_loint_min || result > xrt_loint_max) xrt_range_error(\"loint\", op);",
         "    return result;",
         "}",
-        "std::int64_t xrt_lo_add(std::int64_t a, std::int64_t b) { return xrt_lo_checked(a + b, \"+\"); }",
-        "std::int64_t xrt_lo_sub(std::int64_t a, std::int64_t b) { return xrt_lo_checked(a - b, \"-\"); }",
-        "std::int64_t xrt_lo_mul(std::int64_t a, std::int64_t b) { return xrt_lo_checked(a * b, \"*\"); }",
-        "std::int64_t xrt_lo_div(std::int64_t a, std::int64_t b) {",
+        "__int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }",
+        "__int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }",
+        "__int128 xrt_lo_mul(__int128 a, __int128 b) {",
+        "    if (a != 0 && b != 0) {",
+        "        const __int128 aa = a < 0 ? -a : a;",
+        "        const __int128 bb = b < 0 ? -b : b;",
+        "        if (aa > xrt_loint_max / bb) xrt_range_error(\"loint\", \"*\");",
+        "    }",
+        "    return xrt_lo_checked(a * b, \"*\");",
+        "}",
+        "__int128 xrt_lo_div(__int128 a, __int128 b) {",
         "    if (b == 0) xrt_zero_divisor(\"loint division\");",
         "    return xrt_lo_checked(a / b, \"/\");",
         "}",
-        "std::int64_t xrt_lo_mod(std::int64_t a, std::int64_t b) {",
+        "__int128 xrt_lo_mod(__int128 a, __int128 b) {",
         "    if (b == 0) xrt_zero_divisor(\"loint modulo\");",
         "    return xrt_lo_checked(a % b, \"%\");",
         "}",
-        "std::int64_t xrt_lo_neg(std::int64_t a) { return xrt_lo_checked(-a, \"neg\"); }",
+        "__int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }",
         "",
         "template <typename T>",
-        "T xrt_fcheck(T value, const char* kind, const char* op) {",
-        "    const long double wide = static_cast<long double>(value);",
-        "    if (!std::isfinite(value) || wide < xrt_float_min || wide > xrt_float_max) {",
+        "T xrt_fcheck(long double wide, const char* kind, const char* op) {",
+        "    if (!std::isfinite(wide) || wide < xrt_float_min || wide > xrt_float_max) {",
+        "        xrt_range_error(kind, op);",
+        "    }",
+        "    const T value = static_cast<T>(wide);",
+        "    if (!std::isfinite(value) || static_cast<long double>(value) < xrt_float_min",
+        "        || static_cast<long double>(value) > xrt_float_max) {",
         "        xrt_range_error(kind, op);",
         "    }",
         "    return value;",
         "}",
-        "template <typename T> T xrt_fadd(T a, T b, const char* kind) { return xrt_fcheck<T>(static_cast<T>(a + b), kind, \"+\"); }",
-        "template <typename T> T xrt_fsub(T a, T b, const char* kind) { return xrt_fcheck<T>(static_cast<T>(a - b), kind, \"-\"); }",
-        "template <typename T> T xrt_fmul(T a, T b, const char* kind) { return xrt_fcheck<T>(static_cast<T>(a * b), kind, \"*\"); }",
+        "template <typename T> T xrt_fadd(T a, T b, const char* kind) { return xrt_fcheck<T>(static_cast<long double>(a) + static_cast<long double>(b), kind, \"+\"); }",
+        "template <typename T> T xrt_fsub(T a, T b, const char* kind) { return xrt_fcheck<T>(static_cast<long double>(a) - static_cast<long double>(b), kind, \"-\"); }",
+        "template <typename T> T xrt_fmul(T a, T b, const char* kind) { return xrt_fcheck<T>(static_cast<long double>(a) * static_cast<long double>(b), kind, \"*\"); }",
         "template <typename T> T xrt_fdiv(T a, T b, const char* kind) {",
         "    if (b == static_cast<T>(0)) xrt_range_error(kind, \"division by zero\");",
-        "    return xrt_fcheck<T>(static_cast<T>(a / b), kind, \"/\");",
+        "    return xrt_fcheck<T>(static_cast<long double>(a) / static_cast<long double>(b), kind, \"/\");",
         "}",
-        "template <typename T> T xrt_fneg(T a, const char* kind) { return xrt_fcheck<T>(static_cast<T>(-a), kind, \"neg\"); }",
+        "template <typename T> T xrt_fneg(T a, const char* kind) { return xrt_fcheck<T>(-static_cast<long double>(a), kind, \"neg\"); }",
         "",
         "std::int64_t xrt_to_int(long double value) {",
         "    const bool negative = std::signbit(value);",
@@ -190,25 +235,25 @@ def _numeric_runtime() -> list[str]:
         "    long double whole = std::floor(magnitude);",
         "    if (magnitude - whole > 0.5L) whole += 1.0L;",
         "    const long double signed_value = negative ? -whole : whole;",
-        "    if (!std::isfinite(signed_value) || signed_value < -16.0L || signed_value > 16.0L) {",
+        f"    if (!std::isfinite(signed_value) || signed_value < {float(INT_MIN):.1f}L || signed_value > {float(INT_MAX):.1f}L) {{",
         "        xrt_range_error(\"int\", \"conversion\");",
         "    }",
         "    return static_cast<std::int64_t>(signed_value);",
         "}",
-        "std::int64_t xrt_to_loint(long double value) {",
+        "__int128 xrt_to_loint(long double value) {",
         "    const bool negative = std::signbit(value);",
         "    const long double magnitude = std::fabs(value);",
         "    long double whole = std::floor(magnitude);",
         "    if (magnitude - whole > 0.5L) whole += 1.0L;",
         "    const long double signed_value = negative ? -whole : whole;",
-        "    if (!std::isfinite(signed_value) || signed_value < -256.0L || signed_value > 256.0L) {",
+        f"    if (!std::isfinite(signed_value) || signed_value < -{float(2**64):.1f}L || signed_value > {float(2**64):.1f}L) {{",
         "        xrt_range_error(\"loint\", \"conversion\");",
         "    }",
-        "    return static_cast<std::int64_t>(signed_value);",
+        "    return static_cast<__int128>(signed_value);",
         "}",
-        "float xrt_to_float(long double value) { return xrt_fcheck<float>(static_cast<float>(value), \"float\", \"conversion\"); }",
-        "double xrt_to_floats(long double value) { return xrt_fcheck<double>(static_cast<double>(value), \"floats\", \"conversion\"); }",
-        "double xrt_to_dabou(long double value) { return xrt_fcheck<double>(static_cast<double>(value), \"dabou\", \"conversion\"); }",
+        "float xrt_to_float(long double value) { return xrt_fcheck<float>(value, \"float\", \"conversion\"); }",
+        "double xrt_to_floats(long double value) { return xrt_fcheck<double>(value, \"floats\", \"conversion\"); }",
+        "double xrt_to_dabou(long double value) { return xrt_fcheck<double>(value, \"dabou\", \"conversion\"); }",
         "",
         "std::string xrt_float_to_str(long double value) {",
         "    const bool negative = std::signbit(value);",
@@ -282,8 +327,10 @@ def _var(name: str) -> str:
 
 
 def _cpp_type(ty: XType) -> str:
-    if ty in {XType.INT, XType.LOINT}:
+    if ty is XType.INT:
         return "std::int64_t"
+    if ty is XType.LOINT:
+        return "__int128"
     if ty is XType.FLOAT:
         return "float"
     if ty in {XType.FLOATS, XType.DABOU}:
@@ -322,6 +369,8 @@ class _Emitter:
 
     def expr(self, expr: IRExpr) -> str:
         if isinstance(expr, IRIntConst):
+            if expr.ty is XType.LOINT:
+                return f'xrt_loint_from_str("{expr.value}")'
             return f"static_cast<std::int64_t>({expr.value})"
         if isinstance(expr, IRFloatConst):
             literal = repr(expr.value)
@@ -347,7 +396,10 @@ class _Emitter:
         if isinstance(expr, IRIntToStr):
             value = self.expr(expr.value)
             temp = self.temp()
-            self.line(f"const std::string {temp} = xrt_int_to_str({value});")
+            if expr.value.ty is XType.LOINT:
+                self.line(f"const std::string {temp} = xrt_i128_to_str({value});")
+            else:
+                self.line(f"const std::string {temp} = xrt_int_to_str({value});")
             return temp
         if isinstance(expr, IRNumberToStr):
             value = self.expr(expr.value)
@@ -398,6 +450,8 @@ class _Emitter:
         if isinstance(expr, IRCompare):
             left = self.expr(expr.left)
             right = self.expr(expr.right)
+            if expr.left.ty in {XType.INT, XType.LOINT} and expr.right.ty in {XType.INT, XType.LOINT}:
+                return f"(static_cast<__int128>({left}) {expr.op} static_cast<__int128>({right}))"
             if expr.left.ty in {XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DABOU} and expr.right.ty in {XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DABOU}:
                 return f"(static_cast<long double>({left}) {expr.op} static_cast<long double>({right}))"
             return f"({left} {expr.op} {right})"
@@ -413,8 +467,10 @@ class _Emitter:
             return
         if isinstance(stmt, IRPrint):
             value = self.expr(stmt.value)
-            if stmt.value.ty in {XType.INT, XType.LOINT}:
+            if stmt.value.ty is XType.INT:
                 self.line(f"xrt_printif_int({value});")
+            elif stmt.value.ty is XType.LOINT:
+                self.line(f"xrt_printif_loint({value});")
             elif stmt.value.ty in {XType.FLOAT, XType.FLOATS, XType.DABOU}:
                 self.line(f"xrt_printif_str(xrt_float_to_str(static_cast<long double>({value})));")
             else:
