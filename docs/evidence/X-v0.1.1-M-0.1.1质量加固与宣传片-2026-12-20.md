@@ -53,3 +53,9 @@
 
 - 测试/打包/冻结探针及限制见上；文件哈希可用 `Get-FileHash -Algorithm SHA256` 复核。
 - 结论：在现有时间/额度与本地验证范围内，完成一轮**有证据的质量加固**和可交付宣传片；不把有限修复写成完整语言、无缺陷、稳定版、代码签名、自有库或自举完成。
+
+## 6. 提交、推送与回执
+
+- 实现/测试/资产/文档收尾提交：`ee253da5a2c99f81af5125afb2a3669687b196cf`（`feat: harden X Studio and add early preview promo`，28 文件，1,738 insertions / 23 deletions）。该提交的产物在 `dist`，不纳入 Git。
+- 两端 `main` 均推至 `ee253da5a2c99f81af5125afb2a3669687b196cf` 并各自 `git ls-remote refs/heads/main` 核验：GitHub `Aster-CN/X-Studio`、Gitee `Aster-home/X-Studio`。旧标签 `v0.1.0-beta`（对象 a960d4ae…、解引用 bffa87cc…）与 `v0.1.1-beta`（对象 c3bea911…、解引用 b8616d83…）两端均未移动；本轮未建新标签。
+- 首次直连 Git 自带 ssh 报 `fatal error - couldn't create signal pipe, Win32 error 5`（两次 push exit128，网络未成功）；按本项目既有方式设置 `GIT_SSH` 为只读仓库内 `.tmp\git-ssh-wrapper.cmd`，改用系统原生 OpenSSH 后两次 push exit0。未复制/输出私钥，未改全局 SSH 或系统配置。回执为本文档/JSON的后续 docs 提交；旧标签和代码哈希保持上条。
