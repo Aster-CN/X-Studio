@@ -42,3 +42,7 @@
 ## 存储与花费口径
 
 写文档前 `tools\xdisk.py --json`（2026-12-20T15:37:42+08:00）：X used **74,146,812 B**；D free **187,389,444,096 B**；headroom **80,015,261,696 B**。文档落盘后再次实测（2026-12-20T15:39:13+08:00）：X used **74,412,715 B**；D free **187,389,173,760 B**；headroom **80,014,991,360 B**；两次均 `ok/floor_ok/baseline_ok=true`，`over_baseline/experiment=false`，无 reasons/warnings。仅写 `D:\office\X`；无下载、无后台常驻、无付费外部 API。实际 bili 新读数未独立取得，不虚构金额；本轮授权为上一条第一手 ¥1.5。
+
+## 发布回执
+
+实现、回归测试、文档与证据提交 `b56204c4c08dad5d0ad3fe0b17fa9bca4a19fb25`（`feat: detect borrowed host dependencies and degrade to write-only`）已推送 GitHub `origin`（Aster-CN/X-Studio）与 Gitee `gitee`（Aster-home/X-Studio）的 `main`；推送后两端 `git ls-remote refs/heads/main` 均返回同一完整 SHA，与本地 HEAD 一致。既有标签未移动、未创建新标签；不外推为内置 C/Python、独立发布或签名。发布回执仅再提交文档更新。
