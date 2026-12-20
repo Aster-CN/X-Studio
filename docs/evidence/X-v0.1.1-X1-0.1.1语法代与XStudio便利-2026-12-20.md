@@ -28,6 +28,13 @@
 - 存储快照 `2026-12-20T12:19:06+08:00`（`tools/xdisk.py --json`）：X used **53,984,209 B**；D free **187,410,583,552 B**；headroom **80,036,401,152 B**；`ok/floor_ok/baseline_ok=true`，`over_baseline/experiment=false`，无 warnings/reasons。
 - 预算：Aster 今日额度 **¥3**（仅本轮新消耗，不含此前补报历史）；累计见 `D:\office\共线告知.md` §四与 `.tmp/budget-report-final.json`。最终 git/测试状态及实际差额在收尾附记写入证据 JSON 和共线告知。
 
+## 收尾附记（提交与实测）
+
+- 实装与首轮文档提交：**`c9b0b75dc9e3b5a85787ea90e093ac9ba9700d36`**（`feat(grammar): X1-0.1.1 comment syntax and X Studio conveniences`，25 files changed）。已推送 GitHub `origin` 与 Gitee `gitee` 的 `main`（`475f7c6..c9b0b75`，两次 exit 0）；两端 `git ls-remote --heads` 均返回同一哈希。未移动旧标签 `v0.1.0-beta`/`v0.1.1-beta`；本附记只作证据/账本维护提交。
+- 最终实测（`token_report.py`，2026-12-20T12:21:02+08:00）：X 累计请求 2,728、输入 521,671,388、缓存 514,268,032、输出 2,578,270，累计 **¥28.141806**；相对上轮已报累计 ¥26.153192，本轮增量 **+¥1.988614**（输入 +43,518,009、输出 +133,510），在今日 ¥3 内，快照时余额 **¥1.011386**。已将该行只追加到 `D:\office\共线告知.md` §四；此后记账回复的少量 token 不含在快照内。
+- 最终存储快照 `2026-12-20T12:21:02+08:00`：X used **54,932,205 B**；D free **187,409,514,496 B**；headroom **80,035,332,096 B**；`ok/floor_ok/baseline_ok=true`，`over_baseline/experiment=false`，无 warnings/reasons。
+- 仍保留早期版本 / 可执行程序 / 没有数字证书的显著告知；扩展兼容仅计划、不实施；三库仅为 REFERENCE 登记，未加载、未实现。
+
 ## 文件范围
 
 实现：`xlang/modes.py`、`xlang/lexer.py`、`xlang/gui.py`、`xlang/dictionary.py`、`examples/x_v010_*.x`；测试：`tests/test_xlang.py`、`tests/test_xstudio.py`、`tests/test_dictionary.py`；文档：本证据、ADR-0024、README/CHANGELOG/策略/AGENTS/历史/存储账本/并线协议。旧第一手定义 Word 与旧发布标签未改。
