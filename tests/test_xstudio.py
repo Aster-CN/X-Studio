@@ -375,7 +375,7 @@ class StudioTkTests(unittest.TestCase):
             )
             app._highlight_all()
             app.update()
-            # Only the two valid directive tokens get the chip style.  The
+            # Only the two valid directive tokens get the shared directive style.  The
             # leading indentation, trailing comments and legacy/string text do not.
             self.assertEqual(
                 tuple(str(i) for i in app.text.tag_ranges("mode_header")),
@@ -391,7 +391,8 @@ class StudioTkTests(unittest.TestCase):
             self.assertIn("comment", app.text.tag_names("5.0"))
             for position in ("2.2", "4.2", "5.0", "7.13"):
                 self.assertNotIn("mode_header", app.text.tag_names(position))
-            self.assertEqual(app.text.tag_cget("mode_header", "background"), xg.ACCENT)
+            self.assertEqual(app.text.tag_cget("mode_header", "background"), "")
+            self.assertEqual(app.text.tag_cget("mode_header", "foreground"), xg.SKY)
             self.assertNotEqual(
                 app.text.tag_cget("mode_header", "foreground"),
                 app.text.tag_cget("comment", "foreground"),

@@ -715,13 +715,13 @@ class XStudio(tk.Tk):
         )
 
         self.text.tag_configure("comment", foreground="#6f88a6", font=self.font_code_italic)
-        # A valid #include<> / #xiflook<> line is a mode directive, not a comment.
-        # Give the token a bright, solid "chip" so it cannot be mistaken for the
-        # muted italic comment colour.  It is raised above the comment tag below.
+        # C #include and X #xiflook are both preprocessor-style directives.
+        # Use one ordinary syntax colour and weight for both -- no background
+        # chip.  Raise them above comments so a valid header never looks like
+        # the muted italic comment style.
         self.text.tag_configure(
             "mode_header",
-            foreground="#032f2b",
-            background=ACCENT,
+            foreground=SKY,
             font=self.font_code_bold,
         )
         self.text.tag_configure("string", foreground=GOLD)
@@ -1113,7 +1113,10 @@ class XStudio(tk.Tk):
         if self._language != ml.X:
             for tag, start, end in ml.highlight_spans(content, self._language):
                 self.text.tag_add(tag, f"1.0+{start}c", f"1.0+{end}c")
-            for tag in ("operator", "number", "builtin", "keyword", "string", "comment"):
+            for tag in (
+                "operator", "number", "builtin", "keyword", "string", "comment",
+                "mode_header",
+            ):
                 self.text.tag_raise(tag)
             return
         patterns = (

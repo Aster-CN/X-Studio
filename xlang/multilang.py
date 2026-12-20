@@ -239,4 +239,11 @@ def highlight_spans(source: str, language: str) -> list[tuple[str, int, int]]:
         result.extend((tag, m.start(), m.end()) for m in re.finditer(pattern, visible))
     result.extend(("number", m.start(), m.end()) for m in re.finditer(r"\b\d+(?:\.\d+)?\b", visible))
     result.extend(("operator", m.start(), m.end()) for m in re.finditer(r"==|!=|<=|>=|[+\-*/%=<>]", visible))
+    if language == C:
+        # Match the X editor's non-background directive style: whole physical
+        # preprocessor lines, with strings/comments already masked out.
+        result.extend(
+            ("mode_header", m.start(), m.end())
+            for m in re.finditer(r"(?m)^[ \t]*#[^\r\n]*", visible)
+        )
     return result

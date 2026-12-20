@@ -102,12 +102,14 @@ class CompletionAndHighlightTests(unittest.TestCase):
         self.assertIn("printif", ml.completion_candidates(ml.X, ""))
 
     def test_c_and_python_highlighters_keep_strings_and_comments_separate(self) -> None:
-        c_text = '// note\nint x = 1; printf("if");'
+        c_text = '#include <stdio.h>\n// note\nint x = 1; printf("if");'
         c_spans = ml.highlight_spans(c_text, ml.C)
         tags = {c_text[s:e]: tag for tag, s, e in c_spans}
         self.assertEqual(tags["// note"], "comment")
         self.assertEqual(tags['"if"'], "string")
         self.assertEqual(tags["int"], "keyword")
+        self.assertEqual(tags["#include <stdio.h>"], "mode_header")
+        self.assertNotIn("#include <stdio.h>", [k for k, v in tags.items() if v == "comment"])
         py_text = '# note\ndef f():\n    return print("def")\n'
         py_spans = ml.highlight_spans(py_text, ml.PYTHON)
         tags = {py_text[s:e]: tag for tag, s, e in py_spans}
