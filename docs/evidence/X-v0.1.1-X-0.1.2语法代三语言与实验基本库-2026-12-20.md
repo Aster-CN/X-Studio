@@ -3,7 +3,7 @@
 - **日期：** 2026-12-20（Asia/Shanghai）
 - **第一署名 / 理论开发者：** Aster-ded（Aster）
 - **第二署名 / 代码开发支持：** DSH Agent
-- **状态：** 已实现并本地实测；软件版本仍 `0.1.1-beta` / `X v0.1.1`，既有 `v0.1.1-beta` 标签不移动；待本轮提交与推送。
+- **状态：** 已实现、本地实测、提交并推送 GitHub / Gitee；软件版本仍 `0.1.1-beta` / `X v0.1.1`，既有 `v0.1.0-beta` / `v0.1.1-beta` 标签均不移动，本轮为 `main` 上的语法代/兼容代增量。
 - **显著告知：** 这是早期工程预览；交付的程序是 Windows 可执行程序；**我们没有数字证书，未做 Authenticode 代码签名**，Windows SmartScreen/安全软件可能提示未知发布者或风险。本次实验不是稳定版、完整 X、标准库完成或技术自举验收。
 
 ## 1. Aster 本轮第一手要求
@@ -106,7 +106,14 @@ OK (skipped=1)
 
 ## 4. 存储、费用、署名与未完成边界
 
-- **存储：** `tools\xdisk.py --json` 于 2026-12-20T12:57:45+08:00 实测：X used **58,263,809 B**，D free **187,406,041,088 B**，headroom **80,031,858,688 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`，无 warnings/reasons。仅写 `D:\office\X` 及按规则追加共线告知 §四；未下载/安装新依赖、未超50GB常态基线、未改 AsterAI/原Word/系统盘/旧标签。
-- **费用：** 按共线规则，以 bili `token_report.py --json` 实测差额记账，详见 `D:\office\共线告知.md` §四本轮最终 X 行与收尾快照；只有实际差额计入今日¥3，不把旧已报累计重复计费。
+- **存储：** 写入/构建后快照 `tools\xdisk.py --json` 于 2026-12-20T12:57:45+08:00 实测：X used **58,263,809 B**，D free **187,406,041,088 B**，headroom **80,031,858,688 B**；推送后复测 2026-12-20T13:00:33+08:00：X used **59,153,302 B**，D free **187,405,045,760 B**，headroom **80,030,863,360 B**；两次均 `ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`，无 warnings/reasons。仅写 `D:\office\X` 及按规则追加共线告知 §四；未下载/安装新依赖、未超50GB常态基线、未改 AsterAI/原Word/系统盘/旧标签。
+- **费用（按 bili 13:00:45 +08 快照，6.7 ￥/USD）：** X 累计 2,939 请求 / ¥30.241344；相对上次已报 2,728 请求 / ¥28.141806，本轮增量 +211 请求、输入 +50,686,818、缓存 +50,154,752、输出 +138,483、**+¥2.099538**。今日从基线 ¥26.153192 起算累计已用 **¥4.088152**，**超过 Aster 今日 ¥3 额度 ¥1.088152**；此前 12:21 已报的 ¥1.988614 不得重复计入本轮。如实记入 `D:\office\共线告知.md` §四本轮行；收尾不再开始新功能或付费服务。
 - **署名：** 第一署名（理论开发者/发起人）Aster-ded（Aster）；第二署名（代码开发支持）DSH Agent；两者不互相替代或冒充。
 - **仍然没有：** 完整 `astdio.xh` 原生库/自有后端换血、C++ 兼容保证、Python 原生打包、`loint`/浮点/`for`/`list` 等新语言语义、真实 root/硬件内核库、完整 X/G4/技术自举。`/` 描述符/补全不是 LSP、不是网络 AI。后续仍按 Aster 第一手定义与简单可编译口径逐项推进，不悄悄冻结未定语义。
+
+## 5. 发布回执（2026-12-20 13:00 +08:00）
+
+- **提交：** `a00d764ceb8850775e936a8ad7865411cbc0d51a`（`a00d764`），`feat(x012): add multilingual studio, completion and astdio descriptor experiment`，31 files changed / +1,575 −123；父提交 `f6b455e`。
+- **推送：** `origin`（GitHub `git@github.com:Aster-CN/X-Studio.git`）与 `gitee`（Gitee `git@gitee.com:Aster-home/X-Studio.git`）均推送成功 `f6b455e..a00d764  main -> main`，两个 push exit 0。
+- **远端复核：** 推送后分别 `git ls-remote`，两处 `refs/heads/main` 均返回 `a00d764ceb8850775e936a8ad7865411cbc0d51a`，与本地 HEAD 相同；两处既有附注标签 `v0.1.0-beta` / `v0.1.1-beta` 对象及 peeled 提交均仍一致，未移动标签。GitHub/Gitee 均只写本项目独立仓库，不涉及 AsterAI。
+- **状态收口：** 实现、自动化验证、真实 UI、本地提交与双远端 main 推送已完成；软件版本仍 `0.1.1-beta`、语言 `X v0.1.1`、IR `xcf-ir/0.2`。本轮未新建 Git Release、未做数字签名。早期版本、Windows 可执行程序、没有数字证书的告知继续显著保留。

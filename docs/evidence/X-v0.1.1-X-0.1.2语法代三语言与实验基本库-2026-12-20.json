@@ -6,7 +6,7 @@
     "first_theory_initiator": "Aster-ded（Aster）",
     "second_code_support": "DSH Agent"
   },
-  "status": "implemented_tested_pending_commit",
+  "status": "implemented_tested_committed_pushed_github_gitee",
   "versions": {
     "software": "0.1.1-beta",
     "release_label": "X v0.1.1 Beta",
@@ -288,8 +288,8 @@
   ],
   "evidence_md": {
     "path": "docs/evidence/X-v0.1.1-X-0.1.2语法代三语言与实验基本库-2026-12-20.md",
-    "bytes": 12403,
-    "sha256": "59614695dbbd554794ae6893e0ea80d2a6d01e28cd15f0e528fa8def0cea1ad1"
+    "bytes": 14075,
+    "sha256": "6238e6b9b77ce8a6f02764804885f39ac625b33faf98b7a4c5070a83f9afb977"
   },
   "adr": "docs/decisions/0025-X-0.1.2语法代三语言工作台与基本库描述符实验.md",
   "storage_snapshot": {
@@ -314,11 +314,54 @@
     "reasons": [],
     "warnings": []
   },
-  "budget": "本轮费用按 D:\\office\\共线告知.md §四最终 X 行实测差额，仅追加 §四，不重复计旧累计。",
-  "pending": [
-    "commit",
-    "push origin main",
-    "push gitee main",
-    "receipt final commit hash and remote verification"
-  ]
+  "post_push_storage_snapshot": {
+    "checked_at": "2026-12-20T13:00:33+08:00",
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 187405045760,
+    "headroom_bytes": 80030863360,
+    "used_bytes": 59153302,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  },
+  "publication": {
+    "commit": "a00d764ceb8850775e936a8ad7865411cbc0d51a",
+    "short_commit": "a00d764",
+    "branch": "main",
+    "parent": "f6b455e",
+    "remotes": {
+      "github_origin": "git@github.com:Aster-CN/X-Studio.git",
+      "gitee": "git@gitee.com:Aster-home/X-Studio.git"
+    },
+    "push_result": "f6b455e..a00d764 main -> main; both exit 0",
+    "ls_remote_verification": {
+      "github_refs/heads/main": "a00d764ceb8850775e936a8ad7865411cbc0d51a",
+      "gitee_refs/heads/main": "a00d764ceb8850775e936a8ad7865411cbc0d51a",
+      "existing_tags_moved": false
+    },
+    "pending": []
+  },
+  "budget": {
+    "measured_at": "2026-12-20T13:00:45+08:00",
+    "rate_cny_per_usd": 6.7,
+    "x_session_cumulative_requests": 2939,
+    "x_session_cumulative_cny": 30.241344,
+    "last_reported_requests": 2728,
+    "last_reported_cny": 28.141806,
+    "this_round_delta_requests": 211,
+    "this_round_delta_input_tokens": 50686818,
+    "this_round_delta_cached_tokens": 50154752,
+    "this_round_delta_output_tokens": 138483,
+    "this_round_delta_cny": 2.099538,
+    "today_baseline_cny": 26.153192,
+    "today_spent_cny": 4.088152,
+    "today_limit_cny": 3.0,
+    "today_over_limit_cny": 1.088152,
+    "recording": "已如实追加 D:\\office\\共线告知.md §四本轮 X 行；仅实测差额，不重复计旧累计。"
+  }
 }

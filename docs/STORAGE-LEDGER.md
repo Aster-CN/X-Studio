@@ -262,3 +262,5 @@
 
 
 - **2026-12-20 12:35–13:00 · 语法代 X-0.1.2 / 兼容代 M-0.1.0 三语言工作台、补全与实验基本库描述符（ADR-0025）：** 新增/修改 `xlang/basiclib.py`、`xlang/multilang.py`、`xlang/gui.py`、`lib/astdio.xh`、测试、发布/证据文档及六张证据截图；仅本地小构建/测试与归档，无新依赖/下载/后台常驻。写前/构建后 `tools\xdisk.py --json` 于 2026-12-20T12:57:45+08:00 实测：X used **58,263,809 B**；D free **187,406,041,088 B**；headroom **80,031,858,688 B**；`ok/floor_ok/baseline_ok=true`，over_baseline/experiment=false，无 warnings/reasons。只写 `D:\office\X` 与按共读规则追加 `D:\office\共线告知.md` §四；最终推后快照与费用差额待收尾附记。
+
+- **本轮最终收尾快照（2026-12-20T13:01:58+08:00，本段与共线告知回执落盘前，`tools\xdisk.py --json`）：** X used **59,160,825 B**；D free **187,405,037,568 B**；headroom **80,030,855,168 B**；`ok/floor_ok/baseline_ok=true`，over_baseline/experiment=false，无 warnings/reasons。实现/首轮证据提交 `a00d764ceb8850775e936a8ad7865411cbc0d51a` 已推 GitHub origin 与 Gitee gitee；两处远端 main 与本地 HEAD 同一哈希，既有标签未动。**费用（bili 13:00:45实测，6.7￥/USD）：** X累计¥30.241344（2,939请求），对上次已报¥28.141806（2,728请求）本轮+¥2.099538；今日从¥26.153192起累计¥4.088152，超过今日¥3限额¥1.088152。已只追加共线告知§四本轮 X 行；此后仅维护本账本/历史/回执文档，无新功能、代码、构建、下载、依赖或付费服务。
