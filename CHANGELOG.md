@@ -2,6 +2,18 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 发布后维护 · 2026-12-20（语法代 X-0.1.2 / 兼容代 M-0.1.0：三语言工作台、自动补全与实验性 astdio.xh）
+
+**早期版本告知不变：这是早期版本；X Studio 与 X 生成的程序是可执行程序（Windows PE/.exe），Python 生成物是借用字节码；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺零误报或生产/关键/高安全适用。** 软件 Beta 版本字符串、语言核心标识、IR 与既有标签不改。
+
+- **语法代与兼容代：** Aster 指定本轮语法代 `X-0.1.2`、兼容代 `M-0.1.0`。`xlang.__version__` 仍为 `0.1.1-beta`、`X_LANGUAGE_VERSION` 仍为 `X v0.1.1`、IR 仍为 `xcf-ir/0.2`；`version/info` 与 UI 顶栏显式显示新代名。兼容代是 Aster 命名，不附加未经审定的 ABI 承诺。
+- **X 头严格化：** X 源文件里 C 头 `#include<...>` 不能再编译 X（`XV1010`）；C 文件仍由借用 GCC 正常预处理。X 头 `#xiflook<>` 可留空默认包含 `astdio.xh`，非空时其他 X 库必须显式 `.xh` 文件名；非法名称报 `XV1011`，未装载/未登记库报 `XV1013`。无头 X 仍可用并默认使用 astdio 描述符。原 `#include<>` 的 X 示例已迁移。
+- **`astdio.xh` 实验性实装：** 新增 `lib/astdio.xh` 基本库描述符与 `xlang/basiclib.py` 装载/校验；导出仅限现有编译器已承载的 `printif`/`str`/`dif`/条件/循环/`int` 等表面，`declared_only`（`scunif`、`ifinput`、`andifs`、`loint`、`float`、`floats`、`dabou`、`for`、`list`、`afts`、`ifos`、`rootos`）仍未实现；`uibox` 仍是原型内建而非 astdio 导出。**描述符装载不是完成原生标准库/自有后端/G4。**
+- **三语言 X Studio：** 同一工作台新增“新建 C”“新建 Python”与 `.c`/`.py`/`.x` 模式；C 用借用 GCC 的 C11（`-std=c11 -O0 -static`，生成 Windows PE），Python 运行用借用 CPython（`-B` 不写源缓存），“生成 EXE”实际为 `.pyc` 字节码检查，不是原生/独立打包。**C++ 未实践兼容，不保证可开发/编译。** C/Python 不经过 X 前端/IR，不与 X 互通；各自成功不冒充 X 自举成果。
+- **VSCode 式自动补全与编辑体验：** `xlang/multilang.py` 提供三语言词表/本文档前缀候选；`Ctrl+Space` 主动触发、输入 ASCII 标识符自动弹窗、上下选择、Enter/Tab 接受、Esc 关闭；C/Python 有各自轻量着色/常用内建词，候选按语言隔离。既有自动缩进/`Ctrl+/` 注释能力保留；自动补全不是 LSP/语义级理解，不保证覆盖所有宿主 API。
+- **界面与字典：** 顶栏“语法代 X-0.1.2 · 兼容代 M-0.1.0”；X头/X库徽标与新建模板更新；字典仍18条，`astdio.xh` 从 REFERENCE 升为 READY（实验性描述符装载、明确非完整库），`asdrd.xh`/`asdrt.xh` 仍为 REFERENCE。X 示例 `hello/flow/window` 用 X头，`sum/overflow` 与无文件片段无头。
+- **验证：** 全量 `Ran 276 tests in 58.115s / OK (skipped=1)`（275通过、1既有符号链接权限skip、0 fail/error）；专项 `test_xlang`32、`test_xstudio`16、`test_dictionary`13、`test_multilang`15、`test_xstudio_icon`4。真实 GCC/CPython 编译运行、自动补全实拍、原生启动器自动运行通过。详见 [ADR-0025](docs/decisions/0025-X-0.1.2语法代三语言工作台与基本库描述符实验.md) 与 [证据](docs/evidence/X-v0.1.1-X-0.1.2语法代三语言与实验基本库-2026-12-20.md)。
+
 ## 发布后维护 · 2026-12-20（X1-0.1.1 注释语法代与 X Studio 便利；仍是 X v0.1.1 Beta）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护。** 本次更新注释词法与编辑器/字典体验，不改变 `0.1.1-beta` 版本字符串、语言核心标识、IR 或既有标签。

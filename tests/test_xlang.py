@@ -19,7 +19,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from xcf.diagnostics import BackendError, DiagnosticError
-from xlang import RELEASE_CHANNEL, __version__
+from xlang import (M_COMPATIBILITY_GENERATION, RELEASE_CHANNEL,
+                   X_GRAMMAR_GENERATION, __version__)
 from xlang.backends.base import BackendInfo, EmitOnlyBackend
 from xlang.driver import Compiler
 from xlang.modes import (
@@ -50,19 +51,20 @@ class FrontendTests(unittest.TestCase):
         self.assertEqual(RELEASE_CHANNEL, "beta")
         self.assertEqual(self.ir("printif(1)\n").format, "xcf-ir/0.2")
 
-    def test_c_and_x_headers_are_equivalent_and_share_emitted_cpp(self) -> None:
+    def test_x_headers_and_headless_share_emitted_cpp_c_header_is_rejected(self) -> None:
         body = 'printif("X:"+str(sum(1,2)))\n' + SUM
         expected = self.compiler.emit(self.ir(body))
         variants = [
-            "#include<>\n" + body,
-            "#include <stdio.h>\n" + body,
             "#xiflook<>\n" + body,
-            "#xiflook<any payload>\n" + body,
+            "#xiflook<  >\n" + body,
+            "#xiflook<astdio.xh>\n" + body,
             "## comment\r\n" + body.replace("\n", "\r\n"),
         ]
         for index, text in enumerate(variants):
             with self.subTest(variant=index):
                 self.assertEqual(self.compiler.emit(self.ir(text)), expected)
+        for header in ("#include<>\n", "#include <stdio.h>\n"):
+            self.assertEqual(self.failure(header + body).code, "XV1010")
 
     def test_currently_implemented_general_surface_is_mode_neutral(self) -> None:
         # Aster's default-general rule (2026-12-20): these implemented
@@ -77,15 +79,15 @@ class FrontendTests(unittest.TestCase):
                 plain = self.ir(body)
                 self.assertEqual(plain.mode, HEADLESS)
                 baseline = self.compiler.emit(plain)
-                for header in ("#include<>", "#xiflook<>"):
+                for header in ("#xiflook<>", "#xiflook<  >"):
                     headed = self.ir(header + "\n" + body)
                     self.assertEqual(headed.mode, HEADED)
                     self.assertEqual(self.compiler.emit(headed), baseline)
+                self.assertEqual(self.failure("#include<>\n" + body).code, "XV1010")
 
     def test_program_not_empty_and_lexical_diagnostics(self) -> None:
         for text, code in [
             ("## comment\n\n", "XV2002"),
-            ("#include<>\n", "XV2002"),
             ("#xiflook<>\n## just a comment\n", "XV2002"),
             ('printif("a\n', "XV1002"),
             ('printif(\t1)\n', "XV1003"),
@@ -94,20 +96,18 @@ class FrontendTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(self.failure(text).code, code)
 
-    def test_mode_is_derived_only_from_c_or_x_headers(self) -> None:
+    def test_mode_is_derived_from_x_header_and_c_header_is_diagnosed(self) -> None:
         cases = [
             ("printif(1)\n", HEADLESS, (), ()),
             ("## old single-line comment\nprintif(1)\n", HEADLESS, (), ()),
             ("# block comment #\nprintif(1)\n", HEADLESS, (), ()),
-            ("#include<>\nprintif(1)\n", HEADED, (1,), ()),
-            ("#include <stdio.h>\nprintif(1)\n", HEADED, (1,), ()),
             ("#xiflook<>\nprintif(1)\n", HEADED, (), (1,)),
-            ("#xiflook<arbitrary payload>\nprintif(1)\n", HEADED, (), (1,)),
-            ("## comment\n\n  #include<>  \nprintif(1)\n", HEADED, (3,), ()),
-            ("#include<>\n#xiflook<x>\nprintif(1)\n", HEADED, (1,), (2,)),
+            ("#xiflook<  >\nprintif(1)\n", HEADED, (), (1,)),
+            ("#xiflook<astdio.xh>\nprintif(1)\n", HEADED, (), (1,)),
+            ("## comment\n\n  #xiflook<>  \nprintif(1)\n", HEADED, (), (3,)),
             ('s="#include<>"\nprintif(s)\n', HEADLESS, (), ()),
-            ("\ufeff#include<>\nprintif(1)\n", HEADED, (1,), ()),
-            ("#include<>\r\nprintif(1)\r\n", HEADED, (1,), ()),
+            ("\ufeff#xiflook<>\nprintif(1)\n", HEADED, (), (1,)),
+            ("#xiflook<>\r\nprintif(1)\r\n", HEADED, (), (1,)),
         ]
         for text, mode, c_lines, x_lines in cases:
             with self.subTest(text=text):
@@ -121,6 +121,16 @@ class FrontendTests(unittest.TestCase):
                 obj = json.loads(module.to_json())
                 self.assertEqual(obj["mode"], mode)
                 self.assertEqual(obj["format"], "xcf-ir/0.2")
+        for header, line in [
+            ("#include<>\n", 1), ("#include <stdio.h>\n", 1),
+            ("## comment\n\n  #include<>  \n", 3),
+            ("\ufeff#include<>\n", 1), ("#include<>\r\n", 1),
+        ]:
+            with self.subTest(c_header=header):
+                info = inspect_source(header + "printif(1)\n")
+                self.assertEqual(info.c_header_lines, (line,))
+                self.assertEqual(info.name, HEADLESS)
+                self.assertEqual(self.failure(header + "printif(1)\n").code, "XV1010")
 
     def test_header_spans_cover_only_valid_mode_header_tokens(self) -> None:
         text = (
@@ -200,7 +210,7 @@ class FrontendTests(unittest.TestCase):
         self.assertEqual([s["kind"] for s in obj["statements"]], [
             "ir.assign", "ir.assign", "ir.assign", "ir.while", "ir.print"
         ])
-        self.assertEqual(self.compiler.emit(module), self.compiler.emit(self.ir("#include<>\n" + source)))
+        self.assertEqual(self.compiler.emit(module), self.compiler.emit(self.ir("#xiflook<>\n" + source)))
 
     def test_precedence_grouping_and_unary_ir(self) -> None:
         module = self.ir("printif(1+2*3-(4-5))\n")
@@ -537,10 +547,17 @@ class CliTests(unittest.TestCase):
     def test_version_info_check_json_and_error_exit_codes(self) -> None:
         version = self.run_cli("version")
         self.assertEqual(version.returncode, 0)
-        self.assertEqual(version.stdout, "X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2\n")
+        self.assertEqual(
+            version.stdout,
+            "X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2; grammar X-0.1.2; compat M-0.1.0\n",
+        )
+        self.assertEqual(X_GRAMMAR_GENERATION, "X-0.1.2")
+        self.assertEqual(M_COMPATIBILITY_GENERATION, "M-0.1.0")
         info = self.run_cli("info")
         self.assertEqual(info.returncode, 0)
         self.assertIn("compiler: 0.1.1-beta", info.stdout)
+        self.assertIn("grammar-generation: X-0.1.2", info.stdout)
+        self.assertIn("compatibility-generation: M-0.1.0", info.stdout)
         self.assertIn("borrowed:", info.stdout)
         self.assertIn("planned exit", info.stdout)
         tmp = ROOT / ".testtmp" / ("xlang-cli-" + uuid.uuid4().hex[:8])

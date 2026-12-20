@@ -8,7 +8,8 @@ import sys
 
 from xcf.diagnostics import BackendError, DiagnosticError
 
-from . import X_LANGUAGE_VERSION, __version__
+from . import (M_COMPATIBILITY_GENERATION, X_GRAMMAR_GENERATION,
+               X_LANGUAGE_VERSION, __version__)
 from .driver import Compiler
 
 
@@ -60,13 +61,16 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "version":
-            print(f"{X_LANGUAGE_VERSION}; compiler {__version__}; xcf-ir/0.2")
+            print(f"{X_LANGUAGE_VERSION}; compiler {__version__}; xcf-ir/0.2; "
+                  f"grammar {X_GRAMMAR_GENERATION}; compat {M_COMPATIBILITY_GENERATION}")
             return 0
         compiler = Compiler()
         if args.command == "info":
             info = compiler.backend.info
             print(f"language: {X_LANGUAGE_VERSION}")
             print(f"compiler: {__version__}")
+            print(f"grammar-generation: {X_GRAMMAR_GENERATION}")
+            print(f"compatibility-generation: {M_COMPATIBILITY_GENERATION}")
             print(f"backend: {info.name}; {info.artifact_kind}")
             print("borrowed: " + "; ".join(info.borrowed))
             print("owned-by-project: " + "; ".join(info.owned))

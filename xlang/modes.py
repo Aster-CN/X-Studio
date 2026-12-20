@@ -2,8 +2,10 @@
 
 Aster's 2026-12-20 first-hand rule: a source file is headed when it uses a
 C-style ``#include<...>`` header or an X-style ``#xiflook<...>`` header;
-otherwise it is headless.  The two header spellings are equivalent.  Header
-contents may be empty or arbitrary.
+otherwise it is headless.  X-0.1.2 (Aster, 2026-12-20) removes the C header
+from X compilation: ``#include`` is a diagnostic in an X source and is valid
+only in the C language workspace.  An empty X header means ``astdio.xh``;
+other X library files must be named explicitly.
 
 X-0.1.1 comments (Aster, 2026-12-20):
 * ``##`` begins a single-line comment through the end of that physical line.
@@ -38,21 +40,21 @@ class SourceMode:
     name: str
     c_header_lines: tuple[int, ...] = ()
     x_header_lines: tuple[int, ...] = ()
+    libraries: tuple[str, ...] = ()
 
     @property
     def headed(self) -> bool:
-        return self.name == HEADED
+        return bool(self.x_header_lines)
 
     @property
     def badge(self) -> str:
         """Compact status for the X Studio editor header."""
-        if not self.headed:
-            return "● 无头 · 未用 C/X 头"
-        if self.c_header_lines and self.x_header_lines:
-            return "● 有头 · C 头 + X 头"
         if self.c_header_lines:
-            return "● 有头 · C 头 #include<>"
-        return "● 有头 · X 头 #xiflook<>"
+            return "● X-0.1.2 已禁用 C 头 · 请用 #xiflook<>"
+        if not self.headed:
+            return "● 无头 · 默认 astdio.xh"
+        names = "、".join(self.libraries) or "astdio.xh"
+        return f"● 有头 · X 头 · {names}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,10 +185,25 @@ def inspect_source(text: str) -> SourceMode:
     spans = header_spans(text)
     c_lines = tuple(span.line for span in spans if span.kind == "include")
     x_lines = tuple(span.line for span in spans if span.kind == "xiflook")
-    name = HEADED if (c_lines or x_lines) else HEADLESS
-    return SourceMode(name, c_lines, x_lines)
+    # X compilation never accepts a C header in X-0.1.2.
+    name = HEADED if x_lines else HEADLESS
+    normalized = normalize_source(text)
+    libraries: list[str] = []
+    for span in spans:
+        if span.kind != "xiflook":
+            continue
+        raw = normalized[span.start:span.end]
+        inner = raw[raw.index("<") + 1:raw.rindex(">")].strip()
+        requested = ([p.strip() for p in inner.replace("，", ",").split(",")
+                      if p.strip()] if inner else ["astdio.xh"])
+        for item in requested:
+            if item not in libraries:
+                libraries.append(item)
+    if "astdio.xh" not in libraries:
+        libraries.insert(0, "astdio.xh")
+    return SourceMode(name, c_lines, x_lines, tuple(libraries))
 
 
 def detect_mode(text: str) -> str:
-    """Return ``headed`` if a C/X header is used, otherwise ``headless``."""
+    """Return ``headed`` only for an X header; C headers are not X mode."""
     return inspect_source(text).name

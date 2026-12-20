@@ -69,7 +69,7 @@ class StudioSampleTests(unittest.TestCase):
         hello = next(sample for sample in xg.SAMPLES if sample.key == "hello")
         flow = next(sample for sample in xg.SAMPLES if sample.key == "flow")
         sum_sample = next(sample for sample in xg.SAMPLES if sample.key == "sum")
-        self.assertTrue(hello.code.startswith("#include<>\n"))
+        self.assertTrue(hello.code.startswith("#xiflook<>\n"))
         self.assertTrue(flow.code.startswith("#xiflook<>\n"))
         self.assertTrue(sum_sample.code.startswith("## 无头示例"))
         self.assertEqual(Compiler().frontend(sum_sample.code).mode, "headless")
@@ -249,7 +249,7 @@ class StudioTkTests(unittest.TestCase):
                 app.update()
                 time.sleep(0.03)
             self.assertIn("有头", app.mode_label.cget("text"))
-            self.assertIn("#xiflook<>", app.mode_label.cget("text"))
+            self.assertIn("astdio.xh", app.mode_label.cget("text"))
             parsed = Compiler().frontend(xg.NEW_SOURCE_TEMPLATE, "untitled.x")
             self.assertEqual(parsed.format, "xcf-ir/0.2")
             self.assertEqual(parsed.mode, "headed")
@@ -317,7 +317,7 @@ class StudioTkTests(unittest.TestCase):
             gc.collect()
             shutil.rmtree(tmp, ignore_errors=True)
 
-    def test_mode_badge_follows_c_x_headers_and_hides_for_headless(self) -> None:
+    def test_mode_badge_follows_x_header_rejects_c_header_and_hides_for_headless(self) -> None:
         app = None
         try:
             try:
@@ -326,15 +326,16 @@ class StudioTkTests(unittest.TestCase):
             except tk.TclError as exc:
                 self.skipTest(f"Tk display unavailable: {exc}")
             app._load_text("#include<>\nprintif(1)\n", "c.x", None)
-            self.assertEqual(app._source_mode.name, "headed")
-            self.assertIn("C 头", app.mode_label.cget("text"))
-            self.assertIn("#include<>", app.mode_label.cget("text"))
+            self.assertEqual(app._source_mode.name, "headless")
+            self.assertIn("已禁用 C 头", app.mode_label.cget("text"))
+            self.assertIn("#xiflook<>", app.mode_label.cget("text"))
+            self.assertEqual(app.mode_label.cget("fg"), xg.ROSE)
             app._load_text("#xiflook<>\nprintif(1)\n", "x.x", None)
             self.assertEqual(app._source_mode.name, "headed")
             self.assertIn("X 头", app.mode_label.cget("text"))
-            self.assertIn("#xiflook<>", app.mode_label.cget("text"))
+            self.assertIn("astdio.xh", app.mode_label.cget("text"))
             app._load_text("#include<>\n#xiflook<x>\nprintif(1)\n", "both.x", None)
-            self.assertIn("C 头 + X 头", app.mode_label.cget("text"))
+            self.assertIn("已禁用 C 头", app.mode_label.cget("text"))
             app._load_text("printif(1)\n", "bare.x", None)
             self.assertEqual(app._source_mode.name, "headless")
             self.assertIn("无头", app.mode_label.cget("text"))
@@ -362,12 +363,12 @@ class StudioTkTests(unittest.TestCase):
             except tk.TclError as exc:
                 self.skipTest(f"Tk display unavailable: {exc}")
             app._load_text(
-                "#include<>\n"
+                "#xiflook<>\n"
                 "## ordinary\n"
                 "# dark block\n"
                 "   hidden text, not a mode header\n"
                 "#\n"
-                "  #xiflook<raw payload>\n"
+                "  #xiflook<astdio.xh>\n"
                 'printif("#xiflook<>")\n',
                 "headers.x",
                 None,
@@ -378,7 +379,7 @@ class StudioTkTests(unittest.TestCase):
             # leading indentation, trailing comments and legacy/string text do not.
             self.assertEqual(
                 tuple(str(i) for i in app.text.tag_ranges("mode_header")),
-                ("1.0", "1.10", "6.2", "6.23"),
+                ("1.0", "1.10", "6.2", "6.21"),
             )
             self.assertIn("mode_header", app.text.tag_names("1.0"))
             self.assertEqual(app.text.tag_names("1.0")[-1], "mode_header")

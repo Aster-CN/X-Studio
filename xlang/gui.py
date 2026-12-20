@@ -23,9 +23,12 @@ import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import filedialog, messagebox, ttk
 
-from . import RELEASE_LABEL, X_LANGUAGE_VERSION, __version__
+from . import (M_COMPATIBILITY_GENERATION, RELEASE_LABEL,
+               X_GRAMMAR_GENERATION, X_LANGUAGE_VERSION, __version__)
 from .dictionary import DictionaryWindow
 from .driver import Compiler
+from .basiclib import resolve_libraries
+from . import multilang as ml
 from .modes import comment_spans, header_spans, inspect_source
 
 
@@ -59,7 +62,8 @@ COMMAND_HINT = "/? 或 help → X 语言字典"
 APP_USER_MODEL_ID = "Aster.XStudio"
 NEW_SOURCE_TEMPLATE = (
     "#xiflook<>\n"
-    "## 新 X 源文件：使用 C/X 头即有头模式；删去头即无头模式\n"
+    "## 新 X 源文件（X-0.1.2）：#xiflook<> 留空默认包含 astdio.xh；删去头即无头\n"
+    "## X-0.1.2 已禁用 C 头 #include；其他 X 库必须填写文件名\n"
     "# 多行注释：以单个井号开始，遇到下一个单个井号结束，可以跨行。\n"
     "   单行注释推荐使用双井号。\n"
     "#\n"
@@ -93,7 +97,7 @@ SAMPLES: tuple[Sample, ...] = (
         "Hello X",
         "◇",
         "hello-x.x",
-        r'''#include<>
+        r'''#xiflook<>
 ## 单行注释：从 ## 到行尾。
 # 多行注释：以单个井号开始、单个井号结束，
    可以跨行，不参与编译。
@@ -274,6 +278,11 @@ class XStudio(tk.Tk):
         self._build_counter = 0
         self._dictionary_window: DictionaryWindow | None = None
         self._source_mode = inspect_source("")
+        self._language = ml.X
+        self._completion_popup: tk.Toplevel | None = None
+        self._completion_list: tk.Listbox | None = None
+        self._completion_values: tuple[str, ...] = ()
+        self._completion_prefix = ""
         self._sample_expanded: str | None = "F"
 
         self.font_ui = tkfont.Font(family=UI, size=10)
@@ -441,7 +450,10 @@ class XStudio(tk.Tk):
 
         pills = tk.Frame(header, bg=HEADER)
         pills.grid(row=0, column=2, rowspan=2, padx=(10, 22), pady=25, sticky="e")
-        self._pill(pills, "●  预览版", "#a5f3fc", "#123248").pack(side="left", padx=4)
+        self._pill(
+            pills, f"语法代 {X_GRAMMAR_GENERATION} · 兼容代 {M_COMPATIBILITY_GENERATION}",
+            "#a5f3fc", "#123248",
+        ).pack(side="left", padx=4)
         self._pill(pills, "自有前端  →  xcf-ir/0.2", "#99f6e4", "#0d3537").pack(
             side="left", padx=4
         )
@@ -477,6 +489,16 @@ class XStudio(tk.Tk):
             active_bg="#172c45", padx=11,
         )
         self.btn_new.pack(side="left", padx=2)
+        self.btn_new_c = self._button(
+            bar, "新建 C", lambda: self._action_new(ml.C), bg=TOOLBAR, fg="#b9cbe0",
+            active_bg="#172c45", padx=9,
+        )
+        self.btn_new_c.pack(side="left", padx=2)
+        self.btn_new_py = self._button(
+            bar, "新建 Python", lambda: self._action_new(ml.PYTHON), bg=TOOLBAR,
+            fg="#b9cbe0", active_bg="#172c45", padx=9,
+        )
+        self.btn_new_py.pack(side="left", padx=2)
         for label, command in (
             ("打开", self._action_open),
             ("保存", self._action_save),
@@ -487,7 +509,7 @@ class XStudio(tk.Tk):
                 active_bg="#172c45", padx=11,
             ).pack(side="left", padx=2)
         tk.Label(
-            bar, text=f"{RELEASE_LABEL} · 预览", bg=TOOLBAR, fg=SUBTLE, font=(UI, 9)
+            bar, text=f"{RELEASE_LABEL} · {X_GRAMMAR_GENERATION}", bg=TOOLBAR, fg=SUBTLE, font=(UI, 9)
         ).pack(side="right")
 
         # ---- body -------------------------------------------------------
@@ -716,11 +738,14 @@ class XStudio(tk.Tk):
         self.text.tag_raise("mode_header")
 
         self.text.bind("<<Modified>>", self._on_modified)
-        self.text.bind("<KeyRelease>", self._on_cursor_event)
+        self.text.bind("<KeyRelease>", self._on_key_release)
         self.text.bind("<ButtonRelease-1>", self._on_cursor_event)
         self.text.bind("<Tab>", self._insert_tab)
         self.text.bind("<Return>", self._insert_newline_indent)
         self.text.bind("<KP_Enter>", self._insert_newline_indent)
+        self.text.bind("<Down>", self._completion_move_down)
+        self.text.bind("<Up>", self._completion_move_up)
+        self.text.bind("<Escape>", lambda _e: (self._hide_completions(), "break")[1])
         self.text.bind("<Configure>", lambda _e: self._draw_line_numbers())
 
     def _build_output(self, body: tk.Frame) -> None:
@@ -816,7 +841,7 @@ class XStudio(tk.Tk):
         self._output_clear()
         self._output_write("X Studio", "accent")
         self._output_write(f"  ·  {RELEASE_LABEL} 编译器工作台\n", "muted")
-        self._output_write("\n前端就绪。有头与无头源文件均可编译；选择示例、新建或打开 .x。", "stdout")
+        self._output_write("\nX / C / Python 三语言工作台已就绪；X 为自有前端，C、Python 借用宿主工具链。", "stdout")
         self._output_write("\n\nF5", "teal")
         self._output_write(" 编译并运行     ", "muted")
         self._output_write("Ctrl+B", "teal")
@@ -831,7 +856,8 @@ class XStudio(tk.Tk):
         self._output_write(" 或 ", "muted")
         self._output_write("help", "teal")
         self._output_write(" 调出 X 语言字典（在下方的命令栏输入并回车）\n", "muted")
-        self._output_write("\n模式：使用 #include<> 或 #xiflook<> 头即有头模式，两者同义；都不用即无头模式。\n", "muted")
+        self._output_write("\nX-0.1.2：C 头 #include 不再能编译 X；#xiflook<> 留空默认 astdio.xh，其他 X 库必须填名。\n", "muted")
+        self._output_write("Ctrl+Space 可手动补全；输入标识符前缀也会弹出候选。\n", "muted")
         self._output_write(f"\n提示：当前仅实现 {RELEASE_LABEL} 工程小切片；这不是完整 X。\n", "muted")
 
     # ----------------------------------------------------------- bindings
@@ -844,6 +870,7 @@ class XStudio(tk.Tk):
         self.bind_all("<F5>", lambda _e: self._shortcut(self._action_run))
         self.bind_all("<F6>", lambda _e: self._shortcut(self._action_ir))
         self.bind_all("<Control-slash>", self._toggle_line_comment)
+        self.bind_all("<Control-space>", lambda _e: (self._show_completions(True), "break")[1])
 
     @staticmethod
     def _shortcut(callback) -> str:
@@ -921,7 +948,9 @@ class XStudio(tk.Tk):
             self._loading = False
         self._current_path = path
         self._current_title = title
+        self._language = ml.language_for_name(path.name if path is not None else title)
         self._dirty = False
+        self._hide_completions()
         self._refresh_mode_label(text)
         self.file_title.configure(text=title)
         self._update_dirty_badge()
@@ -937,13 +966,26 @@ class XStudio(tk.Tk):
         self.status_path.configure(text=status)
 
     def _refresh_mode_label(self, text: str | None = None) -> None:
-        """Show the mode derived from the current editor's C/X headers."""
+        """Show X mode / language toolchain without pretending C is X."""
         if text is None:
             text = self.text.get("1.0", "end-1c")
+        if self._language != ml.X:
+            self.mode_label.configure(text=ml.badge(self._language), fg=ACCENT)
+            return
         info = inspect_source(text)
         self._source_mode = info
+        color = ACCENT if info.headed else SKY
+        label = info.badge
+        if info.c_header_lines:
+            color = ROSE
+        else:
+            try:
+                resolve_libraries(text, self._current_title or "<editor>")
+            except Exception as exc:
+                color = ROSE
+                label = f"✕ {getattr(exc, 'code', 'XV')} · {getattr(exc, 'diagnostic', exc)}"
         self.mode_label.configure(
-            text=info.badge, fg=ACCENT if info.headed else SKY
+            text=label, fg=color
         )
 
     def load_path(self, path: Path) -> None:
@@ -954,15 +996,22 @@ class XStudio(tk.Tk):
         self.status_path.configure(text=str(path))
 
     def _insert_tab(self, _event=None) -> str:
+        if self._completion_popup is not None:
+            return self._accept_completion()
         self.text.insert("insert", " " * 4)
         return "break"
 
     def _insert_newline_indent(self, _event=None) -> str:
         """VS Code-style Enter: keep indentation and open a block after ':'."""
+        if self._completion_popup is not None:
+            return self._accept_completion()
         line = self.text.get("insert linestart", "insert lineend")
         before = self.text.get("insert linestart", "insert")
         indent = re.match(r"[ \t]*", line).group(0)
-        extra = "    " if before.rstrip().endswith(":") else ""
+        opens = before.rstrip().endswith(":")
+        if self._language == ml.C:
+            opens = before.rstrip().endswith("{")
+        extra = "    " if opens else ""
         self.text.insert("insert", "\n" + indent + extra)
         self.text.see("insert")
         return "break"
@@ -992,18 +1041,20 @@ class XStudio(tk.Tk):
         active = [line for line in lines if line.strip()]
         if not active:
             return "break"
-        all_commented = all(line.lstrip().startswith("##") for line in active)
+        marker = "##" if self._language == ml.X else ("//" if self._language == ml.C else "#")
+        escaped = re.escape(marker)
+        all_commented = all(line.lstrip().startswith(marker) for line in active)
         changed = False
         self.text.edit_separator()
         for offset, old in enumerate(lines):
             if not old.strip():
                 continue
             if all_commented:
-                new = re.sub(r"^([ \t]*)##[ \t]?", r"\1", old, count=1)
-            elif old.lstrip().startswith("##"):
+                new = re.sub(r"^([ \t]*)" + escaped + r"[ \t]?", r"\1", old, count=1)
+            elif old.lstrip().startswith(marker):
                 continue
             else:
-                new = re.sub(r"^([ \t]*)", r"\1## ", old, count=1)
+                new = re.sub(r"^([ \t]*)", lambda m: m.group(1) + marker + " ", old, count=1)
             if new != old:
                 number = first_line + offset
                 self.text.delete(f"{number}.0", f"{number}.end")
@@ -1059,6 +1110,12 @@ class XStudio(tk.Tk):
         ):
             self.text.tag_remove(tag, "1.0", "end")
         content = self.text.get("1.0", "end-1c")
+        if self._language != ml.X:
+            for tag, start, end in ml.highlight_spans(content, self._language):
+                self.text.tag_add(tag, f"1.0+{start}c", f"1.0+{end}c")
+            for tag in ("operator", "number", "builtin", "keyword", "string", "comment"):
+                self.text.tag_raise(tag)
+            return
         patterns = (
             ("string", r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''),
             ("keyword", r"\b(?:dif|ifs|if|elif|else|while)\b"),
@@ -1074,11 +1131,12 @@ class XStudio(tk.Tk):
                     f"1.0+{match.end()}c",
                 )
         for span in header_spans(content):
-            self.text.tag_add(
-                "mode_header",
-                f"1.0+{span.start}c",
-                f"1.0+{span.end}c",
-            )
+            if span.kind == "xiflook":
+                self.text.tag_add(
+                    "mode_header",
+                    f"1.0+{span.start}c",
+                    f"1.0+{span.end}c",
+                )
         for span in comment_spans(content):
             self.text.tag_add(
                 "comment",
@@ -1096,6 +1154,109 @@ class XStudio(tk.Tk):
     def _on_cursor_event(self, _event=None) -> None:
         self._update_cursor()
         self._draw_line_numbers()
+
+    def _on_key_release(self, event=None) -> None:
+        self._on_cursor_event(event)
+        if event is None or event.keysym in {"Up", "Down", "Return", "Tab", "Escape"}:
+            return
+        if getattr(event, "char", "") and re.match(r"[A-Za-z_0-9]", event.char):
+            self._show_completions(False)
+        elif self._completion_popup is not None:
+            self._hide_completions()
+
+    def _hide_completions(self) -> None:
+        popup = getattr(self, "_completion_popup", None)
+        if popup is not None:
+            try:
+                popup.destroy()
+            except tk.TclError:
+                pass
+        self._completion_popup = None
+        self._completion_list = None
+        self._completion_values = ()
+        self._completion_prefix = ""
+
+    def _show_completions(self, manual: bool = False) -> None:
+        if self._language == ml.X and self._source_mode.c_header_lines and manual:
+            self._set_output_hint("X-0.1.2 已禁用 C 头；请改用 #xiflook<> 或 .c 文件。")
+        line = self.text.get("insert linestart", "insert")
+        match = re.search(r"[A-Za-z_][A-Za-z0-9_]*$", line)
+        prefix = match.group(0) if match else ""
+        if not prefix:
+            self._hide_completions()
+            return
+        source = self.text.get("1.0", "end-1c")
+        values = tuple(v for v in ml.completion_candidates(self._language, prefix, source) if v != prefix)
+        if not values:
+            self._hide_completions()
+            return
+        self._hide_completions()
+        self._completion_prefix = prefix
+        self._completion_values = values[:12]
+        popup = tk.Toplevel(self)
+        popup.overrideredirect(True)
+        popup.configure(bg=ACCENT)
+        try:
+            popup.attributes("-topmost", True)
+        except tk.TclError:
+            pass
+        self._completion_popup = popup
+        box = tk.Listbox(
+            popup, height=min(8, len(self._completion_values)), width=36,
+            bg="#10243d", fg="#e2e8f0", selectbackground="#0e7490",
+            selectforeground="#ffffff", relief="flat", bd=0,
+            highlightthickness=0, font=(CODE, 10), activestyle="none",
+        )
+        box.pack(padx=1, pady=1)
+        self._completion_list = box
+        for value in self._completion_values:
+            box.insert("end", value)
+        box.selection_set(0)
+        box.bind("<ButtonRelease-1>", lambda _e: self._accept_completion())
+        bbox = self.text.bbox("insert")
+        if bbox is not None:
+            x = self.text.winfo_rootx() + bbox[0]
+            y = self.text.winfo_rooty() + bbox[1] + bbox[3] + 2
+            popup.geometry(f"+{x}+{y}")
+
+    def _completion_move(self, delta: int) -> str:
+        box = self._completion_list
+        if box is None:
+            return ""
+        size = len(self._completion_values)
+        if not size:
+            return "break"
+        selected = box.curselection()
+        index = (selected[0] if selected else 0) + delta
+        index = max(0, min(size - 1, index))
+        box.selection_clear(0, "end")
+        box.selection_set(index)
+        box.activate(index)
+        box.see(index)
+        return "break"
+
+    def _completion_move_down(self, _event=None) -> str:
+        return self._completion_move(1)
+
+    def _completion_move_up(self, _event=None) -> str:
+        return self._completion_move(-1)
+
+    def _accept_completion(self) -> str:
+        box = self._completion_list
+        if box is None or not self._completion_values:
+            return "break"
+        selected = box.curselection()
+        value = self._completion_values[selected[0] if selected else 0]
+        prefix = self._completion_prefix
+        insert = self.text.index("insert")
+        start = f"{insert}-{len(prefix)}c"
+        self.text.delete(start, insert)
+        self.text.insert(start, value)
+        self.text.mark_set("insert", f"{start}+{len(value)}c")
+        self._hide_completions()
+        self.text.focus_set()
+        self._update_cursor()
+        return "break"
 
     def _update_cursor(self) -> None:
         index = self.text.index("insert")
@@ -1151,20 +1312,30 @@ class XStudio(tk.Tk):
             return self._action_save()
         return True
 
-    def _action_new(self) -> bool:
-        """Start a fresh X source file in memory (Ctrl+N)."""
+    def _action_new(self, language: str = ml.X) -> bool:
+        """Start a fresh X / C / Python source file in memory."""
+        if language not in ml.LANGUAGES:
+            language = ml.X
         if self._busy or not self._confirm_discard():
             return False
         self._set_active_sample(None)
-        self._load_text(NEW_SOURCE_TEMPLATE, "untitled.x", None)
+        title = f"untitled{ml.extension(language)}"
+        template = NEW_SOURCE_TEMPLATE if language == ml.X else ml.template(language)
+        self._load_text(template, title, None)
         self.text.mark_set("insert", "end-1c")
         self.text.see("insert")
         self._update_cursor()
         self._draw_line_numbers()
-        self._set_output_hint(
-            "已新建有头模式源文件（#xiflook<>）；删去模式头即为无头模式。\n"
-            "编写完成后按 Ctrl+S 或“另存为”选择保存位置。"
-        )
+        if language == ml.X:
+            message = ("已新建有头模式 X 源文件（X-0.1.2）：#xiflook<> 留空默认 astdio.xh；删去头即无头。\n"
+                       "C 头 #include 已不能编译 X；其他 X 库必须在 X 头中填写。")
+        elif language == ml.C:
+            message = ("已新建 C 源文件。C 由 GCC 借用工具链编译；C++ 兼容性未实践、不保证。\n"
+                       "这是宿主 C 语言，不是 X 的有头模式。")
+        else:
+            message = ("已新建 Python 源文件。Python 由借用解释器运行；这不是 X 的无头模式。\n"
+                       "F5 运行；Ctrl+B 检查并生成字节码。")
+        self._set_output_hint(message + "\n编写完成后按 Ctrl+S 或“另存为”选择保存位置。")
         return True
 
     def _action_open(self) -> None:
@@ -1177,9 +1348,11 @@ class XStudio(tk.Tk):
         )
         selected = filedialog.askopenfilename(
             parent=self,
-            title="打开 X 源文件",
+            title="打开源文件（X / C / Python）",
             initialdir=str(start_dir if start_dir.is_dir() else ROOT),
-            filetypes=[("X 源文件", "*.x"), ("文本文件", "*.txt"), ("所有文件", "*.*")],
+            filetypes=[("源文件（X / C / Python）", "*.x *.c *.py"),
+                       ("X 源文件", "*.x"), ("C 源文件", "*.c"), ("Python 源文件", "*.py"),
+                       ("文本文件", "*.txt"), ("所有文件", "*.*")],
             defaultextension=".x",
         )
         if not selected:
@@ -1211,22 +1384,23 @@ class XStudio(tk.Tk):
         if self._busy:
             return False
         start_dir = ROOT / "examples" if self._current_path is None else self._current_path.parent
-        name = self._current_title or "untitled.x"
-        if not name.lower().endswith(".x"):
-            name += ".x"
+        ext = ml.extension(self._language)
+        name = self._current_title or f"untitled{ext}"
+        if not name.lower().endswith(ext):
+            name += ext
         selected = filedialog.asksaveasfilename(
             parent=self,
-            title="另存为 X 源文件",
+            title=f"另存为 {self._language} 源文件",
             initialdir=str(start_dir if start_dir.is_dir() else ROOT),
             initialfile=name,
-            filetypes=[("X 源文件", "*.x"), ("所有文件", "*.*")],
-            defaultextension=".x",
+            filetypes=[(f"{self._language} 源文件", f"*{ext}"), ("所有文件", "*.*")],
+            defaultextension=ext,
         )
         if not selected:
             return False
         target = Path(selected)
         if target.suffix == "":
-            target = target.with_suffix(".x")
+            target = target.with_suffix(ext)
         self._current_path = target
         self._current_title = target.name
         self._set_active_sample(None)
@@ -1347,13 +1521,21 @@ class XStudio(tk.Tk):
         if not text.strip():
             self._set_output_hint("没有可编译的源代码。")
             return
+        language = self._language
+        if language != ml.X and action == "ir":
+            self._set_output_hint(f"{language} 是借用宿主语言，没有 X 结构化 IR；请按 F5 或 Ctrl+B。")
+            return
         self._set_busy(True)
         self._action_seen_ir = False
         self._output_clear()
         self._output_write("X Studio", "accent")
         self._output_write(f"  /  {__version__}\n", "muted")
         self._output_write("────────────────────────────────────────\n", "line")
-        if action == "ir":
+        if language != ml.X:
+            self._set_status("working", f"◌ {language} 编译中")
+            self._output_write(f"借用宿主语言 · {ml.badge(language)} · 不经过 X 前端/IR\n", "warn")
+            self._output_write("说明：C++ 兼容性未实践，不保证兼容开发；X 的 C 头本代已禁用。\n", "muted")
+        elif action == "ir":
             self._set_status("working", "◌ 检查中")
             self._output_write("自有前端 · 词法 → 语法 → 静态检查 → 类型化 IR\n\n", "muted")
         else:
@@ -1367,13 +1549,36 @@ class XStudio(tk.Tk):
         base_dir = (
             self._current_path.parent if self._current_path is not None else ROOT
         )
-        thread = threading.Thread(
-            target=self._worker,
-            args=(action, text, source_label, str(base_dir)),
-            daemon=True,
-            name=f"xstudio-{action}",
-        )
+        if language != ml.X:
+            thread = threading.Thread(
+                target=self._host_worker,
+                args=(language, action, text, source_label, str(base_dir)),
+                daemon=True,
+                name=f"xstudio-host-{action}",
+            )
+        else:
+            thread = threading.Thread(
+                target=self._worker,
+                args=(action, text, source_label, str(base_dir)),
+                daemon=True,
+                name=f"xstudio-{action}",
+            )
         thread.start()
+
+    def _host_worker(self, language: str, action: str, text: str, label: str, base_dir: str) -> None:
+        try:
+            outcome = ml.run_host_action(language, action, text, label, base_dir, BUILD_DIR)
+            if action == "build":
+                self._events.put(("host_built", outcome))
+            else:
+                self._events.put(("host_info", outcome))
+                self._events.put(("run_done", (
+                    outcome.returncode, outcome.stdout, outcome.stderr, outcome.total_seconds,
+                )))
+        except Exception as exc:
+            self._events.put(("host_error", (language, action, exc)))
+        finally:
+            self._events.put(("idle", None))
 
     def _worker(self, action: str, text: str, label: str, base_dir: str) -> None:
         start = time.perf_counter()
@@ -1452,7 +1657,39 @@ class XStudio(tk.Tk):
             self._poll_job = self.after(45, self._poll_events)
 
     def _handle_event(self, kind: str, payload: object) -> None:
-        if kind == "ir_ok":
+        if kind == "host_info":
+            outcome = payload
+            if outcome.language == ml.C:
+                self._output_write("  ✓ C11 编译成功", "ok")
+                self._output_write("  ·  GCC 借用后端\n", "muted")
+                self._output_write(f"    编译 {outcome.compile_seconds:.2f} s · 临时原生 PE {outcome.path.stat().st_size:,} bytes\n", "muted")
+            else:
+                self._output_write("  ✓ 语法检查通过 · 交给 CPython 借用解释器运行\n", "ok")
+            self._output_write("────────────────────────────────────────\n", "line")
+        elif kind == "host_built":
+            outcome = payload
+            if outcome.language == ml.C:
+                self._output_write("  ✓ 已生成 C 可执行文件（Windows PE）", "ok")
+                self._output_write("  ·  借用 GCC\n", "warn")
+                self._output_write(f"    {outcome.path.stat().st_size:,} bytes\n", "muted")
+                self._output_write(f"    临时产物 · {outcome.path}\n", "muted")
+                self._set_status("ok", "✓ C EXE 已生成")
+            else:
+                exists = outcome.path.exists()
+                size = outcome.path.stat().st_size if exists else 0
+                self._output_write("  ✓ Python 字节码已生成（借用 CPython）", "ok")
+                self._output_write(f"    {size:,} bytes · {outcome.path}\n" if exists else f"    {outcome.path}\n", "muted")
+                self._set_status("ok", "✓ Python 字节码已生成")
+            self._output_write("────────────────────────────────────────\n", "line")
+            self._output_write(f"生成完成  ·  {outcome.total_seconds:.2f} s\n", "ok")
+        elif kind == "host_error":
+            language, action, exc = payload
+            verb = "编译" if action in {"build", "run"} else "检查"
+            self._output_write(f"✕ {language} {verb}失败\n", "error")
+            self._output_write("────────────────────────────────────────\n", "line")
+            self._output_write(_safe_output(str(exc)) + "\n", "error")
+            self._set_status("error", f"✕ {language} 工具链失败")
+        elif kind == "ir_ok":
             statements, uses_gui = payload  # type: ignore[misc]
             self._output_write("  ✓ 通过", "ok")
             self._output_write(

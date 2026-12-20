@@ -18,9 +18,9 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 > **自举原始时代已开启。** Aster-ded（Aster）于 2026-12-19 宣告：“经过我们的共同合作努力现在起，X 语言（X Studio）正式进入自举原始时代。”这是 Aster 对发展阶段的正式命名与方向宣告，**不是自举已完成的技术验收**。当前仍借 Python / Tk 实现工具，借 g++ / C++ / CRT / UCRT / Win32 完成后端落地；标准库、自有后端换血与最终自举尚未完成。
 
-## 当前版本：X v0.1.1 Beta · 有头 / 无头双模式
+## 当前版本：X v0.1.1 Beta · 语法代 X-0.1.2 / 兼容代 M-0.1.0
 
-2026-12-20，Aster 指示更新至 v0.1.1 Beta、补齐无头模式并确认 X 语言有头 / 无头两种。本版把模式判定接到已有的同一套自有前端、静态语义、类型化 IR 与借用后端上：
+软件版本仍为 **X v0.1.1 Beta**，不重打旧版本/标签。2026-12-20 起实验执行新语法代 **X-0.1.2**、兼容代 **M-0.1.0**：X Studio 同一工作台可写 **X / C（C11，不保证 C++）/ Python**；X 语言不再接受 C 头，X 头留空默认加载 `astdio.xh`，其他 X 库必须填名；补齐 C/Python 编辑器与三语言自动补全。详见 [ADR-0025](docs/decisions/0025-X-0.1.2语法代三语言工作台与基本库描述符实验.md)。
 
 | 项 | 当前值 |
 |---|---|
@@ -28,13 +28,16 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 | 编译器 / 渠道 / 显示名 | `0.1.1-beta` / `beta` / `X v0.1.1 Beta` |
 | 语言核心标识 | `X v0.1.1` |
 | IR 格式 | `xcf-ir/0.2`；`IRModule.language_version = "0.1.1"`，并带 `mode` |
+| 语法代 / 兼容代 | `X-0.1.2` / `M-0.1.0`（执行代名；不是新 Beta 版本或新标签） |
 
 ### 模式规则
 
-- **有头**：任一物理行可带前导空格 / 制表符，出现一个 **C 头 `#include<...>`** 或 **X 头 `#xiflook<...>`**；两者等价，也可同时出现，仍为有头。
-- **无头**：全文没有上述两种头。
+- **有头（X-0.1.2）**：任一物理行可带前导空格 / 制表符，出现 **X 头 `#xiflook<...>`**。`#include<...>` 不再作为 X 模式头、也不允许用于编译 X；X 源文件写 C 头报 `XV1010`，如写 C 请保存为 `.c`。
+- **无头**：X 源文件没有 X 头；同样默认包含 `astdio.xh`。
 - 旧 `#x headed` / `#x headless` 现在**只是普通注释，不再切换模式**；旧的无头拒绝分支 `XV2003` 已取消。
-- 本版的 `#include<...>` / `#xiflook<...>` **只是模式标记**，不承诺 include 文件、C 预处理器或标准库绑定。
+- **X 头参数：** `#xiflook<>` 留空默认包含 `astdio.xh`；其他 X 库文件必须明确填入 `.xh` 名（缺 `.xh`/未知形式报 `XV1011`，当前未装载的库报 `XV1013`）。当前只实验性装载 `lib/astdio.xh` 描述符；`asdrd.xh`、`asdrt.xh` 等仍未装载。
+- **`astdio.xh` 的边界：** 它是可读的基本库描述符，`exports` 仅列现有前端/IR/借用后端已能承载的入口（`printif`/`str`/`dif`/`if`/`ifs`/`elif`/`else`/`while`/`int`），不是新原生库实现；`declared_only` 的 `scunif`/`ifinput`/`andifs`/`loint`/`float`/`floats`/`dabou`/`for`/`list`/`afts`/`ifos`/`rootos` 仍未实现。`uibox` 仍是原型内建，不是 astdio 导出。
+- X 头的 `<...>` 在 X-0.1.2 中用于基本库选择（实验中只识别默认 `astdio.xh`），不是 C 预处理 include；C 文件仍由借用 GCC 正常预处理。
 - 两种模式共享同一个 parser、AST、语义检查、lowering、类型化 IR 与 C++ 文本后端；模式不会绕过检查或开启第二套语义。
 - “无头已接线”指当前核心子集都可以无头编译运行；**不等于定义稿中所有无头设施均已实现**。`ifos`、`andifs`、`loint`、`for`、通用返回 / 递归、`list`、输入 / 文件、标准库实现仍待后续。
 - **X1-0.1.0 语法代 · 默认通用总则（2026-12-20 Aster 第一手）：** Aster 宣布“X1-0.1.0语法代成立”，并明确：除原始定义已声明仅有头模式才可用的函数等类，均视为通用函数。该规则是模式可用性的默认；未定语义、未实现项、版本与标签不变。原始定义明确“无头模式下此函数无效”的 `andifs` 保留为仅有头例外；`ifos` 原有“无头使用，有头待定新函数”的限定尚未被新总则明确改写，标待 Aster 确认，不自动归有头或通用。当前编译器两者都未实现，不因本总则新增语言功能。见 [ADR-0023](docs/decisions/0023-X1-0.1.0语法代默认通用函数与模式头高亮.md)。
@@ -45,22 +48,24 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 - 有界有符号 `int`（实验区间 `[-16,+16]`；字面量静态检查，算术 / 除零 / 取模零检查）；`str` 字面量 / 拼接 / `str(int)`；局部变量、`+ - * / %`、比较、`ifs/elif/else`、`while`。
 - 当前 `dif 名称(int/int……)：` / `名称=a+b+……` 固定求和体；`printif` 追加 LF 并刷新。
 - DSH 临时原型内建 `uibox(标题,正文)` → Win32 `MessageBoxW`；**不是审定标准库函数**，不写入正式库定义冒充实现。
-- `printif` / `uibox` 当前仍由生成的 C++ / CRT / Win32 落地；自有前端和 IR 已完成，后端仍是借用件。没有自有库换血、无头深度语义、代码证书或自举完成声明。
+- `printif` / `uibox` 当前仍由生成的 C++ / CRT / Win32 落地；自有前端和 IR 已完成，后端仍是借用件。没有自有库换血、代码证书或自举完成声明。`astdio.xh` 描述符装载不等于完成标准库。
 
 ### X Studio
 
-`XStudio.pyw` / `xlang/gui.py` / 本机启动器 `bin\XStudio.exe`（源码在 `tools/`，二进制不入 Git，可按下文重建）。提供深色三栏工作台、语法着色与行号、6 个示例（5 个带文件官方示例 + 1 个无文件片段）、新建 / 打开 / 保存 / 另存为、后台编译、输出与诊断、F5 编译运行、Ctrl+B 生成 EXE、F6 查看 IR。
+`XStudio.pyw` / `xlang/gui.py` / 本机启动器 `bin\XStudio.exe`（源码在 `tools/`，二进制不入 Git，可按下文重建）。提供深色三栏工作台、语法着色与行号、6 个 X 示例（5 个带文件官方示例 + 1 个无文件片段）、新建 / 打开 / 保存 / 另存为、后台编译、输出与诊断、F5 编译运行、Ctrl+B 生成 EXE、F6 查看 IR。顶栏显示“语法代 X-0.1.2 · 兼容代 M-0.1.0”。
 
-- 工具栏**新建** / `Ctrl+N` 创建可编译的有头模板（`#xiflook<>`），提示删去模式头即为无头；取消未保存询问不丢编辑。
-- 右栏底部命令栏输入 `/?` 或 `help` 打开可搜索的 **X 语言字典**（18 条：14 条本版可用，4 条仅登记未实现/路线，含 `astdio.xh`、`asdrd.xh`、`asdrt.xh` 三个基本库文件条目）。`holp` 是较早笔误，现已不接受。
-- 示例按 v0.1.1 重排：`hello` 用 `#include<>`；`flow`、`window` 用 `#xiflook<>`；`sum`、`overflow` 无头。编辑器徽标分别显示 C 头、X 头、双头或无头。
+- 工具栏**新建** / `Ctrl+N` 创建 `untitled.x` 有头模板（`#xiflook<>`）；另设 **新建 C**（`untitled.c`，C11 借用 GCC 模板）与 **新建 Python**（`untitled.py`，借用 CPython 模板）。保存/打开按扩展名 `.x`/`.c`/`.py` 切换语言，其余仍按 X 扩展名习惯处理。
+- **三语言运行边界：** X 走自有前端/IR→借用 g++；C 用借用 GCC `-std=c11 -O0 -static`，C++ 未实践不保证兼容；Python “运行”由借用 CPython 执行，“生成 EXE”实际为 `.pyc` 字节码检查（不是原生/独立打包）。C/Python 不经过 X 前端/IR，不能把三者成果混称 X 自举。
+- **自动补全（VSCode 式基础便利）：** `Ctrl+Space` 或输入 ASCII 标识符前缀弹出当前语言词表与本文档标识符；上下选择、`Enter`/`Tab` 接受、`Esc` 关闭。三语言候选隔离；C/Python 有相应关键字/常用内建着色。不是 LSP/语义级补全，不保证覆盖全部宿主库 API。
+- 右栏底部命令栏输入 `/?` 或 `help` 打开可搜索的 **X 语言字典**（18 条：15 条 READY + 3 条仅登记未实现/路线）。`astdio.xh` 条目说明“X-0.1.2 默认库·描述符实验装载·不等于完整标准库”；`asdrd.xh`、`asdrt.xh` 仍是未装载的 REFERENCE。`holp` 是较早笔误，现已不接受。
+- 示例按新规则更新：`hello`、`flow`、`window` 用 `#xiflook<>`（`hello` 用空头默认 astdio）；`sum`、`overflow` 与无文件片段无头。侧栏按首字母折叠分组，条目注明“带文件/无文件”；编辑器徽标显示“有头 · X头 #xiflook<>”或“无头 · 默认 astdio.xh”等。
 - **编辑与索引便利：** Enter 延续缩进（行尾 `:` 再进一级四空格）；`Ctrl+/` 对当前行或选区多行切换 `##` 注释；示例侧栏按首字母分组开合并明确“带文件/无文件”，新 `无文件片段 · Hello` 可直接 F5 运行。字典空白搜索按首字母分组开合，输入搜索词时按相关度平铺并支持文件名/说明搜索；示例正文明确 `带文件（文件名）` 或 `无文件`。三个基本库条目是 `REFERENCE`，本版未加载，不能据此宣称标准库已实现。
-- **有效模式头不再显示成灰色注释：** `#include<...>` / `#xiflook<...>` 的 token 以亮青绿底、深色粗体 `mode_header` 高亮；缩进后的合法头同样生效，失效旧头、普通 `#` 注释、字符串内的头仍按普通文本。模式判定和编译语义不变；头本身仍只是模式标记，不是代码签名或 include 实现。
+- **有效模式头不再显示成灰色注释：** X 的 `#xiflook<...>` token 以亮青绿底、深色粗体 `mode_header` 高亮；缩进后的合法头同样生效，C头/旧头/字符串内文本不误标。头高亮不是签名，也不改变其语法规则。
 - 原生启动器嵌入七帧 X 图标并与 GUI 共用 Windows AppID `Aster.XStudio`；主窗与字典标题栏使用同一青绿白 X 图标。图标只是身份呈现，**不是代码签名**。
 
 ## 快速开始
 
-环境：Windows x64，Python 3.14.2，本机 MinGW-w64 g++ 16.2.0。`check` / `ir` / `emit-cpp` 只用自有前端，不调用 g++；`build` 与 UI 生成 EXE 才借用 g++。
+环境：Windows x64，Python 3.14.2，本机 MinGW-w64 g++ 16.2.0（C 模式另用同目录 GCC，UI 运行 Python 模式用 CPython）。X 的 `check` / `ir` / `emit-cpp` 只用自有前端，不调用 g++；X 的 `build` 与 UI 生成 EXE 才借用 g++。C/Python 模式为借用宿主语言独立工作模式。
 
 ```powershell
 cd D:\office\X
@@ -68,10 +73,10 @@ $py = 'D:\Dev\Python\python.exe'
 
 # 版本与归属
 & $py -B -X utf8 -m xlang version
-# X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2
+# X v0.1.1; compiler 0.1.1-beta; xcf-ir/0.2; grammar X-0.1.2; compat M-0.1.0
 & $py -B -X utf8 -m xlang info
 
-# 有头示例：#xiflook<> 或 #include<>
+# 有头 X 示例：#xiflook<>（不再允许在 X 里使用 C 头 #include）
 & $py -B -X utf8 -m xlang check examples\x_v010_flow.x
 & $py -B -X utf8 -m xlang build examples\x_v010_flow.x -o .tmp\flow.exe
 & .\.tmp\flow.exe

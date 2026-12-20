@@ -259,3 +259,6 @@
 - **2026-12-20 12:19–12:30 · X1-0.1.1 语法代注释、X Studio 便利与基本库字典（ADR-0024）：** 本轮仅小改词法/编辑器和字典、新增docs/证据/三张截图并实跑全量。写入前/后机器实测 `tools\xdisk.py --json`：2026-12-20T12:19:06+08:00 X used **53,984,209 B**，D free **187,410,583,552 B**，headroom **80,036,401,152 B**；`ok/floor_ok/baseline_ok=true`，`over_baseline/experiment=false`，无 warnings/reasons。仅写 `D:\office\X` 与按规则向 `D:\office\共线告知.md` §四追加 X 行；无下载/新依赖/超基线实验/后台常驻；旧第一手Word及AsterAI未改。
 
 - **本轮最终快照（2026-12-20T12:21:02+08:00，`tools\xdisk.py --json`）：** X used **54,932,205 B**；D free **187,409,514,496 B**；headroom **80,035,332,096 B**；`ok/floor_ok/baseline_ok=true`，`over_baseline/experiment=false`，无 warnings/reasons。实现/证据提交 `c9b0b75dc9e3b5a85787ea90e093ac9ba9700d36` 已成功推 origin GitHub 与 gitee Gitee；随后仅本文档附记维护提交，不动标签。
+
+
+- **2026-12-20 12:35–13:00 · 语法代 X-0.1.2 / 兼容代 M-0.1.0 三语言工作台、补全与实验基本库描述符（ADR-0025）：** 新增/修改 `xlang/basiclib.py`、`xlang/multilang.py`、`xlang/gui.py`、`lib/astdio.xh`、测试、发布/证据文档及六张证据截图；仅本地小构建/测试与归档，无新依赖/下载/后台常驻。写前/构建后 `tools\xdisk.py --json` 于 2026-12-20T12:57:45+08:00 实测：X used **58,263,809 B**；D free **187,406,041,088 B**；headroom **80,031,858,688 B**；`ok/floor_ok/baseline_ok=true`，over_baseline/experiment=false，无 warnings/reasons。只写 `D:\office\X` 与按共读规则追加 `D:\office\共线告知.md` §四；最终推后快照与费用差额待收尾附记。

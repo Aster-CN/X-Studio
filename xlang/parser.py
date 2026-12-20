@@ -29,6 +29,7 @@ from xcf.diagnostics import SourceSpan, error
 
 from .lexer import Lexer
 from .modes import detect_mode
+from .basiclib import resolve_libraries
 from .tokens import LexedLine, Token
 
 _COMPARE_KINDS = frozenset({"EQ", "NE", "LT", "LE", "GT", "GE"})
@@ -43,6 +44,7 @@ _KEYWORDS = frozenset({
 class Parser:
     def __init__(self, text: str, source: str = "<memory>") -> None:
         self.source = source
+        self.libraries = resolve_libraries(text, source)
         self.mode = detect_mode(text)
         self.lines: tuple[LexedLine, ...] = Lexer(text, source).lex()
 

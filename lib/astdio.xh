@@ -1,0 +1,9 @@
+{
+  "name": "astdio.xh",
+  "generation": "X-0.1.2",
+  "kind": "experimental-basic-library-descriptor",
+  "status": "partial",
+  "exports": ["printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int"],
+  "declared_only": ["scunif", "ifinput", "andifs", "loint", "float", "floats", "dabou", "for", "list", "afts", "ifos", "rootos"],
+  "note": "Descriptor loaded by the X front end. exports are existing compiler-backed surfaces; uibox is a prototype intrinsic and is not an astdio export."
+}

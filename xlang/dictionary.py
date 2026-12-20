@@ -95,7 +95,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "X v0.1.1 Beta 是一个可编译、可运行、带原生窗口的工程小切片。"
         "下面这段程序可以直接放进 X Studio，按 F5 编译运行。",
         example=r"""
-            #include<>
+            #xiflook<>
             dif add（int/int……）：
                 add=a+b+……
             answer = add(1, 2, 3)
@@ -112,12 +112,12 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "program", "程序结构、注释与缩进", "入门", READY,
         "UTF-8 · 有头/无头 · 冒号块 · 四空格缩进",
         "一个 .x 源文件由可选的模式头、顶层赋值、函数定义、分支/循环与调用组成。"
-        "当前有头与无头共用已接通的最小核心。使用 C 风格 #include<...> 或 X 风格 "
-        "#xiflook<...> 头即为有头模式，两者同义；都不用即为无头模式。",
+        "当前有头与无头共用已接通的最小核心。X-0.1.2 使用 X 风格 #xiflook<...> "
+        "头即为有头模式，不用即无头模式；C 头 #include 已不能再编译 X。",
         syntax=(
-            "#xiflook<...>   ← X 风格头：有头模式",
-            "#include<...>   ← C 风格头：同义，内容可留空",
-            "（两种头都不用即无头模式）",
+            "#xiflook<...>   ← X 头：有头模式；尖括号可留空，默认 astdio.xh",
+            "#include<...>   ← 已禁用：这是 C 文件头，不再定义 X 有头模式",
+            "（不用 X 头即无头模式，也默认包含 astdio.xh）",
             "## 从双井号到行尾是单行注释（推荐）",
             "# 单个井号开始多行注释，遇到下一个 # 结束",
             "# 可以跨行书写；没有闭合的单个 # 会报 XV1004。",
@@ -136,7 +136,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         """,
         notes=(
             "源文件使用 UTF-8；允许带 BOM 的 UTF-8。",
-            "头只决定模式，尖括号内可任意填写；本片未接入 C include 预处理或完整 xiflook 语义。历史 #x headed / #x headless 是未闭合的单 #，不再定义模式，按新规则会报错。",
+            "X-0.1.2：空 X 头默认 astdio.xh；其他 X 库必须填写明确文件名（当前仅实验性实装 astdio.xh）。C 头 #include 会报 XV1010。",
             "代码块用冒号结尾，块内用空格缩进（推荐每级 4 个空格）。不接受制表符缩进。",
             "圆括号、逗号、冒号可写半角 ( , : ，也可用 X 示例里的全角 （ ， ：。",
         ),
@@ -391,7 +391,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "缩进必须用空格；控制块后的首条语句必须缩进，同一块缩进一致。",
             "if/if s 分支必须带比较条件；不满足时不是“假”，而是诊断。字符串不能做大小排序。",
             "同时出现 printif 与 uibox 会被拒绝；只调用 uibox 才是 GUI 子系统。",
-            "模式：用 #include<...> 或 #xiflook<...> 头即有头，都不用即无头；两种头同义，历史 #x headed / #x headless 不再生效。",
+            "模式：用 #xiflook<...> 头即有头，都不用即无头；X-0.1.2 起 C 头 #include 不能再编译 X，空 X 头默认 astdio.xh。",
             "有些保留字仍在定义/路线图中；X Studio 不会把未实现表面静默翻译成宿主语义。",
         ),
     ),
@@ -431,10 +431,11 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
-        "astdio.xh", "astdio.xh · 有头模式基本库", "基本库文件", REFERENCE,
-        "Aster 第一手总入口 · 16 项名称/角色 · 本版未加载",
-        "Aster 在定义 Word 中亲手增补的有头模式基本库。当前只登记文件与 16 项第一手名称/角色；"
-        "库的成员签名、物理格式与导入方式尚未冻结，X Studio 不会因为它出现在字典里就加载它。",
+        "astdio.xh", "astdio.xh · 基本库（实验性实装）", "基本库文件", READY,
+        "X-0.1.2 默认库 · 描述符实验装载 · 不等于完整标准库",
+        "X-0.1.2 实验性装载 astdio.xh：空 X 头默认包含它，编译器读取仓库内描述符并校验显式库名。"
+        "当前导出的是编译器已经实现的接口（printif、str、dif、int、ifs/elif/else、while）；"
+        "定义稿中的其他名称仅登记，未实现，不能因为出现在本字典里就调用。",
         syntax=(
             "astdio.xh  ← 第一手列出的基本库文件",
             "输出：printif",
@@ -453,7 +454,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "来源：Word《X1-原始标准库与原始函数定义-v0.1》Aster 亲手增页；逐字记录见 ADR-0004。",
             "`wlier→while`、`fulaot→float`、`ste→str` 经 Aster 审定；其余 X 风名字保留，不能自动按 C/Python 同名推断语义。",
             "`andifs` 由原始定义声明为无头不可用；`ifos` 的后续归属仍待明确。其余通用性以最新总则及后续第一手为准。",
-            "本版支持的是已实现核心子集，不是完整 astdio.xh；`#include<...>` 目前只是模式头，不加载文件，也不会让上面的未实现名字生效。",
+            "本版仅实验性装载 astdio.xh 描述符，导出当前已有核心子集；scunif/ifinput/loint/float/list 等仍未实现。其他 X 库必须明确填入名称，未知库报 XV1013；C 头 #include 报 XV1010。",
         ),
         example_file="astdio.xh",
     ),

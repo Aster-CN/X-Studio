@@ -79,18 +79,19 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertIn("本版已实现", plain)
         self.assertIn("定义已登记 · 本版尚未实现", plain)
 
-    def test_two_basic_library_files_are_documented_but_never_advertised_as_ready(self) -> None:
+    def test_astdio_is_experimentally_ready_while_kernel_libraries_stay_reference(self) -> None:
         self.assertEqual(len(xd.DICTIONARY_ENTRIES), 18)
         for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             self.assertIsNotNone(entry, key)
             assert entry is not None
-            self.assertEqual(entry.status, xd.REFERENCE)
             self.assertEqual(entry.example, "")
             self.assertEqual(entry.example_file, key)
             self.assertEqual(entry.initial, "A")
         astdio = xd.find_entry("astdio.xh")
         assert astdio is not None
+        self.assertEqual(astdio.status, xd.READY)
+        self.assertIn("实验性实装", astdio.title)
         self.assertEqual(astdio.category, "基本库文件")
         self.assertEqual(astdio.initial, "A")
         for name in (
@@ -99,10 +100,12 @@ class DictionaryDataTests(unittest.TestCase):
             "for", "while", "list", "afts", "ifos", "rootos", "rtos",
         ):
             self.assertIn(name, "\n".join(astdio.syntax), name)
-        self.assertIn("本版未加载", astdio.tagline)
+        self.assertIn("描述符实验装载", astdio.tagline)
+        self.assertIn("不等于完整标准库", astdio.tagline)
         for key in ("asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             assert entry is not None
+            self.assertEqual(entry.status, xd.REFERENCE)
             self.assertEqual(entry.category, "内核编译库")
         asdrt = xd.find_entry("asdrt.xh")
         assert asdrt is not None
@@ -274,10 +277,11 @@ class DictionaryUiTests(unittest.TestCase):
         self.assertNotIn("带文件示意", detail)
         window.show("astdio.xh")
         detail = window.detail.get("1.0", "end")
-        self.assertIn("有头模式基本库", detail)
-        self.assertIn("定义已登记 · 本版尚未实现", detail)
-        self.assertIn("不会因为它出现在字典里就加载它", detail)
-        self.assertNotIn("可直接编译运行", detail)
+        self.assertIn("基本库（实验性实装）", detail)
+        self.assertIn("描述符实验装载", detail)
+        self.assertIn("本版已实现", detail)
+        self.assertIn("不等于完整标准库", detail)
+        self.assertNotIn("定义登记示意", detail)
         self.assertNotIn("带文件示意", detail)
 
 

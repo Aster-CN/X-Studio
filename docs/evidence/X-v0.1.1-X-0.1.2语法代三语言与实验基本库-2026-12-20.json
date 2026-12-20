@@ -1,0 +1,324 @@
+{
+  "title": "X v0.1.1 Beta · 语法代 X-0.1.2 / 兼容代 M-0.1.0：三语言 X Studio、自动补全与实验性 astdio.xh",
+  "date": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "authors": {
+    "first_theory_initiator": "Aster-ded（Aster）",
+    "second_code_support": "DSH Agent"
+  },
+  "status": "implemented_tested_pending_commit",
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.2",
+    "compatibility_generation": "M-0.1.0",
+    "ir_format": "xcf-ir/0.2",
+    "ir_language_version": "0.1.1",
+    "existing_tag_moved": false
+  },
+  "aster_request": {
+    "date": "2026-12-20",
+    "quote": "很好，现在实验性实装X语言基本库文件，由于我们的X Studio是基于C和Python开发，现在在X Studio中可以同时开发X语言，C语言（C++未实践兼容性，不保证兼容开发）和python语言，允许按各自风格开发，此语法代为X-0.1.2，兼容代M-0.1.0。此代不再允许C头编译X语言，但X头依然允许留空（留空默认包含astdio.xh）其余X库文件严格必须填入。VScode的自动补全功能很方便，可以参照一手"
+  },
+  "outward_notice": [
+    "早期工程预览，不是稳定版/完整 X/标准库完成/技术自举完成",
+    "交付程序是 Windows 可执行程序（PE/.exe）",
+    "没有数字证书，未做 Authenticode 签名；SmartScreen/杀软可能提示未知发布者或风险"
+  ],
+  "implementation": {
+    "multilang": {
+      "languages": [
+        "X",
+        "C11",
+        "Python"
+      ],
+      "cxx": "未实践兼容，不保证",
+      "c_backend": "借本机 GCC -std=c11 -O0 -static；不经过 X 前端/IR",
+      "python_runtime": "借 CPython -B -X utf8；不经过 X 前端/IR；生成仅 .pyc 字节码非原生独立打包",
+      "completion": "固定词表+当前文档标识符；ASCII前缀自动候选与 Ctrl+Space/Enter/Tab/Esc；非 LSP、无网络 AI",
+      "gui_templates": [
+        "X 源文件",
+        "C 源文件",
+        "Python 源文件"
+      ]
+    },
+    "basic_library": {
+      "kind": "experimental-basic-library-descriptor",
+      "status": "partial",
+      "generation": "X-0.1.2",
+      "loaded": [
+        "astdio.xh"
+      ],
+      "default": "空 X 头/无头默认 astdio.xh；其他 X 库必须显式 .xh 名",
+      "c_header_for_x": {
+        "forbidden": true,
+        "diagnostic": "XV1010"
+      },
+      "x_header_missing_mismatch": {
+        "diagnostic": "XV1011"
+      },
+      "unknown_or_unloaded": {
+        "diagnostic": "XV1013"
+      },
+      "exports": [
+        "printif",
+        "str",
+        "dif",
+        "if",
+        "ifs",
+        "elif",
+        "else",
+        "while",
+        "int"
+      ],
+      "declared_only": [
+        "scunif",
+        "ifinput",
+        "andifs",
+        "loint",
+        "float",
+        "floats",
+        "dabou",
+        "for",
+        "list",
+        "afts",
+        "ifos",
+        "rootos"
+      ],
+      "uibox_exported": false,
+      "is_complete_native_standard_library": false,
+      "descriptor_file": "lib/astdio.xh"
+    },
+    "dictionary": {
+      "total": 18,
+      "ready": 15,
+      "reference": 3,
+      "astdio_state": "READY 实验描述符",
+      "asdrd_asdrt": "仅定义登记/未装载",
+      "ready_examples_checked_by_frontend": true
+    },
+    "category_boundaries": {
+      "owned": "xlang 词法/语法/静态语义/类型化IR/xcf-ir/0.2 与 C++ 映射",
+      "borrowed": "GCC/C11、CPython、g++/C++/CRT、Win32、Tk；借宿主计划退出",
+      "not_claimed": [
+        "完整标准库",
+        "自有后端换血",
+        "G4/技术自举完成",
+        "C++ 兼容性",
+        "Python 原生独立打包"
+      ]
+    },
+    "dependencies_added": false,
+    "network_calls_added": false
+  },
+  "tests": {
+    "full_suite": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests",
+      "cwd": "D:\\office\\X",
+      "ran": 276,
+      "passed": 275,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 1,
+      "verdict": "OK (skipped=1)",
+      "seconds": 58.115,
+      "exit_code": 0,
+      "log": {
+        "path": ".tmp/x012-final-tests.log",
+        "bytes": 394,
+        "sha256": "9f79fc7b835b37013a810765f123ba07cda7b67215e35f16913515758144c344"
+      }
+    },
+    "methods": {
+      "test_xlang": 32,
+      "test_xstudio": 16,
+      "test_dictionary": 13,
+      "test_multilang": 15,
+      "test_xstudio_icon": 4
+    },
+    "checks": {
+      "compileall_exit": 0,
+      "git_diff_check_exit": 0,
+      "git_diff_check_note": "exit0；仅 LF/CRLF 信息性警告"
+    }
+  },
+  "real_ui": {
+    "launcher": {
+      "exe": "bin/XStudio.exe",
+      "args": [
+        "--auto-run"
+      ],
+      "launcher_exit": 0,
+      "ui_exit": 0,
+      "observed": "默认有头 flow 自动编译运行成功，代名/后端徽标可见"
+    },
+    "c": {
+      "new_file": "untitled.c",
+      "run_output": "Hello from C in X Studio!",
+      "exit_code": 0,
+      "pe_bytes_observed": 38989,
+      "ui_reported_compile_seconds": 0.29,
+      "ui_reported_run_seconds": 0.5,
+      "backend_label": "C11 · GCC 借用后端 · 不经过 X 前端/IR"
+    },
+    "python": {
+      "new_file": "untitled.py",
+      "run_output": "Hello from Python in X Studio!",
+      "exit_code": 0,
+      "ui_reported_seconds": 0.05,
+      "backend_label": "Python · CPython 借用运行时 · 不经过 X 前端/IR"
+    },
+    "completion": {
+      "c": "pri → printf → Enter",
+      "python": "pri → print → Enter",
+      "x": "pri → printif → Enter"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "xlang/__init__.py",
+      "bytes": 725,
+      "sha256": "a6b7cd7e222d42241bd868c226a57fe8c5f4ac2999abe1e1a58d2511b583344a"
+    },
+    {
+      "path": "xlang/modes.py",
+      "bytes": 7228,
+      "sha256": "460b6f029a05feec079ca2d253ed7c8506c26aca9f7b7ac0ea9cf39b023b3bb6"
+    },
+    {
+      "path": "xlang/parser.py",
+      "bytes": 16334,
+      "sha256": "bc3654e2e02f4c54e298b51bcf9cac0125ec1d6c480153cc9313bff75df330fa"
+    },
+    {
+      "path": "xlang/basiclib.py",
+      "bytes": 3356,
+      "sha256": "3771f0a5532d2af41d5348f2e8f741fc7d4afb8ff98d7a3ee9eb5b34fe525a47"
+    },
+    {
+      "path": "xlang/multilang.py",
+      "bytes": 9668,
+      "sha256": "eb44d8d9d72b0f8dbe87d82091cd1dce674748772156e77463ae953c8d36d565"
+    },
+    {
+      "path": "xlang/gui.py",
+      "bytes": 74025,
+      "sha256": "7f414cd672202e0e7d9a2bc260b0fb1b2bee667ac9e47f18870c56234f7258d5"
+    },
+    {
+      "path": "xlang/dictionary.py",
+      "bytes": 46274,
+      "sha256": "34280e16463d90703407495d66f4b7a71e9abfb44478cdb47ac58a2795871bc5"
+    },
+    {
+      "path": "xlang/__main__.py",
+      "bytes": 5392,
+      "sha256": "2eeeffe963786cc29b19fbb0dd29f2d33891328719116eb7609b2a1fe8328a6d"
+    },
+    {
+      "path": "lib/astdio.xh",
+      "bytes": 500,
+      "sha256": "5aa0d8f5397073349af2ecb6851d7d0235d4dcb1040a9658c69580d82c97f787"
+    },
+    {
+      "path": "examples/x_v010_hello.x",
+      "bytes": 337,
+      "sha256": "9448047d97b51598026b2cb1caa3f84235cd1c3ad8249f52115bfca4ed356570"
+    }
+  ],
+  "test_sources": [
+    {
+      "path": "tests/test_xlang.py",
+      "bytes": 26758,
+      "sha256": "1e7326027c0dfe2df2224bde80ee3b1b8bd12e93c3951b9a71155f2f022d99d5"
+    },
+    {
+      "path": "tests/test_xstudio.py",
+      "bytes": 21239,
+      "sha256": "5d36a637e78e4ed82a3a08446de0afc35809d587b151d52e75964c0a52eff0b2"
+    },
+    {
+      "path": "tests/test_dictionary.py",
+      "bytes": 13636,
+      "sha256": "bd3ef81bd163274560fe879557240628abb9143340c466cf9edd4022d6a47b30"
+    },
+    {
+      "path": "tests/test_multilang.py",
+      "bytes": 12412,
+      "sha256": "bc3baec7bf7a8e4bd9d804c722c89a29ebdbe9c69fcd87620c139a57b5e738f3"
+    },
+    {
+      "path": "tests/test_xstudio_icon.py",
+      "bytes": 2838,
+      "sha256": "387f694d28fbb4dea98b0b88c0b2510c7a83055f6bd2d685e348baa61e99f8e9"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-X-0.1.2-三语言-C运行-2026-12-20.png",
+      "bytes": 100848,
+      "sha256": "80f9fcfef688a70f3bbfd9ed64c3abc6a808f4de4c4c3fe7890ab7b819616ede"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-X-0.1.2-三语言-Python运行-2026-12-20.png",
+      "bytes": 94839,
+      "sha256": "669248e0734cf7b95fdf678fc9038bf447a5153f54a49f5f0bb85e403b02cdf6"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-X-0.1.2-原生启动器自动运行-2026-12-20.png",
+      "bytes": 135897,
+      "sha256": "2caa0a004543de3d8152a678308698ab65c2874755f56c2093606826ad24c67d"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-X-0.1.2-自动补全-C-2026-12-20.png",
+      "bytes": 86075,
+      "sha256": "72b1c11891b87ac225c742a9944d0f28db6f447c5702b18a50600eb5624a29a8"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-X-0.1.2-自动补全-Python-2026-12-20.png",
+      "bytes": 84918,
+      "sha256": "0185280e03a65dcd52b468da285c674617b63f693f70764f2061aa4e849f0884"
+    },
+    {
+      "path": "docs/evidence/assets/X-v0.1.1-X-0.1.2-自动补全-X-2026-12-20.png",
+      "bytes": 86839,
+      "sha256": "e2a6b818931c84a48fc12a746ff5f0ab2a3662f8f6bff7eccedffac2cc5b72be"
+    }
+  ],
+  "evidence_md": {
+    "path": "docs/evidence/X-v0.1.1-X-0.1.2语法代三语言与实验基本库-2026-12-20.md",
+    "bytes": 12403,
+    "sha256": "59614695dbbd554794ae6893e0ea80d2a6d01e28cd15f0e528fa8def0cea1ad1"
+  },
+  "adr": "docs/decisions/0025-X-0.1.2语法代三语言工作台与基本库描述符实验.md",
+  "storage_snapshot": {
+    "checked_at": "2026-12-20T12:57:45+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 187406041088,
+    "need_bytes": 0,
+    "projected_free_bytes": 187406041088,
+    "headroom_bytes": 80031858688,
+    "projected_headroom_bytes": 80031858688,
+    "used_bytes": 58263809,
+    "projected_used_bytes": 58263809,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  },
+  "budget": "本轮费用按 D:\\office\\共线告知.md §四最终 X 行实测差额，仅追加 §四，不重复计旧累计。",
+  "pending": [
+    "commit",
+    "push origin main",
+    "push gitee main",
+    "receipt final commit hash and remote verification"
+  ]
+}
