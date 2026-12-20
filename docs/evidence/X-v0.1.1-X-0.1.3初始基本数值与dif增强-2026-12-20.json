@@ -1,7 +1,7 @@
 {
   "id": "X-v0.1.1-X-0.1.3-initial-stdlib-dif",
   "date": "2026-12-20",
-  "status": "verified-local-uncommitted",
+  "status": "verified-and-pushed",
   "software_version": "0.1.1-beta",
   "software_label": "X v0.1.1 Beta",
   "grammar_generation": "X-0.1.3",
@@ -73,7 +73,10 @@
     "closing_headroom_bytes": 80023617536
   },
   "git": {
-    "state_at_evidence_creation": "local worktree changes, not committed/pushed yet",
+    "state_at_evidence_creation": "local worktree changes, then committed and pushed",
+    "commit": "404567cfe06c7af13812de5c5d34cb411f794a89",
+    "github": "https://github.com/Aster-CN/X-Studio.git main verified 404567cfe06c7af13812de5c5d34cb411f794a89",
+    "gitee": "https://gitee.com/Aster-home/X-Studio.git main verified 404567cfe06c7af13812de5c5d34cb411f794a89",
     "old_tags_untouched": ["v0.1.0-beta", "v0.1.1-beta"],
     "new_tag_created": false
   },

@@ -59,3 +59,7 @@ PE SHA-256：`3793146b001792505d5e56b164087759dc4b8196e3268be4ed27cfdf043e8cfe`�
 `tools\xdisk.py --json`（2026-12-20T15:00:08+08:00）：X used **65,869,073 B**；D free **187,397,967,872 B**；headroom **80,023,785,472 B**；`ok/floor_ok/baseline_ok=true`，无超基线实验、无 warnings/reasons。文档与证据落盘后的收尾快照（2026-12-20T15:01:02+08:00）：X used **66,022,696 B**；D free **187,397,799,936 B**；headroom **80,023,617,536 B**，仍全部 `ok/floor_ok/baseline_ok=true`。仅本地写入/编译/测试，无下载、第三方新依赖、后台常驻或付费 API。
 
 对外告知保持显著：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者；请勿关闭安全防护。仍借 Python/Tk 与 g++/C++/CRT/UCRT/Win32，不声称自有库/后端换血/G4/自举验收。
+
+## Git 发布回执
+
+提交 `404567cfe06c7af13812de5c5d34cb411f794a89`（`feat: implement X-0.1.3 initial numeric stdlib and enhanced dif`，26 文件 +1012/-172）已推送 GitHub `origin`（`Aster-CN/X-Studio`，`https://github.com/Aster-CN/X-Studio`）和 Gitee `gitee`（`Aster-home/X-Studio`，`https://gitee.com/Aster-home/X-Studio`）的 `main`。推送后 `git ls-remote origin refs/heads/main` 与 `git ls-remote gitee refs/heads/main` 均返回该完整 SHA。旧 `v0.1.0-beta`/`v0.1.1-beta` 标签未移动，没有创建新标签；回执文档以随后 docs 提交同步，不改变已验证提交内容。
