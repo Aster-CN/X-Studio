@@ -64,10 +64,10 @@ pass
 
 ## 存储与告知
 
-`tools\xdisk.py --json`（2026-12-20T15:20:27+08:00）：X used **71,606,884 B**；D free **187,392,094,208 B**；D headroom **80,017,911,808 B**；`ok/floor_ok/baseline_ok=true`，无超基线实验、无 warnings/reasons。仅本地写入/编译/测试，无下载、第三方新依赖、后台常驻或付费 API。
+发布前 `tools\xdisk.py --json`（2026-12-20T15:20:27+08:00）：X used **71,606,884 B**；D free **187,392,094,208 B**；D headroom **80,017,911,808 B**。推送及发布回执落盘后复测（2026-12-20T15:24:42+08:00）：X used **72,753,212 B**；D free **187,390,857,216 B**；D headroom **80,016,674,816 B**；两种时点均 `ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`，无 reasons/warnings。仅本地写入/编译/测试/文档与 Git，无下载、第三方新依赖、后台常驻或付费 API。
 
 对外告知保持显著：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者；请勿关闭安全防护。仍借 Python/Tk 与 g++/C++/CRT/UCRT/Win32，不声称自有库/后端换血/G4/自举验收。
 
 ## 发布状态
 
-更正已落在本地提交并待同步到 GitHub `origin`（`Aster-CN/X-Studio`）与 Gitee `gitee`（`Aster-home/X-Studio`）；旧 `v0.1.0-beta`、`v0.1.1-beta` 标签保持在原历史点，未新打标签。远端 SHA 以推送后的 `git ls-remote` 实测回执为准；本证据不把未测到的远端状态写成成功。
+更正实现、测试、截图与发布前证据已提交为 `947586a8b8b49cc9b2576d2481c2d0e719e85866`（`fix: apply X-0.1.3 numeric limits and ifs-chain corrections`），并从原 `faaf593` 快进推送到 GitHub `origin`（[Aster-CN/X-Studio](https://github.com/Aster-CN/X-Studio)）与 Gitee `gitee`（[Aster-home/X-Studio](https://gitee.com/Aster-home/X-Studio)）。推送后两端 `git ls-remote ... refs/heads/main` 均实测返回同一完整 SHA `947586a8b8b49cc9b2576d2481c2d0e719e85866`。旧 `v0.1.0-beta`、`v0.1.1-beta` 标签保持在原历史点，未新打标签；随后的回执文档提交只维护文档，不改变本验证事实。仍须显著告知：这是早期版本、交付物是可执行程序、没有数字证书。

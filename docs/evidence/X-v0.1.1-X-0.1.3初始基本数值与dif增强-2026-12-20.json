@@ -1,7 +1,7 @@
 {
   "id": "X-v0.1.1-X-0.1.3-initial-stdlib-dif-corrected",
   "date": "2026-12-20",
-  "status": "verified-local-awaiting-publication",
+  "status": "verified-and-published",
   "software_version": "0.1.1-beta",
   "software_label": "X v0.1.1 Beta",
   "grammar_generation": "X-0.1.3",
@@ -72,12 +72,29 @@
     "ok": true,
     "floor_ok": true,
     "baseline_ok": true,
-    "over_baseline": false
+    "over_baseline": false,
+    "final_snapshot": {
+      "snapshot_time": "2026-12-20T15:24:42+08:00",
+      "project_bytes": 72753212,
+      "d_free_bytes": 187390857216,
+      "headroom_bytes": 80016674816,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false
+    }
   },
   "git": {
-    "state": "corrected implementation and evidence pending final commit synchronized to origin and gitee",
+    "state": "corrected implementation, tests, screenshot and pre-publication evidence committed and synchronized to origin and gitee",
     "github": "Aster-CN/X-Studio",
+    "github_url": "https://github.com/Aster-CN/X-Studio",
     "gitee": "Aster-home/X-Studio",
+    "gitee_url": "https://gitee.com/Aster-home/X-Studio",
+    "commit": "947586a8b8b49cc9b2576d2481c2d0e719e85866",
+    "github_main_verified": "947586a8b8b49cc9b2576d2481c2d0e719e85866",
+    "gitee_main_verified": "947586a8b8b49cc9b2576d2481c2d0e719e85866",
+    "previous_main": "faaf593",
+    "publication_time": "2026-12-20T15:24:00+08:00",
     "old_tags_untouched": ["v0.1.0-beta", "v0.1.1-beta"],
     "new_tag_created": false
   },
