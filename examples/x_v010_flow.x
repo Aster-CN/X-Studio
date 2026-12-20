@@ -1,5 +1,5 @@
 #xiflook<>
-# X v0.1.1 · int / 分支 / 循环 / dif 当前求和体
+## X v0.1.1 · int / 分支 / 循环 / dif 当前求和体
 greeting = "X v0.1.1"
 dif add（int/int……）：
     add=a+b+……

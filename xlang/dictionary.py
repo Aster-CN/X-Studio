@@ -38,6 +38,13 @@ class DictEntry:
     syntax: tuple[str, ...] = ()
     example: str = ""
     notes: tuple[str, ...] = ()
+    example_file: str = ""
+
+    @property
+    def initial(self) -> str:
+        """ASCII first letter used for the stacked dictionary index."""
+        first = self.key[:1].upper()
+        return first if "A" <= first <= "Z" else "#"
 
     def search_text(self) -> str:
         parts = [
@@ -48,6 +55,7 @@ class DictEntry:
             self.summary,
             *self.syntax,
             self.example,
+            self.example_file,
             *self.notes,
         ]
         return "\n".join(parts).casefold()
@@ -64,6 +72,7 @@ def _entry(
     syntax: tuple[str, ...] = (),
     example: str = "",
     notes: tuple[str, ...] = (),
+    example_file: str = "",
 ) -> DictEntry:
     return DictEntry(
         key=key,
@@ -75,6 +84,7 @@ def _entry(
         syntax=tuple(dedent(line).strip("\n") for line in syntax),
         example=_block(example) if example else "",
         notes=notes,
+        example_file=example_file,
     )
 
 
@@ -91,6 +101,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             answer = add(1, 2, 3)
             printif("1 + 2 + 3 = " + str(answer))
         """,
+        example_file="hello.x",
         notes=(
             "F5 编译并运行；Ctrl+B 生成 EXE；F6 查看结构化 IR。",
             "在右下面板的「命令」栏输入 /? 或 help，再按 Enter，就能重新调出本字典。",
@@ -107,20 +118,25 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "#xiflook<...>   ← X 风格头：有头模式",
             "#include<...>   ← C 风格头：同义，内容可留空",
             "（两种头都不用即无头模式）",
-            "# 从井号到行尾是单行注释",
+            "## 从双井号到行尾是单行注释（推荐）",
+            "# 单个井号开始多行注释，遇到下一个 # 结束",
+            "# 可以跨行书写；没有闭合的单个 # 会报 XV1004。",
             "语句",
             "ifs 条件:",
             "    缩进的语句",
         ),
         example=r"""
             #xiflook<>
-            # 这一行是注释
+            ## 这一行是单行注释
+            # 这是多行注释的第一行
+               它和下一行都会被忽略。
+            #
             message = "你好，X"
             printif(message)
         """,
         notes=(
             "源文件使用 UTF-8；允许带 BOM 的 UTF-8。",
-            "头只决定模式，尖括号内可任意填写；本片未接入 C include 预处理或完整 xiflook 语义。历史 #x headed / #x headless 只是普通注释，不再定义模式。",
+            "头只决定模式，尖括号内可任意填写；本片未接入 C include 预处理或完整 xiflook 语义。历史 #x headed / #x headless 是未闭合的单 #，不再定义模式，按新规则会报错。",
             "代码块用冒号结尾，块内用空格缩进（推荐每级 4 个空格）。不接受制表符缩进。",
             "圆括号、逗号、冒号可写半角 ( , : ，也可用 X 示例里的全角 （ ， ：。",
         ),
@@ -414,6 +430,71 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "完整定义以仓库的《X 标准库与函数定义 v0.2-draft》《X-定义填空录 v0.1》为准；本字典是编译器的实用速查。",
         ),
     ),
+    _entry(
+        "astdio.xh", "astdio.xh · 有头模式基本库", "基本库文件", REFERENCE,
+        "Aster 第一手总入口 · 16 项名称/角色 · 本版未加载",
+        "Aster 在定义 Word 中亲手增补的有头模式基本库。当前只登记文件与 16 项第一手名称/角色；"
+        "库的成员签名、物理格式与导入方式尚未冻结，X Studio 不会因为它出现在字典里就加载它。",
+        syntax=(
+            "astdio.xh  ← 第一手列出的基本库文件",
+            "输出：printif",
+            "输入：scunif / ifinput",
+            "补充函数：andifs",
+            "定义函数：dif",
+            "整数：int　长整数：loint",
+            "浮点：float（原 fulaot）· floats / dabou",
+            "字符串：str（原 ste）",
+            "条件：if / ifs … elif / else",
+            "循环：for · while（原 wlier）",
+            "数据结构与打包：list · afts",
+            "无头 OS 入口：ifos · rootos（简写 rtos）",
+        ),
+        notes=(
+            "来源：Word《X1-原始标准库与原始函数定义-v0.1》Aster 亲手增页；逐字记录见 ADR-0004。",
+            "`wlier→while`、`fulaot→float`、`ste→str` 经 Aster 审定；其余 X 风名字保留，不能自动按 C/Python 同名推断语义。",
+            "`andifs` 由原始定义声明为无头不可用；`ifos` 的后续归属仍待明确。其余通用性以最新总则及后续第一手为准。",
+            "本版支持的是已实现核心子集，不是完整 astdio.xh；`#include<...>` 目前只是模式头，不加载文件，也不会让上面的未实现名字生效。",
+        ),
+        example_file="astdio.xh",
+    ),
+    _entry(
+        "asdrd.xh", "asdrd.xh · 一般权限内核编译库", "内核编译库", REFERENCE,
+        "Aster 第一手文件级角色 · 成员尚未定义 · 本版不可导入",
+        "Aster 点名的两份内核编译库文件之一，原文角色为“一般权限内核编译库”。"
+        "目前只有文件级定义线索，没有完整成员名单、签名或可运行实现。",
+        syntax=(
+            "asdrd.xh  ← 一般权限内核编译库",
+        ),
+        notes=(
+            "“一般权限”只是第一手角色词，不等同于任何操作系统的 user 模式或权限实现。",
+            "成员、入口、类型、与 asdrt.xh 的关系和装载方式仍留白；本字典不补造函数或权限等级。",
+            "本版不会加载该文件，也不提供真实 root、管理员或内核执行能力。",
+        ),
+        example_file="asdrd.xh",
+    ),
+    _entry(
+        "asdrt.xh", "asdrt.xh · 最高 root 权限内核编译库", "内核编译库", REFERENCE,
+        "Aster 第一手文件级角色 · 已登记 drdit 线索 · 本版不可导入",
+        "Aster 点名的另一份内核编译库文件，原文角色为“最高 root 权限内核编译库”。"
+        "已知该库可使用定义函数线索 drdit；完整成员、签名与权限语义仍待逐项定义。",
+        syntax=(
+            "asdrt.xh  ← 最高 root 权限内核编译库",
+            "drdit（…）  ← 转为受限权限编译的定义函数线索",
+            "形式登记：drdit(drt) / drdit.drt",
+            "形式登记：drdit.rtif(cpu) / drdit(rtif, cpu)",
+            "暂定范围词：cpu · gpu · 汇编底层 · 软件内核 · 硬件内核",
+            "多范围写法：drdit.rtifs(cpu，gpu，……) / drdit（rtifs：cpu，gpu，……)",
+            "drt：转为一般模式（仍在 asdrt.xh 内，只解除范围限制）",
+            "rtif：设定受限编译范围 · rtifs：多范围（至少 1 个）",
+        ),
+        notes=(
+            "以上是 Aster 给出的第一手定义线索/示例，不是本版编译器已接受的语法；请勿当作可执行 API 调用。",
+            "Aster 规定 rtifs 不允许重复引用相同范围名；同一源文件此前已有同范围调用属于功能重复，编译时报错。",
+            "成品文件以操作系统指令为准；调试时相关限制在运行完成后失效。",
+            "权限词只是待定义的 X 概念，不授予本机 root、管理员、内核态或安全隔离；该文件当前未实现、未装载。",
+        ),
+        example_file="asdrt.xh",
+    ),
 )
 
 DICTIONARY_BY_KEY = {entry.key: entry for entry in DICTIONARY_ENTRIES}
@@ -501,6 +582,13 @@ class DictionaryWindow(tk.Toplevel):
         self.font_ui_bold = tkfont.Font(self, family=_UI, size=10, weight="bold")
         self.font_code = tkfont.Font(self, family=_CODE, size=10)
         self._shown: tuple[DictEntry, ...] = ()
+        self._row_entries: list[DictEntry | None] = []
+        self._row_groups: list[str | None] = []
+        self._current_key: str | None = None
+        self._collapsed_groups: set[str] = {
+            entry.initial for entry in DICTIONARY_ENTRIES
+            if entry.initial not in {"A", "S"}
+        }
         self._build()
         self.bind("<Escape>", lambda _event: self.close())
         self.bind("<Control-f>", lambda _event: self.focus_search())
@@ -641,6 +729,7 @@ class DictionaryWindow(tk.Toplevel):
         iscr.grid(row=1, column=1, sticky="ns", pady=(0, 8))
         self.index_list.configure(yscrollcommand=iscr.set)
         self.index_list.bind("<<ListboxSelect>>", self._on_select)
+        self.index_list.bind("<ButtonPress-1>", self._on_index_click)
         self.index_list.bind("<Return>", lambda _event: self._focus_detail())
         tk.Label(
             index_card,
@@ -733,34 +822,115 @@ class DictionaryWindow(tk.Toplevel):
 
     # ------------------------------------------------------------ rendering
     def _select_key(self, key: str) -> None:
-        for index, entry in enumerate(self._shown):
-            if entry.key == key:
+        entry = DICTIONARY_BY_KEY.get(key)
+        if entry is None:
+            return
+        if not self.search_var.get().strip() and entry.initial in self._collapsed_groups:
+            self._collapsed_groups.discard(entry.initial)
+            self._refresh(preserve_key=key)
+        for index, row_entry in enumerate(self._row_entries):
+            if row_entry is not None and row_entry.key == key:
                 self.index_list.selection_clear(0, "end")
                 self.index_list.selection_set(index)
                 self.index_list.activate(index)
                 self.index_list.see(index)
                 return
 
-    def _refresh(self) -> None:
-        self._shown = search_entries(self.search_var.get())
+    def _refresh(self, preserve_key: str | None = None) -> None:
+        needle = self.search_var.get().strip()
+        matches = search_entries(self.search_var.get())
+        # search_entries keeps relevance order for callers; the list rows use
+        # the first-letter stacks below, while self._shown stays the flat
+        # logical match set used by selection and regression checks.
+        self._shown = matches
+        self._row_entries = []
+        self._row_groups = []
         self.index_list.delete(0, "end")
-        for index, entry in enumerate(self._shown):
-            marker = "●" if entry.status == READY else "◌"
-            self.index_list.insert("end", f" {marker}  {entry.title}")
-            self.index_list.itemconfigure(
-                index, foreground="#dbeafe" if entry.status == READY else _MUTED
-            )
+        first_visible_row: int | None = None
+        preferred_row: int | None = None
+        groups: dict[str, list[DictEntry]] = {}
+        for entry in matches:
+            groups.setdefault(entry.initial, []).append(entry)
+        if needle:
+            # Search stays flat in relevance order (like a quick-open list);
+            # first-letter stacks belong to the complete index.
+            for entry in matches:
+                row = self.index_list.size()
+                marker = "●" if entry.status == READY else "◌"
+                self.index_list.insert("end", f" {marker}  {entry.title}")
+                self.index_list.itemconfigure(
+                    row, foreground="#dbeafe" if entry.status == READY else _MUTED
+                )
+                self._row_entries.append(entry)
+                self._row_groups.append(entry.initial)
+                if first_visible_row is None:
+                    first_visible_row = row
+                if preserve_key is not None and entry.key == preserve_key:
+                    preferred_row = row
+        else:
+            for initial in sorted(groups):
+                entries = groups[initial]
+                collapsed = initial in self._collapsed_groups
+                arrow = "▶" if collapsed else "▼"
+                self.index_list.insert(
+                    "end", f" {arrow}  {initial}  ·  {len(entries)} 条"
+                )
+                self.index_list.itemconfigure(
+                    "end", foreground=_GOLD, selectforeground="#fef3c7",
+                    selectbackground="#17324f",
+                )
+                self._row_entries.append(None)
+                self._row_groups.append(initial)
+                if collapsed:
+                    continue
+                for entry in entries:
+                    row = self.index_list.size()
+                    marker = "●" if entry.status == READY else "◌"
+                    self.index_list.insert("end", f" {marker}  {entry.title}")
+                    self.index_list.itemconfigure(
+                        row, foreground="#dbeafe" if entry.status == READY else _MUTED
+                    )
+                    self._row_entries.append(entry)
+                    self._row_groups.append(initial)
+                    if first_visible_row is None:
+                        first_visible_row = row
+                    if preserve_key is not None and entry.key == preserve_key:
+                        preferred_row = row
+                    if preserve_key is None and entry.key == "start":
+                        preferred_row = row
         total = len(DICTIONARY_ENTRIES)
-        if self.search_var.get().strip():
+        if needle:
             self.count_label.configure(text=f"匹配 {len(self._shown)} / {total}")
         else:
-            self.count_label.configure(text=f"共 {total} 条")
-        if self._shown:
-            self.index_list.selection_set(0)
-            self.index_list.activate(0)
+            self.count_label.configure(text=f"共 {total} 条 · {len(groups)} 组")
+        target = preferred_row if preferred_row is not None else first_visible_row
+        if target is not None:
+            self.index_list.selection_set(target)
+            self.index_list.activate(target)
+            selected = self._row_entries[target]
+            if selected is not None:
+                self._render(selected)
+        elif self._shown:
             self._render(self._shown[0])
         else:
             self._render_empty()
+
+    def _on_index_click(self, event) -> str | None:
+        """Click a letter header to open/close that stack; entries select."""
+        index = self.index_list.nearest(event.y)
+        if 0 <= index < len(self._row_entries) and self._row_entries[index] is None:
+            initial = self._row_groups[index]
+            if initial is not None and not self.search_var.get().strip():
+                self._toggle_group(initial)
+                return "break"
+        return None
+
+    def _toggle_group(self, initial: str) -> None:
+        if initial in self._collapsed_groups:
+            self._collapsed_groups.remove(initial)
+        else:
+            self._collapsed_groups.add(initial)
+        self._refresh(preserve_key=self._current_key)
 
     def _on_search(self, *_args) -> None:
         if hasattr(self, "index_list"):
@@ -768,8 +938,10 @@ class DictionaryWindow(tk.Toplevel):
 
     def _on_select(self, _event=None) -> None:
         selection = self.index_list.curselection()
-        if selection and selection[0] < len(self._shown):
-            self._render(self._shown[selection[0]])
+        if selection and selection[0] < len(self._row_entries):
+            entry = self._row_entries[selection[0]]
+            if entry is not None:
+                self._render(entry)
 
     def _focus_detail(self) -> None:
         self.detail.focus_set()
@@ -787,6 +959,7 @@ class DictionaryWindow(tk.Toplevel):
         self.detail.yview_moveto(0)
 
     def _render(self, entry: DictEntry) -> None:
+        self._current_key = entry.key
         self.detail.configure(state="normal")
         self.detail.delete("1.0", "end")
         self.detail.insert("end", entry.title + "\n", "title")
@@ -802,7 +975,15 @@ class DictionaryWindow(tk.Toplevel):
             for line in entry.syntax:
                 self.detail.insert("end", line + "\n", "code")
         if entry.example:
-            self.detail.insert("end", "\n示例 · 可在 X Studio 直接编译运行\n", "label")
+            if entry.status == READY:
+                delivery = (
+                    f"示例 · 带文件示意（{entry.example_file}）· 可在 X Studio 编译运行"
+                    if entry.example_file
+                    else "示例 · 无文件片段 · 可在 X Studio 编译运行"
+                )
+            else:
+                delivery = "示例 · 定义登记示意（本版不可编译）"
+            self.detail.insert("end", "\n" + delivery + "\n", "label")
             self.detail.insert("end", entry.example + "\n", "code")
         if entry.notes:
             self.detail.insert("end", "\n使用说明与边界\n", "label")

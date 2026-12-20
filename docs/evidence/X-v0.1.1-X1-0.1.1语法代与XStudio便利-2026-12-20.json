@@ -1,0 +1,121 @@
+{
+  "schema": "x-evidence/1",
+  "id": "X-v0.1.1-X1-0.1.1-comments-xstudio-convenience-2026-12-20",
+  "date": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "authors": ["Aster-ded (Aster)", "DSH Agent"],
+  "source_request": {
+    "summary": "X-0.1.1 syntax generation comments; VS Code-like X Studio conveniences; two basic library files in dictionary; examples with/without files; alphabetical stacking for examples and dictionary; extension compatibility only planned",
+    "budget_cny": 3,
+    "read_shared_budget_board": "D:\\office\\共线告知.md"
+  },
+  "version": {
+    "compiler": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "ir_format": "xcf-ir/0.2",
+    "version_or_tag_changed": false,
+    "grammar_generation_label": "X1-0.1.1"
+  },
+  "implemented": {
+    "comments": {
+      "single_line": "## to end of physical line (recommended)",
+      "multi_line": "#...# pair, may span lines, not nested (recommended)",
+      "strict_single_hash": true,
+      "unclosed_or_isolated_hash": "lexical diagnostic",
+      "strings_and_valid_mode_headers_not_comments": true,
+      "files": ["xlang/modes.py", "xlang/lexer.py", "examples/x_v010_*.x"]
+    },
+    "xstudio": {
+      "enter_keeps_indent": true,
+      "colon_adds_four_spaces": true,
+      "ctrl_slash_toggles_double_hash_line_comments": true,
+      "sample_alphabetical_accordion": ["F", "H", "O", "S", "W"],
+      "default_group": "F",
+      "file_shape_label": "带文件 / 无文件",
+      "examples": 6,
+      "unfiled_hello_piece": true,
+      "files": ["xlang/gui.py"]
+    },
+    "dictionary": {
+      "total_entries": 18,
+      "ready_entries": 14,
+      "reference_entries": 4,
+      "basic_libraries": [
+        {"file": "astdio.xh", "role": "有头模式基本库", "status": "REFERENCE / 本版未加载", "implementation": false},
+        {"file": "asdrd.xh", "role": "一般权限内核编译库", "status": "REFERENCE / 本版未加载", "implementation": false},
+        {"file": "asdrt.xh", "role": "最高 root 权限内核编译库", "status": "REFERENCE / 本版未加载", "implementation": false}
+      ],
+      "initial_grouping": true,
+      "click_group_toggle": true,
+      "search_ranking": true,
+      "unfiled_example_marks": true,
+      "files": ["xlang/dictionary.py"]
+    },
+    "extension_compatibility": {"status": "planned only", "implemented": false}
+  },
+  "verification": {
+    "full_suite": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "ran": 262,
+      "passed": 261,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "seconds": 51.757,
+      "status": "OK (skipped=1)",
+      "log": ".tmp/budgetrun-full.log",
+      "log_bytes": 69836,
+      "log_sha256": "947a15ad125e6e79e57aa31af30cb98500893253bb313573544bf1a7e33ed34b"
+    },
+    "focused_dictionary": {"ran": 13, "passed": 13, "seconds": 1.480},
+    "git_diff_check": "pass",
+    "compileall": "exit 0",
+    "real_ui": {
+      "launcher": "bin\\XStudio.exe --auto-run",
+      "window_title": "X Studio · X v0.1.1 Beta",
+      "launcher_exit": 0,
+      "ui_exit": 0,
+      "auto_run_output": ["X v0.1.1 · even=6, odd=4", "add=11", "precedence=7"],
+      "screenshots": [
+        {"file": "assets/X-v0.1.1-X1-0.1.1-注释与侧栏-XStudio-2026-12-20.png", "bytes": 134273, "sha256": "49c892769255557f81b7d323fc804dcbf83a1deaa4759f2978db50cad6df58d4"},
+        {"file": "assets/X-v0.1.1-X1-0.1.1-字典首字母分组-2026-12-20.png", "bytes": 114959, "sha256": "f9d4f82dfba9cd858521dda9d5290eaa2cea9d3350c5d97ccb433512ffb33b72"},
+        {"file": "assets/X-v0.1.1-X1-0.1.1-字典基本库文件-2026-12-20.png", "bytes": 104550, "sha256": "0ee84c6183cf1427bf31b41aa1f938a85b42b969a05a9be2252f5654435358e8"}
+      ]
+    }
+  },
+  "storage": {
+    "snapshot_time": "2026-12-20T12:19:06+08:00",
+    "x_used_bytes": 53984209,
+    "d_free_bytes": 187410583552,
+    "headroom_bytes": 80036401152,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "budget": {
+    "provider": "bili local token report",
+    "snapshot_time": "2026-12-20T12:20:11+08:00",
+    "rate_cny_per_usd": 6.7,
+    "previous_reported_cumulative_cny": 26.153192,
+    "cumulative_requests": 2723,
+    "cumulative_input_tokens": 520316287,
+    "cumulative_cached_tokens": 512917120,
+    "cumulative_output_tokens": 2574119,
+    "cumulative_cost_cny": 28.093755,
+    "this_round_delta_cny": 1.940563,
+    "approved_budget_cny": 3,
+    "remaining_vs_approved_snapshot_cny": 1.059437,
+    "final_actual_and_remainder": "见 D:\\office\\共线告知.md §四本轮X最终一行；该行是最后实测快照"
+  },
+  "warnings": [
+    "这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能警告未知发布者。",
+    "仍借 Python/Tk、g++/C++/CRT/UCRT/Win32；三基本库仅定义登记未加载未实现；无自有库后端换血、G4或自举完成声明。"
+  ],
+  "references": {
+    "adr": "docs/decisions/0024-X1-0.1.1语法代注释与XStudio便利功能.md",
+    "evidence": "docs/evidence/X-v0.1.1-X1-0.1.1语法代与XStudio便利-2026-12-20.md",
+    "git_commit": "以 git rev-parse HEAD 为准；提交在生成本证据之后进行"
+  }
+}

@@ -58,7 +58,7 @@ class FrontendTests(unittest.TestCase):
             "#include <stdio.h>\n" + body,
             "#xiflook<>\n" + body,
             "#xiflook<any payload>\n" + body,
-            "# comment\r\n" + body.replace("\n", "\r\n"),
+            "## comment\r\n" + body.replace("\n", "\r\n"),
         ]
         for index, text in enumerate(variants):
             with self.subTest(variant=index):
@@ -84,9 +84,9 @@ class FrontendTests(unittest.TestCase):
 
     def test_program_not_empty_and_lexical_diagnostics(self) -> None:
         for text, code in [
-            ("# comment\n\n", "XV2002"),
+            ("## comment\n\n", "XV2002"),
             ("#include<>\n", "XV2002"),
-            ("#xiflook<>\n# just a comment\n", "XV2002"),
+            ("#xiflook<>\n## just a comment\n", "XV2002"),
             ('printif("a\n', "XV1002"),
             ('printif(\t1)\n', "XV1003"),
             ('printif("""x""")\n', "XV1002"),
@@ -97,15 +97,13 @@ class FrontendTests(unittest.TestCase):
     def test_mode_is_derived_only_from_c_or_x_headers(self) -> None:
         cases = [
             ("printif(1)\n", HEADLESS, (), ()),
-            ("#x headed\nprintif(1)\n", HEADLESS, (), ()),
-            ("#x headless\nprintif(1)\n", HEADLESS, (), ()),
-            ("#includex<>\nprintif(1)\n", HEADLESS, (), ()),
-            ("#include\nprintif(1)\n", HEADLESS, (), ()),
+            ("## old single-line comment\nprintif(1)\n", HEADLESS, (), ()),
+            ("# block comment #\nprintif(1)\n", HEADLESS, (), ()),
             ("#include<>\nprintif(1)\n", HEADED, (1,), ()),
             ("#include <stdio.h>\nprintif(1)\n", HEADED, (1,), ()),
             ("#xiflook<>\nprintif(1)\n", HEADED, (), (1,)),
             ("#xiflook<arbitrary payload>\nprintif(1)\n", HEADED, (), (1,)),
-            ("# comment\n\n  #include<>  \nprintif(1)\n", HEADED, (3,), ()),
+            ("## comment\n\n  #include<>  \nprintif(1)\n", HEADED, (3,), ()),
             ("#include<>\n#xiflook<x>\nprintif(1)\n", HEADED, (1,), (2,)),
             ('s="#include<>"\nprintif(s)\n', HEADLESS, (), ()),
             ("\ufeff#include<>\nprintif(1)\n", HEADED, (1,), ()),
@@ -127,9 +125,11 @@ class FrontendTests(unittest.TestCase):
     def test_header_spans_cover_only_valid_mode_header_tokens(self) -> None:
         text = (
             "\ufeff#include<>\r\n"
-            "# ordinary\r\n"
+            "## ordinary\r\n"
             "  #xiflook<raw payload>\r\n"
-            "#x headed\r\n"
+            "# block comment\r\n"
+            "#include<not-a-header>\r\n"
+            "# closes here\r\n"
             'printif("#include<>")\r\n'
             "\t# include <x> trailing\r\n"
         )
@@ -143,13 +143,44 @@ class FrontendTests(unittest.TestCase):
             [
                 ("include", 1, "#include<>"),
                 ("xiflook", 3, "#xiflook<raw payload>"),
-                ("include", 6, "# include <x>"),
+                ("include", 8, "# include <x>"),
             ],
         )
         self.assertEqual(
             [(span.kind, span.line) for span in spans],
-            [("include", 1), ("xiflook", 3), ("include", 6)],
+            [("include", 1), ("xiflook", 3), ("include", 8)],
         )
+
+    def test_x011_comments_recommended_delimiters_and_strings(self) -> None:
+        module = self.ir(
+            '## single line\n'
+            '# multiline starts here\n'
+            '  it spans lines and even "quotes"\n'
+            '#\n'
+            'message = "## not a comment # nor this"\n'
+            'printif(message) ## trailing comment\n'
+            "# inline block #\n"
+            'printif("visible")\n'
+        )
+        self.assertEqual(module.mode, HEADLESS)
+        self.assertEqual(len(module.statements), 3)
+        self.assertIn("## not a comment # nor this", self.compiler.emit(module))
+        self.assertIn("visible", self.compiler.emit(module))
+        self.assertNotIn("unseen", self.compiler.emit(module))
+
+    def test_x011_single_hash_is_strict_and_block_comments_do_not_nest(self) -> None:
+        for text in [
+            "printif(1) # old style comment\n",
+            "# never closed\nprintif(1)\n",
+            "# outer # inner #\n",
+            "# block comment hides next header\n#include<>\n#\nprintif(1)\n",
+            "#include\nprintif(1)\n",
+            "#includex<>\nprintif(1)\n",
+        ]:
+            with self.subTest(text=text):
+                problem = self.failure(text)
+                self.assertEqual(problem.code, "XV1004")
+                self.assertIn("未闭合", str(problem))
 
     def test_headless_first_slice_uses_the_shared_typed_core(self) -> None:
         source = (

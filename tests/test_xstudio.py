@@ -53,12 +53,16 @@ class StudioSampleTests(unittest.TestCase):
             info = inspect_source(sample.code)
             modes[sample.key] = info.name
             self.assertNotIn("#x headed", sample.code, sample.key)
+            if not sample.has_file:
+                disk = ROOT / "examples" / f"x_v010_{sample.key}.x"
+                self.assertFalse(disk.exists(), disk)
+                continue
             disk = ROOT / "examples" / f"x_v010_{sample.key}.x"
             self.assertTrue(disk.is_file(), disk)
             self.assertEqual(disk.read_bytes().decode("utf-8-sig"), sample.code)
         self.assertEqual(modes, {
             "hello": "headed", "flow": "headed", "sum": "headless",
-            "window": "headed", "overflow": "headless",
+            "window": "headed", "overflow": "headless", "scratch": "headless",
         })
 
     def test_samples_cover_both_header_spellings_and_headless_source(self) -> None:
@@ -67,7 +71,7 @@ class StudioSampleTests(unittest.TestCase):
         sum_sample = next(sample for sample in xg.SAMPLES if sample.key == "sum")
         self.assertTrue(hello.code.startswith("#include<>\n"))
         self.assertTrue(flow.code.startswith("#xiflook<>\n"))
-        self.assertTrue(sum_sample.code.startswith("# 无头示例"))
+        self.assertTrue(sum_sample.code.startswith("## 无头示例"))
         self.assertEqual(Compiler().frontend(sum_sample.code).mode, "headless")
 
     def test_hello_sample_runs_as_a_real_console_pe(self) -> None:
@@ -120,8 +124,116 @@ class StudioSampleTests(unittest.TestCase):
         subsystem = int.from_bytes(pe[optional_header + 68:optional_header + 70], "little")
         self.assertEqual(subsystem, 2)  # IMAGE_SUBSYSTEM_WINDOWS_GUI
 
+    def test_no_file_sample_builds_and_explains_its_boundary(self) -> None:
+        sample = xg.SAMPLE_BY_KEY["scratch"]
+        self.assertFalse(sample.has_file)
+        self.assertEqual(inspect_source(sample.code).name, "headless")
+        run = self._run("scratch")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(
+            run.stdout.decode("utf-8"),
+            "你好，X！\n这个片段没有文件名，也能按 F5 编译运行。\n",
+        )
+
 
 class StudioTkTests(unittest.TestCase):
+    def test_ctrl_slash_toggles_double_hash_line_comments(self) -> None:
+        app = None
+        try:
+            try:
+                app = xg.XStudio()
+                app.withdraw()
+            except tk.TclError as exc:
+                self.skipTest(f"Tk display unavailable: {exc}")
+            self.assertTrue(app.bind_all("<Control-slash>"))
+            app._load_text("printif(1)\n\n## 已有注释\nprintif(2)\n", "comments.x", None)
+            app.text.mark_set("insert", "1.0")
+            self.assertEqual(app._toggle_line_comment(), "break")
+            self.assertEqual(
+                app.text.get("1.0", "end-1c"),
+                "## printif(1)\n\n## 已有注释\nprintif(2)\n",
+            )
+            # The inverse command removes only one recommended marker, and
+            # leaves an already-commented line untouched in a mixed selection.
+            app.text.tag_add("sel", "1.0", "4.end")
+            app._toggle_line_comment()
+            self.assertEqual(
+                app.text.get("1.0", "end-1c"),
+                "## printif(1)\n\n## 已有注释\n## printif(2)\n",
+            )
+            app.text.tag_add("sel", "1.0", "4.end")
+            app._toggle_line_comment()
+            self.assertEqual(
+                app.text.get("1.0", "end-1c"),
+                "printif(1)\n\n已有注释\nprintif(2)\n",
+            )
+        finally:
+            if app is not None:
+                app.destroy()
+            app = None
+            gc.collect()
+
+    def test_enter_keeps_indent_and_opens_a_colon_block(self) -> None:
+        app = None
+        try:
+            try:
+                app = xg.XStudio()
+                app.withdraw()
+            except tk.TclError as exc:
+                self.skipTest(f"Tk display unavailable: {exc}")
+            app._load_text("ifs 1 < 2:\n    printif(1)\n", "enter.x", None)
+            app.text.mark_set("insert", "1.end")
+            self.assertEqual(app._insert_newline_indent(), "break")
+            self.assertEqual(app.text.get("1.0", "end-1c"), "ifs 1 < 2:\n    \n    printif(1)\n")
+            app.text.mark_set("insert", "3.end")
+            app._insert_newline_indent()
+            self.assertEqual(app.text.get("4.0", "4.end"), "    ")
+            # Enter on a blank continuation line keeps the same indent rather
+            # than adding another block.
+            app.text.mark_set("insert", "4.end")
+            app._insert_newline_indent()
+            self.assertEqual(app.text.get("4.0", "4.end"), "    ")
+            self.assertEqual(app.text.get("5.0", "5.end"), "    ")
+        finally:
+            if app is not None:
+                app.destroy()
+            app = None
+            gc.collect()
+
+    def test_samples_are_grouped_by_initial_with_file_and_no_file(self) -> None:
+        app = None
+        try:
+            try:
+                app = xg.XStudio()
+                app.withdraw()
+            except tk.TclError as exc:
+                self.skipTest(f"Tk display unavailable: {exc}")
+            self.assertEqual(app._sample_expanded, "F")
+            letters = sorted({sample.initial for sample in xg.SAMPLES})
+            self.assertEqual(
+                list(app._sample_group_headers), letters
+            )
+            visible = lambda key: str(app.sample_buttons[key].winfo_manager()) == "pack"
+            self.assertTrue(visible("flow"))
+            self.assertFalse(visible("hello"))
+            self.assertIn("F  ·  1 个示例", app._sample_group_headers["F"].cget("text"))
+            self.assertIn("▼", app._sample_group_headers["F"].cget("text"))
+            app._toggle_sample_group("H")
+            self.assertTrue(visible("hello"))
+            self.assertFalse(visible("flow"))
+            self.assertIn("▼", app._sample_group_headers["H"].cget("text"))
+            app._load_sample(xg.SAMPLE_BY_KEY["scratch"])
+            self.assertTrue(visible("scratch"))
+            self.assertEqual(app._sample_expanded, "S")
+            self.assertEqual(app.file_title.cget("text"), "无文件片段")
+            self.assertEqual(app.text.get("1.0", "end-1c"), xg.SAMPLE_BY_KEY["scratch"].code)
+            self.assertIn("无文件", app.status_path.cget("text"))
+        finally:
+            if app is not None:
+                app.destroy()
+            app = None
+            gc.collect()
+
     def test_new_button_and_shortcut_are_exposed(self) -> None:
         app = None
         try:
@@ -227,7 +339,7 @@ class StudioTkTests(unittest.TestCase):
             self.assertEqual(app._source_mode.name, "headless")
             self.assertIn("无头", app.mode_label.cget("text"))
             self.assertEqual(app.mode_label.cget("fg"), xg.SKY)
-            app._load_text("#x headed\nprintif(1)\n", "legacy.x", None)
+            app._load_text("## legacy-style note\nprintif(1)\n", "legacy.x", None)
             self.assertEqual(app._source_mode.name, "headless")
             self.assertIn("无头", app.mode_label.cget("text"))
             app._load_text("printif(2)\n", "edit.x", None)
@@ -251,9 +363,11 @@ class StudioTkTests(unittest.TestCase):
                 self.skipTest(f"Tk display unavailable: {exc}")
             app._load_text(
                 "#include<>\n"
-                "# ordinary\n"
-                "  #xiflook<raw # payload>\n"
-                "#x headed\n"
+                "## ordinary\n"
+                "# dark block\n"
+                "   hidden text, not a mode header\n"
+                "#\n"
+                "  #xiflook<raw payload>\n"
                 'printif("#xiflook<>")\n',
                 "headers.x",
                 None,
@@ -264,13 +378,17 @@ class StudioTkTests(unittest.TestCase):
             # leading indentation, trailing comments and legacy/string text do not.
             self.assertEqual(
                 tuple(str(i) for i in app.text.tag_ranges("mode_header")),
-                ("1.0", "1.10", "3.2", "3.25"),
+                ("1.0", "1.10", "6.2", "6.23"),
             )
             self.assertIn("mode_header", app.text.tag_names("1.0"))
             self.assertEqual(app.text.tag_names("1.0")[-1], "mode_header")
-            self.assertIn("mode_header", app.text.tag_names("3.2"))
-            self.assertEqual(app.text.tag_names("3.2")[-1], "mode_header")
-            for position in ("2.2", "4.2", "5.13"):
+            self.assertIn("mode_header", app.text.tag_names("6.2"))
+            self.assertEqual(app.text.tag_names("6.2")[-1], "mode_header")
+            # A block comment spans physical lines and hides a header-looking
+            # line; a quoted header stays a string.
+            self.assertIn("comment", app.text.tag_names("4.2"))
+            self.assertIn("comment", app.text.tag_names("5.0"))
+            for position in ("2.2", "4.2", "5.0", "7.13"):
                 self.assertNotIn("mode_header", app.text.tag_names(position))
             self.assertEqual(app.text.tag_cget("mode_header", "background"), xg.ACCENT)
             self.assertNotEqual(
@@ -319,7 +437,7 @@ class StudioTkTests(unittest.TestCase):
             self.assertIn("keyword", app.text.tag_names("4.0"))
             self.assertIn("string", app.text.tag_names("3.13"))
             # Editing marks the document dirty.
-            app.text.insert("end", "# studio edit\n")
+            app.text.insert("end", "## studio edit\n")
             app.update()
             self.assertTrue(app._dirty)
             self.assertIn("未保存", app.dirty_label.cget("text"))

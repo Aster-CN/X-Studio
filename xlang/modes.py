@@ -1,13 +1,19 @@
-"""Source-mode recognition for the unified headed/headless front end.
+"""Shared lexical layout: mode headers and X-0.1.1 comment delimiters.
 
 Aster's 2026-12-20 first-hand rule: a source file is headed when it uses a
 C-style ``#include<...>`` header or an X-style ``#xiflook<...>`` header;
 otherwise it is headless.  The two header spellings are equivalent.  Header
-contents may be empty or arbitrary, and the historical ``#x headed`` /
-``#x headless`` markers are ordinary comments, not mode switches.
+contents may be empty or arbitrary.
 
-Headers are mode markers in X v0.1.1 Beta; they are not a claim that C
-preprocessor include semantics or the full X ``#xiflook`` feature are wired.
+X-0.1.1 comments (Aster, 2026-12-20):
+* ``##`` begins a single-line comment through the end of that physical line.
+* A single ``#`` opens a block comment closed by the next single ``#``; the
+  pair may span lines and is recommended for multi-line comments.
+* A bare ``#`` no longer comments out the rest of a line.  An unclosed block
+  opener is a lexical diagnostic.  Blocks do not nest.
+
+The lexer, mode detector and editor all use this scanner so ``#`` inside a
+string or an already-open comment is never mistaken for a delimiter.
 """
 from __future__ import annotations
 
@@ -17,10 +23,11 @@ import re
 HEADED = "headed"
 HEADLESS = "headless"
 
-# Match a header only when it starts a physical line.  The angle brackets are
-# required; the enclosed text can be empty, contain spaces, or contain '<'.
+# A header is recognized only at the start of a physical line.  The plain
+# (non-lookbehind) pattern is used together with the scanner's line-start
+# test.  Angle brackets are required; contents may be empty or arbitrary.
 _HEADER = re.compile(
-    r"^[ \t]*#[ \t]*(?P<kind>include|xiflook)[ \t]*<[^>\r\n]*>"
+    r"[ \t]*#[ \t]*(?P<kind>include|xiflook)[ \t]*<[^>\r\n]*>"
 )
 
 
@@ -50,12 +57,7 @@ class SourceMode:
 
 @dataclass(frozen=True, slots=True)
 class HeaderSpan:
-    """A valid mode header in normalized source text.
-
-    ``start`` and ``end`` are character offsets into ``text`` with CRLF/CR
-    normalized to LF.  Indentation is excluded so editors highlight the
-    actual header token, not the spaces before it.
-    """
+    """A valid mode header in normalized source text (offsets are end-exclusive)."""
 
     start: int
     end: int
@@ -63,22 +65,117 @@ class HeaderSpan:
     line: int
 
 
-def header_spans(text: str) -> tuple[HeaderSpan, ...]:
-    """Return valid C/X mode headers, using the same rule as mode detection."""
+@dataclass(frozen=True, slots=True)
+class CommentSpan:
+    """One lexical comment in normalized source text."""
+
+    start: int
+    end: int
+    kind: str  # "line" for ##..., "block" for a #...# pair (possibly multiline)
+    closed: bool = True
+
+
+def normalize_source(text: str) -> str:
+    """Normalize newlines and strip an optional leading UTF-8 BOM."""
     normalized = text.replace("\r\n", "\n").replace("\r", "\n")
-    spans: list[HeaderSpan] = []
-    offset = 0
-    for number, raw in enumerate(normalized.split("\n"), start=1):
-        prefix = 1 if number == 1 and raw.startswith("\ufeff") else 0
-        match = _HEADER.match(raw[prefix:])
-        if match is not None:
-            token = match.group(0)
-            indent = len(token) - len(token.lstrip(" \t"))
-            start = offset + prefix + match.start() + indent
-            end = offset + prefix + match.end()
-            spans.append(HeaderSpan(start, end, match.group("kind"), number))
-        offset += len(raw) + 1
-    return tuple(spans)
+    if normalized.startswith("\ufeff"):
+        normalized = normalized[1:]
+    return normalized
+
+
+def scan_layout(
+    text: str,
+) -> tuple[tuple[HeaderSpan, ...], tuple[CommentSpan, ...], int | None]:
+    """Return ``(headers, comments, unclosed_block_offset)`` in one pass.
+
+    Offsets address :func:`normalize_source` output.  Inside a block comment
+    the first ``#`` closes it, so blocks do not nest and a second ``##``
+    on the closing line is handled from the following character onward.
+    Quoted strings and comments already begun are never scanned for headers.
+    """
+    normalized = normalize_source(text)
+    n = len(normalized)
+    headers: list[HeaderSpan] = []
+    comments: list[CommentSpan] = []
+    i = 0
+    line = 1
+    line_start = 0
+    in_block = False
+    block_start = -1
+
+    while i < n:
+        if i == line_start and not in_block:
+            match = _HEADER.match(normalized, i)
+            if match is not None:
+                raw = match.group(0)
+                indent = len(raw) - len(raw.lstrip(" \t"))
+                headers.append(
+                    HeaderSpan(i + indent, match.end(), match.group("kind"), line)
+                )
+                i = match.end()
+                continue
+        ch = normalized[i]
+        if ch == "\n":
+            i += 1
+            line += 1
+            line_start = i
+            continue
+        if in_block:
+            if ch == "#":
+                comments.append(CommentSpan(block_start, i + 1, "block"))
+                in_block = False
+            i += 1
+            continue
+        if ch == "#":
+            if i + 1 < n and normalized[i + 1] == "#":
+                end = normalized.find("\n", i)
+                if end < 0:
+                    end = n
+                comments.append(CommentSpan(i, end, "line"))
+                i = end
+                continue
+            in_block = True
+            block_start = i
+            i += 1
+            continue
+        if ch in "\"'":
+            quote = ch
+            i += 1
+            while i < n and normalized[i] != "\n":
+                if normalized[i] == "\\":
+                    i += 2
+                    continue
+                if normalized[i] == quote:
+                    i += 1
+                    break
+                i += 1
+            continue
+        i += 1
+
+    if in_block:
+        comments.append(CommentSpan(block_start, n, "block", closed=False))
+        return tuple(headers), tuple(comments), block_start
+    return tuple(headers), tuple(comments), None
+
+
+def header_spans(text: str) -> tuple[HeaderSpan, ...]:
+    """Return valid C/X mode headers, ignoring strings and block comments."""
+    spans = scan_layout(text)[0]
+    if text.startswith("\ufeff"):
+        spans = tuple(
+            HeaderSpan(s.start + 1, s.end + 1, s.kind, s.line) for s in spans
+        )
+    return spans
+
+
+def comment_spans(text: str) -> tuple[CommentSpan, ...]:
+    """Return comment spans for the editor, including an unclosed block."""
+    spans = scan_layout(text)[1]
+    if text.startswith("\ufeff"):
+        spans = tuple(
+            CommentSpan(s.start + 1, s.end + 1, s.kind, s.closed) for s in spans
+        )
+    return spans
 
 
 def inspect_source(text: str) -> SourceMode:

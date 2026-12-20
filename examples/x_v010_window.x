@@ -1,5 +1,5 @@
 #xiflook<>
-# 由 X 源程序编译并运行的原生 Windows 窗口
+## 由 X 源程序编译并运行的原生 Windows 窗口
 dif add（int/int……）：
     add=a+b+……
 count = 3

@@ -26,7 +26,7 @@ from tkinter import filedialog, messagebox, ttk
 from . import RELEASE_LABEL, X_LANGUAGE_VERSION, __version__
 from .dictionary import DictionaryWindow
 from .driver import Compiler
-from .modes import header_spans, inspect_source
+from .modes import comment_spans, header_spans, inspect_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,7 +59,10 @@ COMMAND_HINT = "/? 或 help → X 语言字典"
 APP_USER_MODEL_ID = "Aster.XStudio"
 NEW_SOURCE_TEMPLATE = (
     "#xiflook<>\n"
-    "# 新 X 源文件：使用 C/X 头即有头模式；删去头即无头模式\n"
+    "## 新 X 源文件：使用 C/X 头即有头模式；删去头即无头模式\n"
+    "# 多行注释：以单个井号开始，遇到下一个单个井号结束，可以跨行。\n"
+    "   单行注释推荐使用双井号。\n"
+    "#\n"
     'printif("你好，X！")\n'
 )
 
@@ -73,6 +76,16 @@ class Sample:
     code: str
     expectation: str
 
+    @property
+    def initial(self) -> str:
+        """First ASCII letter used by the sidebar's stacked index."""
+        return self.key[:1].upper()
+
+    @property
+    def has_file(self) -> bool:
+        """Whether this sample represents a named source file."""
+        return bool(self.file_name)
+
 
 SAMPLES: tuple[Sample, ...] = (
     Sample(
@@ -81,7 +94,11 @@ SAMPLES: tuple[Sample, ...] = (
         "◇",
         "hello-x.x",
         r'''#include<>
-# Hello X · 字符串、整数与 printif
+## 单行注释：从 ## 到行尾。
+# 多行注释：以单个井号开始、单个井号结束，
+   可以跨行，不参与编译。
+#
+## Hello X · 字符串、整数与 printif
 greeting = "你好，Aster！"
 printif(greeting + "  X v0.1.1 已就绪。")
 answer = 1 + 2 + 3 + 4
@@ -95,7 +112,7 @@ printif("1 + 2 + 3 + 4 = " + str(answer))
         "◆",
         "branch-and-loop.x",
         r'''#xiflook<>
-# X v0.1.1 · int / 分支 / 循环 / dif 当前求和体
+## X v0.1.1 · int / 分支 / 循环 / dif 当前求和体
 greeting = "X v0.1.1"
 dif add（int/int……）：
     add=a+b+……
@@ -124,8 +141,8 @@ printif("precedence=" + str(1 + 2 * 3))
         "dif 求和 · 无头",
         "∑",
         "bounded-sum.x",
-        r'''# 无头示例：不使用 C/X 头。dif 是 X 的定义函数，本片只接入求和体。
-# 省略号实参按顺序逐个累加，每一步都检查 ±16
+        r'''## 无头示例：不使用 C/X 头。dif 是 X 的定义函数，本片只接入求和体。
+## 省略号实参按顺序逐个累加，每一步都检查 ±16
 dif sum（int/int……）：
     sum=a+b+……
 printif("sum(1, 2, 3, 4) = " + str(sum(1, 2, 3, 4)))
@@ -139,7 +156,7 @@ printif("sum(-16, 16, 16) = " + str(sum(-16, 16, 16)))
         "▣",
         "first-window.x",
         r'''#xiflook<>
-# 由 X 源程序编译并运行的原生 Windows 窗口
+## 由 X 源程序编译并运行的原生 Windows 窗口
 dif add（int/int……）：
     add=a+b+……
 count = 3
@@ -156,7 +173,7 @@ uibox(title, message)
         "int 溢出 · 无头",
         "!",
         "bounded-overflow.x",
-        r'''# 无头示例：不使用 C/X 头。运行一下：int 的范围是 ±16，越界会明确报错
+        r'''## 无头示例：不使用 C/X 头。运行一下：int 的范围是 ±16，越界会明确报错
 total = 10
 total = total + 4
 printif("before overflow: " + str(total))
@@ -164,6 +181,18 @@ total = total + 3
 printif("this line is never reached")
 ''',
         "运行错误",
+    ),
+    Sample(
+        "scratch",
+        "无文件片段 · Hello",
+        "✧",
+        "",
+        r'''## 无文件示例：保留在编辑器里的临时 X 片段，不需要先建文件。
+message = "你好，X！"
+printif(message)
+printif("这个片段没有文件名，也能按 F5 编译运行。")
+''',
+        "控制台",
     ),
 )
 SAMPLE_BY_KEY = {sample.key: sample for sample in SAMPLES}
@@ -245,6 +274,7 @@ class XStudio(tk.Tk):
         self._build_counter = 0
         self._dictionary_window: DictionaryWindow | None = None
         self._source_mode = inspect_source("")
+        self._sample_expanded: str | None = "F"
 
         self.font_ui = tkfont.Font(family=UI, size=10)
         self.font_ui_bold = tkfont.Font(family=UI, size=10, weight="bold")
@@ -502,31 +532,65 @@ class XStudio(tk.Tk):
             font=(UI, 10, "bold"), anchor="w",
         ).pack(fill="x", padx=15, pady=(15, 1))
         tk.Label(
-            side, text="有头 / 无头示例 · 按 F5 运行", bg=PANEL, fg=SUBTLE,
+            side, text="带文件 / 无文件 · 点字母开合 · F5 运行", bg=PANEL, fg=SUBTLE,
             font=(UI, 8), anchor="w",
         ).pack(fill="x", padx=15, pady=(0, 10))
 
         self.sample_buttons: dict[str, tk.Button] = {}
+        self._sample_group_headers: dict[str, tk.Button] = {}
+        self._sample_group_bodies: dict[str, list[tk.Button]] = {}
+        self._sample_group_frames: dict[str, tk.Frame] = {}
+        groups: dict[str, list[Sample]] = {}
         for sample in SAMPLES:
-            btn = tk.Button(
+            groups.setdefault(sample.initial, []).append(sample)
+        for initial in sorted(groups):
+            header = tk.Button(
                 side,
-                text=f"  {sample.icon}   {sample.title}",
+                text="",
                 anchor="w",
-                command=lambda key=sample.key: self._choose_sample(key),
-                bg="#10243d",
-                fg="#d7e5f5",
-                activebackground="#183a60",
-                activeforeground="#ffffff",
+                command=lambda letter=initial: self._toggle_sample_group(letter),
+                bg="#0c1b2e",
+                fg=GOLD,
+                activebackground="#17324f",
+                activeforeground="#fef3c7",
                 relief="flat",
                 bd=0,
                 highlightthickness=0,
-                padx=8,
-                pady=8,
+                padx=15,
+                pady=5,
                 cursor="hand2",
-                font=(UI, 9),
+                font=(UI, 9, "bold"),
             )
-            btn.pack(fill="x", padx=12, pady=3)
-            self.sample_buttons[sample.key] = btn
+            header.pack(fill="x", pady=(2, 0))
+            self._sample_group_headers[initial] = header
+            group_frame = tk.Frame(side, bg=PANEL)
+            group_frame.pack(fill="x")
+            self._sample_group_frames[initial] = group_frame
+            buttons: list[tk.Button] = []
+            for sample in sorted(groups[initial], key=lambda item: item.key):
+                btn = tk.Button(
+                    group_frame,
+                    text=f"  {sample.icon}   {sample.title}",
+                    anchor="w",
+                    command=lambda key=sample.key: self._choose_sample(key),
+                    bg="#10243d",
+                    fg="#d7e5f5",
+                    activebackground="#183a60",
+                    activeforeground="#ffffff",
+                    relief="flat",
+                    bd=0,
+                    highlightthickness=0,
+                    padx=8,
+                    pady=8,
+                    cursor="hand2",
+                    font=(UI, 9),
+                )
+                buttons.append(btn)
+                self.sample_buttons[sample.key] = btn
+            self._sample_group_bodies[initial] = buttons
+            # Packing order is established here; _apply_sample_groups only
+            # packs/forgets these same child buttons within each group.
+        self._apply_sample_groups()
 
         tk.Frame(side, bg=BORDER, height=1).pack(fill="x", padx=15, pady=(15, 12))
         tk.Label(
@@ -655,6 +719,8 @@ class XStudio(tk.Tk):
         self.text.bind("<KeyRelease>", self._on_cursor_event)
         self.text.bind("<ButtonRelease-1>", self._on_cursor_event)
         self.text.bind("<Tab>", self._insert_tab)
+        self.text.bind("<Return>", self._insert_newline_indent)
+        self.text.bind("<KP_Enter>", self._insert_newline_indent)
         self.text.bind("<Configure>", lambda _e: self._draw_line_numbers())
 
     def _build_output(self, body: tk.Frame) -> None:
@@ -757,6 +823,10 @@ class XStudio(tk.Tk):
         self._output_write(" 生成 EXE     ", "muted")
         self._output_write("F6", "teal")
         self._output_write(" 查看结构化 IR\n", "muted")
+        self._output_write("\nCtrl+/", "teal")
+        self._output_write(" 切换 ## 行注释     ", "muted")
+        self._output_write("Enter", "teal")
+        self._output_write(" 自动续写缩进\n", "muted")
         self._output_write("\n/?", "teal")
         self._output_write(" 或 ", "muted")
         self._output_write("help", "teal")
@@ -773,6 +843,7 @@ class XStudio(tk.Tk):
         self.bind_all("<Control-b>", lambda _e: self._shortcut(self._action_build))
         self.bind_all("<F5>", lambda _e: self._shortcut(self._action_run))
         self.bind_all("<F6>", lambda _e: self._shortcut(self._action_ir))
+        self.bind_all("<Control-slash>", self._toggle_line_comment)
 
     @staticmethod
     def _shortcut(callback) -> str:
@@ -796,6 +867,9 @@ class XStudio(tk.Tk):
 
     def _set_active_sample(self, key: str | None) -> None:
         self._active_sample = key
+        if key in SAMPLE_BY_KEY and hasattr(self, "_sample_group_headers"):
+            self._sample_expanded = SAMPLE_BY_KEY[key].initial
+            self._apply_sample_groups()
         for sample_key, button in self.sample_buttons.items():
             if sample_key == key:
                 button.configure(bg="#0e7490", fg="#ffffff", activebackground="#1093b3")
@@ -804,8 +878,28 @@ class XStudio(tk.Tk):
 
     def _load_sample(self, sample: Sample) -> None:
         self._set_active_sample(sample.key)
-        self._load_text(sample.code, sample.file_name, None)
-        self.status_path.configure(text=f"示例 · {sample.file_name}    ·    {sample.expectation}")
+        title = sample.file_name or "无文件片段"
+        self._load_text(sample.code, title, None)
+        kind = f"带文件 {sample.file_name}" if sample.has_file else "无文件"
+        self.status_path.configure(text=f"示例 · {kind}    ·    {sample.expectation}")
+
+    def _apply_sample_groups(self) -> None:
+        """Keep a compact accordion: one expanded first-letter stack at a time."""
+        for initial, header in self._sample_group_headers.items():
+            expanded = self._sample_expanded == initial
+            arrow = "▼" if expanded else "▶"
+            buttons = self._sample_group_bodies[initial]
+            header.configure(text=f" {arrow}  {initial}  ·  {len(buttons)} 个示例")
+            for button in buttons:
+                if expanded:
+                    button.pack(fill="x", padx=12, pady=3)
+                else:
+                    button.pack_forget()
+
+    def _toggle_sample_group(self, initial: str) -> str:
+        self._sample_expanded = None if self._sample_expanded == initial else initial
+        self._apply_sample_groups()
+        return "break"
 
     def _choose_sample(self, key: str) -> None:
         if self._busy:
@@ -863,6 +957,66 @@ class XStudio(tk.Tk):
         self.text.insert("insert", " " * 4)
         return "break"
 
+    def _insert_newline_indent(self, _event=None) -> str:
+        """VS Code-style Enter: keep indentation and open a block after ':'."""
+        line = self.text.get("insert linestart", "insert lineend")
+        before = self.text.get("insert linestart", "insert")
+        indent = re.match(r"[ \t]*", line).group(0)
+        extra = "    " if before.rstrip().endswith(":") else ""
+        self.text.insert("insert", "\n" + indent + extra)
+        self.text.see("insert")
+        return "break"
+
+    def _toggle_line_comment(self, _event=None) -> str:
+        """Ctrl+/: toggle X's recommended ``##`` line comments.
+
+        The active line is used when there is no selection.  Blank lines are
+        skipped; if every non-blank selected line is already a ``##`` line,
+        one marker (and its optional following space) is removed from each.
+        The edit is one native Tk undo group.
+        """
+        try:
+            first = self.text.index("sel.first")
+            last = self.text.index("sel.last")
+        except tk.TclError:
+            first = self.text.index("insert linestart")
+            last = self.text.index("insert lineend")
+        first_line = int(first.split(".")[0])
+        last_line = int(last.split(".")[0])
+        if last.split(".")[1] == "0" and last_line > first_line:
+            last_line -= 1
+        lines = [
+            self.text.get(f"{line}.0", f"{line}.end")
+            for line in range(first_line, last_line + 1)
+        ]
+        active = [line for line in lines if line.strip()]
+        if not active:
+            return "break"
+        all_commented = all(line.lstrip().startswith("##") for line in active)
+        changed = False
+        self.text.edit_separator()
+        for offset, old in enumerate(lines):
+            if not old.strip():
+                continue
+            if all_commented:
+                new = re.sub(r"^([ \t]*)##[ \t]?", r"\1", old, count=1)
+            elif old.lstrip().startswith("##"):
+                continue
+            else:
+                new = re.sub(r"^([ \t]*)", r"\1## ", old, count=1)
+            if new != old:
+                number = first_line + offset
+                self.text.delete(f"{number}.0", f"{number}.end")
+                self.text.insert(f"{number}.0", new)
+                changed = True
+        self.text.edit_separator()
+        if changed:
+            self.text.tag_remove("sel", "1.0", "end")
+            self.text.mark_set("insert", f"{first_line}.0")
+            self.text.see("insert")
+            self._update_cursor()
+        return "break"
+
     def _on_modified(self, _event=None) -> None:
         if not self.text.edit_modified():
             return
@@ -906,7 +1060,6 @@ class XStudio(tk.Tk):
             self.text.tag_remove(tag, "1.0", "end")
         content = self.text.get("1.0", "end-1c")
         patterns = (
-            ("comment", r"#[^\n]*"),
             ("string", r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''),
             ("keyword", r"\b(?:dif|ifs|if|elif|else|while)\b"),
             ("builtin", r"\b(?:printif|uibox|int|str)\b"),
@@ -923,6 +1076,12 @@ class XStudio(tk.Tk):
         for span in header_spans(content):
             self.text.tag_add(
                 "mode_header",
+                f"1.0+{span.start}c",
+                f"1.0+{span.end}c",
+            )
+        for span in comment_spans(content):
+            self.text.tag_add(
+                "comment",
                 f"1.0+{span.start}c",
                 f"1.0+{span.end}c",
             )

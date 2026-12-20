@@ -4,6 +4,7 @@ from __future__ import annotations
 import gc
 import tkinter as tk
 import unittest
+from unittest import mock
 
 from xlang import dictionary as xd
 from xlang import gui as xg
@@ -77,6 +78,47 @@ class DictionaryDataTests(unittest.TestCase):
         plain = xd.dictionary_text()
         self.assertIn("本版已实现", plain)
         self.assertIn("定义已登记 · 本版尚未实现", plain)
+
+    def test_two_basic_library_files_are_documented_but_never_advertised_as_ready(self) -> None:
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 18)
+        for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
+            entry = xd.find_entry(key)
+            self.assertIsNotNone(entry, key)
+            assert entry is not None
+            self.assertEqual(entry.status, xd.REFERENCE)
+            self.assertEqual(entry.example, "")
+            self.assertEqual(entry.example_file, key)
+            self.assertEqual(entry.initial, "A")
+        astdio = xd.find_entry("astdio.xh")
+        assert astdio is not None
+        self.assertEqual(astdio.category, "基本库文件")
+        self.assertEqual(astdio.initial, "A")
+        for name in (
+            "printif", "scunif", "ifinput", "andifs", "dif", "int", "loint",
+            "float", "floats", "dabou", "str", "if", "ifs", "elif", "else",
+            "for", "while", "list", "afts", "ifos", "rootos", "rtos",
+        ):
+            self.assertIn(name, "\n".join(astdio.syntax), name)
+        self.assertIn("本版未加载", astdio.tagline)
+        for key in ("asdrd.xh", "asdrt.xh"):
+            entry = xd.find_entry(key)
+            assert entry is not None
+            self.assertEqual(entry.category, "内核编译库")
+        asdrt = xd.find_entry("asdrt.xh")
+        assert asdrt is not None
+        self.assertIn("drdit", "\n".join(asdrt.syntax))
+        self.assertIn("本版不可导入", asdrt.tagline)
+
+    def test_examples_cover_named_file_and_no_file_and_filenames_are_searchable(self) -> None:
+        ready = [entry for entry in xd.DICTIONARY_ENTRIES if entry.status == xd.READY and entry.example]
+        self.assertTrue(any(entry.example_file for entry in ready))
+        self.assertTrue(any(not entry.example_file for entry in ready))
+        self.assertEqual(xd.find_entry("start").example_file, "hello.x")
+        self.assertEqual(xd.find_entry("while").example_file, "")
+        for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
+            self.assertEqual(xd.search_entries(key)[0].key, key)
+        self.assertEqual(xd.search_entries("hello.x")[0].key, "start")
+        self.assertEqual(xd.search_entries("asdrt.xh")[0].key, "asdrt.xh")
 
 
 class DictionaryUiTests(unittest.TestCase):
@@ -176,6 +218,67 @@ class DictionaryUiTests(unittest.TestCase):
         assert new is not None
         self.assertIsNot(new, old)
         self.assertTrue(new.winfo_exists())
+
+    def test_dictionary_index_stacks_by_initial_and_toggles_groups(self) -> None:
+        self._submit("help")
+        window = self.app._dictionary_window
+        self.assertIsNotNone(window)
+        assert window is not None
+        self.assertEqual(window._current_key, "start")
+        headers = [
+            (index, window._row_groups[index])
+            for index, entry in enumerate(window._row_entries) if entry is None
+        ]
+        letters = sorted({entry.initial for entry in xd.DICTIONARY_ENTRIES})
+        self.assertEqual([letter for _index, letter in headers], letters)
+        self.assertTrue(window.index_list.get(0).startswith(" ▼  A"))
+        s_row = next(index for index, letter in headers if letter == "S")
+        self.assertIn("▼  S", window.index_list.get(s_row))
+        # A and S start open; other stacks are compact headers.
+        self.assertEqual(
+            {entry.key for entry in window._row_entries if entry and entry.initial == "A"},
+            {"astdio.xh", "asdrd.xh", "asdrt.xh"},
+        )
+        c_row = next(index for index, letter in headers if letter == "C")
+        self.assertTrue(window.index_list.get(c_row).startswith(" ▶  C"))
+        # A click on a letter header is consumed by the accordion handler.
+        with mock.patch.object(window.index_list, "nearest", return_value=c_row):
+            self.assertEqual(window._on_index_click(mock.Mock(y=0)), "break")
+        self.assertIn("commands", {entry.key for entry in window._row_entries if entry})
+        # The original keyboard path still invokes the same toggle API.
+        window._toggle_group("C")
+        c_row = next(index for index, entry in enumerate(window._row_entries) if entry is None and window._row_groups[index] == "C")
+        self.assertTrue(window.index_list.get(c_row).startswith(" ▶  C"))
+
+        # Searching temporarily ignores the stacks and shows every hit with a
+        # header only when there is more than one initial.
+        window.search_var.set("while")
+        self.app.update()
+        self.assertEqual(window._shown[0].key, "while")
+        self.assertEqual(window._row_entries[0].key, "while")
+        window.search_var.set("")
+        self.app.update()
+        self.assertEqual(window._current_key, "start")
+
+    def test_dictionary_examples_mark_file_and_no_file_and_reference_boundary(self) -> None:
+        self._submit("help")
+        window = self.app._dictionary_window
+        assert window is not None
+        window.show("start")
+        detail = window.detail.get("1.0", "end")
+        self.assertIn("带文件示意（hello.x）", detail)
+        self.assertNotIn("定义登记示意", detail)
+        window.show("while")
+        detail = window.detail.get("1.0", "end")
+        self.assertIn("无文件片段", detail)
+        self.assertNotIn("带文件示意", detail)
+        window.show("astdio.xh")
+        detail = window.detail.get("1.0", "end")
+        self.assertIn("有头模式基本库", detail)
+        self.assertIn("定义已登记 · 本版尚未实现", detail)
+        self.assertIn("不会因为它出现在字典里就加载它", detail)
+        self.assertNotIn("可直接编译运行", detail)
+        self.assertNotIn("带文件示意", detail)
 
 
 if __name__ == "__main__":

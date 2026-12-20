@@ -1,4 +1,4 @@
-"""Line-preserving lexer for X v0.1.1 headed/headless source files.
+"""Line-preserving lexer for X-0.1.1 headed/headless source files.
 
 Spaces are significant for indentation; tabs are rejected.  Newlines are kept
 as physical-line records so every diagnostic can point at a source line and
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from xcf.diagnostics import SourceSpan, error
 
+from .modes import normalize_source, scan_layout
 from .tokens import LexedLine, Token
 
 _PUNCT = {
@@ -31,15 +32,34 @@ class Lexer:
         self.source = source
 
     def lex(self) -> tuple[LexedLine, ...]:
-        normalized = self.text.replace("\r\n", "\n").replace("\r", "\n")
-        if normalized.startswith("\ufeff"):
-            normalized = normalized[1:]
+        normalized = normalize_source(self.text)
+        headers, comments, unclosed = scan_layout(normalized)
+        if unclosed is not None:
+            line_no = normalized.count("\n", 0, unclosed) + 1
+            previous_nl = normalized.rfind("\n", 0, unclosed)
+            col = unclosed - previous_nl
+            raise error(
+                "XV1004",
+                "多行注释 #……# 未闭合；单行注释请使用 ##",
+                SourceSpan(self.source, line_no, col),
+            )
+        # Keep every physical line and column intact while making comments
+        # and valid mode headers whitespace for the token scanner.
+        masked = list(normalized)
+        for span in (*headers, *comments):
+            for j in range(span.start, span.end):
+                if masked[j] != "\n":
+                    masked[j] = " "
+        raw_lines = normalized.split("\n")
+        masked_lines = "".join(masked).split("\n")
         return tuple(
-            self._lex_line(raw, number)
-            for number, raw in enumerate(normalized.split("\n"), start=1)
+            self._lex_line(masked_raw, number, original)
+            for number, (original, masked_raw) in enumerate(
+                zip(raw_lines, masked_lines), start=1
+            )
         )
 
-    def _lex_line(self, raw: str, line_no: int) -> LexedLine:
+    def _lex_line(self, raw: str, line_no: int, original: str | None = None) -> LexedLine:
         indent = 0
         while indent < len(raw) and raw[indent] in " \t":
             if raw[indent] == "\t":
@@ -63,7 +83,9 @@ class Lexer:
                     "XV1003", "X v0.1.1 只接受空格缩进与分隔，不接受制表符", span
                 )
             if ch == "#":
-                break
+                # Delimiters/headers were masked by lex(); reaching one here
+                # means the shared layout scanner and token scanner disagreed.
+                raise error("XV1004", "未识别的 #；单行注释用 ##，多行注释用 #……#", span)
             # X examples use the two-character ellipsis "……".  Accept the
             # ASCII three-dot spelling too; both lower to the same token.
             if raw.startswith("……", i):
@@ -100,7 +122,7 @@ class Lexer:
             raise error("XV1001", f"X v0.1.1 不认识的字符 {ch!r}", span)
         eof_span = SourceSpan(self.source, line_no, n + 1)
         tokens.append(Token("EOF", "", eof_span))
-        return LexedLine(line_no, raw, indent, tuple(tokens))
+        return LexedLine(line_no, raw if original is None else original, indent, tuple(tokens))
 
     def _string(self, raw: str, start: int, line_no: int) -> tuple[Token, int]:
         quote = raw[start]
