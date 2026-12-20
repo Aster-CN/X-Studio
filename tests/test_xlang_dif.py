@@ -99,7 +99,9 @@ class DifFrontTests(unittest.TestCase):
 
     def test_call_arity_and_types_are_checked(self) -> None:
         cases = {
-            "too-many-params": ("dif f(int/int/int):\n    ruturn a\n", "XV3104"),
+            # X-0.1.3 allows >2 parameters with Python-style names; the
+            # legacy unnamed form keeps its two-parameter limit.
+            "too-many-params": ("dif f(int/int/int):\n    ruturn a\n", "XV3108"),
             "too-few-args": (
                 "dif f(int/int):\n    ruturn a\nprintif(f(1))\n",
                 "XV3214",

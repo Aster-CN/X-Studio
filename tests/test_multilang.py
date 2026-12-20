@@ -1,4 +1,4 @@
-"""X-0.1.2 / M-0.1.0 regression tests: X generation, C/Python host modes."""
+"""X-0.1.3 / M-0.1.0 regression tests: X generation, C/Python host modes."""
 from __future__ import annotations
 
 import gc
@@ -32,7 +32,7 @@ class GenerationAndLibraryTests(unittest.TestCase):
     def test_version_and_generation_constants_are_independent(self) -> None:
         self.assertEqual(__version__, "0.1.1-beta")
         self.assertEqual(X_LANGUAGE_VERSION, "X v0.1.1")
-        self.assertEqual(X_GRAMMAR_GENERATION, "X-0.1.2")
+        self.assertEqual(X_GRAMMAR_GENERATION, "X-0.1.3")
         self.assertEqual(M_COMPATIBILITY_GENERATION, "M-0.1.0")
 
     def test_empty_x_header_selects_default_astdio_and_removes_c_header_semantics(self) -> None:
@@ -65,12 +65,13 @@ class GenerationAndLibraryTests(unittest.TestCase):
 
     def test_astdio_descriptor_is_honest_about_experimental_coverage(self) -> None:
         lib = bl.load_library("astdio.xh")
-        self.assertEqual(lib.generation, "X-0.1.2")
+        self.assertEqual(lib.generation, "X-0.1.3")
         self.assertEqual(
             set(lib.exports),
-            {"printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int"},
+            {"printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int",
+             "loint", "float", "floats", "dabou"},
         )
-        for missing in ("scunif", "ifinput", "andifs", "loint", "float", "floats", "dabou", "for", "list", "afts", "ifos", "rootos"):
+        for missing in ("scunif", "ifinput", "andifs", "for", "list", "afts", "ifos", "rootos"):
             self.assertIn(missing, lib.declared_only)
         self.assertNotIn("uibox", lib.exports)
         with self.assertRaises(ValueError):

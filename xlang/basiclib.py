@@ -1,4 +1,4 @@
-"""X-0.1.2 experimental basic-library loader (astdio.xh only).
+"""X-0.1.3 experimental basic-library loader (astdio.xh only).
 
 The .xh shipped with this preview is a declarative descriptor, not a native
 binary and not a claim that all astdio definitions are implemented.  It is
@@ -36,7 +36,7 @@ def load_library(name: str) -> BasicLibrary:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise ValueError(f"无法装载基本库 {name}：{exc}") from exc
-    if raw.get("name") != name or raw.get("generation") != "X-0.1.2":
+    if raw.get("name") != name or raw.get("generation") != "X-0.1.3":
         raise ValueError(f"基本库描述 {name} 的格式或语法代不符")
     return BasicLibrary(name, raw["generation"], tuple(raw["exports"]),
                         tuple(raw["declared_only"]), path)
@@ -56,7 +56,7 @@ def resolve_libraries(text: str, source: str = "<memory>") -> tuple[str, ...]:
         if span.kind == "include":
             raise error(
                 "XV1010",
-                "X-0.1.2 不再允许用 C 头 #include 编译 X 语言；"
+                "X-0.1.3 不再允许用 C 头 #include 编译 X 语言；"
                 "请改用 #xiflook<>，或把 C 代码保存为 .c 文件",
                 SourceSpan(source, span.line, span.start - normalized.rfind("\n", 0, span.start)),
             )

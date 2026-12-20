@@ -17,6 +17,12 @@ class IntLiteral:
 
 
 @dataclass(frozen=True, slots=True)
+class FloatLiteral:
+    value: float
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
 class StrLiteral:
     value: str
     span: SourceSpan
@@ -54,7 +60,7 @@ class RestTail:
     span: SourceSpan
 
 
-Expr: TypeAlias = IntLiteral | StrLiteral | VarRef | Call | UnaryNeg | BinaryOp | RestTail
+Expr: TypeAlias = IntLiteral | FloatLiteral | StrLiteral | VarRef | Call | UnaryNeg | BinaryOp | RestTail
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,6 +99,7 @@ class IfStmt:
     branches: tuple[tuple[Compare, tuple["Stmt", ...]], ...]
     else_body: tuple["Stmt", ...]
     span: SourceSpan
+    dialect: str = "ifs"
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,12 +135,20 @@ class SumFunction:
 
 @dataclass(frozen=True, slots=True)
 class DifFunction:
-    """Value-returning X ``dif`` with an explicit ``ruturn`` body."""
+    """Value-returning X ``dif`` with an explicit ``ruturn`` body.
+
+    The original type-only form (``int`` / ``int/str``) keeps its historical
+    names ``a`` and ``b``.  Python-style named parameters and an optional
+    return annotation are carried separately; the parser uses empty names to
+    ask the checker for the legacy names.
+    """
 
     name: str
     parameter_types: tuple[str, ...]
     body: tuple[Stmt, ...]
     span: SourceSpan
+    parameter_names: tuple[str, ...] = ()
+    return_type: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,6 +165,8 @@ def pretty(node: object) -> str:
     def expr_text(e: object) -> str:
         if isinstance(e, IntLiteral):
             return str(e.value)
+        if isinstance(e, FloatLiteral):
+            return repr(e.value)
         if isinstance(e, StrLiteral):
             return repr(e.value)
         if isinstance(e, VarRef):
@@ -183,7 +200,7 @@ def pretty(node: object) -> str:
         if isinstance(s, IfStmt):
             lines: list[str] = []
             for i, (cond, body) in enumerate(s.branches):
-                word = "ifs" if i == 0 else "elif"
+                word = s.dialect if i == 0 else "elif"
                 lines.append(f"{pad}{word} {condition_text(cond)}:")
                 for x in body:
                     lines.extend(stmt_lines(x, indent + 4))

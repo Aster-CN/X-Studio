@@ -62,8 +62,8 @@ COMMAND_HINT = "/? 或 help → X 语言字典"
 APP_USER_MODEL_ID = "Aster.XStudio"
 NEW_SOURCE_TEMPLATE = (
     "#xiflook<>\n"
-    "## 新 X 源文件（X-0.1.2）：#xiflook<> 留空默认包含 astdio.xh；删去头即无头\n"
-    "## X-0.1.2 已禁用 C 头 #include；其他 X 库必须填写文件名\n"
+    "## 新 X 源文件（X-0.1.3）：#xiflook<> 留空默认包含 astdio.xh；删去头即无头\n"
+    "## X-0.1.3 已禁用 C 头 #include；其他 X 库必须填写文件名\n"
     "# 多行注释：以单个井号开始，遇到下一个单个井号结束，可以跨行。\n"
     "   单行注释推荐使用双井号。\n"
     "#\n"
@@ -896,7 +896,7 @@ class XStudio(tk.Tk):
         self._output_write(" 或 ", "muted")
         self._output_write("help", "teal")
         self._output_write(" 调出 X 语言字典（在下方的命令栏输入并回车）\n", "muted")
-        self._output_write("\nX-0.1.2：C 头 #include 不再能编译 X；#xiflook<> 留空默认 astdio.xh，其他 X 库必须填名。\n", "muted")
+        self._output_write("\nX-0.1.3：C 头 #include 不再能编译 X；#xiflook<> 留空默认 astdio.xh，其他 X 库必须填名。\n", "muted")
         self._output_write("Ctrl+Space 可手动补全；输入标识符前缀也会弹出候选。\n", "muted")
         self._output_write("Ctrl+F 可在当前编辑器中查找；Enter 下一处，Shift+Enter 上一处，Esc 关闭。\n", "muted")
         self._output_write(f"\n提示：当前仅实现 {RELEASE_LABEL} 工程小切片；这不是完整 X。\n", "muted")
@@ -1309,7 +1309,7 @@ class XStudio(tk.Tk):
 
     def _show_completions(self, manual: bool = False) -> None:
         if self._language == ml.X and self._source_mode.c_header_lines and manual:
-            self._set_output_hint("X-0.1.2 已禁用 C 头；请改用 #xiflook<> 或 .c 文件。")
+            self._set_output_hint("X-0.1.3 已禁用 C 头；请改用 #xiflook<> 或 .c 文件。")
         line = self.text.get("insert linestart", "insert")
         match = re.search(r"[A-Za-z_][A-Za-z0-9_]*$", line)
         prefix = match.group(0) if match else ""
@@ -1458,7 +1458,7 @@ class XStudio(tk.Tk):
         self._update_cursor()
         self._draw_line_numbers()
         if language == ml.X:
-            message = ("已新建有头模式 X 源文件（X-0.1.2）：#xiflook<> 留空默认 astdio.xh；删去头即无头。\n"
+            message = ("已新建有头模式 X 源文件（X-0.1.3）：#xiflook<> 留空默认 astdio.xh；删去头即无头。\n"
                        "C 头 #include 已不能编译 X；其他 X 库必须在 X 头中填写。")
         elif language == ml.C:
             message = ("已新建 C 源文件。C 由 GCC 借用工具链编译；C++ 兼容性未实践、不保证。\n"

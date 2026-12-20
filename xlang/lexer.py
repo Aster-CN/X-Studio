@@ -1,4 +1,4 @@
-"""Line-preserving lexer for X-0.1.1 headed/headless source files.
+"""Line-preserving lexer for X v0.1.1 source, grammar X-0.1.3.
 
 Spaces are significant for indentation; tabs are rejected.  Newlines are kept
 as physical-line records so every diagnostic can point at a source line and
@@ -100,6 +100,8 @@ class Lexer:
                 tokens.append(Token("LE", "<=", span)); i += 2; continue
             if raw.startswith(">=", i):
                 tokens.append(Token("GE", ">=", span)); i += 2; continue
+            if raw.startswith("->", i):
+                tokens.append(Token("ARROW", "->", span)); i += 2; continue
             if ch in _PUNCT:
                 tokens.append(Token(_PUNCT[ch], ch, span)); i += 1; continue
             if ch in "\"'":
@@ -110,7 +112,22 @@ class Lexer:
                 start = i
                 while i < n and raw[i] in _DIGITS:
                     i += 1
-                tokens.append(Token("INT", raw[start:i], span))
+                is_float = False
+                if i + 1 < n and raw[i] == "." and raw[i + 1] in _DIGITS:
+                    is_float = True
+                    i += 1
+                    while i < n and raw[i] in _DIGITS:
+                        i += 1
+                if i < n and raw[i] in "eE":
+                    exp = i + 1
+                    if exp < n and raw[exp] in "+-":
+                        exp += 1
+                    if exp < n and raw[exp] in _DIGITS:
+                        is_float = True
+                        i = exp
+                        while i < n and raw[i] in _DIGITS:
+                            i += 1
+                tokens.append(Token("FLOAT" if is_float else "INT", raw[start:i], span))
                 continue
             if ch in _IDENT_START:
                 start = i

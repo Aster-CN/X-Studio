@@ -2,7 +2,7 @@
 
 Aster's 2026-12-20 first-hand rule: a source file is headed when it uses a
 C-style ``#include<...>`` header or an X-style ``#xiflook<...>`` header;
-otherwise it is headless.  X-0.1.2 (Aster, 2026-12-20) removes the C header
+otherwise it is headless.  X-0.1.3 (Aster, 2026-12-20) removes the C header
 from X compilation: ``#include`` is a diagnostic in an X source and is valid
 only in the C language workspace.  An empty X header means ``astdio.xh``;
 other X library files must be named explicitly.
@@ -50,7 +50,7 @@ class SourceMode:
     def badge(self) -> str:
         """Compact status for the X Studio editor header."""
         if self.c_header_lines:
-            return "● X-0.1.2 已禁用 C 头 · 请用 #xiflook<>"
+            return "● X-0.1.3 已禁用 C 头 · 请用 #xiflook<>"
         if not self.headed:
             return "● 无头 · 默认 astdio.xh"
         names = "、".join(self.libraries) or "astdio.xh"
@@ -185,7 +185,7 @@ def inspect_source(text: str) -> SourceMode:
     spans = header_spans(text)
     c_lines = tuple(span.line for span in spans if span.kind == "include")
     x_lines = tuple(span.line for span in spans if span.kind == "xiflook")
-    # X compilation never accepts a C header in X-0.1.2.
+    # X compilation never accepts a C header in X-0.1.3.
     name = HEADED if x_lines else HEADLESS
     normalized = normalize_source(text)
     libraries: list[str] = []

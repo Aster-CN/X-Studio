@@ -1,9 +1,8 @@
-"""Versioned middle end for X v0.1.1.
+"""Versioned middle end for X v0.1.1 (grammar X-0.1.3).
 
-The typed tree below is deliberately small and backend-facing.  It is not the
-old C++-template IR of XCF-0 and does not promise ABI stability.  Frontends
-produce it; backends must be able to consume it without importing parser/AST
-internals.
+The typed tree stays deliberately small and backend-facing.  X-0.1.3 adds
+nominal numeric types and explicit conversion nodes; it keeps the wire format
+``xcf-ir/0.2`` and language version ``0.1.1`` for Beta compatibility.
 """
 from __future__ import annotations
 
@@ -15,12 +14,25 @@ from typing import TypeAlias
 IR_FORMAT = "xcf-ir/0.2"
 INT_MIN = -16
 INT_MAX = 16
+LOINT_MIN = -256
+LOINT_MAX = 256
+FLOAT_LIMIT = 16.0
 
 
 class XType(str, Enum):
     INT = "int"
+    LOINT = "loint"
+    FLOAT = "float"
+    FLOATS = "floats"
+    DABOU = "dabou"
     STR = "str"
     BOOL = "bool"
+
+
+NUMERIC_TYPES = frozenset({XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DABOU})
+INTEGER_TYPES = frozenset({XType.INT, XType.LOINT})
+FLOAT_TYPES = frozenset({XType.FLOAT, XType.FLOATS, XType.DABOU})
+VALUE_TYPES = NUMERIC_TYPES | {XType.STR}
 
 
 class IRExpr:
@@ -33,10 +45,19 @@ class IRExpr:
 @dataclass(frozen=True)
 class IRIntConst(IRExpr):
     value: int
-    ty: XType = field(default=XType.INT, init=False)
+    ty: XType = XType.INT
 
     def to_obj(self) -> dict[str, object]:
-        return {"kind": "ir.int", "type": "int", "value": self.value}
+        return {"kind": "ir.int", "type": self.ty.value, "value": self.value}
+
+
+@dataclass(frozen=True)
+class IRFloatConst(IRExpr):
+    value: float
+    ty: XType = XType.FLOAT
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.float", "type": self.ty.value, "value": self.value}
 
 
 @dataclass(frozen=True)
@@ -60,10 +81,10 @@ class IRVar(IRExpr):
 @dataclass(frozen=True)
 class IRUnaryNeg(IRExpr):
     operand: IRExpr
-    ty: XType = field(default=XType.INT, init=False)
+    ty: XType = XType.INT
 
     def to_obj(self) -> dict[str, object]:
-        return {"kind": "ir.neg", "type": "int", "operand": self.operand.to_obj()}
+        return {"kind": "ir.neg", "type": self.ty.value, "operand": self.operand.to_obj()}
 
 
 @dataclass(frozen=True)
@@ -84,22 +105,47 @@ class IRBinary(IRExpr):
 class IRCall(IRExpr):
     name: str
     args: tuple[IRExpr, ...]
-    ty: XType = field(default=XType.INT, init=False)
+    ty: XType = XType.INT
 
     def to_obj(self) -> dict[str, object]:
         return {
-            "kind": "ir.call", "type": "int", "name": self.name,
+            "kind": "ir.call", "type": self.ty.value, "name": self.name,
             "args": [arg.to_obj() for arg in self.args],
         }
 
 
 @dataclass(frozen=True)
+class IRConvert(IRExpr):
+    value: IRExpr
+    ty: XType
+
+    def to_obj(self) -> dict[str, object]:
+        return {
+            "kind": "ir.convert", "type": self.ty.value,
+            "from_type": self.value.ty.value, "value": self.value.to_obj(),
+        }
+
+
+@dataclass(frozen=True)
 class IRIntToStr(IRExpr):
+    """Historical integer-to-string node, now also valid for ``loint``."""
+
     value: IRExpr
     ty: XType = field(default=XType.STR, init=False)
 
     def to_obj(self) -> dict[str, object]:
         return {"kind": "ir.int_to_str", "type": "str", "value": self.value.to_obj()}
+
+
+@dataclass(frozen=True)
+class IRNumberToStr(IRExpr):
+    """Exact two-decimal formatting for the floating X types."""
+
+    value: IRExpr
+    ty: XType = field(default=XType.STR, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.number_to_str", "type": "str", "value": self.value.to_obj()}
 
 
 @dataclass(frozen=True)
@@ -216,11 +262,12 @@ class IRFunction:
     parameter_names: tuple[str, ...]
     locals: tuple[tuple[str, XType], ...]
     body: tuple[IRStmt, ...]
+    return_type: XType = XType.INT
 
     def to_obj(self) -> dict[str, object]:
         return {
             "kind": "ir.dif_function", "name": self.name,
-            "return_type": "int",
+            "return_type": self.return_type.value,
             "parameters": [
                 {"name": name, "type": ty.value}
                 for name, ty in zip(self.parameter_names, self.parameter_types)

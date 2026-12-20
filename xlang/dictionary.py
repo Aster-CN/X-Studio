@@ -112,7 +112,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "program", "程序结构、注释与缩进", "入门", READY,
         "UTF-8 · 有头/无头 · 冒号块 · 四空格缩进",
         "一个 .x 源文件由可选的模式头、顶层赋值、函数定义、分支/循环与调用组成。"
-        "当前有头与无头共用已接通的最小核心。X-0.1.2 使用 X 风格 #xiflook<...> "
+        "当前有头与无头共用已接通的最小核心。X-0.1.3 使用 X 风格 #xiflook<...> "
         "头即为有头模式，不用即无头模式；C 头 #include 已不能再编译 X。",
         syntax=(
             "#xiflook<...>   ← X 头：有头模式；尖括号可留空，默认 astdio.xh",
@@ -136,19 +136,24 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         """,
         notes=(
             "源文件使用 UTF-8；允许带 BOM 的 UTF-8。",
-            "X-0.1.2：空 X 头默认 astdio.xh；其他 X 库必须填写明确文件名（当前仅实验性实装 astdio.xh）。C 头 #include 会报 XV1010。",
+            "X-0.1.3：空 X 头默认 astdio.xh；其他 X 库必须填写明确文件名（当前仅实验性实装 astdio.xh）。C 头 #include 会报 XV1010。",
             "代码块用冒号结尾，块内用空格缩进（推荐每级 4 个空格）。不接受制表符缩进。",
             "圆括号、逗号、冒号可写半角 ( , : ，也可用 X 示例里的全角 （ ， ：。",
         ),
     ),
     _entry(
         "int", "int · 有界整数", "类型", READY,
-        "实验范围 -16 到 +16 · 上下限来自定义补答",
-        "Beta 的 int 是有界有符号整数，实验按闭区间 [-16, +16] 执行。"
-        "字面量与每一步算术都会检查范围；越界不会静默回绕。",
+        "int -16..+16 · loint -256..+256 · float/floats/dabou ±16",
+        "X-0.1.3 的 int 是有界有符号整数，按闭区间 [-16, +16] 执行；"
+        "同时实装 loint（[-256,+256]）、float（单精度）、floats 与 dabou（双精度）。"
+        "字面量、转换与每一步算术都会检查范围；越界不会静默回绕。",
         syntax=(
             "十进制整数：0、5、16、-16",
-            "int 实验范围：[-16, +16]",
+            "int 范围：[-16, +16]",
+            "loint 范围：[-256, +256]　例：loint(200)",
+            "float / floats / dabou：[-16, +16]　例：float(1.25) · dabou(-3.5)",
+            "转换：int(x) · loint(x) · float(x) · floats(x) · dabou(x)",
+            "str(x) 把数值转成 str；浮点输出固定两位小数",
         ),
         example=r"""
             #xiflook<>
@@ -158,10 +163,11 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif(total)
         """,
         notes=(
-            "字面量超出范围：编译期诊断会提示改用 loint（loint 本版尚未实现）。",
+            "普通 int 字面量超出 ±16：编译期诊断会提示改用 loint(...) 或显式转换。",
+            "loint(200)、float(3) 这类转换调用可直接写更宽的字面量；结果仍受目标类型范围检查。",
             "加减乘以及函数求和等每一步遇到溢出：运行时报错并停止，不返回越界值。",
             "多个正整数相加时每一步都要在范围内；例如 16 + 1 会运行期溢出。",
-            "int 的类型名也是赋值、比较与 printif 推断使用的基础类型。",
+            "不同数值类型可比较大小，但普通算术要求两边同型；float↔floats↔dabou 不做隐式混算。",
         ),
     ),
     _entry(
@@ -238,15 +244,17 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "ifs", "ifs / elif / else · 条件分支", "流程控制", READY,
-        "条件为一项比较 · 分支用缩进",
-        "用 ifs 开始一个条件分支，elif 继续判断，else 处理其余情况。"
-        "Beta 的条件只接受一个比较表达式（必要时用括号分组）。",
+        "if / ifs · elif · else · 分支用缩进",
+        "X-0.1.3 起 if 与 ifs 都可开始条件分支，elif 继续判断，else 处理其余情况。"
+        "支持 if…elif…else、ifs…else、if…else 及不带 else 的分支；条件只接受一个比较表达式（必要时用括号分组）。",
         syntax=(
-            "ifs 条件:",
+            "if 条件:",
             "    语句",
             "elif 另一条件:",
             "    语句",
             "else:",
+            "    语句",
+            "ifs 条件:",
             "    语句",
         ),
         example=r"""
@@ -261,8 +269,9 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         """,
         notes=(
             "条件需使用 ==、!=、<、<=、> 或 >=；不接受直接写 ifs 1 或 and/or 逻辑组合。",
-            "elif / else 必须对应同一缩进层的 ifs；同一个 ifs 可以有多个 elif 和一个 else。",
-            "分支内语句比 ifs 多缩进一级；缩进不一致会产生编译诊断。",
+            "elif / else 必须对应同一缩进层的 if 或 ifs；同一个分支链可以有多个 elif 和一个 else。",
+            "不同数值类型（int/loint/float/floats/dabou）之间可比较；str 只支持 == 和 !=。",
+            "分支内语句比 if/ifs 多缩进一级；缩进不一致会产生编译诊断。",
         ),
     ),
     _entry(
@@ -401,7 +410,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "缩进必须用空格；控制块后的首条语句必须缩进，同一块缩进一致。",
             "if/if s 分支必须带比较条件；不满足时不是“假”，而是诊断。字符串不能做大小排序。",
             "同时出现 printif 与 uibox 会被拒绝；只调用 uibox 才是 GUI 子系统。",
-            "模式：用 #xiflook<...> 头即有头，都不用即无头；X-0.1.2 起 C 头 #include 不能再编译 X，空 X 头默认 astdio.xh。",
+            "模式：用 #xiflook<...> 头即有头，都不用即无头；X-0.1.3 起 C 头 #include 不能再编译 X，空 X 头默认 astdio.xh。",
             "有些保留字仍在定义/路线图中；X Studio 不会把未实现表面静默翻译成宿主语义。",
         ),
     ),
@@ -423,28 +432,27 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     _entry(
         "planned", "已定义但本版尚未实现 · 速览", "边界", REFERENCE,
         "定义稿有登记 ≠ Beta 编译器可用",
-        "Aster 正在逐项给出 X 的完整定义；X v0.1.1 Beta 只实现上面的最小闭环。"
-        "下面这些词已在定义/讨论里出现，但当前编译器不接入，不要把它们当作可用语法。",
+        "Aster 正在逐项给出 X 的完整定义；初始基本数值与条件在本语法代 X-0.1.3 已实装。"
+        "loint、float、floats、dabou、if/ifs/elif/else 已可用，不再属于下面的未实现清单。",
         syntax=(
-            "更大整数与浮点：loint · float · floats · dabou",
-            "更多流程：for · ruturn / return · 递归",
+            "未实装流程：for · 逻辑运算",
             "数据结构与输入：list · scunif / ifinput",
-            "其它：andifs · 逻辑运算 · ifos / rootos · afts",
+            "其它：andifs · ifos / rootos · afts",
         ),
         notes=(
-            "loint 的上下限已在定义稿出现，但 Beta 只在 int 越界诊断里提示它。",
+            "loint 与浮点类型已实装并可按范围与转换使用；本清单只列仍未实现的能力。",
             "无头模式的基础编译已接通（无 C/X 头即无头）；ifos 等无头专属语法仍未实现。",
-            "for、ruturn/return、list、输入函数、标准库 astdio.xh 的实现与 X 自举都尚未完成。",
-            "当前 Beta 的 printif、str、uibox 是编译器接入的实验表面；其中 uibox 是 DSH 原型内建，不是定稿标准库。",
+            "for、list、输入函数、完整标准库与 X 自举都尚未完成；初始基本数值与条件已接通。",
+            "uibox 是 DSH 原型内建，不是定稿标准库；astdio.xh 仍是实验性初始基本库描述符。",
             "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
             "完整定义以仓库的《X 标准库与函数定义 v0.2-draft》《X-定义填空录 v0.1》为准；本字典是编译器的实用速查。",
         ),
     ),
     _entry(
         "astdio.xh", "astdio.xh · 基本库（实验性实装）", "基本库文件", READY,
-        "X-0.1.2 默认库 · 描述符实验装载 · 不等于完整标准库",
-        "X-0.1.2 实验性装载 astdio.xh：空 X 头默认包含它，编译器读取仓库内描述符并校验显式库名。"
-        "当前导出的是编译器已经实现的接口（printif、str、dif、int、ifs/elif/else、while）；"
+        "X-0.1.3 默认库 · 描述符实验装载 · 不等于完整标准库",
+        "X-0.1.3 实验性装载 astdio.xh：空 X 头默认包含它，编译器读取仓库内描述符并校验显式库名。"
+        "当前导出的是编译器已经实现的初始基本接口（printif、str、dif、int/loint/float/floats/dabou、if/ifs/elif/else、while）；"
         "定义稿中的其他名称仅登记，未实现，不能因为出现在本字典里就调用。",
         syntax=(
             "astdio.xh  ← 第一手列出的基本库文件",
@@ -464,7 +472,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "来源：Word《X1-原始标准库与原始函数定义-v0.1》Aster 亲手增页；逐字记录见 ADR-0004。",
             "`wlier→while`、`fulaot→float`、`ste→str` 经 Aster 审定；其余 X 风名字保留，不能自动按 C/Python 同名推断语义。",
             "`andifs` 由原始定义声明为无头不可用；`ifos` 的后续归属仍待明确。其余通用性以最新总则及后续第一手为准。",
-            "本版仅实验性装载 astdio.xh 描述符，导出当前已有核心子集；scunif/ifinput/loint/float/list 等仍未实现。其他 X 库必须明确填入名称，未知库报 XV1013；C 头 #include 报 XV1010。",
+            "本版仅实验性装载 astdio.xh 描述符，导出当前已有初始基本子集（含 loint/float/floats/dabou 与完整 if 条件族）；scunif/ifinput/for/list 等仍未实现。其他 X 库必须明确填入名称，未知库报 XV1013；C 头 #include 报 XV1010。",
         ),
         example_file="astdio.xh",
     ),

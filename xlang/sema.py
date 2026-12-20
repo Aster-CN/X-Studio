@@ -1,7 +1,13 @@
-"""Static rules for X v0.1.1: bounded int, str, lexical variables, no guessing."""
+"""Static rules for X v0.1.1, grammar X-0.1.3.
+
+X-0.1.3 adds five nominal numeric types, numeric conversion/stringification,
+named general ``dif`` parameters and optional return annotations.  It still
+performs all semantic checks in this owned front end: no C++ rule decides X.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 
 from xcf.diagnostics import SourceSpan, error
 
@@ -11,6 +17,7 @@ from .ast import (
     Call,
     Compare,
     Expr,
+    FloatLiteral,
     IfStmt,
     IntLiteral,
     PrintStmt,
@@ -27,16 +34,25 @@ from .ast import (
     WhileStmt,
 )
 from .ir import (
+    FLOAT_TYPES,
     INT_MAX,
     INT_MIN,
+    INTEGER_TYPES,
+    LOINT_MAX,
+    LOINT_MIN,
+    NUMERIC_TYPES,
+    VALUE_TYPES,
     IRAssign,
     IRBinary,
     IRCall,
     IRCompare,
+    IRConvert,
     IRExpr,
+    IRFloatConst,
     IRIf,
     IRIntConst,
     IRIntToStr,
+    IRNumberToStr,
     IRPrint,
     IRReturn,
     IRShowMessage,
@@ -49,16 +65,22 @@ from .ir import (
     IRWhile,
     XType,
 )
-from .tokens import Token
 
-# Words that already name a surface construct or prototype builtin.
 _RESERVED = frozenset({
     "dif", "printif", "int", "if", "ifs", "elif", "else", "for", "while",
     "wlier", "ste", "str", "list", "scunif", "ifinput", "andifs", "loint",
     "fulaot", "fulaots", "falot", "float", "floats", "dabou", "afts",
     "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox",
 })
-_INT_BINARY = frozenset({"+", "-", "*", "/", "%"})
+_CONVERTERS = {
+    "int": XType.INT,
+    "loint": XType.LOINT,
+    "float": XType.FLOAT,
+    "floats": XType.FLOATS,
+    "dabou": XType.DABOU,
+}
+_TYPE_BY_NAME = {ty.value: ty for ty in VALUE_TYPES}
+_NUMERIC_ARITH = {"+", "-", "*", "/", "%"}
 
 
 @dataclass(frozen=True)
@@ -103,7 +125,7 @@ class SemanticAnalyzer:
         self._symbol_names: set[str] = set()
         self.functions: list[IRSumFunction | IRFunction] = []
         self.function_map: dict[str, IRSumFunction | IRFunction] = {}
-        self._returning = False
+        self._returning: XType | None = None
 
     def _fail(self, code: str, message: str, span: SourceSpan) -> None:
         raise error(code, message, span)
@@ -113,10 +135,20 @@ class SemanticAnalyzer:
             self._fail(
                 "XV3101",
                 f"int 字面量 {expr.value} 超出本版有界 int 范围 [{INT_MIN}, {INT_MAX}]；"
-                "按定义应改用 loint，但 loint 尚未接入本编译器",
+                "按定义应改用 loint(...)，或显式转换到所需类型",
                 expr.span,
             )
         return IRIntConst(expr.value)
+
+    def _float_literal(self, expr: FloatLiteral) -> IRFloatConst:
+        if not math.isfinite(expr.value) or abs(expr.value) > 16.0:
+            self._fail(
+                "XV3106",
+                f"float 字面量 {expr.value} 超出本语法代浮点范围 [-16, 16]；"
+                "本版 float/floats/dabou 共用上下限 2**4，但保留各自精度",
+                expr.span,
+            )
+        return IRFloatConst(expr.value, XType.FLOAT)
 
     def _lookup(self, name: str) -> XType | None:
         for scope in reversed(self.scopes):
@@ -128,7 +160,7 @@ class SemanticAnalyzer:
         if name in _RESERVED:
             self._fail("XV3102", f"{what}名 {name!r} 是保留词/内建名，不能占用", span)
 
-    # ---- pure bounded-sum declarations -------------------------------------
+    # ---- legacy bounded-sum declarations -----------------------------------
 
     def _sum_expr(self, expr: Expr) -> IRExpr:
         if isinstance(expr, IntLiteral):
@@ -142,7 +174,7 @@ class SemanticAnalyzer:
             return IRVar(expr.name, XType.INT)
         if isinstance(expr, Call):
             callee = self.function_map.get(expr.name)
-            if callee is None:
+            if not isinstance(callee, IRSumFunction):
                 self._fail(
                     "XV3111", f"这里只能调用此前定义的旧求和函数；{expr.name!r} 尚不可用",
                     expr.span,
@@ -172,17 +204,14 @@ class SemanticAnalyzer:
         if fn.parameter_types != ("int", "int") or not fn.variadic:
             self._fail(
                 "XV3104",
-                "v0.1.1 只接线旧求和形 dif 名(int/int……)：需两个 int 参数再加省略号；"
-                "其余已答类型/返回写法尚未实现",
+                "旧求和形 dif 名(int/int……)：需两个 int 参数再加省略号；"
+                "新式有返回值函数请使用普通多行 ruturn 函数体",
                 fn.span,
             )
         if fn.target != fn.name:
             self._fail(
                 "XV3105", "旧求和 dif 的返回式须以同名目标开头，例如 sum=a+b", fn.span
             )
-        # Legacy bounded-sum form: a+b+…… .  The rightmost ellipsis is the
-        # variadic tail; the typed IR stores only the fixed prefix and marks
-        # the rest fold structurally (variadic=True).
         if not (
             isinstance(fn.expression, BinaryOp)
             and fn.expression.op == "+"
@@ -190,7 +219,7 @@ class SemanticAnalyzer:
         ):
             self._fail(
                 "XV3116",
-                "旧求和 dif 的返回式须以“+……”结尾，例如 sum=a+b+……；本版尚不支持一般多行函数体",
+                "旧求和 dif 的返回式须以“+……”结尾，例如 sum=a+b+……",
                 fn.span,
             )
         expression = self._sum_expr(fn.expression.left)
@@ -200,26 +229,42 @@ class SemanticAnalyzer:
         return result
 
     def _value_function(self, fn: DifFunction) -> IRFunction:
-        """Check an explicit-ruturn ``dif`` (first two parameters are a, b)."""
         self._reserve_name(fn.name, fn.span, "函数")
         if fn.name in self.function_map:
             self._fail("XV3103", f"函数 {fn.name!r} 重复定义", fn.span)
-        if not 1 <= len(fn.parameter_types) <= 2:
+        if len(fn.parameter_types) > 32:
+            self._fail("XV3104", "dif 至多支持 32 个参数；请拆分函数", fn.span)
+        if any(t not in _TYPE_BY_NAME for t in fn.parameter_types):
             self._fail(
-                "XV3104",
-                "本版 ruturn 型 dif 支持 1～2 个固定参数；第 1/2 个参数分别写作 a、b",
-                fn.span,
+                "XV3104", "dif 参数类型仅支持 int/loint/float/floats/dabou/str", fn.span
             )
-        if any(t not in {"int", "str"} for t in fn.parameter_types):
-            self._fail(
-                "XV3104", "本版 ruturn 型 dif 的参数类型仅支持 int 或 str",
-                fn.span,
-            )
-        param_types = tuple(XType(t) for t in fn.parameter_types)
-        names = ("a", "b")[: len(param_types)]
-        # Register a signature before the body so direct recursion resolves;
-        # the real body replaces this placeholder before analysis returns.
-        placeholder = IRFunction(fn.name, param_types, names, (), ())
+        param_types = tuple(_TYPE_BY_NAME[t] for t in fn.parameter_types)
+        if fn.parameter_names:
+            names = fn.parameter_names
+            if len(names) != len(param_types):
+                self._fail("XV3104", "dif 参数名与参数类型数量不一致", fn.span)
+        else:
+            if not 1 <= len(param_types) <= 2:
+                self._fail(
+                    "XV3108",
+                    "超过两个参数请用 Python 风命名参数 dif f(a: int, b: int, ...):；"
+                    "旧式只写类型最多两参数并固定名 a、b",
+                    fn.span,
+                )
+            names = ("a", "b")[:len(param_types)]
+        if len(set(names)) != len(names):
+            self._fail("XV3109", "dif 参数名不能重复", fn.span)
+        for nm in names:
+            self._reserve_name(nm, fn.span, "参数")
+        if fn.return_type is None:
+            return_type = XType.INT
+        elif fn.return_type in _TYPE_BY_NAME and fn.return_type != XType.BOOL.value:
+            return_type = _TYPE_BY_NAME[fn.return_type]
+        else:
+            self._fail("XV3104", "dif 返回类型仅支持数值类型或 str", fn.span)
+        placeholder = IRFunction(
+            fn.name, param_types, names, (), (), return_type=return_type
+        )
         self.function_map[fn.name] = placeholder
         saved_scopes, saved_symbols, saved_names, saved_returning = (
             self.scopes, self.symbol_order, self._symbol_names, self._returning,
@@ -227,7 +272,7 @@ class SemanticAnalyzer:
         self.scopes = [{name: ty for name, ty in zip(names, param_types)}]
         self.symbol_order = []
         self._symbol_names = set(names)
-        self._returning = True
+        self._returning = return_type
         try:
             body = tuple(self._stmt(stmt) for stmt in fn.body)
             locals_ = tuple(self.symbol_order)
@@ -241,7 +286,9 @@ class SemanticAnalyzer:
                 f"dif {fn.name} 的 ruturn 型函数体可能执行到末尾；每条路径都必须以 ruturn 返回值",
                 fn.span,
             )
-        result = IRFunction(fn.name, param_types, names, locals_, body)
+        result = IRFunction(
+            fn.name, param_types, names, locals_, body, return_type=return_type
+        )
         self.function_map[fn.name] = result
         self.functions.append(result)
         return result
@@ -262,6 +309,8 @@ class SemanticAnalyzer:
     def _expr(self, expr: Expr) -> IRExpr:
         if isinstance(expr, IntLiteral):
             return self._int_literal(expr)
+        if isinstance(expr, FloatLiteral):
+            return self._float_literal(expr)
         if isinstance(expr, StrLiteral):
             return IRStrConst(expr.value)
         if isinstance(expr, VarRef):
@@ -274,31 +323,64 @@ class SemanticAnalyzer:
             return IRVar(expr.name, ty)
         if isinstance(expr, UnaryNeg):
             operand = self._expr(expr.operand)
-            if operand.ty is not XType.INT:
-                self._fail("XV3202", "一元负号只作用于 int 表达式", expr.span)
-            return IRUnaryNeg(operand)
+            if operand.ty not in NUMERIC_TYPES:
+                self._fail("XV3202", "一元负号只作用于数值表达式", expr.span)
+            return IRUnaryNeg(operand, operand.ty)
         if isinstance(expr, BinaryOp):
             left = self._expr(expr.left)
             right = self._expr(expr.right)
             if expr.op == "+":
-                if left.ty is XType.INT and right.ty is XType.INT:
-                    return IRBinary("+", left, right, XType.INT)
+                if left.ty is right.ty and left.ty in NUMERIC_TYPES:
+                    return IRBinary("+", left, right, left.ty)
                 if left.ty is XType.STR and right.ty is XType.STR:
                     return IRBinary("+", left, right, XType.STR)
-                self._fail("XV3203", "+ 的两边须同为 int（有界算术）或同为 str（拼接）", expr.span)
-            if expr.op in {"-", "*", "/", "%"}:
-                if left.ty is not XType.INT or right.ty is not XType.INT:
-                    self._fail("XV3204", f"{expr.op} 只作用于两个 int 表达式", expr.span)
-                return IRBinary(expr.op, left, right, XType.INT)
-            self._fail("XV3205", f"v0.1.1 尚不支持运算符 {expr.op}", expr.span)
+                self._fail("XV3203", "+ 的两边须同为同一数值类型（有界算术）或同为 str（拼接）", expr.span)
+            if expr.op in _NUMERIC_ARITH:
+                if left.ty is not right.ty or left.ty not in NUMERIC_TYPES:
+                    self._fail("XV3204", f"{expr.op} 只作用于两个同类型的数值表达式", expr.span)
+                if expr.op == "%" and left.ty not in INTEGER_TYPES:
+                    self._fail("XV3204", "% 只作用于 int 或 loint；浮点类型不取模", expr.span)
+                return IRBinary(expr.op, left, right, left.ty)
+            self._fail("XV3205", f"尚不支持运算符 {expr.op}", expr.span)
         if isinstance(expr, Call):
             if expr.name == "str":
                 if len(expr.args) != 1:
-                    self._fail("XV3210", "str(...) 需要且只需要一个 int 参数", expr.span)
+                    self._fail("XV3210", "str(...) 需要且只需要一个数值参数", expr.span)
                 arg = self._expr(expr.args[0])
-                if arg.ty is not XType.INT:
-                    self._fail("XV3211", "str(...) 的参数必须是 int；本版不接受字符串转字符串", expr.span)
-                return IRIntToStr(arg)
+                if arg.ty in INTEGER_TYPES:
+                    return IRIntToStr(arg)
+                if arg.ty in FLOAT_TYPES:
+                    return IRNumberToStr(arg)
+                self._fail("XV3211", "str(...) 的参数必须是数值；本版不接受 str 转 str", expr.span)
+            if expr.name in _CONVERTERS:
+                if len(expr.args) != 1:
+                    self._fail("XV3210", f"{expr.name}(...) 需要且只需要一个数值参数", expr.span)
+                target = _CONVERTERS[expr.name]
+                raw = expr.args[0]
+                # A conversion call is also the explicit way to introduce a
+                # wider literal: int(200) is still rejected, but
+                # loint(200) and float(12) denote the target type directly.
+                sign = 1
+                atom = raw
+                if isinstance(raw, UnaryNeg):
+                    sign, atom = -1, raw.operand
+                if isinstance(atom, IntLiteral) and target in (XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DABOU):
+                    number = sign * atom.value
+                    if target is XType.LOINT:
+                        if not (-256 <= number <= 256):
+                            self._fail("XV3105", "loint 有界范围 [-256, 256] 溢出", atom.span)
+                        arg = IRIntConst(number, XType.LOINT)
+                        return arg
+                    if abs(number) > 16:
+                        self._fail("XV3106", f"{expr.name} 有界范围 [-16, 16] 溢出", atom.span)
+                    arg = IRFloatConst(float(number), target)
+                    return IRUnaryNeg(arg, target) if number < 0 else arg
+                arg = self._expr(raw)
+                if arg.ty not in NUMERIC_TYPES:
+                    self._fail("XV3211", f"{expr.name}(...) 只接受数值参数，不接受 str 或其它类型", expr.span)
+                if arg.ty is target:
+                    return arg
+                return IRConvert(arg, target)
             callee = self.function_map.get(expr.name)
             if callee is None:
                 if expr.name in {"printif", "uibox"}:
@@ -307,13 +389,14 @@ class SemanticAnalyzer:
                     )
                 self._fail(
                     "XV3213",
-                    f"{expr.name}(...) 尚不可调用；本版表达式只支持 str(int) 与此前定义的旧求和函数",
+                    f"{expr.name}(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
                     expr.span,
                 )
             if isinstance(callee, IRSumFunction):
                 if not 2 <= len(expr.args) <= 16:
                     self._fail("XV3214", "求和函数调用需要 2～16 个 int 实参", expr.span)
                 wanted = (XType.INT,) * len(expr.args)
+                result_type = XType.INT
             else:
                 if len(expr.args) != len(callee.parameter_types):
                     self._fail(
@@ -322,6 +405,7 @@ class SemanticAnalyzer:
                         expr.span,
                     )
                 wanted = callee.parameter_types
+                result_type = callee.return_type
             args: list[IRExpr] = []
             for arg, expected in zip(expr.args, wanted):
                 checked = self._expr(arg)
@@ -332,15 +416,16 @@ class SemanticAnalyzer:
                         arg.span,
                     )
                 args.append(checked)
-            return IRCall(callee.name, tuple(args))
+            return IRCall(callee.name, tuple(args), result_type)
         if isinstance(expr, RestTail):
-            self._fail("XV3216", "…… 只能在当前 dif 参数头和求和体内；不能放在一般表达式", expr.span)
+            self._fail("XV3216", "…… 只能在旧 dif 参数头和求和体内；不能放在一般表达式", expr.span)
         self._fail("XV3200", "未知表达式节点", expr.span)
 
     def _compare(self, compare: Compare) -> IRCompare:
         left = self._expr(compare.left)
         right = self._expr(compare.right)
-        if left.ty is not right.ty:
+        numeric_pair = left.ty in NUMERIC_TYPES and right.ty in NUMERIC_TYPES
+        if left.ty is not right.ty and not numeric_pair:
             self._fail(
                 "XV3220", f"比较两边类型不同：{left.ty.value} 与 {right.ty.value}", compare.span
             )
@@ -382,18 +467,18 @@ class SemanticAnalyzer:
         if isinstance(stmt, Assignment):
             return self._assign(stmt.name, self._expr(stmt.expression), stmt.span)
         if isinstance(stmt, PrintStmt):
-            if self._returning:
+            if self._returning is not None:
                 self._fail(
                     "XV3403",
                     "ruturn 型 dif 当前是纯计算函数，不能在函数体内使用 printif；请把打印放在调用处",
                     stmt.span,
                 )
             value = self._expr(stmt.value)
-            if value.ty not in {XType.INT, XType.STR}:
-                self._fail("XV3310", "printif 只输出 int 或 str", stmt.span)
+            if value.ty not in VALUE_TYPES:
+                self._fail("XV3310", "printif 只输出数值或 str", stmt.span)
             return IRPrint(value)
         if isinstance(stmt, UiStmt):
-            if self._returning:
+            if self._returning is not None:
                 self._fail(
                     "XV3404",
                     "ruturn 型 dif 当前是纯计算函数，不能在函数体内使用 uibox",
@@ -417,11 +502,19 @@ class SemanticAnalyzer:
             ibody = self._block(stmt.body)
             return IRWhile(icond, ibody)
         if isinstance(stmt, ReturnStmt):
-            if not self._returning:
+            if self._returning is None:
                 self._fail("XV3400", "ruturn 只能写在 dif 的函数体内", stmt.span)
             value = self._expr(stmt.value)
-            if value.ty is not XType.INT:
-                self._fail("XV3402", "本版 dif 的 ruturn 只返回值 int（不是 str）", stmt.span)
+            expected = self._returning
+            if value.ty is not expected:
+                if expected is XType.INT:
+                    self._fail(
+                        "XV3402", f"ruturn 期望 int，实际为 {value.ty.value}；需要其它返回型请加 -> type 注记",
+                        stmt.span,
+                    )
+                self._fail(
+                    "XV3402", f"ruturn 期望 {expected.value}，实际为 {value.ty.value}", stmt.span
+                )
             return IRReturn(value)
         self._fail("XV3300", "未知语句节点", stmt.span)
 

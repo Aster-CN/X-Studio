@@ -1,0 +1,87 @@
+{
+  "id": "X-v0.1.1-X-0.1.3-initial-stdlib-dif",
+  "date": "2026-12-20",
+  "status": "verified-local-uncommitted",
+  "software_version": "0.1.1-beta",
+  "software_label": "X v0.1.1 Beta",
+  "grammar_generation": "X-0.1.3",
+  "compatibility_generation": "M-0.1.0",
+  "ir_format": "xcf-ir/0.2",
+  "first_party": "Aster-ded (Aster)",
+  "development_support": "DSH Agent",
+  "scope": {
+    "numeric_types": {
+      "int": "±16",
+      "loint": "±256",
+      "float": "±16, single-precision-style rounding",
+      "floats": "±16, single-precision-style rounding",
+      "dabou": "±16, double-precision-flavored name; current range is still ±16"
+    },
+    "dif": "legacy variadic fixed sum retained; value return: 1-32 Python-style named typed parameters, optional return type, locals, conditionals, while, calls to already defined functions, direct recursion; returns int/loint/float/floats/dabou/str; ruturn spelling kept; no printif/uibox inside value body",
+    "conditionals": ["if/elif/else", "ifs/elif/else", "if/else", "if", "legacy ifs/else"],
+    "astdio": "experimental JSON descriptor updated with carried entry points; not a completed native library",
+    "not_implemented": ["andifs", "logical operators", "for", "list", "scunif", "ifinput", "files", "complete native astdio", "own backend replacement", "G4", "self-hosting acceptance"],
+    "external_notice": "early version; executable program (Windows PE/.exe); no digital certificate/Authenticode signature"
+  },
+  "artifacts": {
+    "new_tests": "tests/test_xlang_v013.py (7 test methods)",
+    "updated_tests": ["tests/test_xlang.py", "tests/test_multilang.py", "tests/test_xlang_dif.py"],
+    "new_example": "examples/x_v013_initial_stdlib.x",
+    "adr": "docs/decisions/0029-X-0.1.3初始基本数值与dif增强.md",
+    "evidence_md": "docs/evidence/X-v0.1.1-X-0.1.3初始基本数值与dif增强-2026-12-20.md",
+    "screenshot": "docs/evidence/assets/X-v0.1.1-X-0.1.3-初始基本数值与dif-实跑-2026-12-20.png",
+    "screenshot_sha256": "1ad719112e7b210ad4b57a742a69e6297e7e23781f1952e3ff7cefa85e7763af"
+  },
+  "tests": {
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests",
+    "ran": 294,
+    "passed": 293,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skip_note": "existing symbolic-link permission skip",
+    "duration_seconds": 107.798,
+    "status": "OK (skipped=1)",
+    "exit_code": 0,
+    "log": ".tmp/x013-full-tests.log",
+    "log_bytes": 1536,
+    "log_sha256": "a7553be39ed54e78e09112cb2aa7ddeb8c86aef044155be2887c148a6dac3e11",
+    "failure_history": "focused run first reported old tests/test_xlang_dif.py expected XV3104 for dif f(int/int/int); updated to XV3108 for >2 legacy unnamed params after Python-style named multi-parameter support, all then passed"
+  },
+  "example_run": {
+    "command": "python -B -X utf8 -m xlang build examples/x_v013_initial_stdlib.x -o .tmp/x013_example.exe; .tmp/x013_example.exe",
+    "product": ".tmp/x013_example.exe",
+    "product_bytes": 499425,
+    "product_sha256": "3793146b001792505d5e56b164087759dc4b8196e3268be4ed27cfdf043e8cfe",
+    "backend": "cpp (borrowed g++ 16.2.0)",
+    "stdout": ["15", "negative", "83", "3.00", "3.75"],
+    "exit_code": 0,
+    "xstudio_real_run": "X Studio F5 loaded the same example and displayed the same output; exit code 0, status running succeeded"
+  },
+  "storage": {
+    "snapshot_time": "2026-12-20T15:00:08+08:00",
+    "project_bytes": 65869073,
+    "d_free_bytes": 187397967872,
+    "headroom_bytes": 80023785472,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "closing_snapshot_time": "2026-12-20T15:01:02+08:00",
+    "closing_project_bytes": 66022696,
+    "closing_d_free_bytes": 187397799936,
+    "closing_headroom_bytes": 80023617536
+  },
+  "git": {
+    "state_at_evidence_creation": "local worktree changes, not committed/pushed yet",
+    "old_tags_untouched": ["v0.1.0-beta", "v0.1.1-beta"],
+    "new_tag_created": false
+  },
+  "limitations": [
+    "initial basic stdlib implementation is experimental and partial, not complete or native library completion",
+    "float/floats use single-precision-style range/rounding; dabou currently uses ±16 range; no claim of full IEEE/frozen ABI",
+    "backend/toolchain/runtime still borrowed Python/Tk and g++/C++/CRT/UCRT/Win32",
+    "no own backend replacement, G4 or self-hosting acceptance claimed",
+    "actual monetary spend is not independently measured and is not fabricated"
+  ]
+}

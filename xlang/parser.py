@@ -12,6 +12,7 @@ from .ast import (
     Call,
     Compare,
     Expr,
+    FloatLiteral,
     IfStmt,
     IntLiteral,
     PrintStmt,
@@ -96,6 +97,8 @@ class Parser:
         token = tokens[i] if i < len(tokens) else tokens[-1]
         if token.kind == "INT":
             return IntLiteral(int(token.value), token.span), i + 1
+        if token.kind == "FLOAT":
+            return FloatLiteral(float(token.value), token.span), i + 1
         if token.kind == "MINUS":
             number = tokens[i + 1] if i + 1 < len(tokens) else tokens[-1]
             if number.kind != "INT":
@@ -135,6 +138,8 @@ class Parser:
         token = tokens[i] if i < len(tokens) else tokens[-1]
         if token.kind == "INT":
             return IntLiteral(int(token.value), token.span), i + 1
+        if token.kind == "FLOAT":
+            return FloatLiteral(float(token.value), token.span), i + 1
         if token.kind == "STR":
             return StrLiteral(token.value, token.span), i + 1
         if token.kind == "LPAREN":
@@ -250,7 +255,7 @@ class Parser:
                 self._expect(et, 1, "COLON", "else 后面须直接跟 :")
                 self._expect(et, 2, "EOF", "else: 后不能再跟条件或其它记号")
                 else_body, i = self._parse_suite(k + 1, indent, et[0].span)
-        return IfStmt(tuple(branches), else_body, first.span), i
+        return IfStmt(tuple(branches), else_body, first.span, first.value), i
 
     def _parse_while(self, line_index: int, indent: int) -> tuple[WhileStmt, int]:
         line = self.lines[line_index]
@@ -334,27 +339,57 @@ class Parser:
         self._expect(tokens, 2, "LPAREN", "函数名后须有 ( 开始参数类型")
         j = 3
         types: list[str] = []
-        type_tok = self._expect(tokens, j, "IDENT", "括号里须先写参数类型")
-        types.append(type_tok.value)
-        j += 1
-        while j < len(tokens) and tokens[j].kind == "SLASH":
-            j += 1
-            type_tok = self._expect(tokens, j, "IDENT", "/ 后缺少参数类型")
+        names: list[str] = []
+        if j < len(tokens) and tokens[j].kind == "RPAREN":
+            pass
+        else:
+            type_tok = self._expect(tokens, j, "IDENT", "括号里须先写参数类型")
             types.append(type_tok.value)
             j += 1
+        if types and j < len(tokens) and tokens[j].kind == "COLON":
+            # Python-style named parameter: `a: int`.  The first identifier
+            # was read into types above because the legacy syntax puts the
+            # type first; move it to the name list for this branch.
+            names.append(types.pop())
+            j += 1
+            ty = self._expect(tokens, j, "IDENT", "参数名后须有 : 和类型")
+            types.append(ty.value)
+            j += 1
+            while j < len(tokens) and tokens[j].kind == "COMMA":
+                nm = self._expect(tokens, j + 1, "IDENT", ", 后缺少参数名")
+                self._expect(tokens, j + 2, "COLON", f"参数 {nm.value} 后须有 :")
+                ty = self._expect(tokens, j + 3, "IDENT", "参数名后须有类型")
+                names.append(nm.value)
+                types.append(ty.value)
+                j += 4
+        elif types:
+            while j < len(tokens) and tokens[j].kind == "SLASH":
+                j += 1
+                type_tok = self._expect(tokens, j, "IDENT", "/ 后缺少参数类型")
+                types.append(type_tok.value)
+                j += 1
         variadic = j < len(tokens) and tokens[j].kind == "ELLIPSIS"
         if variadic:
             j += 1
         self._expect(tokens, j, "RPAREN", "dif 参数类型列表缺少右括号")
-        self._expect(tokens, j + 1, "COLON", "dif 头部末尾须有 :")
-        self._expect(tokens, j + 2, "EOF", "dif 头部以 : 结束，函数体须另起缩进行")
+        j += 1
+        return_type: str | None = None
+        if j < len(tokens) and tokens[j].kind == "ARROW":
+            rt = self._expect(tokens, j + 1, "IDENT", "-> 后缺少返回类型")
+            return_type = rt.value
+            j += 2
+        self._expect(tokens, j, "COLON", "dif 头部末尾须有 :")
+        self._expect(tokens, j + 1, "EOF", "dif 头部以 : 结束，函数体须另起缩进行")
 
         if not variadic:
             # New value-returning form: ordinary statements followed by
             # ``ruturn <int-expression>``.  Legacy variadic sum bodies stay
             # on their original single-line path below.
             body, next_i = self._parse_suite(line_index + 1, 0, first.span)
-            return DifFunction(name_tok.value, tuple(types), body, first.span), next_i
+            return DifFunction(
+                name_tok.value, tuple(types), body, first.span,
+                parameter_names=tuple(names), return_type=return_type,
+            ), next_i
 
         i = self._skip_noise(line_index + 1)
         if i >= len(self.lines) or self.lines[i].indent == 0:
