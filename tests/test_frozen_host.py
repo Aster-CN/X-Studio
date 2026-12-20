@@ -7,13 +7,14 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import types
 import unittest
 from unittest import mock
 import uuid
 
 from xlang import M_COMPATIBILITY_GENERATION
 from xlang import multilang
-from xlang.frozen_host import HOST_FLAG, python_argv, run_host
+from xlang.frozen_host import HOST_FLAG, _prepare_imports, python_argv, run_host
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -86,6 +87,42 @@ class FrozenHostTests(unittest.TestCase):
         )
         self.assertEqual(completed.returncode, 0, completed.stderr.decode("utf-8", "replace"))
         self.assertIn(b"entry-host-ok", completed.stdout)
+
+    def test_bundled_stdlib_is_behind_user_code_and_before_frozen_imports(self) -> None:
+        temp = ROOT / ".testtmp" / uuid.uuid4().hex
+        library = temp / "pylib"
+        library.mkdir(parents=True)
+        original = ["<frozen-import>", "<site-packages>"]
+        with mock.patch.object(sys, "_MEIPASS", str(temp), create=True), \
+                mock.patch.object(sys, "path", list(original)):
+            _prepare_imports(str(temp / "user"))
+            self.assertEqual(sys.path[0], str(temp / "user"))
+            self.assertEqual(sys.path[1], str(library))
+            self.assertEqual(sys.path[2:], original)
+
+    def test_archive_is_a_fallback_when_no_stdlib_directory_exists(self) -> None:
+        temp = ROOT / ".testtmp" / uuid.uuid4().hex
+        temp.mkdir(parents=True)
+        archive = temp / "python314.zip"
+        archive.write_bytes(b"PK\x05\x06" + b"\0" * 18)
+        original = ["<frozen-import>"]
+        with mock.patch.object(sys, "_MEIPASS", str(temp), create=True), \
+                mock.patch.object(sys, "path", list(original)):
+            _prepare_imports("")
+            self.assertEqual(sys.path, ["", str(archive), *original])
+
+    def test_already_imported_frozen_package_sees_complete_stdlib(self) -> None:
+        temp = ROOT / ".testtmp" / uuid.uuid4().hex
+        (temp / "pylib" / "sample_frozen_pkg").mkdir(parents=True)
+        package = types.ModuleType("sample_frozen_pkg")
+        package.__path__ = ["<frozen-archive>"]
+        with mock.patch.object(sys, "_MEIPASS", str(temp), create=True), \
+                mock.patch.object(sys, "path", []), \
+                mock.patch.dict(sys.modules, {"sample_frozen_pkg": package}):
+            _prepare_imports("")
+            self.assertEqual(package.__path__, [
+                "<frozen-archive>", str(temp / "pylib" / "sample_frozen_pkg")
+            ])
 
 
 if __name__ == "__main__":

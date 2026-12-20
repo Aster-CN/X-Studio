@@ -221,11 +221,18 @@ class FrontendTests(unittest.TestCase):
         bad = self.failure("printif(1+)\n")
         self.assertEqual(bad.code, "XV2013")
 
-    def test_assignment_and_lexical_scope(self) -> None:
+    def test_assignment_and_function_scope(self) -> None:
         module = self.ir("x=1\nifs x==1:\n    x=x+1\nprintif(x)\n")
         self.assertEqual([(n, t.value) for n, t in module.symbols], [("x", "int")])
-        leaked = self.failure("ifs 1==1:\n    inside=1\nprintif(inside)\n")
-        self.assertEqual(leaked.code, "XV3201")
+        # Aster's first-hand definition (§36) gives ordinary locals one
+        # function/program scope; a control block does not leak-hide them.
+        visible = self.ir("ifs 1==1:\n    inside=1\nprintif(inside)\n")
+        self.assertEqual([(n, t.value) for n, t in visible.symbols], [("inside", "int")])
+        # The single scope also catches conflicting types across siblings.
+        self.assertEqual(
+            self.failure('ifs 1==1:\n    branch=1\nelse:\n    branch="s"\n').code,
+            "XV3302",
+        )
 
     def test_type_rules_for_int_str_and_mixed_operators(self) -> None:
         for text, code in [

@@ -126,6 +126,7 @@ class SemanticAnalyzer:
         self._symbol_names: set[str] = set()
         self.functions: list[IRSumFunction | IRFunction] = []
         self.function_map: dict[str, IRSumFunction | IRFunction] = {}
+        self.function_lines: dict[str, int] = {}
         self._returning: XType | None = None
 
     def _fail(self, code: str, message: str, span: SourceSpan) -> None:
@@ -258,6 +259,10 @@ class SemanticAnalyzer:
             self._fail("XV3109", "dif 参数名不能重复", fn.span)
         for nm in names:
             self._reserve_name(nm, fn.span, "参数")
+            if nm in self.function_map or nm == fn.name:
+                self._fail(
+                    "XV3301", f"参数名 {nm!r} 与函数名冲突", fn.span
+                )
         if fn.return_type is None:
             return_type = XType.INT
         elif fn.return_type in _TYPE_BY_NAME and fn.return_type != XType.BOOL.value:
@@ -268,6 +273,7 @@ class SemanticAnalyzer:
             fn.name, param_types, names, (), (), return_type=return_type
         )
         self.function_map[fn.name] = placeholder
+        self.function_lines[fn.name] = fn.span.line
         saved_scopes, saved_symbols, saved_names, saved_returning = (
             self.scopes, self.symbol_order, self._symbol_names, self._returning,
         )
@@ -385,6 +391,22 @@ class SemanticAnalyzer:
                         )
                     arg = IRFloatConst(float(number), target)
                     return arg
+                # Floating literals are parsed with the default ``float``
+                # (binary32) type.  When they are written inside an explicit
+                # target-type constructor, keep the literal at the requested
+                # type instead of first narrowing it through binary32.  For
+                # example ``dabou(1.065)`` must be a double literal rather
+                # than the widened value of ``float`` 1.065.
+                if isinstance(atom, FloatLiteral) and target in (XType.FLOAT, XType.FLOATS, XType.DABOU):
+                    number = sign * atom.value
+                    if not math.isfinite(number) or abs(number) > FLOAT_LIMIT:
+                        self._fail(
+                            "XV3106",
+                            f"{expr.name} 有界范围 [{INT_MIN}, {INT_MAX}] 溢出",
+                            atom.span,
+                        )
+                    arg = IRFloatConst(float(number), target)
+                    return arg
                 arg = self._expr(raw)
                 if arg.ty not in NUMERIC_TYPES:
                     self._fail("XV3211", f"{expr.name}(...) 只接受数值参数，不接受 str 或其它类型", expr.span)
@@ -400,6 +422,15 @@ class SemanticAnalyzer:
                 self._fail(
                     "XV3213",
                     f"{expr.name}(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
+                    expr.span,
+                )
+            if (
+                self._returning is None
+                and expr.span.line < self.function_lines.get(callee.name, 0)
+            ):
+                self._fail(
+                    "XV3213",
+                    f"{expr.name}(...) 尚不可调用；顶层语句只能调用此前定义的函数",
                     expr.span,
                 )
             if isinstance(callee, IRSumFunction):
@@ -467,11 +498,12 @@ class SemanticAnalyzer:
         return IRAssign(name, expression, expression.ty)
 
     def _block(self, statements: tuple[Stmt, ...] | list[Stmt]) -> tuple[IRStmt, ...]:
-        self.scopes.append({})
-        try:
-            return tuple(self._stmt(stmt) for stmt in statements)
-        finally:
-            self.scopes.pop()
+        # Aster's first-hand definition (definition ledger §36, 2026-12-19):
+        # ordinary variables use function/program scope; control blocks do
+        # not introduce a separate variable scope.  The C++ emitter likewise
+        # hoists each function's locals, so keeping one active scope here also
+        # makes static types and generated storage agree for every branch.
+        return tuple(self._stmt(stmt) for stmt in statements)
 
     def _stmt(self, stmt: Stmt) -> IRStmt:
         if isinstance(stmt, Assignment):

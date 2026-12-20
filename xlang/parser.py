@@ -57,6 +57,19 @@ class Parser:
         return i
 
     def parse(self) -> Program:
+        try:
+            return self._parse_program()
+        except RecursionError:
+            # Deeply nested parentheses or control blocks are user input, not
+            # an interpreter crash.  Keep the public contract a single X
+            # diagnostic instead of leaking Python's traceback.
+            raise error(
+                "XV2014",
+                "表达式或控制块嵌套过深，超过解析器的安全递归上限；请简化嵌套或拆成多条语句",
+                SourceSpan(self.source, 1, 1),
+            ) from None
+
+    def _parse_program(self) -> Program:
         i = 0
         functions: list[SumFunction | DifFunction] = []
         statements: list[Stmt] = []
@@ -86,6 +99,24 @@ class Parser:
 
     # ---- small token helpers ---------------------------------------------
 
+    def _int_literal_value(self, token: Token) -> int:
+        # Python limits decimal-to-int conversion to 4300 digits by default
+        # (and counts leading zeroes too).  Do the range check on the token
+        # first so any oversized user literal becomes XV3101, not ValueError.
+        digits = token.value.lstrip("0") or "0"
+        # loint(...) is the explicit wide-literal constructor and admits up
+        # to |±2^64| (20 decimal digits).  Ordinary positions are still
+        # range-checked by sema (int vs loint), so the parser must preserve
+        # those values rather than rejecting them too early.
+        if len(digits) > 20:
+            raise error(
+                "XV3101",
+                "int 字面量位数过多，超出本语法代有界 int 范围；请改用 loint(...)、"
+                "显式类型转换或拆成算术表达式",
+                token.span,
+            )
+        return int(digits)
+
     def _expect(self, tokens: tuple[Token, ...], i: int, kind: str, message: str) -> Token:
         token = tokens[i] if i < len(tokens) else tokens[-1]
         if token.kind != kind:
@@ -96,14 +127,14 @@ class Parser:
     def _parse_literal(self, tokens: tuple[Token, ...], i: int) -> tuple[IntLiteral, int] | None:
         token = tokens[i] if i < len(tokens) else tokens[-1]
         if token.kind == "INT":
-            return IntLiteral(int(token.value), token.span), i + 1
+            return IntLiteral(self._int_literal_value(token), token.span), i + 1
         if token.kind == "FLOAT":
             return FloatLiteral(float(token.value), token.span), i + 1
         if token.kind == "MINUS":
             number = tokens[i + 1] if i + 1 < len(tokens) else tokens[-1]
             if number.kind != "INT":
                 return None
-            return IntLiteral(-int(number.value), token.span), i + 2
+            return IntLiteral(-self._int_literal_value(number), token.span), i + 2
         return None
 
     # ---- expressions -------------------------------------------------------
@@ -137,7 +168,7 @@ class Parser:
     def _parse_primary(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
         token = tokens[i] if i < len(tokens) else tokens[-1]
         if token.kind == "INT":
-            return IntLiteral(int(token.value), token.span), i + 1
+            return IntLiteral(self._int_literal_value(token), token.span), i + 1
         if token.kind == "FLOAT":
             return FloatLiteral(float(token.value), token.span), i + 1
         if token.kind == "STR":
@@ -383,6 +414,14 @@ class Parser:
             j += 2
         self._expect(tokens, j, "COLON", "dif 头部末尾须有 :")
         self._expect(tokens, j + 1, "EOF", "dif 头部以 : 结束，函数体须另起缩进行")
+
+        if variadic and return_type is not None:
+            raise error(
+                "XV2026",
+                "旧求和形 dif 返回类型固定为 int，不支持 -> 返回类型注解；请删除注解，"
+                "或改用带参数名和 ruturn 的值返回体",
+                first.span,
+            )
 
         if not variadic:
             # New value-returning form: ordinary statements followed by

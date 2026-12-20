@@ -787,7 +787,7 @@ class XStudio(tk.Tk):
 
         self.text.bind("<<Modified>>", self._on_modified)
         self.text.bind("<KeyRelease>", self._on_key_release)
-        self.text.bind("<ButtonRelease-1>", self._on_cursor_event)
+        self.text.bind("<ButtonRelease-1>", self._on_text_click)
         self.text.bind("<Tab>", self._insert_tab)
         self.text.bind("<Return>", self._insert_newline_indent)
         self.text.bind("<KP_Enter>", self._insert_newline_indent)
@@ -1070,15 +1070,19 @@ class XStudio(tk.Tk):
         self.status_path.configure(text=str(path))
 
     def _insert_tab(self, _event=None) -> str:
-        if self._completion_popup is not None:
+        if self._completion_popup is not None and self._completion_is_current():
             return self._accept_completion()
+        self._hide_completions()
+        self._delete_selection_for_edit()
         self.text.insert("insert", " " * 4)
         return "break"
 
     def _insert_newline_indent(self, _event=None) -> str:
         """VS Code-style Enter: keep indentation and open a block after ':'."""
-        if self._completion_popup is not None:
+        if self._completion_popup is not None and self._completion_is_current():
             return self._accept_completion()
+        self._hide_completions()
+        self._delete_selection_for_edit()
         line = self.text.get("insert linestart", "insert lineend")
         before = self.text.get("insert linestart", "insert")
         indent = re.match(r"[ \t]*", line).group(0)
@@ -1089,6 +1093,13 @@ class XStudio(tk.Tk):
         self.text.insert("insert", "\n" + indent + extra)
         self.text.see("insert")
         return "break"
+
+    def _delete_selection_for_edit(self) -> None:
+        """Replace/delete an active selection instead of inserting inside it."""
+        if self.text.tag_ranges("sel"):
+            start = self.text.index("sel.first")
+            self.text.delete("sel.first", "sel.last")
+            self.text.mark_set("insert", start)
 
     def _toggle_line_comment(self, _event=None) -> str:
         """Ctrl+/: toggle X's recommended ``##`` line comments.
@@ -1112,7 +1123,11 @@ class XStudio(tk.Tk):
             self.text.get(f"{line}.0", f"{line}.end")
             for line in range(first_line, last_line + 1)
         ]
-        active = [line for line in lines if line.strip()]
+        def protected(line: str) -> bool:
+            # Python's shebang is executable syntax, not a comment we own.
+            return self._language == ml.PYTHON and line.lstrip().startswith("#!")
+
+        active = [line for line in lines if line.strip() and not protected(line)]
         if not active:
             return "break"
         marker = "##" if self._language == ml.X else ("//" if self._language == ml.C else "#")
@@ -1121,7 +1136,7 @@ class XStudio(tk.Tk):
         changed = False
         self.text.edit_separator()
         for offset, old in enumerate(lines):
-            if not old.strip():
+            if not old.strip() or protected(old):
                 continue
             if all_commented:
                 new = re.sub(r"^([ \t]*)" + escaped + r"[ \t]?", r"\1", old, count=1)
@@ -1154,7 +1169,7 @@ class XStudio(tk.Tk):
         self._refresh_mode_label()
         self._schedule_highlight()
         if self._find_visible:
-            self._find_refresh(None)
+            self._find_refresh(None, navigate=False)
         self._update_cursor()
 
     def _update_dirty_badge(self) -> None:
@@ -1196,7 +1211,10 @@ class XStudio(tk.Tk):
                 self.text.tag_raise(tag)
             return
         patterns = (
-            ("string", r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\''),
+            # A comment apostrophe must not start a string that runs across
+            # lines.  X strings are single-line, so exclude newlines here;
+            # comment spans are raised above strings afterwards.
+            ("string", r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\''),
             ("keyword", r"\b(?:dif|ifs|if|elif|else|while|ruturn)\b"),
             ("builtin", r"\b(?:printif|uibox|int|str)\b"),
             ("number", r"\b\d+\b"),
@@ -1269,7 +1287,7 @@ class XStudio(tk.Tk):
         self._find_refresh(step)
         return "break"
 
-    def _find_refresh(self, step: int | None) -> None:
+    def _find_refresh(self, step: int | None, *, navigate: bool = True) -> None:
         """Literal, case-insensitive search over the visible source text.
 
         All hits get a non-intrusive amber tag; the current hit is also the
@@ -1289,12 +1307,25 @@ class XStudio(tk.Tk):
         if not query:
             self._find_index = -1
             self.find_count.configure(text="输入关键词")
-            self.text.tag_remove("sel", "1.0", "end")
+            if navigate:
+                self.text.tag_remove("sel", "1.0", "end")
             return
         if not spans:
             self._find_index = -1
             self.find_count.configure(text="无匹配")
-            self.text.tag_remove("sel", "1.0", "end")
+            if navigate:
+                self.text.tag_remove("sel", "1.0", "end")
+            return
+        if not navigate:
+            # Typing changes only the hit decoration/count.  Never select the
+            # first match or move insert while the user is editing, otherwise
+            # the next keystroke lands in the wrong line.
+            index = self._find_index if 0 <= self._find_index < len(spans) else 0
+            self._find_index = index
+            for start, end in spans:
+                self.text.tag_add("find_hit", f"1.0+{start}c", f"1.0+{end}c")
+            self.text.tag_raise("find_hit")
+            self.find_count.configure(text=f"{index + 1} / {len(spans)}")
             return
         if step is None or not 0 <= self._find_index < len(spans):
             index = 0
@@ -1315,6 +1346,11 @@ class XStudio(tk.Tk):
     def _on_cursor_event(self, _event=None) -> None:
         self._update_cursor()
         self._draw_line_numbers()
+
+    def _on_text_click(self, _event=None) -> None:
+        # A popup anchored to the old caret must not accept into the new one.
+        self._hide_completions()
+        self._on_cursor_event()
 
     def _on_key_release(self, event=None) -> None:
         self._on_cursor_event(event)
@@ -1402,9 +1438,26 @@ class XStudio(tk.Tk):
     def _completion_move_up(self, _event=None) -> str:
         return self._completion_move(-1)
 
+    def _completion_is_current(self) -> bool:
+        """Whether the caret still ends with the prefix that opened popup."""
+        prefix = getattr(self, "_completion_prefix", "")
+        if not prefix or getattr(self, "_completion_list", None) is None:
+            return False
+        try:
+            insert = self.text.index("insert")
+            start = f"{insert}-{len(prefix)}c"
+            return self.text.compare(start, ">=", "insert linestart") and (
+                self.text.get(start, insert) == prefix
+            )
+        except tk.TclError:
+            return False
+
     def _accept_completion(self) -> str:
         box = self._completion_list
         if box is None or not self._completion_values:
+            return "break"
+        if not self._completion_is_current():
+            self._hide_completions()
             return "break"
         selected = box.curselection()
         value = self._completion_values[selected[0] if selected else 0]
@@ -1566,6 +1619,15 @@ class XStudio(tk.Tk):
         self._current_title = target.name
         self._set_active_sample(None)
         self.file_title.configure(text=target.name)
+        language = ml.language_for_name(target.name)
+        if language != self._language:
+            # Save-as can change how the file is interpreted (e.g. .py).
+            # Keep status, coloring and toolchain dispatch on the same truth.
+            self._hide_completions()
+            self._language = language
+            self._highlight_all()
+            self._refresh_mode_label()
+            self._update_cursor()
         return self._action_save()
 
     def _show_error(self, title: str, message: str) -> None:

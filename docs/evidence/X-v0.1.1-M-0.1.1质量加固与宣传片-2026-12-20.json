@@ -1,0 +1,190 @@
+{
+  "schema": "x-quality-and-early-preview-promo-evidence/1",
+  "date": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "authors": {
+    "first": "Aster-ded（Aster）· 理论开发者 / 项目发起人",
+    "second": "DSH Agent · 代码开发支持"
+  },
+  "authorization": {
+    "message_ref": "m11543",
+    "quota_cny": 1,
+    "request": "修复绝大多数的已知问题，更新 X Studio；宣传 AsterAI 和 X Studio，做简洁易懂且不超过1分30秒的宣传片"
+  },
+  "release": {
+    "software": "X v0.1.1 Beta",
+    "python_version": "0.1.1-beta",
+    "language_core": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir_format": "xcf-ir/0.2",
+    "new_tag": false,
+    "old_tags_moved": false
+  },
+  "quality": {
+    "new_test_module": "tests/test_quality_regressions.py",
+    "new_test_cases": 13,
+    "frozen_host_tests": 10,
+    "frozen_host_added_cases": 3,
+    "fixes": [
+      "普通局部变量按函数/程序作用域统一，控制块不再另起静态作用域",
+      "显式 float/floats/dabou 构造保留目标精度",
+      "旧求和形 dif 的返回注解拒绝静默忽略并报 XV2026",
+      "顶层前向调用报 XV3213；参数遮蔽函数名报 XV3301",
+      "超长整数字面量 XV3101 与深嵌套 XV2014 改为用户诊断而非宿主 traceback",
+      "查找条继续输入不抢光标、不自动选首项、不改编辑文本",
+      "补全弹窗绑定当前前缀、失焦关闭、过期 Tab 仅缩进",
+      "Tab/Enter 对选区先替换；Python shebang 受保护；注释撇号不污染下一行；另存为不同扩展名即时切换语言"
+    ],
+    "test_command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+    "test_log": ".tmp/quality-final-full.log",
+    "test_summary": "Ran 324 tests in 89.103s / OK (skipped=1)",
+    "tests_total": 324,
+    "tests_passed": 323,
+    "tests_skipped_existing": 1,
+    "tests_failed": 0,
+    "tests_errors": 0,
+    "test_log_sha256": "b079df67eecc572639173ba8b732a2a3919f570276f3552474f23ee1e0e2beaf",
+    "frozen_test_log": ".tmp/quality-frozen-tests.log",
+    "frozen_test_summary": "Ran 10 tests in 0.160s / OK",
+    "frozen_test_log_sha256": "e293359c7d82c1e5b2886dea729d20dac36c2e0f12009d18533417e9f2e6bc6f",
+    "limitation": "定向回归覆盖已复现问题，不能由此声称所有未知缺陷为零"
+  },
+  "bundled_borrowed_stdlib": {
+    "source": "构建机既有 CPython 3.14.2 Lib/DLLs 中的可用借用副本",
+    "packager": "tools/package_cpython_stdlib.py",
+    "runtime_hook": "xlang/frozen_host.py:_prepare_imports",
+    "target": "dist/XStudio-v0.1.1-beta-Windows-x64/_internal/pylib",
+    "pure_stdlib_files": 771,
+    "pure_stdlib_bytes": 15599000,
+    "extension_files": 30,
+    "extension_bytes": 14543736,
+    "probe": {
+      "report": ".tmp/quality-runtime-probe.json",
+      "stdio_lines": ["python 3.14.2", "stdlib c5d4be19 3.50.4", "origin D:\\office\\X\\dist\\XStudio-v0.1.1-beta-Windows-x64\\_internal\\pylib\\sqlite3\\__init__.py", "host XStudio.exe"],
+      "real_gui_python_output": ["stdlib-ok 42 7", "{\"tool\": \"json\", \"works\": true}"],
+      "real_gui_screenshot": "docs/evidence/assets/X-v0.1.1-M-0.1.1-修复后-便携包Python标准库实跑-2026-12-20.png",
+      "isolated_path": "System32 only; PYTHONHOME and PYTHONPATH stripped",
+      "module_json_tool": "help output available",
+      "local_module_priority": "verified; local-import-ok"
+    },
+    "boundary": "随包 CPython/Tk/标准库仍是借用宿主，不是 X 自有库；C 需要本机 GCC，X 原生生成仍需本机 g++/GCC；无统一 ABI/自动链接/自举完成声明"
+  },
+  "portable_package": {
+    "kind": "PyInstaller onedir",
+    "onefile_failure_recorded": true,
+    "new_dependencies_installed": false,
+    "exe_path": "dist/XStudio-v0.1.1-beta-Windows-x64/XStudio.exe",
+    "exe_bytes": 2551560,
+    "exe_sha256": "8cc04128de496f39179d400aa6a964a12f0989982fab64468cbb07e52c610d7d",
+    "directory_bytes": 45542973,
+    "directory_files": 1750,
+    "zip_path": "dist/XStudio-v0.1.1-beta-Windows-x64.zip",
+    "zip_bytes": 19153399,
+    "zip_sha256": "59a8b383a13ae294ec9d0a739bb7e4a71647e2db2f662510663e7fc47c2c5f9d",
+    "generated_artifacts_tracked_in_git": false
+  },
+  "promo": {
+    "title": "AsterAI × X Studio · 从一颗火种，到自己的工具",
+    "path": "dist/AsterAI-x-XStudio-promo-2026-12-20.mp4",
+    "bytes": 53912648,
+    "sha256": "3d10d7040c34daa23cd7a7aca63ad4132a61a9129a2721ff375e1cd45f36adc7",
+    "duration_seconds": 89.32,
+    "duration_limit_seconds": 90,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frame_count": 2679,
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "video": {"codec":"H.264 High", "pixel_format":"yuv420p(tv, bt709)", "bit_rate_bps":4629000},
+    "audio": {"codec":"AAC-LC", "sample_rate_hz":48000, "channels":2, "sample_format":"fltp", "bit_rate_bps":192000, "origin":"原创程序化 pad/bass/sparse bell，无取样或版权旋律"},
+    "source_audio": {
+      "path": "docs/promo/AsterAI-x-XStudio-配乐.wav",
+      "bytes": 15752564,
+      "sha256": "1721777a5d67379e56709b9c1835b821ba0e935d994777b2e427ff15ae44de0b",
+      "sample_rate_hz": 44100,
+      "channels": 2
+    },
+    "probe": {
+      "tool": "D:\\office\\_diag\\ffmpeg\\package\\ffmpeg.exe",
+      "version": "N-92722-gf22fcd4483",
+      "independent_ffprobe_available": false,
+      "info_file": ".tmp/promo/ffmpeg-info.txt",
+      "decode_exit_code": 0,
+      "frame_copy_count": 2679
+    },
+    "loudness": {
+      "measured_with": "-map 0:a:0 -af volumedetect -f null NUL",
+      "n_samples": 8572928,
+      "mean_volume_db": -13.4,
+      "max_volume_db": -2.4,
+      "silent": false
+    },
+    "narration": {
+      "present": false,
+      "attempts": ["SAPI", "OneCore", "WinRT"],
+      "failure_reason": "本机无默认音频输出设备，未取得可用语音",
+      "third_party_cloud_tts": false,
+      "accessible_text": "全片信息为屏显文字，完整文案留档 docs/promo/分镜文案-2026-12-20.md"
+    },
+    "scene_durations_seconds": [6.5, 11.0, 12.0, 14.0, 8.5, 15.0, 13.0, 9.3],
+    "review": {
+      "preview_fixes": ["预览累计时间轴 bug", "X Studio 页文字与截图重叠", "三语言页标题溢出"],
+      "final_mp4_frame_times_seconds": [3, 10, 17, 25, 32, 41, 53, 65, 75, 86],
+      "contact_sheet": "docs/evidence/assets/AsterAI-x-XStudio-成片抽帧-2026-12-20.jpg",
+      "contact_sheet_bytes": 652622,
+      "contact_sheet_sha256": "df62682525c25690f332e3cf3e579ebbc9a68742d040f0d937092e90e7daf0bf"
+    },
+    "fact_sources": {
+      "asterai": "本轮只读核对 AsterAI 的既有说明/资产：1.0.10 早期预览、自有模型火种继续训练、NEXT Me Q4 数字、本地推理借 llama.cpp、121Pro 试验版 JSON/SQL记忆/本地TF-IDF检索/危机闸；未修改AsterAI文件",
+      "xstudio": "本仓库真实版本、源码、运行截图与测试证据"
+    },
+    "disclosures": [
+      "AsterAI 1.0.10 与 X Studio v0.1.1 Beta 都是早期版本/预览",
+      "X Studio 是可执行程序，生成物无数字证书；Windows 可能提示未知发布者",
+      "核对官方 SHA-256；不要为运行程序关闭安全防护",
+      "自举原始时代已宣告，真正自举未完成",
+      "随包解释器/标准库/Tk 仍借用；统一工作台不等于统一 ABI 或自动互操作"
+    ],
+    "not_a_technical_acceptance": true
+  },
+  "storage": {
+    "tool": "tools/xdisk.py --json",
+    "checked_at": "2026-12-20T21:05:27+08:00",
+    "used_bytes": 472074987,
+    "free_bytes": 186981142528,
+    "headroom_bytes": 79606960128,
+    "baseline_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": [],
+    "pre_documentation_snapshot": {
+      "checked_at": "2026-12-20T21:01:36+08:00",
+      "used_bytes": 472044897,
+      "free_bytes": 186981117952,
+      "headroom_bytes": 79606935552,
+      "note": "写最终证据/账本/协议前；收尾数值已复测并登记于STORAGE-LEDGER"
+    }
+  },
+  "cost": {
+    "authorized_cny": 1,
+    "actual_cny": null,
+    "bili_x_session_cumulative_cny_at_210425": 39.521884,
+    "bili_x_session_requests_at_210425": 3763,
+    "bili_reading_time": "2026-12-20T21:04:25+08:00",
+    "bili_rate_cny_per_usd": 6.7,
+    "round_delta_cny": null,
+    "note": "收尾实读 bili X 会话累计¥39.521884（3763请求，1USD=6.7¥）；未保存本轮起始账单读数，不把含之前多轮的全累计差额冒充本轮消耗，也不虚构剩余。授权¥1、用户侧粮仓8.83¥以用户计量为准；本地验证未调用付费API/训练/下载"
+  },
+  "artifacts": {
+    "adr": "docs/decisions/0032-M-0.1.1质量加固与AsterAI-XStudio早期预览宣传片.md",
+    "promo_copy": "docs/promo/分镜文案-2026-12-20.md",
+    "posters": ["docs/promo/海报-开场.png", "docs/promo/海报-XStudio.png", "docs/promo/海报-诚实结尾.png"],
+    "source_tools": ["tools/make_aster_x_promo.py", "tools/make_promo_music.py"]
+  }
+}

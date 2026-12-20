@@ -2,6 +2,16 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 发布后维护 · 2026-12-20 夜间（M-0.1.1 质量加固、随包 CPython 标准库；仍是 X v0.1.1 Beta）
+
+**早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`、语法代 `X-0.1.3`、兼容代 `M-0.1.1`、IR `xcf-ir/0.2`；旧标签不移动。
+
+- **编译器边界：** 普通局部变量统一为函数/程序作用域，与生成存储一致；显式浮点构造保留目标精度（`dabou(1.065)` 不再先收窄为 binary32）；旧求和形 `dif` 附加返回类型注解报 `XV2026`，不再静默忽略；顶层前向函数调用报 `XV3213`；参数名与函数名冲突报 `XV3301`；超长十进制整数字面量给 `XV3101`、深嵌套给 `XV2014`，不再泄漏 Python `ValueError`/`RecursionError` traceback。已定义的函数调用/直接递归不变。
+- **X Studio：** 查找条打开时打字不再自动选首项或移动光标；点击别处关闭过期补全，Tab/Enter 只接受当前前缀的候选；Tab/Enter 先替换选中文本；Python `#!` 受保护；注释撇号不再诱发跨行字符串高亮；另存为新扩展名（如 `.py`）即时切换语言/着色/工具链。
+- **便携包补全标准库：** `tools/package_cpython_stdlib.py` 从既有 CPython 3.14.2 打包完整纯Python标准库/数据及非debug扩展至 `_internal/pylib`；`frozen_host._prepare_imports()` 修正随包搜索路径与已预导入包 `__path__`，保持用户脚本/当前目录优先。真实冻结环境验证 `ctypes.wintypes`、`json.tool`、`sqlite3` 和 X Studio `import json/sqlite3/from ctypes import wintypes` 输出 `stdlib-ok 42 7`；仍为借用宿主，不称自有库。
+- **验证与交付：** 新增 `tests/test_quality_regressions.py` 13 条、`tests/test_frozen_host.py` 增3条（冻结专项共10条）；最终全量 **324 条中 323 通过、1 条既有 skip、0失败/错误**（`Ran 324 tests in 89.103s / OK (skipped=1)`，日志 SHA-256 `b079df67eecc572639173ba8b732a2a3919f570276f3552474f23ee1e0e2beaf`）。新便携目录1750文件45,542,973 B；ZIP **19,153,399 B**，SHA-256 `59a8b383a13ae294ec9d0a739bb7e4a71647e2db2f662510663e7fc47c2c5f9d`；`XStudio.exe` 2,551,560 B，SHA-256 `8cc04128de496f39179d400aa6a964a12f0989982fab64468cbb07e52c610d7d`。见 [ADR-0032](docs/decisions/0032-M-0.1.1质量加固与AsterAI-XStudio早期预览宣传片.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1质量加固与宣传片-2026-12-20.md)。
+- **宣传片：** `dist\AsterAI-x-XStudio-promo-2026-12-20.mp4`，1920×1080、30fps、89.3秒，无旁白，原创程序化配乐+屏显文案；真实logo与真实X Studio截图；完整保留两个项目早期/借用边界以及X Studio可执行、无数字证书告知。分镜全文见 [分镜文案](docs/promo/分镜文案-2026-12-20.md)；宣传片不改变软件版本、标签或安全属性。
+
 ## 发布后维护 · 2026-12-20（M-0.1.1：X Studio 自携借用 CPython/Tk 运行时，三语言便携包；仍是 X v0.1.1 Beta）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`，语法代仍 `X-0.1.3`，IR 仍 `xcf-ir/0.2`；本轮只更新 Aster 指定的长期 Beta 兼容代为 `M-0.1.1`，不移动旧发布标签。
