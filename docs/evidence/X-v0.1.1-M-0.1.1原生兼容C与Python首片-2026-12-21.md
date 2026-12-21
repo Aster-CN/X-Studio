@@ -42,4 +42,4 @@
 
 ## 发布回执
 
-待推送后按真实提交 SHA、两端 `main` 与旧标签核验结果、最终 xdisk 追加；不预写成功。
+推送后实测（2026-12-21 22:23–22:24）：实现/文档提交 **`fc499ed6eedfbcf6113e35ebe2e9de381808de5f`** 已推 GitHub origin 与 Gitee gitee 的 `main`，两端 `ls-remote refs/heads/main` 均为该 SHA。推送使用既有仓内 `.tmp/git-ssh-wrapper.cmd` + 系统 OpenSSH，未降低主机密钥校验、未改全局配置。旧标签两端相同且未移动：`v0.1.0-beta`=`a960d4ae1cc7859c4752c00e07c202983b326bf1`（解引用 `bffa87cccad367939f233cbca9ddc54b4ac45766`）、`v0.1.1-beta`=`c3bea911d30898ccd364409e82334af98e5768e3`（解引用 `b8616d83ea6a77994795ffa1157fe3d915c7b1df`）；不建新标签。推送后 `tools\xdisk.py --json`（2026-12-21T22:24:10+08:00）：X used **851,294,900 B**、D free **184,390,217,728 B**、headroom **77,016,035,328 B**，ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings空。本回执随后以 docs 提交同步两端。
