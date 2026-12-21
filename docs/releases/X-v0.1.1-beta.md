@@ -110,3 +110,12 @@ sum(-16, 16, 16) = 16
 - Windows x64 随包借用 CPython 3.14.2/Tk 的 onedir 便携包：`dist\XStudio-v0.1.1-beta-Windows-x64\XStudio.exe`（需保持该目录完整）或同目录名 ZIP。不需要系统安装 Python；随包运行时仍为借用宿主，不是自有库/后端换血、不是代码签名，也不是 onefile 单 EXE/安装器。
 - 同一 X Studio 支持 X/C/Python 按各自规则开发；X 生成仍需本机 g++/GCC，C 仍需本机 GCC（包不带），缺失时界面仅可编写、保留源码、不伪造编译；C++ 未实践保证；无统一跨语言 ABI/自动链接或自举完成。
 - 详见 [ADR-0031](../decisions/0031-M-0.1.1自携CPython运行时与三语言便携工作台.md)、[证据](../evidence/X-v0.1.1-M-0.1.1自携运行时与三语言便携工作台-2026-12-20.md) 与 CHANGELOG 顶部。
+
+## 发布后维护 · 2026-12-21 晚（原生后端与 C/Python 兼容首片）
+
+**重要告知继续显著保留：这是早期版本，不是完整 X 或稳定版；X Studio 与生成的程序是可执行程序（Windows PE/.exe）；我们没有数字证书 / Authenticode 签名，SmartScreen 或防病毒软件可能提示未知发布者。不承诺生产、关键或高安全适用，不应关闭安全防护。**
+
+- 软件仍 X v0.1.1 Beta / 0.1.1-beta、语言 X v0.1.1、语法代 X-0.1.3、兼容代 M-0.1.1、IR xcf-ir/0.2；不移动任何旧标签、不新建版本标签。
+- ADR-0034：默认 X 编译改由自有前端/语义/IR → 自有 native x64 编码 → PE，不再经 g++/GCC 生成或嵌入 CPython/CRT。这是当前语言子集的首片；`loint` 等未接通范围明确 `XNAT9001` 拒绝，不静默回退。
+- ADR-0035：同一原生后端新增限域原生 C/Python 兼容首片，native 路径不调用 GCC/CPython 生成或运行；子集外合法输入显式借用本机 GCC（C）或随包 CPython（Python），宿主缺失时仅可编写。解析、X Studio GUI/种子与随包标准库仍借用 CPython/Tk；C++ 未保证。不是完整 C11/Python、统一 ABI、全部去 Python、G4 或自举完成。
+- 全量 349 条中 348 通过、1 既有 skip；最终便携包 ZIP SHA-256 `2c0bddf111158c0a909950c144de9f04dd1aca67eddaf01c89bcbec0bc8dbacf`。详见 [ADR-0035](../decisions/0035-原生兼容C与Python首片.md)、[证据](../evidence/X-v0.1.1-M-0.1.1原生兼容C与Python首片-2026-12-21.md) 与 CHANGELOG 顶部。

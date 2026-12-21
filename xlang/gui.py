@@ -746,7 +746,7 @@ class XStudio(tk.Tk):
             ).pack(side="left")
         tk.Label(
             side,
-            text=f"{RELEASE_LABEL}\n自有前端 / 语义 / IR\n自有原生 x64 后端首片\nC / Python 仍借用宿主",
+        text=f"{RELEASE_LABEL}\n自有前端 / 语义 / IR\n自有原生 x64 后端首片\nC / Python：原生兼容首片 + 借用回退",
             bg=PANEL, fg=SUBTLE, font=(UI, 8), justify="left",
         ).pack(side="bottom", anchor="w", padx=15, pady=14)
 
@@ -1200,7 +1200,7 @@ class XStudio(tk.Tk):
         self._output_clear()
         self._output_write("X Studio", "accent")
         self._output_write(f"  ·  {RELEASE_LABEL} 编译器工作台\n", "muted")
-        self._output_write("\nX / C / Python 三语言工作台已就绪；X 走自有前端与原生 x64 后端首片，C、Python 借用宿主工具链。", "stdout")
+        self._output_write("\nX / C / Python 三语言工作台已就绪；X 走自有前端与原生 x64 后端首片；C/Python 支持限域原生兼容首片（共用自有 native-x64），子集外可回退借用宿主。", "stdout")
         self._output_write("\n\nF5", "teal")
         self._output_write(" 编译并运行     ", "muted")
         self._output_write("Ctrl+B", "teal")
@@ -1358,6 +1358,11 @@ class XStudio(tk.Tk):
         if text is None:
             text = self.text.get("1.0", "end-1c")
         if self._language != ml.X:
+            if ml.native_compatible(self._language, text):
+                self.mode_label.configure(
+                    text=ml.native_badge(self._language), fg=ACCENT
+                )
+                return
             dependency = self._host_dependencies.get(self._language)
             if dependency is not None and not dependency.available:
                 self.mode_label.configure(
@@ -2246,29 +2251,41 @@ class XStudio(tk.Tk):
             self._set_output_hint("没有可编译的源代码。")
             return
         language = self._language
+        native_preferred = False
         if language != ml.X and action == "ir":
-            self._set_output_hint(f"{language} 是借用宿主语言，没有 X 结构化 IR；请按 F5 或 Ctrl+B。")
+            self._set_output_hint(f"{language} 不是 X 源语言；原生兼容首片直接生成 PE，按 F5 或 Ctrl+B。")
             return
         if language != ml.X:
-            dependency = ml.check_host_dependency(language)
-            self._host_dependencies[language] = dependency
-            self._refresh_mode_label(text)
-            if not dependency.available:
-                self._output_clear()
-                self._output_write("X Studio", "accent")
-                self._output_write(f"  /  {__version__}\n", "muted")
-                self._output_write("────────────────────────────────────────\n", "line")
-                self._output_write(
-                    f"✕ {language} 宿主兼容依赖不可用 · 当前仅可编写\n", "error"
+            native_preferred = ml.native_compatible(language, text)
+            if not native_preferred:
+                dependency = ml.check_host_dependency(language)
+                self._host_dependencies[language] = dependency
+                self._refresh_mode_label(text)
+                if not dependency.available:
+                    self._output_clear()
+                    self._output_write("X Studio", "accent")
+                    self._output_write(f"  /  {__version__}\n", "muted")
+                    self._output_write("────────────────────────────────────────\n", "line")
+                    self._output_write(
+                        f"✕ {language} 宿主兼容依赖不可用 · 当前仅可编写\n", "error"
+                    )
+                    self._output_write(f"  {dependency.tool}：{dependency.detail}\n", "warn")
+                    self._output_write(
+                        "  该源码不在原生 C/Python 兼容首片子集内；源文件仍可编辑、打开与保存。\n",
+                        "warn",
+                    )
+                    self._output_write(
+                        f"  {language} 暂为借用宿主，当前缺少可用依赖时不能调试或编译。\n",
+                        "muted",
+                    )
+                    self._set_status("error", "✕ 宿主依赖不可用 · 仅编写")
+                    return
+            else:
+                self._host_dependencies[language] = ml.HostDependency(
+                    language, "native-x64", True,
+                    detail="该源码位于原生兼容首片内，无需借用宿主生成。",
                 )
-                self._output_write(f"  {dependency.tool}：{dependency.detail}\n", "warn")
-                self._output_write(
-                    "  源文件仍可编辑、打开与保存；C/Python 暂为借用宿主，"
-                    "当前缺少可用依赖时不能调试或编译。\n",
-                    "muted",
-                )
-                self._set_status("error", "✕ 宿主依赖不可用 · 仅编写")
-                return
+                self._refresh_mode_label(text)
         self._set_busy(True)
         self._job_counter += 1
         job_id = self._job_counter
@@ -2282,9 +2299,20 @@ class XStudio(tk.Tk):
         self._output_write(f"  /  {__version__}\n", "muted")
         self._output_write("────────────────────────────────────────\n", "line")
         if language != ml.X:
-            self._set_status("working", f"◌ {language} 编译中")
-            self._output_write(f"借用宿主语言 · {ml.badge(language)} · 不经过 X 前端/IR\n", "warn")
-            self._output_write("说明：C++ 兼容性未实践，不保证兼容开发；X 的 C 头本代已禁用。\n", "muted")
+            if native_preferred:
+                self._set_status("working", f"◌ {language} 原生兼容编译中")
+                self._output_write(
+                    f"原生兼容首片 · {language} → 类型化 IR → 自有 native-x64 → Windows PE\n",
+                    "ok",
+                )
+                self._output_write(
+                    "边界：只接受已公开的限域子集；不调用 GCC 生成 C、不借 CPython 运行 Python 产物。\n",
+                    "muted",
+                )
+            else:
+                self._set_status("working", f"◌ {language} 编译中")
+                self._output_write(f"借用宿主语言 · {ml.badge(language)} · 不经过 X 前端/IR\n", "warn")
+                self._output_write("说明：C++ 兼容性未实践，不保证兼容开发；X 的 C 头本代已禁用。\n", "muted")
         elif action == "ir":
             self._set_status("working", "◌ 检查中")
             self._output_write("自有前端 · 词法 → 语法 → 静态检查 → 类型化 IR\n\n", "muted")
@@ -2320,7 +2348,7 @@ class XStudio(tk.Tk):
 
     def _host_worker(self, job_id: int, language: str, action: str, text: str, label: str, base_dir: str) -> None:
         try:
-            outcome = ml.run_host_action(language, action, text, label, base_dir, BUILD_DIR)
+            outcome = ml.run_language_action(language, action, text, label, base_dir, BUILD_DIR)
             if action == "build":
                 self._emit_job(job_id, "host_built", outcome)
             else:
@@ -2435,7 +2463,17 @@ class XStudio(tk.Tk):
                 self._job_stale_noted = True
         if kind == "host_info":
             outcome = payload
-            if outcome.language == ml.C:
+            if outcome.native:
+                if outcome.language == ml.C:
+                    self._output_write("  ✓ C11 兼容首片编译成功 · 自有原生 x64\n", "ok")
+                else:
+                    self._output_write("  ✓ Python 兼容首片编译成功 · 自有原生 x64\n", "ok")
+                self._output_write("    未调用 GCC 或 CPython 宿主编译器生成此 PE\n", "ok")
+                self._output_write(
+                    f"    编译 {outcome.compile_seconds:.2f} s · 临时原生 PE {outcome.path.stat().st_size:,} bytes\n",
+                    "muted",
+                )
+            elif outcome.language == ml.C:
                 self._output_write("  ✓ C11 编译成功", "ok")
                 self._output_write("  ·  GCC 借用后端\n", "muted")
                 self._output_write(f"    编译 {outcome.compile_seconds:.2f} s · 临时原生 PE {outcome.path.stat().st_size:,} bytes\n", "muted")
@@ -2444,7 +2482,13 @@ class XStudio(tk.Tk):
             self._output_write("────────────────────────────────────────\n", "line")
         elif kind == "host_built":
             outcome = payload
-            if outcome.language == ml.C:
+            if outcome.native:
+                self._output_write(f"  ✓ 已生成 {outcome.language} 兼容首片原生 PE", "ok")
+                self._output_write("  ·  自有 native-x64 后端 · 不借用 GCC/CPython 生成\n", "ok")
+                self._output_write(f"    {outcome.path.stat().st_size:,} bytes\n", "muted")
+                self._output_write(f"    临时产物 · {outcome.path}\n", "muted")
+                self._set_status("ok", f"✓ {outcome.language} 原生 EXE 已生成")
+            elif outcome.language == ml.C:
                 self._output_write("  ✓ 已生成 C 可执行文件（Windows PE）", "ok")
                 self._output_write("  ·  借用 GCC\n", "warn")
                 self._output_write(f"    {outcome.path.stat().st_size:,} bytes\n", "muted")

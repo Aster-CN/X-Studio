@@ -1,4 +1,4 @@
-"""CLI for X v0.1.1 Beta: check | ir | emit-cpp | build | version | doctor."""
+"""CLI for X v0.1.1 Beta: check | ir | emit-cpp | build | native-compat | version | doctor."""
 from __future__ import annotations
 
 import argparse
@@ -45,6 +45,13 @@ def build_parser() -> argparse.ArgumentParser:
         "doctor", help="probe borrowed C/Python host dependencies without compiling"
     )
     p_doctor.add_argument("--json", action="store_true", dest="as_json")
+    p_native = sub.add_parser(
+        "native-compat",
+        help="compile a declared C11/Python source subset with the owned native-x64 backend"
+    )
+    p_native.add_argument("language", choices=("c", "python"))
+    p_native.add_argument("source")
+    p_native.add_argument("-o", "--output", required=True)
     p_check = sub.add_parser("check", help="parse + static check + lower, no g++")
     p_check.add_argument("source")
     p_check.add_argument("--json", action="store_true", dest="as_json")
@@ -101,6 +108,18 @@ def main(argv: list[str] | None = None) -> int:
                 if not ok:
                     print("提示：补齐宿主依赖后重新检测；缺失时源文件仍可编辑和保存。")
             return 0 if ok else 3
+        if args.command == "native-compat":
+            from . import native_compat
+            source_text = Path(args.source).read_text(encoding="utf-8")
+            language = "C" if args.language == "c" else "Python"
+            result = native_compat.build(
+                language, source_text, args.source, Path(args.output)
+            )
+            print(
+                f"BUILT {result} ({result.stat().st_size} bytes, backend=native-x64, "
+                f"source-subset={language}-compat-0.1, no GCC/CPython code generation)"
+            )
+            return 0
         backend_name = getattr(args, "backend", "native")
         if args.command == "emit-cpp":
             backend_name = "cpp"
@@ -179,6 +198,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     except OSError as exc:
         print(f"error XIO0001: {exc}", file=sys.stderr)
+        return 2
+    except (UnicodeError, ValueError) as exc:
+        print(f"error XNC0001: {exc}", file=sys.stderr)
         return 2
 
 

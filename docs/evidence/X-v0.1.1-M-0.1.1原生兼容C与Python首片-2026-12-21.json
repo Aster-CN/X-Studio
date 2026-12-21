@@ -1,0 +1,76 @@
+{
+  "schema": "x-evidence/1",
+  "id": "X-v0.1.1-M-0.1.1-native-c-python-first-slice-2026-12-21",
+  "date": "2026-12-21",
+  "authorization": "Aster m13232 special allocation CNY 5",
+  "version": {
+    "software": "X v0.1.1 Beta",
+    "python_package": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compat": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "new_tag": null
+  },
+  "adr": "docs/decisions/0035-原生兼容C与Python首片.md",
+  "prior_adr": "docs/decisions/0034-原生x64后端首片与默认编译器自研化.md",
+  "changes": {
+    "added": [
+      "xlang/native_compat.py",
+      "tests/test_native_compat.py"
+    ],
+    "modified": [
+      "xlang/multilang.py",
+      "xlang/__main__.py",
+      "xlang/gui.py",
+      "tests/test_multilang.py",
+      "tests/test_host_dependencies.py"
+    ],
+    "default_x_backend_unchanged": "native-x64",
+    "default_native_subset_behavior": "C/Python limited subset lowers to xcf-ir/0.2 and is encoded directly to PE by NativeBackend",
+    "host_generation_in_native_subset": false,
+    "embedded_cpython_in_native_compatible_output": false,
+    "scope": {
+      "C": ["#include <stdio.h> as checked marker", "int main(void) or int main()", "printf one string literal without percent format ending in newline", "puts one string literal", "return 0"],
+      "Python": ["top-level int and str variables", "int + - * and unary minus", "str + and +=", "six int comparisons and same-type str ==/!=", "if/elif/else", "while", "+= -= *=", "print(int or str, space separated)", "runtime checked bounded int +/-2^32"]
+    },
+    "unsupported": {
+      "C": ["printf % formats or multiple arguments", "printf without trailing newline", "unreachable statements after return", "variables and ordinary expressions", "general control flow/functions/arrays/pointers/structs/real include loading", "native C++ is not promised"],
+      "Python": ["arbitrary precision integers", "float/bool variables", "list/dict", "def/class/import", "for", "division/modulo", "files/exceptions/modules and full Python semantics"],
+      "both": ["full C11/Python compatibility", "uniform cross-language ABI or autolinking", "full compiler toolchain without Python seed", "compiler self-hosting", "G4"]
+    },
+    "borrowed_fallback": ["GCC for C outside subset when available", "bundled CPython for Python outside subset when available"],
+    "seed_still_borrowed": ["CPython 3.14.2", "Tk", "bundled CPython standard library"],
+    "important_distinction": "Native subset code generation/runtime does not use GCC or CPython; parsing and GUI still run inside borrowed CPython seed. Native success never falls through to host. No borrow host means edit-only for code outside native subset."
+  },
+  "tests": {
+    "native_compat": {"passed": 10, "total": 10},
+    "native_compat_plus_multilang": {"passed": 24, "total": 24},
+    "host_dependencies": {"passed": 6, "total": 6},
+    "full": {"ran": 349, "passed": 348, "skipped": 1, "failed": 0, "errors": 0, "result": "OK (skipped=1)", "duration_seconds": 102.094, "log": ".tmp/native-compat-final-full.log", "log_bytes": 98504, "sha256": "0d682d5187a3e8a59c43a7c4c20986a8046d68c606953d5a4c585613f68d7b4b"},
+    "failure_history": ["Old host-dependency expectation that C new template was edit-only failed first; updated to check native template still runs without GCC, then out-of-subset code remains edit-only.", "C diagnostic ordering made printf multi-argument XNC1101 less clear before XNC1102; reordered validation.", "C code after return could continue output; added returned-state rejection XNC1103.", "GUI initially kept stale borrowed-backend badge after native availability changed; fixed dependency/label refresh order.", "These were fixed and retested; not reported as clean on first run."]
+  },
+  "frozen_isolated_runs": {
+    "environment": "child PATH only C:\\Windows\\System32; PYTHONHOME/PYTHONPATH/PYTHONSTARTUP/XSTUDIO_* removed",
+    "C": {"source": ".tmp/native-compat-smoke/c.c", "exit": 0, "stdout": "Hello from C in X Studio!", "badge": "C11 兼容首片 · 自有原生后端（无 GCC 生成）", "banner_includes": ["未调用 GCC 或 CPython 宿主编译器生成此 PE", "已生成原生 PE"], "screenshot": "docs/evidence/assets/X-v0.1.1-M-0.1.1原生兼容C首片-2026-12-21.png", "screenshot_bytes": 109901, "screenshot_sha256": "020a0b0185297fb0e4886e6f7c138a2e62a2561af00153c0af93abc1c4533be6"},
+    "Python": {"source": ".tmp/native-compat-smoke/py-loop.py", "exit": 0, "stdout": ["sum 15", "14"], "badge": "Python 兼容首片 · 原生 x64（产物不运行 CPython）", "banner_includes": ["自有原生 x64", "未调用 GCC 或 CPython 宿主编译器生成此 PE"], "screenshot": "docs/evidence/assets/X-v0.1.1-M-0.1.1原生兼容Python首片-2026-12-21.png", "screenshot_bytes": 108468, "screenshot_sha256": "3d7873098284f99ab458fcb3edbb09d563d1893ebcf59f23c7d0e9497eeaf7e9"}
+  },
+  "artifacts": {
+    "bundle_dir": "dist/XStudio-v0.1.1-beta-Windows-x64",
+    "bundle_files": 1750,
+    "bundle_bytes": 45617355,
+    "manifest_path": "dist/XStudio-v0.1.1-beta-Windows-x64/SHA256SUMS.txt",
+    "manifest_encoding": "utf-8",
+    "manifest_entries": 1749,
+    "manifest_bad": 0,
+    "runtime_cache_removed_from_delivery_copy": ".tmp/nativecompat-dist/XStudio/_internal/.tmp",
+    "zip": {"path": "dist/XStudio-v0.1.1-beta-Windows-x64.zip", "bytes": 19205427, "sha256": "2c0bddf111158c0a909950c144de9f04dd1aca67eddaf01c89bcbec0bc8dbacf", "entries": 1750, "testzip": null},
+    "exe": {"path": "dist/XStudio-v0.1.1-beta-Windows-x64/XStudio.exe", "bytes": 2623321, "sha256": "6006b4a90341b6d875618e006b97dc58bdb9a67b4182778d1086e1e6b0e0f0c9"},
+    "generated_artifacts_in_git": false,
+    "promo_video_unchanged": "dist/AsterAI-x-XStudio-promo-2026-12-20.mp4"
+  },
+  "storage": {"preflight_checked_at": "2026-12-21T22:03:04+08:00", "planned_bytes": 160000000, "preflight_projected_x_used_bytes": 936330139, "preflight_projected_d_free_bytes": 184308254720, "checked_at": "2026-12-21T22:12:29+08:00", "x_used_bytes": 850520377, "d_free_bytes": 184391073792, "headroom_bytes": 77016891392, "quota_bytes": 50000000000, "floor_bytes": 107374182400, "floor_ok": true, "baseline_ok": true, "over_baseline": false, "experiment": false, "snapshot_file": ".tmp/native-compat-final-xdisk.json"},
+  "publication": {"code_docs_commit": null, "github": "Aster-CN/X-Studio", "gitee": "Aster-home/X-Studio", "branch": "main", "both_ls_remote_match": null, "old_tags_moved": null, "new_tag": null, "note": "Pending commit/push; update this receipt with actual verified values only."},
+  "budget": {"authorized_cny": 5, "actual": null, "note": "No independent trustworthy per-turn billing readout; user-side measurement authoritative."},
+  "remaining": ["expand native-compatible C subset toward general C11", "expand native-compatible Python subset toward general Python", "full native X numeric/library coverage", "replace borrowed CPython/Tk compiler seed and GUI, then self-hosting/G4 validation"]
+}

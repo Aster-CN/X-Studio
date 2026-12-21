@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 import unittest
 from unittest import mock
 
@@ -125,14 +126,31 @@ class MissingDependencyStudioTests(unittest.TestCase):
             self.assertIn("C 兼容依赖 · ✕ GCC 不可用；仅可编写，不能调试或编译", app.output.get("1.0", "end"))
             self.assertIn("Python 兼容依赖 · ✓ CPython", app.output.get("1.0", "end"))
             app._action_new(ml.C)
-            self.assertIn("仅可编写", app.mode_label.cget("text"))
-            self.assertEqual(app.mode_label.cget("fg"), xg.ROSE)
+            # The C template is now inside the native compatibility slice: it
+            # must not be blocked or relabelled because borrowed GCC is absent.
+            self.assertIn("C11 兼容首片", app.mode_label.cget("text"))
+            self.assertIn("无 GCC 生成", app.mode_label.cget("text"))
+            app._action_run()
+            deadline = time.time() + 20
+            while app._busy and time.time() < deadline:
+                app.update()
+                time.sleep(0.03)
+            self.assertFalse(app._busy)
+            native_output = app.output.get("1.0", "end")
+            self.assertIn("C11 兼容首片编译成功", native_output)
+            self.assertIn("Hello from C in X Studio!", native_output)
+            self.assertIn("进程退出码 0", native_output)
+            self.assertNotIn("宿主兼容依赖不可用", native_output)
+            # Source outside the subset explicitly falls back to borrowed GCC;
+            # when that is missing, preserve the edit and show "仅可编写".
             edit = "\n/* 本机无 GCC 时仍可继续编写 */\nint value = 42;\n"
             app.text.insert("end", edit)
             before = app.text.get("1.0", "end-1c")
             app._action_run()
             self.assertFalse(app._busy)
             self.assertEqual(app.text.get("1.0", "end-1c"), before)
+            self.assertIn("仅可编写", app.mode_label.cget("text"))
+            self.assertEqual(app.mode_label.cget("fg"), xg.ROSE)
             output = app.output.get("1.0", "end")
             self.assertIn("宿主兼容依赖不可用 · 当前仅可编写", output)
             self.assertIn("模拟：本机没有兼容 GCC", output)

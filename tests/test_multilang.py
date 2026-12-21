@@ -259,7 +259,9 @@ class StudioThreeLanguageTkTests(unittest.TestCase):
                     output = app.output.get("1.0", "end")
                     self.assertIn(expected, output)
                     self.assertIn("进程退出码 0", output)
-                    self.assertIn("借用", output)
+                    self.assertIn("原生兼容首片", output)
+                    self.assertIn("自有原生 x64", output)
+                    self.assertIn("未调用 GCC 或 CPython", output)
         finally:
             xg.BUILD_DIR = old_build
             if app is not None:

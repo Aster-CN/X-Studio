@@ -1,7 +1,9 @@
-"""Three-language X Studio helpers: X, C (C11) and Python.
+"""Three-language X Studio helpers: X, native C/Python compatibility, hosts.
 
-Only X has an own front end.  C and Python use their host tools as borrowed
-development languages; C++ compatibility is not promised by this module.
+X uses its owned front end and native backend.  A small, explicit C11 and
+Python source subset can also lower through the shared typed IR to the same
+native backend.  Sources outside those subsets retain the documented borrowed
+GCC / CPython route.  C++ compatibility is not promised by this module.
 """
 from __future__ import annotations
 
@@ -14,6 +16,8 @@ import subprocess
 import sys
 import time
 
+from xcf.diagnostics import DiagnosticError
+
 from .frozen_host import is_frozen_app, python_argv
 from .proc import run_clean
 
@@ -21,7 +25,7 @@ X, C, PYTHON = "X", "C", "Python"
 LANGUAGES = (X, C, PYTHON)
 
 C_SOURCE_TEMPLATE = (
-    "/* X Studio · C 语言工作模式（C11，借用 GCC） */\n"
+    "/* X Studio · C11 原生兼容首片（字符串输出子集） */\n"
     "#include <stdio.h>\n\n"
     "int main(void) {\n"
     '    printf("Hello from C in X Studio!\\n");\n'
@@ -29,7 +33,7 @@ C_SOURCE_TEMPLATE = (
     "}\n"
 )
 PYTHON_SOURCE_TEMPLATE = (
-    "# X Studio · Python 语言工作模式（借用 CPython）\n"
+    "# X Studio · Python 原生兼容首片（不嵌入 CPython）\n"
     'print("Hello from Python in X Studio!")\n'
 )
 
@@ -72,6 +76,7 @@ class HostOutcome:
     returncode: int | None = None
     stdout: bytes = b""
     stderr: bytes = b""
+    native: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,6 +117,15 @@ def badge(language: str) -> str:
         return "● C11 · GCC 借用后端"
     if language == PYTHON:
         return "● Python · CPython 借用运行时"
+    return ""
+
+
+def native_badge(language: str) -> str:
+    """Badge shown only when the active source is inside the native subset."""
+    if language == C:
+        return "● C11 兼容首片 · 自有原生后端（无 GCC 生成）"
+    if language == PYTHON:
+        return "● Python 兼容首片 · 原生 x64（产物不运行 CPython）"
     return ""
 
 
@@ -322,6 +336,79 @@ def run_host_action(
     return HostOutcome(language, action, executable, compile_seconds,
                        time.perf_counter() - start, completed.returncode,
                        completed.stdout, completed.stderr)
+
+
+def native_compatible(language: str, text: str, label: str = "<editor>") -> bool:
+    """Whether *text* is inside the explicit native C/Python source subset."""
+    if language not in (C, PYTHON):
+        return False
+    from .native_compat import compatible
+    return compatible(language, text, label)
+
+
+def run_native_action(
+    language: str, action: str, text: str, label: str, base_dir: str, build_dir: Path
+) -> HostOutcome:
+    """Compile a supported C/Python subset directly with the owned backend.
+
+    The C source is not processed by GCC and Python source is not compiled or
+    executed by CPython.  The seed interpreter parses the source, then the
+    output PE consists only of our x86-64 code and Windows system imports.
+    Any source outside the narrow subset raises a DiagnosticError; callers may
+    explicitly choose the documented borrowed-host route instead.
+    """
+    if language not in (C, PYTHON):
+        raise HostToolError(f"原生兼容首片只接受 C 或 Python：{language}")
+    if action not in ("build", "run"):
+        raise HostToolError(f"原生兼容首片不支持动作：{action}")
+    from .native_compat import build as build_native_compatible
+    start = time.perf_counter()
+    build_dir.mkdir(parents=True, exist_ok=True)
+    stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", Path(label).stem) or "program"
+    token = f"{stem}-{os.getpid()}-{time.time_ns()}-native-compat"
+    output = build_dir / f"{token}.exe"
+    built = build_native_compatible(language, text, label, output)
+    compile_seconds = time.perf_counter() - start
+    if action == "build":
+        return HostOutcome(language, action, built, compile_seconds, compile_seconds,
+                           native=True)
+    try:
+        completed = run_clean(
+            [str(built)], cwd=base_dir, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=12,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise HostToolError("原生兼容程序运行超时（12 s），子进程树已终止。") from exc
+    except OSError as exc:
+        raise HostToolError(f"无法运行原生兼容产物：{exc}") from exc
+    return HostOutcome(language, action, built, compile_seconds,
+                       time.perf_counter() - start, completed.returncode,
+                       completed.stdout, completed.stderr, native=True)
+
+
+def run_language_action(
+    language: str, action: str, text: str, label: str, base_dir: str, build_dir: Path
+) -> HostOutcome:
+    """Prefer the native subset; fall back only to an available explicit host.
+
+    A DiagnosticError from the compatibility front end means the source is
+    outside that finite subset.  GCC/CPython is never silently substituted for
+    a source already inside the native subset.
+    """
+    native_error: DiagnosticError | None = None
+    if language in (C, PYTHON) and action in ("build", "run"):
+        try:
+            return run_native_action(language, action, text, label, base_dir, build_dir)
+        except DiagnosticError as exc:
+            native_error = exc
+    try:
+        return run_host_action(language, action, text, label, base_dir, build_dir)
+    except HostToolError as host_error:
+        if native_error is not None:
+            raise HostToolError(
+                f"{host_error}\n原生兼容首片检查：{native_error.render()}"
+            ) from host_error
+        raise
 
 
 def completion_words(language: str, source: str = "") -> tuple[str, ...]:

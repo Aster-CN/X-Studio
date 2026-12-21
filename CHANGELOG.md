@@ -2,6 +2,16 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 发布后维护 · 2026-12-21（C 与 Python 原生兼容首片；仍是 X v0.1.1 Beta）
+
+**早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`、语法代 `X-0.1.3`、兼容代 `M-0.1.1`、IR `xcf-ir/0.2`；不移动旧标签。
+
+- **C/Python 直接原生机码首片：** 新增 `xlang/native_compat.py`，将明确限域的 C / Python 源码降为同一自有 `xcf-ir/0.2` 类型化 IR，由 `NativeBackend` 直接编码 x86-64、写 Windows PE；`xlang/multilang.py`、`xlang/gui.py` 先尝试 native，`xlang/__main__.py` 增 `native-compat {c,python} SOURCE -o OUTPUT`。native 成功明确标“自有原生 x64”，不调用 GCC/CPython 生成/运行，不嵌入 CPython/CRT，绝不偷偷回退后冒充 native。
+- **C 当前只接首片：** `#include <stdio.h>`（检查标记、不加载真实头文件）、`int main()`/`int main(void)`、单个字符串字面量 `printf("...\n")`（无 `%` 格式）或无格式 `puts("...")`、`return 0`。多实参/格式串/无换行 printf、return 后不可达语句报可读 `XNC1102/1103`；变量、普通表达式、控制流、函数/数组/指针/结构等仍不支持。缺 GCC 的隔离环境 C 首片仍原生成功；子集外仅在语法合法且本机 GCC 可用时显式借用回退，否则保留源码仅可编辑。
+- **Python 当前只接首片：** 顶层 int/str 变量、int `+ - *` 与一元负号、str `+`/`+=`、整数六种比较/同型 str `==/!=`、`if/elif/else`、`while`、`+= -= *=`、`print(int/str)`；整数为 X 有界 int（±2^32，运行期溢出诊断），不是 Python 任意精度。`def/class/import`、`float/bool` 变量、`list/dict`、`for`、除法/取模、文件、异常、模块等未支持，超子集才借用随包 CPython 并在界面标明。解析/GUI/种子仍借用 CPython/Tk；无完整 Python/C11、统一 ABI、全部去 Python、G4 或自举完成声明。
+- **UI 与诊断：** C/Python 模板徽标说明“自有原生后端（无 GCC 生成）/ 原生 x64（产物不运行 CPython）”；旧宿主徽标在 native 可用后正确刷新，缺 GCC/CPython 不再错误阻断 native 子集，非 native 仍显式“仅可编写”。修复 C printf 多参诊断顺序和 return 后仍继续输出的边界。旧断言失败与修复均保留测试历史，未弱化借用降级覆盖。
+- **验证与交付：** 新增 `tests/test_native_compat.py` 10 条，多语言+原生兼容合跑 24/24，依赖降级 6/6；全量 `Ran 349 tests in 102.094s / OK (skipped=1)`（348 通过、1 既有符号链接权限 skip、0 失败/错误；日志 SHA-256 `0d682d5187a3e8a59c43a7c4c20986a8046d68c606953d5a4c585613f68d7b4b`）。最终冻结 onedir 在 PATH仅系统目录、去 PYTHONHOME/PYTHONPATH 下实测：无 GCC 的 C 模板输出 `Hello from C in X Studio!` exit0；Python 循环模板输出 `sum 15`/`14` exit0，均显示自有 native 归属并归档截图。最终目录 `dist\XStudio-v0.1.1-beta-Windows-x64` 1750 文件 45,617,355 B、UTF-8 manifest 1749 条坏0；ZIP **19,205,427 B** SHA-256 `2c0bddf111158c0a909950c144de9f04dd1aca67eddaf01c89bcbec0bc8dbacf`（1750条目、testzip None）；EXE **2,623,321 B** SHA-256 `6006b4a90341b6d875618e006b97dc58bdb9a67b4182778d1086e1e6b0e0f0c9`。下方 ADR-0034 包哈希为历史。生成物不入 Git；旧宣传片不改。最终快照 X used 850,520,377 B、D free 184,391,073,792 B，floor/baseline OK。授权 ¥5，无独立可信 bili 起止差分，不虚报费用。见 [ADR-0035](docs/decisions/0035-原生兼容C与Python首片.md) 与 [本轮证据](docs/evidence/X-v0.1.1-M-0.1.1原生兼容C与Python首片-2026-12-21.md)。
+
 ## 发布后维护 · 2026-12-21（自研原生 x64 后端首片成为 X 默认编译器；仍是 X v0.1.1 Beta）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`、语法代 `X-0.1.3`、兼容代 `M-0.1.1`、IR `xcf-ir/0.2`；不移动旧标签。
