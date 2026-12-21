@@ -64,6 +64,7 @@
     "generated_artifacts_in_git": false
   },
   "storage": {"checked_at": "2026-12-21T20:57:32+08:00", "x_used_bytes": 775153814, "d_free_bytes": 184469553152, "headroom_bytes": 77095370752, "floor_ok": true, "baseline_ok": true, "snapshot_file": ".tmp/native-final-disk.json"},
+  "publication": {"code_docs_commit": "1d9c4053b82d7241e215c1e42a566ad2763bed41", "github": "Aster-CN/X-Studio", "gitee": "Aster-home/X-Studio", "branch": "main", "both_ls_remote_match": true, "old_tags_moved": false, "new_tag": null, "note": "Publication receipt documentation is committed separately and synced to main; binary hashes unchanged."},
   "budget": {"authorized_cny": 5, "actual": null, "note": "No independent trustworthy per-turn billing readout; user-side measurement authoritative."},
   "remaining": ["native coverage for native numeric families and broader stdlib", "native-compatible opening/compilation of C and Python not started", "compiler self-hosting not achieved"]
 }

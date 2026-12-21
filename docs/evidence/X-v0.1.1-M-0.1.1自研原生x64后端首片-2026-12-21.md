@@ -36,6 +36,11 @@
 
 ## 存储与借用边界
 
-写入仅 `D:\office\X`（源码/测试/文档/证据/生成物/.tmp）；未改 AsterAI/系统/全局工具链，无下载、无新包、无付费云调用、无后台常驻。最终重建后 `tools\xdisk.py --json` 存 `.tmp\native-final-disk.json`：D free **184,469,565,440 B**，X used **775,149,410 B**，floor_ok/baseline_ok=true；最终归档/提交后快照见账本回执。Aster 本轮授权 ¥5；无独立可信 bili 起止差分，不虚报实际花费/余额，最终报告以用户侧为准。
+写入仅 `D:\office\X`（源码/测试/文档/证据/生成物/.tmp）；未改 AsterAI/系统/全局工具链，无下载、无新包、无付费云调用、无后台常驻。重建后即刻快照 D free 184,469,565,440 B、X used 775,149,410 B；文档收尾后的最终 `tools\xdisk.py --json`（`.tmp\native-final-disk.json`，2026-12-21T20:57:32+08）为 D free **184,469,553,152 B**、X used **775,153,814 B**、headroom **77,095,370,752 B**，floor_ok/baseline_ok=true、over_baseline=false；最终值同步至证据JSON与账本。Aster 本轮授权 ¥5；无独立可信 bili 起止差分，不虚报实际花费/余额，最终报告以用户侧为准。
 
 借用声明：自有=前端/语义/IR/原生后端/机器码运行时辅助；借用=Python 种子与 PyInstaller 构建、Tk 工作台、随包 CPython 3.14.2 及其标准库（Python 兼容模式）、C 模式的本机 GCC；OS边界=Windows PE 加载器/kernel32/user32。旧 cpp 后端及旧质量包为历史/显式对照。未完成原生 C/Python 编译兼容、更大数值/库覆盖、编译器自举；不称 G4/完整自有库/完全原生工具链。
+
+## 发布回执
+
+- 实现/证据/文档提交：`1d9c4053b82d7241e215c1e42a566ad2763bed41`（2026-12-21 21:04:31 +08），已推 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 `main`；`ls-remote` 两端 main 同 SHA。旧标签 `v0.1.0-beta^{}`=`bffa87cccad367939f233cbca9ddc54b4ac45766`、`v0.1.1-beta^{}`=`b8616d8…` 未变，不新打标签。
+- 首次默认 SSH 主机密钥校验失败；后只用仓内既有 `.tmp/git-ssh-wrapper.cmd`（指定既有密钥/known_hosts，保持校验）重试，两端成功。未改全局 git/系统配置。最终包为上述不变哈希，生成物不入 Git；回执文档另以docs提交同步两端。
