@@ -78,3 +78,10 @@ Set-Location D:\office\X
 ```
 
 代码与规格：`xlang/backends/cpp.py`、`xlang/driver.py`、`xlang/multilang.py`、`xlang/proc.py`、`xlang/gui.py`、`xlang/dictionary.py`、`tests/test_quality_regressions.py`、`tests/test_xstudio.py`、`tests/test_xlang_v013.py`。决策 [ADR-0033](../decisions/0033-M-0.1.1质量加固第二轮与多标签编辑.md)、前序 [ADR-0032](../decisions/0032-M-0.1.1质量加固与AsterAI-XStudio早期预览宣传片.md)、机器可读 [本证据 JSON](X-v0.1.1-M-0.1.1质量加固第二轮-2026-12-21.json)。
+
+## 发布回执（2026-12-21 17:49）
+
+- 实现、测试、文档与截图的提交为 `8398debea09153c9377c40d812670983cbf03875`（`fix: M-0.1.1 quality hardening and multi-tab X Studio`，21 files，+1450/−185）。
+- 已推 GitHub `origin`（`Aster-CN/X-Studio`）与 Gitee `gitee`（`Aster-home/X-Studio`）的 `main`；两端 `git ls-remote refs/heads/main` 均返回同一完整 SHA `8398debea09153c9377c40d812670983cbf03875`。沿用既有 `.tmp/git-ssh-wrapper.cmd` + 系统 OpenSSH，无新增下载、依赖或全局配置改动。
+- 旧标签未移动：`refs/tags/v0.1.0-beta` = `a960d4ae1cc7859c4752c00e07c202983b326bf1`，`refs/tags/v0.1.1-beta` = `c3bea911d30898ccd364409e82334af98e5768e3`；本轮未建新标签。
+- 推送后 `tools\xdisk.py --json`（2026-12-21T17:49:05+08:00）：X used **608,827,308 B**、D free **184,592,150,528 B**、headroom **77,217,968,128 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、无告警。本回执作为后续 docs 提交同步 `main`；提交/推送仅增本仓文本与 Git 对象，无新依赖、下载、付费服务或后台任务。无独立可信 bili 新增读数，不虚报本轮实际花费或余额。

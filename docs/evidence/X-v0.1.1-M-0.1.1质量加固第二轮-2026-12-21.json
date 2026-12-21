@@ -142,6 +142,31 @@
     "无统一跨语言 ABI、自动链接、后端换血、G4 或技术自举完成",
     "无新下载、安装、第三方包、付费API或后台驻留"
   ],
+  "publication": {
+    "implementation_and_docs_commit": "8398debea09153c9377c40d812670983cbf03875",
+    "pushed_remotes": ["origin (GitHub Aster-CN/X-Studio)", "gitee (Gitee Aster-home/X-Studio)"],
+    "verified_remote_main": {
+      "origin": "8398debea09153c9377c40d812670983cbf03875",
+      "gitee": "8398debea09153c9377c40d812670983cbf03875"
+    },
+    "tags_unchanged": {
+      "v0.1.0-beta": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+      "v0.1.1-beta": "c3bea911d30898ccd364409e82334af98e5768e3"
+    },
+    "transport": "既有 .tmp/git-ssh-wrapper.cmd + 系统 OpenSSH；未改全局配置或新增依赖",
+    "receipt_note": "本回执本身作为后续 docs 提交同步 main；代码与测试提交为上述 8398deb。",
+    "post_push_snapshot": {
+      "checked_at": "2026-12-21T17:49:05+08:00",
+      "used_bytes": 608827308,
+      "free_bytes": 184592150528,
+      "headroom_bytes": 77217968128,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false
+    }
+  },
   "references": {
     "adr": "docs/decisions/0033-M-0.1.1质量加固第二轮与多标签编辑.md",
     "markdown": "docs/evidence/X-v0.1.1-M-0.1.1质量加固第二轮-2026-12-21.md",
