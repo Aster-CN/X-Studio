@@ -175,7 +175,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "str", "str · 文本与转义", "类型", READY,
         "字符串字面量 · 拼接 · == / !=",
         "str 表示文本。可以用单引号或双引号写单行文本，用 + 拼接两个 str，"
-        "或用 str(整数表达式) 把 int 转成 str。",
+        "或用 str(数值表达式) 把任意一种内置数值转成 str。",
         syntax=(
             '"你好"    \'X\'',
             '"左" + "右"         ← 拼接',
@@ -193,7 +193,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             r"可用的转义：\\、\'、\"、\n、\r、\t、\uXXXX。",
             "字面量必须在本行闭合；三引号多行字符串属于已登记定义，本版尚未实现。",
             "str 只支持 + 拼接与 == / != 比较，不支持 - * / % 或大小排序。",
-            "str(表达式) 只能接收一个 int 表达式并返回十进制文本。",
+            "str(表达式) 接收一个数值表达式；整数输出最短十进制，浮点输出固定两位小数，负数带一个 -。",
         ),
     ),
     _entry(
@@ -350,12 +350,13 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     _entry(
         "printif", "printif · 控制台输出", "输入输出", READY,
         "控制台程序 · 自动换行 LF · 立即刷新",
-        "printif(表达式) 把 int 或 str 写到控制台并追加一个换行 LF（0x0A），随后刷新输出。"
+        "printif(表达式) 把数值或 str 写到控制台并追加一个换行 LF（0x0A），随后刷新输出。"
         "Beta 的控制台程序使用 printif；同一程序不能再调用 uibox。",
         syntax=(
-            "printif(int 或 str 表达式)",
+            "printif(数值或 str 表达式)",
             "printif(\"hello\")",
             "printif(1 + 2)",
+            "printif(3.5)",
         ),
         example=r"""
             #xiflook<>
@@ -364,30 +365,33 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif("sum=" + str(4 + 5))
         """,
         notes=(
-            "只能传一个实参，类型必须为 int 或 str。",
+            "只能传一个实参，类型必须为 int/loint/float/floats/dabou 或 str。",
+            "int/loint 按最短十进制输出；float/floats/dabou 按当前实现的两位小数格式输出。",
             "每条 printif 固定追加 LF；Windows 上也按 LF 输出，不转换 CRLF。",
             "自动刷新意味着报错前已经输出的行不会因崩溃而全部丢失。",
             "printif 目前在生成代码里借用 C++/CRT 写入，是临时脚手架，不是自有标准库完成。",
         ),
     ),
     _entry(
-        "str-call", "str(int) · 整数转文本", "内建", READY,
-        "把一个 int 表达式变成十进制 str",
-        "str(整数表达式) 返回该 int 的最短有符号十进制文本，"
+        "str-call", "str(数值) · 数值转文本", "内建", READY,
+        "把数值表达式变成十进制 str",
+        "str(数值表达式) 把 int/loint/float/floats/dabou 转成文本：整数返回最短有符号十进制，浮点按当前实现固定两位小数，"
         "可和其他 str 用 + 拼接后交给 printif 或 uibox。",
         syntax=(
-            "str(整数表达式)",
+            "str(数值表达式)",
             "printif(\"answer=\" + str(1 + 2))",
+            "printif(\"half=\" + str(2.5))",
         ),
         example=r"""
             #xiflook<>
             count = 3
             printif("count=" + str(count))
             printif("neg=" + str(-16))
+            printif("float=" + str(2.5))
         """,
         notes=(
-            "只接受恰好一个 int 表达式；str(\"a\")、str() 或多实参均会产生类型诊断。",
-            "结果没有多余符号、前导零或空格；负数带一个 -。",
+            "只接受恰好一个内置数值表达式；str(\"a\")、str() 或多实参均会产生类型诊断，str 转 str 也不接受。",
+            "整数结果没有多余符号、前导零或空格；浮点结果固定两位小数；负数带一个 -，四舍五入到零时不输出负号。",
             "str 同时是类型名；变量/函数不能覆盖它。",
         ),
     ),

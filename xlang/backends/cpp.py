@@ -14,6 +14,7 @@ import uuid
 
 from xcf.diagnostics import BackendError
 
+from ..proc import run_clean
 from ..ir import (
     FLOAT_LIMIT,
     INT_MAX,
@@ -232,8 +233,7 @@ def _numeric_runtime() -> list[str]:
         "std::int64_t xrt_to_int(long double value) {",
         "    const bool negative = std::signbit(value);",
         "    const long double magnitude = std::fabs(value);",
-        "    long double whole = std::floor(magnitude);",
-        "    if (magnitude - whole > 0.5L) whole += 1.0L;",
+        "    long double whole = std::trunc(magnitude);",
         "    const long double signed_value = negative ? -whole : whole;",
         f"    if (!std::isfinite(signed_value) || signed_value < {float(INT_MIN):.1f}L || signed_value > {float(INT_MAX):.1f}L) {{",
         "        xrt_range_error(\"int\", \"conversion\");",
@@ -243,8 +243,7 @@ def _numeric_runtime() -> list[str]:
         "__int128 xrt_to_loint(long double value) {",
         "    const bool negative = std::signbit(value);",
         "    const long double magnitude = std::fabs(value);",
-        "    long double whole = std::floor(magnitude);",
-        "    if (magnitude - whole > 0.5L) whole += 1.0L;",
+        "    long double whole = std::trunc(magnitude);",
         "    const long double signed_value = negative ? -whole : whole;",
         f"    if (!std::isfinite(signed_value) || signed_value < -{float(2**64):.1f}L || signed_value > {float(2**64):.1f}L) {{",
         "        xrt_range_error(\"loint\", \"conversion\");",
@@ -650,7 +649,7 @@ class CppBackend(Backend):
             if module.uses_gui:
                 command.extend(["-mwindows", "-municode"])
             command.extend([str(cpp_path), "-o", str(raw_exe)])
-            proc = subprocess.run(command, capture_output=True, env=env, timeout=120)
+            proc = run_clean(command, capture_output=True, env=env, timeout=120)
             stderr = proc.stderr.decode("utf-8", errors="replace")
             if proc.returncode != 0:
                 raise BackendError(
@@ -660,7 +659,7 @@ class CppBackend(Backend):
             os.replace(raw_exe, target)
             return target
         except subprocess.TimeoutExpired as exc:
-            raise BackendError("借用的 g++ 后端超时（120 秒）", code="XLANG9101") from exc
+            raise BackendError("借用的 g++ 后端超时（120 秒），进程树已终止", code="XLANG9101") from exc
         finally:
             for artifact in (cpp_path, raw_exe):
                 try:

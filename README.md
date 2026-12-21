@@ -9,6 +9,8 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 **X 语言与 X Studio 目前是早期版本，是可执行程序，我们没有数字证书。**
 
+**2026-12-21 M-0.1.1 质量加固第二轮（ADR-0033，最终重建）：** X Studio 增加**多标签编辑**：每个标签独立保存文本、路径、语言、撤销／重做、dirty、查找、补全与后台作业归属，后台结果不会写到另一标签。修复查找继续输入误移光标、过期补全、保存／失败另存为／撤销的 dirty 状态、启动示例延时覆盖等状态问题；补全与查找行为仍有回归。编译器端把浮点转整数统一为**向零截断一次**（例如 `15.6 → 15`、`-2.6 → -2`，含真实运行期回归），深表达式／超长加法链给 `XV2014` 而非 Python traceback；借用 GCC／CPython／g++ 工具超时用进程树清理，避免遗留子孙进程。最终全量 **332 条中 331 通过、1 条既有 skip、0 失败／错误**（`Ran 332 tests in 101.564s / OK (skipped=1)`，日志 SHA-256 `ac0b1a33f12de38071941938f5620750ac1049fe9e566b745a03f3ceb10cc83a`）。最终重新打包的 `dist\XStudio-v0.1.1-beta-Windows-x64.zip` 为 19,176,004 B，SHA-256 `b06df76a952cb84dc1733abbe5120c67d09eeded23cef006276bcc60932df427`；`XStudio.exe` 2,573,779 B，SHA-256 `afa93b2afd4a13f02452745d2c55d2bd0ae52c6fed10a84a06ba031a1e18ddb5`。仍为早期 M-0.1.1，不改版本号／标签；下方 2026-12-20 夜间交付哈希已被本次最终重建替代，保留为历史记录。见 [ADR-0033](docs/decisions/0033-M-0.1.1质量加固第二轮与多标签编辑.md) 与 [最终证据](docs/evidence/X-v0.1.1-M-0.1.1质量加固第二轮-2026-12-21.md)。
+
 **2026-12-20 本轮更新（ADR-0029，语法代 X-0.1.3，含同日 15:06 Aster 更正）：** `dif` 增强为固定 1–32 个 Python 风类型参数（`int`/`loint`/`float`/`floats`/`dabou`/`str`），支持局部变量、条件、`while`、调用与直接递归，值返回支持 `int`/`loint`/`float`/`floats`/`dabou`/`str`（`loint` 返回仍受范围检查）；`int`、`float`、`floats`、`dabou` 为闭区间 ±2^32，`loint` 为闭区间 ±2^64，均接入算术、转换和 `printif`。`if……elif……else` 的 `elif` 只接到 `if` 链；X 风多分支写作 `ifs……ifs……else`（重复 `ifs`，不是 `elif`），并支持 `if/else`、`if`、`ifs…else`。`lib/astdio.xh` 描述符、字典与 X Studio 模板同步标注，仍为 `X v0.1.1 Beta`，不改软件版本/IR/标签；详见 [本轮证据](docs/evidence/X-v0.1.1-X-0.1.3初始基本数值与dif增强-2026-12-20.md)。
 
 **2026-12-20 15:31 宿主兼容依赖更新（ADR-0030）：** C 与 Python 仍为借用宿主、尚未内置。新增 `python -B -X utf8 -m xlang doctor [--json]` 与 X Studio 启动/运行前实时检查：本机已就绪为 GCC 16.2.0 与 CPython 3.14.2；缺少 C 编译器时仍可编写和保存 `.c`，但运行/编译明确拒绝并提示“仅可编写”，不会伪造成功或进入编译；工具恢复后重新检查即可使用。当前整机没有 CPython 时 X Studio 自身（借用 Tk/CPython）尚无法启动，内置运行时留待后续，不夸大降级范围。详见 [兼容依赖证据](docs/evidence/X-v0.1.1-宿主兼容依赖探测与仅编写降级-2026-12-20.md)。
@@ -63,7 +65,7 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 ### X Studio
 
-`XStudio.pyw` / `xlang/gui.py` / 本机启动器 `bin\XStudio.exe`（源码在 `tools/`，二进制不入 Git，可按下文重建）。提供深色三栏工作台、语法着色与行号、示例片段、新建 / 打开 / 保存 / 另存为、后台编译、输出与诊断、F5 编译运行、Ctrl+B 生成 EXE、F6 查看 IR、查找条、自动补全与三语言开关。顶栏显示“语法代 X-0.1.3 · 兼容代 M-0.1.1”。
+`XStudio.pyw` / `xlang/gui.py` / 本机启动器 `bin\XStudio.exe`（源码在 `tools/`，二进制不入 Git，可按下文重建）。提供深色三栏工作台、多标签编辑（每标签独立撤销、保存、查找、补全与后台结果）、语法着色与行号、示例片段、新建 / 打开 / 保存 / 另存为、后台编译、输出与诊断、F5 编译运行、Ctrl+B 生成 EXE、F6 查看 IR、查找条、自动补全与三语言开关。顶栏显示“语法代 X-0.1.3 · 兼容代 M-0.1.1”。
 
 - 工具栏**新建** / `Ctrl+N` 创建 `untitled.x` 有头模板（`#xiflook<>`）；另设 **新建 C**（`untitled.c`，C11 借用 GCC 模板）与 **新建 Python**（`untitled.py`，借用 CPython 模板）。保存/打开按扩展名 `.x`/`.c`/`.py` 切换语言，其余仍按 X 扩展名习惯处理。
 - **三语言运行边界：** X 走自有前端/IR→借用 g++；C 用借用 GCC `-std=c11 -O0 -static`，C++ 未实践不保证兼容；Python “运行”由借用 CPython 执行，“生成 EXE”实际为 `.pyc` 字节码检查（不是原生/独立打包）。C/Python 不经过 X 前端/IR，不能把三者成果混称 X 自举。

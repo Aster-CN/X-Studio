@@ -1,0 +1,150 @@
+{
+  "evidence_id": "QA-2026-12-21",
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "status": "passed",
+  "authors": {
+    "first": "Aster-ded (Aster)",
+    "second": "DSH Agent"
+  },
+  "authorization": {
+    "request": "修复已知问题并继续更新 X Studio",
+    "allowance_cny": 5,
+    "paid_cloud_api_calls": 0,
+    "bill_reading": null,
+    "note": "没有独立可信的本轮 bili 起始/结束读数；不虚报实际花费或余额。"
+  },
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir_format": "xcf-ir/0.2",
+    "new_release_tag": false,
+    "existing_tags_moved": false
+  },
+  "scope": [
+    "编译器边界与向零截断的浮点转整数语义",
+    "借用工具超时的进程树清理",
+    "X Studio 多标签文档状态、撤销、保存、查找与补全隔离",
+    "最终便携包重建、隔离实测、哈希与存储记录"
+  ],
+  "changes": [
+    "xlang/backends/cpp.py: xrt_to_int/xrt_to_loint 使用 std::trunc(magnitude) 后恢复原符号，向零截断一次",
+    "xlang/driver.py: 捕获前端 RecursionError 并转换为 XV2014 用户诊断",
+    "xlang/proc.py: run_clean 在 Windows 用 Job Object 清理超时子进程树，POSIX 有回退",
+    "xlang/multilang.py 与 xlang/backends/cpp.py: GCC、CPython 编译/运行和 g++ 接入 run_clean",
+    "xlang/gui.py: 每标签独立文本/路径/语言/撤销/dirty/查找/补全/后台作业归属及相应状态机修复",
+    "xlang/dictionary.py: str/printif/str(数值) 数值类型与格式文案同步",
+    "tests/test_quality_regressions.py: 从13条扩至21条；tests/test_xstudio.py 更新；tests/test_xlang_v013.py 旧期望校正"
+  ],
+  "important_intermediate_findings": [
+    "中间版启发式 fmod(floor(magnitude*10),10)>5 虽通过当时测试，却使运行期15.6→16、-2.6→-3，与编译期向零截断不一致；最终弃用并替换为std::trunc",
+    "新回归包含真实编译运行的15.6与-2.6，不只测常量",
+    "一次隔离捕获脚本因误限制父进程PATH找不到powershell；恢复父环境、仅子进程隔离后成功，无残留XStudio"
+  ],
+  "tests": {
+    "focused": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xlang_v013 tests.test_quality_regressions -v",
+      "ran": 29,
+      "result": "OK",
+      "elapsed_seconds": 23.038,
+      "log": ".tmp/quality2-targeted.log",
+      "log_bytes": 10842,
+      "log_sha256": "f8810c5e56614ab99303a192d8c9ec15fcadafc7a7462b4c31de5e6ad581e26f"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "ran": 332,
+      "passed": 331,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "result": "OK (skipped=1)",
+      "elapsed_seconds": 101.564,
+      "log": ".tmp/quality3-full.log",
+      "log_sha256": "ac0b1a33f12de38071941938f5620750ac1049fe9e566b745a03f3ceb10cc83a",
+      "skip_note": "既有符号链接权限回归跳过，不是本轮失败"
+    }
+  },
+  "frozen_runtime": {
+    "packaging": "本机既有 PyInstaller 6.22.3 onedir + tools/package_cpython_stdlib.py --bundle",
+    "isolation": "子进程 PATH 仅系统目录，移除 PYTHONHOME 与 PYTHONPATH",
+    "python_mode": {
+      "screenshot": ".tmp/quality3-frozen-python-stdlib.png",
+      "size": [1416, 939],
+      "bytes": 115761,
+      "sha256": "53207bde3550b2a206a55db0bdd931fcd33a8bad2ae2b483042b5df3b42f573a",
+      "observed_output": ["stdlib-ok 42 7", "{\"tool\": \"json\", \"works\": true}"],
+      "archived_as": "docs/evidence/assets/X-v0.1.1-M-0.1.1-质量加固二轮-冻结Python标准库-2026-12-21.png"
+    },
+    "x_flow": {
+      "screenshot": ".tmp/quality3-frozen-xflow.png",
+      "size": [1416, 939],
+      "bytes": 138730,
+      "sha256": "023cd56094480d5a89138cfa2add1105776f448409b803122d9c6070121dc8e0",
+      "observed_exit_code": 0,
+      "archived_as": "docs/evidence/assets/X-v0.1.1-M-0.1.1-质量加固二轮-冻结X流程-2026-12-21.png"
+    },
+    "borrowed_runtime": "随包 CPython 3.14.2/Tk/标准库仍为借用宿主，不是 X 自有库；C 仍借本机 GCC 且不随包；X 生成仍借本机 g++/GCC。"
+  },
+  "artifacts": {
+    "folder": "dist/XStudio-v0.1.1-beta-Windows-x64",
+    "folder_files": 1750,
+    "folder_bytes": 45565572,
+    "distribution_in_git": false,
+    "exe": {
+      "path": "dist/XStudio-v0.1.1-beta-Windows-x64/XStudio.exe",
+      "bytes": 2573779,
+      "sha256": "afa93b2afd4a13f02452745d2c55d2bd0ae52c6fed10a84a06ba031a1e18ddb5"
+    },
+    "zip": {
+      "path": "dist/XStudio-v0.1.1-beta-Windows-x64.zip",
+      "bytes": 19176004,
+      "sha256": "b06df76a952cb84dc1733abbe5120c67d09eeded23cef006276bcc60932df427",
+      "entries": 1750,
+      "testzip": null
+    },
+    "manifest": {
+      "path": "SHA256SUMS.txt inside portable folder",
+      "entries": 1749,
+      "bad": 0
+    },
+    "readme": {
+      "path": "README-离线便携版.txt inside portable folder",
+      "bytes": 2381,
+      "contains_early_executable_no_certificate_notice": true
+    },
+    "promo_video_unchanged": "dist/AsterAI-x-XStudio-promo-2026-12-20.mp4"
+  },
+  "storage": {
+    "snapshot": ".tmp/quality3-closing-xdisk.json",
+    "checked_at": "2026-12-21T17:44:37+08:00",
+    "used_bytes": 608234416,
+    "free_bytes": 184592908288,
+    "headroom_bytes": 77218725888,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": [],
+    "only_written_project": "D:\\office\\X"
+  },
+  "boundaries": [
+    "仍是早期版本；是可执行程序；没有数字证书，不宣称生产/关键/高安全适用",
+    "未新增语法代、版本号、正式标签；修复不推断所有问题已清零",
+    "随包 CPython/Tk/标准库是借用宿主，不是 X 自有库",
+    "无统一跨语言 ABI、自动链接、后端换血、G4 或技术自举完成",
+    "无新下载、安装、第三方包、付费API或后台驻留"
+  ],
+  "references": {
+    "adr": "docs/decisions/0033-M-0.1.1质量加固第二轮与多标签编辑.md",
+    "markdown": "docs/evidence/X-v0.1.1-M-0.1.1质量加固第二轮-2026-12-21.md",
+    "previous_adr": "docs/decisions/0032-M-0.1.1质量加固与AsterAI-XStudio早期预览宣传片.md"
+  }
+}

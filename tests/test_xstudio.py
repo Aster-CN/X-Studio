@@ -302,14 +302,20 @@ class StudioTkTests(unittest.TestCase):
             self.assertIsNone(app._active_sample)
             self.assertIn("已保存", app.dirty_label.cget("text"))
 
-            # Declining "save changes?" keeps the edited new file in memory.
+            # New creates another tab: an edited document stays intact in the
+            # background, without a discard prompt or data loss.
             app.text.insert("end", 'printif("kept")\n')
             app.update()
             self.assertTrue(app._dirty)
-            with mock.patch.object(xg.messagebox, "askyesnocancel", return_value=None) as ask:
-                self.assertFalse(app._action_new())
-                ask.assert_called_once()
-            self.assertIn('printif("kept")', app.text.get("1.0", "end-1c"))
+            kept = app._active_document
+            self.assertTrue(app._action_new())
+            self.assertEqual(len(app._documents), 3)
+            self.assertIsNot(kept, app._active_document)
+            self.assertIsNone(app._active_sample)
+            self.assertIn('printif("kept")', kept.widget.get("1.0", "end-1c"))
+            self.assertTrue(kept.dirty)
+            self.assertEqual(kept.path, target.resolve())
+            app._activate_document(1)
             self.assertEqual(app._current_path, target.resolve())
         finally:
             if app is not None:

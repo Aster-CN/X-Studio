@@ -15,7 +15,7 @@ import sys
 import threading
 import time
 import traceback
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable
 
@@ -31,6 +31,7 @@ from .basiclib import resolve_libraries
 from . import multilang as ml
 from .frozen_host import is_frozen_app
 from .modes import comment_spans, header_spans, inspect_source
+from .proc import run_clean
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +91,24 @@ class Sample:
     def has_file(self) -> bool:
         """Whether this sample represents a named source file."""
         return bool(self.file_name)
+
+
+@dataclass(slots=True)
+class EditorDocument:
+    """One editor tab. Its Tk Text owns contents, marks, view and undo stack."""
+
+    uid: int
+    widget: tk.Text
+    title: str
+    path: Path | None = None
+    language: str = ml.X
+    sample_key: str | None = None
+    dirty: bool = False
+    saved_text: str = ""
+    find_visible: bool = False
+    find_query: str = ""
+    find_index: int = -1
+    find_spans: list[tuple[int, int]] = field(default_factory=list)
 
 
 SAMPLES: tuple[Sample, ...] = (
@@ -268,27 +287,32 @@ class XStudio(tk.Tk):
         self._busy = False
         self._closing = False
         self._loading = False
-        self._dirty = False
         self._highlight_job: str | None = None
         self._poll_job: str | None = None
         self._auto_job: str | None = None
         self._destroyed = False
-        self._current_path: Path | None = None
-        self._current_title = ""
-        self._active_sample: str | None = None
+        self._documents: list[EditorDocument] = []
+        self._active_document_index = -1
+        self._next_document_uid = 1
+        self._tab_widgets: dict[int, tk.Frame] = {}
+        self._tab_labels: dict[int, tk.Label] = {}
         self._action_seen_ir = False
         self._build_counter = 0
+        self._job_counter = 0
+        self._active_job_id: int | None = None
+        self._active_job_uid: int | None = None
+        self._active_job_text = ""
+        self._job_stale_noted = False
         self._dictionary_window: DictionaryWindow | None = None
         self._source_mode = inspect_source("")
-        self._language = ml.X
         self._completion_popup: tk.Toplevel | None = None
         self._completion_list: tk.Listbox | None = None
         self._completion_values: tuple[str, ...] = ()
         self._completion_prefix = ""
+        self._completion_owner_uid: int | None = None
+        self._completion_snapshot = ""
         self._sample_expanded: str | None = "F"
-        self._find_visible = False
-        self._find_index = -1
-        self._find_spans: list[tuple[int, int]] = []
+        self._find_syncing = False
         # C and Python are borrowed languages, not built-in yet.  Probe for
         # the welcome panel; retry at action time in case the user installs
         # or repairs the host tool without restarting Studio.
@@ -306,10 +330,80 @@ class XStudio(tk.Tk):
 
         self._build_ui()
         self._bind_shortcuts()
+        # Populate the first document synchronously.  A delayed timer used to
+        # overwrite anything the user typed in the first 240 ms after launch.
+        self._auto_start(initial, sample_key, auto_run)
         self._poll_job = self.after(60, self._poll_events)
-        self._auto_job = self.after(
-            240, lambda: self._auto_start(initial, sample_key, auto_run)
-        )
+
+    # The active tab is the single source of truth for these historical
+    # attributes, so every existing command follows a tab switch immediately.
+    @property
+    def _active_document(self) -> EditorDocument:
+        return self._documents[self._active_document_index]
+
+    @property
+    def _dirty(self) -> bool:
+        return self._active_document.dirty
+
+    @_dirty.setter
+    def _dirty(self, value: bool) -> None:
+        self._active_document.dirty = bool(value)
+
+    @property
+    def _current_path(self) -> Path | None:
+        return self._active_document.path
+
+    @_current_path.setter
+    def _current_path(self, value: Path | None) -> None:
+        self._active_document.path = value
+
+    @property
+    def _current_title(self) -> str:
+        return self._active_document.title
+
+    @_current_title.setter
+    def _current_title(self, value: str) -> None:
+        self._active_document.title = value
+
+    @property
+    def _language(self) -> str:
+        return self._active_document.language
+
+    @_language.setter
+    def _language(self, value: str) -> None:
+        self._active_document.language = value
+
+    @property
+    def _active_sample(self) -> str | None:
+        return self._active_document.sample_key
+
+    @_active_sample.setter
+    def _active_sample(self, value: str | None) -> None:
+        self._active_document.sample_key = value
+
+    @property
+    def _find_visible(self) -> bool:
+        return self._active_document.find_visible
+
+    @_find_visible.setter
+    def _find_visible(self, value: bool) -> None:
+        self._active_document.find_visible = bool(value)
+
+    @property
+    def _find_index(self) -> int:
+        return self._active_document.find_index
+
+    @_find_index.setter
+    def _find_index(self, value: int) -> None:
+        self._active_document.find_index = value
+
+    @property
+    def _find_spans(self) -> list[tuple[int, int]]:
+        return self._active_document.find_spans
+
+    @_find_spans.setter
+    def _find_spans(self, value: list[tuple[int, int]]) -> None:
+        self._active_document.find_spans = value
 
     def destroy(self) -> None:
         """Cancel UI timers and release Tk helpers on the GUI thread.
@@ -655,41 +749,9 @@ class XStudio(tk.Tk):
             bg=PANEL, fg=SUBTLE, font=(UI, 8), justify="left",
         ).pack(side="bottom", anchor="w", padx=15, pady=14)
 
-    def _build_editor(self, body: tk.Frame) -> None:
-        card = tk.Frame(
-            body, bg=PANEL, highlightbackground=BORDER, highlightthickness=1
-        )
-        card.grid(row=0, column=1, sticky="nsew", padx=(0, 12))
-
-        head = tk.Frame(card, bg=PANEL, height=44)
-        head.pack(fill="x")
-        head.pack_propagate(False)
-        self.file_title = tk.Label(
-            head, text="未命名.x", bg=PANEL, fg="#f1f5f9", font=(UI, 10, "bold")
-        )
-        self.file_title.pack(side="left", padx=(15, 8), pady=11)
-        self.dirty_label = tk.Label(
-            head, text="", bg=PANEL, fg=GOLD, font=(UI, 8)
-        )
-        self.dirty_label.pack(side="left")
-        self.mode_label = tk.Label(
-            head, text="● 识别模式中…", bg=PANEL, fg=ACCENT,
-            font=(UI, 8, "bold"),
-        )
-        self.mode_label.pack(side="right", padx=15)
-        self._refresh_mode_label("")
-
-        code = tk.Frame(card, bg=EDITOR)
-        code.pack(fill="both", expand=True)
-        code.grid_rowconfigure(0, weight=1)
-        code.grid_columnconfigure(1, weight=1)
-
-        self.lineno = tk.Canvas(
-            code, width=50, bg="#081322", highlightthickness=0, bd=0
-        )
-        self.lineno.grid(row=0, column=0, sticky="ns")
-
-        self.text = tk.Text(
+    def _create_editor_widget(self, code: tk.Frame) -> tk.Text:
+        """Create one document-owned editor with its own undo and view state."""
+        widget = tk.Text(
             code,
             bg=EDITOR,
             fg=TEXT,
@@ -711,7 +773,291 @@ class XStudio(tk.Tk):
             spacing3=1,
             tabs=(self.font_code.measure(" " * 4),),
         )
-        self.text.grid(row=0, column=1, sticky="nsew")
+        widget.grid(row=0, column=1, sticky="nsew")
+        widget.tag_configure(
+            "comment", foreground="#6f88a6", font=self.font_code_italic
+        )
+        # C #include and X #xiflook are both preprocessor-style directives.
+        # Use one ordinary syntax colour and weight for both -- no background
+        # chip. Raise them above comments so a valid header never looks like
+        # the muted italic comment style.
+        widget.tag_configure(
+            "mode_header", foreground=SKY, font=self.font_code_bold
+        )
+        widget.tag_configure("string", foreground=GOLD)
+        widget.tag_configure("keyword", foreground="#7dd3fc", font=self.font_code_bold)
+        widget.tag_configure("builtin", foreground=ACCENT)
+        widget.tag_configure("number", foreground=PINK)
+        widget.tag_configure("operator", foreground="#a7b7cc")
+        widget.tag_configure("find_hit", background="#b45309", foreground="#fff7ed")
+        for tag in ("operator", "number", "builtin", "keyword", "string",
+                    "comment", "mode_header", "find_hit"):
+            widget.tag_raise(tag)
+        # Bind the concrete widget rather than whichever tab happens to be
+        # active later. Switching tabs therefore cannot attach callbacks twice.
+        widget.bind("<<Modified>>", self._on_modified)
+        widget.bind("<KeyRelease>", self._on_key_release)
+        widget.bind("<ButtonRelease-1>", self._on_text_click)
+        widget.bind("<Tab>", self._insert_tab)
+        widget.bind("<Return>", self._insert_newline_indent)
+        widget.bind("<KP_Enter>", self._insert_newline_indent)
+        widget.bind("<Down>", self._completion_move_down)
+        widget.bind("<Up>", self._completion_move_up)
+        widget.bind("<Escape>", lambda _e: (self._hide_completions(), "break")[1])
+        widget.bind("<Configure>", lambda _e: self._draw_line_numbers())
+        return widget
+
+    # --------------------------------------------------------------- tabs
+    def _on_tab_row_configure(self, _event=None) -> None:
+        if not hasattr(self, "tab_canvas"):
+            return
+        box = self.tab_canvas.bbox("all")
+        if box is not None:
+            self.tab_canvas.configure(scrollregion=box)
+
+    def _on_tab_canvas_configure(self, event) -> None:
+        self.tab_canvas.itemconfigure(self._tab_window, height=event.height)
+        self._on_tab_row_configure()
+        self._reveal_active_tab()
+
+    def _scroll_tab_strip(self, event_or_direction) -> str:
+        if isinstance(event_or_direction, int):
+            step = event_or_direction
+        else:
+            step = -1 if event_or_direction.delta > 0 else 1
+        self.tab_canvas.xview_scroll(step, "units")
+        return "break"
+
+    @staticmethod
+    def _display_tab_title(title: str, limit: int = 26) -> str:
+        title = " ".join(title.splitlines()) or "未命名.x"
+        return title if len(title) <= limit else title[: limit - 1] + "…"
+
+    def _refresh_tab_bar(self) -> None:
+        if not hasattr(self, "tab_row") or not self.tab_row.winfo_exists():
+            return
+        for child in self.tab_row.winfo_children():
+            child.destroy()
+        self._tab_widgets.clear()
+        self._tab_labels.clear()
+        for index, doc in enumerate(self._documents):
+            active = index == self._active_document_index
+            pending = doc.dirty or (doc.path is None and doc.sample_key is None)
+            bg = "#12324c" if active else "#0a192b"
+            fg = GOLD if pending else ("#e6f7ff" if active else "#9fb8d1")
+            tab = tk.Frame(
+                self.tab_row, bg=bg, highlightthickness=1,
+                highlightbackground=ACCENT if active else "#18314e",
+                highlightcolor=ACCENT, cursor="hand2",
+            )
+            tab.pack(side="left", fill="y", padx=(0, 1), pady=(4, 0))
+            label = tk.Label(
+                tab,
+                text=("● " if pending else "") + self._display_tab_title(doc.title),
+                bg=bg, fg=fg, font=(UI, 9, "bold" if active else "normal"),
+                padx=9, pady=6, cursor="hand2", anchor="w",
+            )
+            label.pack(side="left")
+            close = tk.Label(
+                tab, text="×", bg=bg, fg="#9fb8d1" if active else SUBTLE,
+                font=(UI, 10, "bold"), padx=7, pady=6, cursor="hand2",
+            )
+            close.pack(side="left")
+            if pending:
+                close.configure(fg=GOLD)
+            label.bind("<Button-1>", lambda _e, i=index: self._activate_document(i))
+            close.bind("<Button-1>", lambda _e, i=index: self._action_close_tab(i))
+            tab.bind("<Button-1>", lambda _e, i=index: self._activate_document(i))
+            self._tab_widgets[doc.uid] = tab
+            self._tab_labels[doc.uid] = label
+        self.tab_row.update_idletasks()
+        self._on_tab_row_configure()
+        self._reveal_active_tab()
+
+    def _reveal_active_tab(self) -> None:
+        if not hasattr(self, "tab_canvas"):
+            return
+        try:
+            frame = self._tab_widgets.get(self._active_document.uid)
+            width = self.tab_canvas.winfo_width()
+            if frame is None or width <= 1:
+                return
+            self.tab_row.update_idletasks()
+            box = self.tab_canvas.bbox("all")
+            total = box[2] - box[0] if box is not None else 0
+            if total <= width:
+                self.tab_canvas.xview_moveto(0.0)
+                return
+            left = frame.winfo_x()
+            right = left + frame.winfo_width()
+            visible = self.tab_canvas.canvasx(0)
+            if left < visible:
+                self.tab_canvas.xview_moveto(left / total)
+            elif right > visible + width:
+                self.tab_canvas.xview_moveto((right - width) / total)
+        except tk.TclError:
+            pass
+
+    def _document_status(self, doc: EditorDocument) -> str:
+        if doc.path is not None:
+            return str(doc.path)
+        if doc.sample_key in SAMPLE_BY_KEY:
+            sample = SAMPLE_BY_KEY[doc.sample_key]
+            kind = f"带文件 {sample.file_name}" if sample.has_file else "无文件"
+            return f"示例 · {kind}    ·    {sample.expectation}"
+        return f"新文件 · {doc.title} · 尚未保存"
+
+    def _activate_document(self, index: int) -> bool:
+        if not 0 <= index < len(self._documents):
+            return False
+        if self._busy and index != self._active_document_index:
+            # A single active worker is deliberately tied to its source
+            # snapshot and owner.  Clicking another tab must not make its
+            # diagnostic appear to belong to the new document.
+            return False
+        if index != self._active_document_index:
+            if 0 <= self._active_document_index < len(self._documents):
+                self._documents[self._active_document_index].find_query = self.find_var.get()
+            self._hide_completions()
+            if self._highlight_job is not None:
+                try:
+                    self.after_cancel(self._highlight_job)
+                except tk.TclError:
+                    pass
+                self._highlight_job = None
+            old = self.text
+            doc = self._documents[index]
+            self._active_document_index = index
+            old.grid_remove()
+            self.text = doc.widget
+            self.text.grid()
+        doc = self._active_document
+        # The title, dirty state, find bar and buttons all follow the active
+        # widget.  Tk keeps each inactive Text's selection/view/undo intact.
+        self._set_active_sample(doc.sample_key)
+        self.file_title.configure(text=doc.title)
+        self._refresh_mode_label()
+        self._update_dirty_badge()
+        self._highlight_all()
+        self._find_syncing = True
+        try:
+            self.find_var.set(doc.find_query)
+        finally:
+            self._find_syncing = False
+        if doc.find_visible:
+            self.find_bar.pack(fill="x")
+            self._find_refresh(None, navigate=False)
+        else:
+            self.find_bar.pack_forget()
+        self._draw_line_numbers()
+        self._update_cursor()
+        self.status_path.configure(text=self._document_status(doc))
+        self._refresh_tab_bar()
+        return True
+
+    def _register_document(
+        self, *, title: str, text: str, path: Path | None, language: str,
+        sample_key: str | None = None, activate: bool = True,
+    ) -> EditorDocument:
+        widget = self._create_editor_widget(self._editor_body)
+        doc = EditorDocument(
+            uid=self._next_document_uid,
+            widget=widget,
+            title=title,
+            path=path,
+            language=language,
+            sample_key=sample_key,
+        )
+        self._next_document_uid += 1
+        self._documents.append(doc)
+        # Populate before showing, so no Modified event can mark a new tab dirty.
+        self._loading = True
+        try:
+            widget.insert("1.0", text)
+            widget.edit_reset()
+            widget.edit_modified(False)
+        finally:
+            self._loading = False
+        if activate:
+            self.text.grid_remove()
+            self._active_document_index = len(self._documents) - 1
+            self.text = widget
+            widget.grid()
+            doc.saved_text = widget.get("1.0", "end-1c")
+            self._activate_document(self._active_document_index)
+        else:
+            doc.saved_text = widget.get("1.0", "end-1c")
+            widget.grid_remove()
+            self._refresh_tab_bar()
+        return doc
+
+    def _build_editor(self, body: tk.Frame) -> None:
+        card = tk.Frame(
+            body, bg=PANEL, highlightbackground=BORDER, highlightthickness=1
+        )
+        card.grid(row=0, column=1, sticky="nsew", padx=(0, 12))
+
+        # A compact browser/VSCode-like document strip. Each tab is a real
+        # lightweight control backed by a separate Tk Text widget, while the
+        # title bar below continues to show the active document's full state.
+        self.tab_strip = tk.Frame(card, bg="#081322", height=38)
+        self.tab_strip.pack(fill="x")
+        self.tab_strip.pack_propagate(False)
+        self.tab_canvas = tk.Canvas(
+            self.tab_strip, bg="#081322", height=37, highlightthickness=0, bd=0,
+        )
+        self.tab_canvas.pack(fill="both", expand=True)
+        self.tab_row = tk.Frame(self.tab_canvas, bg="#081322")
+        self._tab_window = self.tab_canvas.create_window(
+            (0, 0), window=self.tab_row, anchor="nw"
+        )
+        self.tab_canvas.bind("<Configure>", self._on_tab_canvas_configure)
+        self.tab_canvas.bind("<MouseWheel>", self._scroll_tab_strip)
+        self.tab_canvas.bind("<Button-4>", lambda _e: self._scroll_tab_strip(-1))
+        self.tab_canvas.bind("<Button-5>", lambda _e: self._scroll_tab_strip(1))
+        self.tab_row.bind("<Configure>", self._on_tab_row_configure)
+
+        head = tk.Frame(card, bg=PANEL, height=44)
+        head.pack(fill="x")
+        head.pack_propagate(False)
+        self.file_title = tk.Label(
+            head, text="未命名.x", bg=PANEL, fg="#f1f5f9", font=(UI, 10, "bold")
+        )
+        self.file_title.pack(side="left", padx=(15, 8), pady=11)
+        self.dirty_label = tk.Label(
+            head, text="", bg=PANEL, fg=GOLD, font=(UI, 8)
+        )
+        self.dirty_label.pack(side="left")
+        self.mode_label = tk.Label(
+            head, text="● 识别模式中…", bg=PANEL, fg=ACCENT,
+            font=(UI, 8, "bold"),
+        )
+        self.mode_label.pack(side="right", padx=15)
+
+        code = tk.Frame(card, bg=EDITOR)
+        code.pack(fill="both", expand=True)
+        code.grid_rowconfigure(0, weight=1)
+        code.grid_columnconfigure(1, weight=1)
+
+        self.lineno = tk.Canvas(
+            code, width=50, bg="#081322", highlightthickness=0, bd=0
+        )
+        self.lineno.grid(row=0, column=0, sticky="ns")
+
+        self._editor_body = code
+        self.text = self._create_editor_widget(code)
+        self._documents.append(
+            EditorDocument(
+                uid=self._next_document_uid,
+                widget=self.text,
+                title="未命名.x",
+                language=ml.X,
+            )
+        )
+        self._next_document_uid += 1
+        self._active_document_index = 0
+        self._refresh_tab_bar()
+        self._refresh_mode_label("")
 
         self.vscroll = ttk.Scrollbar(
             code, orient="vertical", command=self._yview,
@@ -726,31 +1072,6 @@ class XStudio(tk.Tk):
         self.text.configure(
             yscrollcommand=self._on_yscroll, xscrollcommand=self._on_xscroll
         )
-
-        self.text.tag_configure("comment", foreground="#6f88a6", font=self.font_code_italic)
-        # C #include and X #xiflook are both preprocessor-style directives.
-        # Use one ordinary syntax colour and weight for both -- no background
-        # chip.  Raise them above comments so a valid header never looks like
-        # the muted italic comment style.
-        self.text.tag_configure(
-            "mode_header",
-            foreground=SKY,
-            font=self.font_code_bold,
-        )
-        self.text.tag_configure("string", foreground=GOLD)
-        self.text.tag_configure("keyword", foreground="#7dd3fc", font=self.font_code_bold)
-        self.text.tag_configure("builtin", foreground=ACCENT)
-        self.text.tag_configure("number", foreground=PINK)
-        self.text.tag_configure("operator", foreground="#a7b7cc")
-        self.text.tag_configure("find_hit", background="#b45309", foreground="#fff7ed")
-        self.text.tag_raise("operator")
-        self.text.tag_raise("number")
-        self.text.tag_raise("builtin")
-        self.text.tag_raise("keyword")
-        self.text.tag_raise("string")
-        self.text.tag_raise("comment")
-        self.text.tag_raise("mode_header")
-        self.text.tag_raise("find_hit")
 
         # Hidden until Ctrl+F or the toolbar button opens it.  Packed after
         # ``code`` so it sits below the editor/horizontal scrollbar.
@@ -784,17 +1105,6 @@ class XStudio(tk.Tk):
         self.find_entry.bind("<Shift-Return>", lambda _e: self._find_shortcut(-1))
         self.find_entry.bind("<Escape>", lambda _e: self._find_shortcut(0))
         self.find_var.trace_add("write", lambda *_args: self._find_query_changed())
-
-        self.text.bind("<<Modified>>", self._on_modified)
-        self.text.bind("<KeyRelease>", self._on_key_release)
-        self.text.bind("<ButtonRelease-1>", self._on_text_click)
-        self.text.bind("<Tab>", self._insert_tab)
-        self.text.bind("<Return>", self._insert_newline_indent)
-        self.text.bind("<KP_Enter>", self._insert_newline_indent)
-        self.text.bind("<Down>", self._completion_move_down)
-        self.text.bind("<Up>", self._completion_move_up)
-        self.text.bind("<Escape>", lambda _e: (self._hide_completions(), "break")[1])
-        self.text.bind("<Configure>", lambda _e: self._draw_line_numbers())
 
     def _build_output(self, body: tk.Frame) -> None:
         card = tk.Frame(
@@ -937,6 +1247,18 @@ class XStudio(tk.Tk):
         self.bind_all("<Control-slash>", self._toggle_line_comment)
         self.bind_all("<Control-space>", lambda _e: (self._show_completions(True), "break")[1])
         self.bind_all("<Control-f>", lambda _e: self._shortcut(self._open_find))
+        self.bind_all("<Control-t>", lambda _e: self._shortcut(self._action_new))
+        self.bind_all("<Control-w>", lambda _e: self._shortcut(self._action_close_tab))
+        self.bind_all("<Control-Tab>", lambda _e: self._switch_tab(1))
+        self.bind_all("<Control-Shift-Tab>", lambda _e: self._switch_tab(-1))
+
+    def _switch_tab(self, delta: int) -> str:
+        if len(self._documents) > 1 and not self._busy:
+            self._activate_document(
+                (self._active_document_index + delta) % len(self._documents)
+            )
+            self.text.focus_set()
+        return "break"
 
     @staticmethod
     def _shortcut(callback) -> str:
@@ -956,7 +1278,7 @@ class XStudio(tk.Tk):
         else:
             self._load_sample(SAMPLE_BY_KEY.get(sample_key or "flow", SAMPLES[1]))
         if auto_run:
-            self.after(240, self._action_run)
+            self._action_run()
 
     def _set_active_sample(self, key: str | None) -> None:
         self._active_sample = key
@@ -1015,6 +1337,8 @@ class XStudio(tk.Tk):
         self._current_path = path
         self._current_title = title
         self._language = ml.language_for_name(path.name if path is not None else title)
+        self._active_document.saved_text = self.text.get("1.0", "end-1c")
+        self._active_document.find_index = -1
         self._dirty = False
         self._hide_completions()
         self._refresh_mode_label(text)
@@ -1025,13 +1349,8 @@ class XStudio(tk.Tk):
             self._find_refresh(None)
         self._draw_line_numbers()
         self._update_cursor()
-        if path is not None:
-            status = str(path)
-        elif self._active_sample is not None:
-            status = f"示例 · {title}"
-        else:
-            status = f"新文件 · {title} · 尚未保存"
-        self.status_path.configure(text=status)
+        self.status_path.configure(text=self._document_status(self._active_document))
+        self._refresh_tab_bar()
 
     def _refresh_mode_label(self, text: str | None = None) -> None:
         """Show X mode / language toolchain without pretending C is X."""
@@ -1158,14 +1477,26 @@ class XStudio(tk.Tk):
         return "break"
 
     def _on_modified(self, _event=None) -> None:
-        if not self.text.edit_modified():
+        widget = getattr(_event, "widget", None) or self.text
+        if not widget.edit_modified():
             return
-        self.text.edit_modified(False)
+        widget.edit_modified(False)
         if self._loading:
             return
-        if not self._dirty:
-            self._dirty = True
-            self._update_dirty_badge()
+        doc = next((item for item in self._documents if item.widget is widget), None)
+        if doc is None:
+            return
+        is_dirty = widget.get("1.0", "end-1c") != doc.saved_text
+        if is_dirty != doc.dirty:
+            doc.dirty = is_dirty
+            if doc.uid == self._active_document.uid:
+                self._update_dirty_badge()
+        if widget is not self.text:
+            # A delayed Modified event belongs to the document that produced
+            # it, never to the newly selected tab.
+            return
+        if self._completion_popup is not None and not self._completion_is_current():
+            self._hide_completions()
         self._refresh_mode_label()
         self._schedule_highlight()
         if self._find_visible:
@@ -1182,6 +1513,7 @@ class XStudio(tk.Tk):
                 self.dirty_label.configure(text="新文件 · 未保存", fg=GOLD)
         else:
             self.dirty_label.configure(text="✓  已保存", fg=GREEN)
+        self._refresh_tab_bar()
 
     def _schedule_highlight(self) -> None:
         if self._highlight_job is not None:
@@ -1192,7 +1524,13 @@ class XStudio(tk.Tk):
         self._highlight_job = self.after(110, self._highlight_all)
 
     def _highlight_all(self) -> None:
+        pending_job = self._highlight_job
         self._highlight_job = None
+        if pending_job is not None:
+            try:
+                self.after_cancel(pending_job)
+            except tk.TclError:
+                pass
         if not self.text.winfo_exists():
             return
         for tag in (
@@ -1278,6 +1616,8 @@ class XStudio(tk.Tk):
         return "break"
 
     def _find_query_changed(self) -> None:
+        if getattr(self, "_find_syncing", False):
+            return
         if getattr(self, "_find_visible", False):
             self._find_refresh(None)
 
@@ -1296,8 +1636,17 @@ class XStudio(tk.Tk):
         """
         if not self._find_visible:
             return
+        anchor: int | None = None
+        if not navigate:
+            try:
+                ranges = self.text.tag_ranges("sel")
+                if len(ranges) == 2 and self.text.compare(ranges[0], "<", ranges[1]):
+                    anchor = len(self.text.get("1.0", ranges[0]))
+            except tk.TclError:
+                anchor = None
         self.text.tag_remove("find_hit", "1.0", "end")
         query = self.find_var.get()
+        self._active_document.find_query = query
         content = self.text.get("1.0", "end-1c")
         spans = [
             (m.start(), m.end())
@@ -1320,7 +1669,14 @@ class XStudio(tk.Tk):
             # Typing changes only the hit decoration/count.  Never select the
             # first match or move insert while the user is editing, otherwise
             # the next keystroke lands in the wrong line.
-            index = self._find_index if 0 <= self._find_index < len(spans) else 0
+            index = -1
+            if anchor is not None:
+                for number, (start, end) in enumerate(spans):
+                    if start <= anchor < end or start >= anchor:
+                        index = number
+                        break
+            if index < 0:
+                index = self._find_index if 0 <= self._find_index < len(spans) else 0
             self._find_index = index
             for start, end in spans:
                 self.text.tag_add("find_hit", f"1.0+{start}c", f"1.0+{end}c")
@@ -1372,6 +1728,8 @@ class XStudio(tk.Tk):
         self._completion_list = None
         self._completion_values = ()
         self._completion_prefix = ""
+        self._completion_owner_uid = None
+        self._completion_snapshot = ""
 
     def _show_completions(self, manual: bool = False) -> None:
         if self._language == ml.X and self._source_mode.c_header_lines and manual:
@@ -1390,6 +1748,8 @@ class XStudio(tk.Tk):
         self._hide_completions()
         self._completion_prefix = prefix
         self._completion_values = values[:12]
+        self._completion_owner_uid = self._active_document.uid
+        self._completion_snapshot = source
         popup = tk.Toplevel(self)
         popup.overrideredirect(True)
         popup.configure(bg=ACCENT)
@@ -1443,12 +1803,15 @@ class XStudio(tk.Tk):
         prefix = getattr(self, "_completion_prefix", "")
         if not prefix or getattr(self, "_completion_list", None) is None:
             return False
+        if getattr(self, "_completion_owner_uid", None) != self._active_document.uid:
+            return False
         try:
             insert = self.text.index("insert")
             start = f"{insert}-{len(prefix)}c"
-            return self.text.compare(start, ">=", "insert linestart") and (
+            return (self.text.get("1.0", "end-1c") == self._completion_snapshot
+                    and self.text.compare(start, ">=", "insert linestart") and (
                 self.text.get(start, insert) == prefix
-            )
+            ))
         except tk.TclError:
             return False
 
@@ -1526,16 +1889,37 @@ class XStudio(tk.Tk):
             return self._action_save()
         return True
 
+    def _next_untitled_title(self, language: str) -> str:
+        ext = ml.extension(language)
+        used = {doc.title.casefold() for doc in self._documents if doc.path is None}
+        candidate = f"untitled{ext}"
+        counter = 2
+        while candidate.casefold() in used:
+            candidate = f"untitled-{counter}{ext}"
+            counter += 1
+        return candidate
+
+    def _document_index_for_path(self, path: Path) -> int | None:
+        target = os.path.normcase(os.path.abspath(str(path)))
+        for index, doc in enumerate(self._documents):
+            if doc.path is not None and os.path.normcase(
+                os.path.abspath(str(doc.path))
+            ) == target:
+                return index
+        return None
+
     def _action_new(self, language: str = ml.X) -> bool:
-        """Start a fresh X / C / Python source file in memory."""
+        """Open a fresh X / C / Python source tab without disturbing others."""
         if language not in ml.LANGUAGES:
             language = ml.X
-        if self._busy or not self._confirm_discard():
+        if self._busy:
             return False
-        self._set_active_sample(None)
-        title = f"untitled{ml.extension(language)}"
+        title = self._next_untitled_title(language)
         template = NEW_SOURCE_TEMPLATE if language == ml.X else ml.template(language)
-        self._load_text(template, title, None)
+        self._register_document(
+            title=title, text=template, path=None, language=language,
+            sample_key=None, activate=True,
+        )
         self.text.mark_set("insert", "end-1c")
         self.text.see("insert")
         self._update_cursor()
@@ -1552,42 +1936,91 @@ class XStudio(tk.Tk):
         self._set_output_hint(message + "\n编写完成后按 Ctrl+S 或“另存为”选择保存位置。")
         return True
 
+    def _open_paths(self, selected_paths: Iterable[str | Path]) -> bool:
+        """Open one or more paths as tabs; reuse tabs for already-open files."""
+        if self._busy:
+            return False
+        paths = [Path(item) for item in selected_paths if str(item)]
+        if not paths:
+            return False
+        opened = 0
+        failures: list[str] = []
+        for raw_path in paths:
+            path = raw_path.resolve()
+            existing = self._document_index_for_path(path)
+            if existing is not None:
+                self._activate_document(existing)
+                opened += 1
+                continue
+            try:
+                text = _read_source(path)
+            except Exception as exc:
+                failures.append(f"{path}: {exc}")
+                continue
+            # The startup sample/blank placeholder behaves like VS Code's
+            # pristine welcome tab: the first opened file reuses it. Later
+            # opens always create another tab and never discard unsaved text.
+            reuse_placeholder = (
+                len(self._documents) == 1
+                and self._active_document.path is None
+                and self._active_document.sample_key is not None
+                and not self._dirty
+            )
+            if reuse_placeholder:
+                self._set_active_sample(None)
+                self._load_text(text, path.name, path)
+            else:
+                self._register_document(
+                    title=path.name, text=text, path=path,
+                    language=ml.language_for_name(path.name),
+                    sample_key=None, activate=True,
+                )
+            opened += 1
+        if opened:
+            active = self._active_document
+            suffix = f"（共打开/定位 {opened} 个文件）" if len(paths) > 1 else ""
+            self._set_output_hint(f"已打开 {active.path or active.title}{suffix}")
+        if failures:
+            self._show_error("无法打开部分源文件", "\n".join(failures))
+        return opened > 0
+
     def _action_open(self) -> None:
-        if self._busy or not self._confirm_discard():
+        if self._busy:
             return
         start_dir = (
             self._current_path.parent
             if self._current_path is not None
             else ROOT / "examples"
         )
-        selected = filedialog.askopenfilename(
+        selected = filedialog.askopenfilenames(
             parent=self,
-            title="打开源文件（X / C / Python）",
+            title="打开源文件（X / C / Python，可多选）",
             initialdir=str(start_dir if start_dir.is_dir() else ROOT),
             filetypes=[("源文件（X / C / Python）", "*.x *.c *.py"),
                        ("X 源文件", "*.x"), ("C 源文件", "*.c"), ("Python 源文件", "*.py"),
                        ("文本文件", "*.txt"), ("所有文件", "*.*")],
-            defaultextension=".x",
         )
         if not selected:
             return
-        try:
-            self.load_path(Path(selected))
-            self._set_output_hint(f"已打开 {selected}")
-        except Exception as exc:
-            self._show_error("无法打开源文件", str(exc))
+        if isinstance(selected, (str, Path)):
+            selected = (selected,)
+        self._open_paths(selected)
 
     def _action_save(self) -> bool:
+        if self._busy:
+            return False
         if self._current_path is None:
             return self._action_save_as()
+        doc = self._active_document
+        path = doc.path
         try:
-            path = self._current_path
-            data = self.text.get("1.0", "end-1c")
+            data = doc.widget.get("1.0", "end-1c")
             path.write_text(data, encoding="utf-8", newline="\n")
         except Exception as exc:
             self._show_error("保存失败", str(exc))
             return False
-        self._dirty = False
+        doc.saved_text = data
+        doc.dirty = False
         self._update_dirty_badge()
         self._set_active_sample(None)
         self.status_path.configure(text=str(path))
@@ -1597,9 +2030,10 @@ class XStudio(tk.Tk):
     def _action_save_as(self) -> bool:
         if self._busy:
             return False
-        start_dir = ROOT / "examples" if self._current_path is None else self._current_path.parent
-        ext = ml.extension(self._language)
-        name = self._current_title or f"untitled{ext}"
+        doc = self._active_document
+        start_dir = ROOT / "examples" if doc.path is None else doc.path.parent
+        ext = ml.extension(doc.language)
+        name = doc.title or f"untitled{ext}"
         if not name.lower().endswith(ext):
             name += ext
         selected = filedialog.asksaveasfilename(
@@ -1615,20 +2049,80 @@ class XStudio(tk.Tk):
         target = Path(selected)
         if target.suffix == "":
             target = target.with_suffix(ext)
-        self._current_path = target
-        self._current_title = target.name
-        self._set_active_sample(None)
-        self.file_title.configure(text=target.name)
+        target = target.resolve()
+        other = self._document_index_for_path(target)
+        if other is not None and other != self._active_document_index:
+            self._show_error(
+                "无法另存为",
+                f"{target}\n已在本窗口的其它标签页中打开。\n"
+                "请先切换或关闭那个标签页，以免两个编辑器写入同一文件。",
+            )
+            return False
+        # Never mutate the document's path/language/labels until the bytes
+        # have really been written.  A failed Save-As is a no-op.
+        data = doc.widget.get("1.0", "end-1c")
+        try:
+            target.write_text(data, encoding="utf-8", newline="\n")
+        except Exception as exc:
+            self._show_error("保存失败", str(exc))
+            return False
         language = ml.language_for_name(target.name)
-        if language != self._language:
+        old_language = doc.language
+        if language != old_language:
             # Save-as can change how the file is interpreted (e.g. .py).
             # Keep status, coloring and toolchain dispatch on the same truth.
             self._hide_completions()
-            self._language = language
+        doc.path = target
+        doc.title = target.name
+        doc.sample_key = None
+        doc.language = language
+        doc.saved_text = data
+        doc.dirty = False
+        self.file_title.configure(text=target.name)
+        if language != old_language:
             self._highlight_all()
             self._refresh_mode_label()
             self._update_cursor()
-        return self._action_save()
+        self._update_dirty_badge()
+        self.status_path.configure(text=str(target))
+        self._set_output_hint(f"已保存 {target}")
+        return True
+
+    def _action_close_tab(self, index: int | None = None) -> bool:
+        """Close a tab, preserving the rest of the workspace."""
+        if self._busy or not self._documents:
+            return False
+        if index is None:
+            index = self._active_document_index
+        if not 0 <= index < len(self._documents):
+            return False
+        doc = self._documents[index]
+        if doc.dirty:
+            self._activate_document(index)
+            if not self._confirm_discard():
+                return False
+        closing_active = index == self._active_document_index
+        removed_widget = doc.widget
+        if closing_active:
+            removed_widget.grid_remove()
+            self._active_document_index = -1
+        del self._documents[index]
+        if not self._documents:
+            self._register_document(
+                title="untitled.x", text=NEW_SOURCE_TEMPLATE, path=None,
+                language=ml.X, sample_key=None, activate=True,
+            )
+            self.text.mark_set("insert", "end-1c")
+            self._set_output_hint("已关闭最后一个标签页；已打开新的 untitled.x。")
+        elif closing_active:
+            self._activate_document(min(index, len(self._documents) - 1))
+        else:
+            self._refresh_tab_bar()
+        try:
+            removed_widget.destroy()
+        except tk.TclError:
+            pass
+        return True
 
     def _show_error(self, title: str, message: str) -> None:
         messagebox.showerror(title, message, parent=self)
@@ -1640,8 +2134,14 @@ class XStudio(tk.Tk):
             )
             if not keep:
                 return
-        if not self._confirm_discard():
-            return
+        # Ask once per modified document, activating it first so the user can
+        # see exactly what is about to be saved or discarded.
+        for index, doc in enumerate(list(self._documents)):
+            if not doc.dirty:
+                continue
+            self._activate_document(index)
+            if not self._confirm_discard():
+                return
         self._closing = True
         self.destroy()
 
@@ -1769,6 +2269,12 @@ class XStudio(tk.Tk):
                 self._set_status("error", "✕ 宿主依赖不可用 · 仅编写")
                 return
         self._set_busy(True)
+        self._job_counter += 1
+        job_id = self._job_counter
+        self._active_job_id = job_id
+        self._active_job_uid = self._active_document.uid
+        self._active_job_text = text
+        self._job_stale_noted = False
         self._action_seen_ir = False
         self._output_clear()
         self._output_write("X Studio", "accent")
@@ -1795,45 +2301,48 @@ class XStudio(tk.Tk):
         if language != ml.X:
             thread = threading.Thread(
                 target=self._host_worker,
-                args=(language, action, text, source_label, str(base_dir)),
+                args=(job_id, language, action, text, source_label, str(base_dir)),
                 daemon=True,
                 name=f"xstudio-host-{action}",
             )
         else:
             thread = threading.Thread(
                 target=self._worker,
-                args=(action, text, source_label, str(base_dir)),
+                args=(job_id, action, text, source_label, str(base_dir)),
                 daemon=True,
                 name=f"xstudio-{action}",
             )
         thread.start()
 
-    def _host_worker(self, language: str, action: str, text: str, label: str, base_dir: str) -> None:
+    def _emit_job(self, job_id: int, kind: str, payload: object = None) -> None:
+        self._events.put((kind, payload, job_id))
+
+    def _host_worker(self, job_id: int, language: str, action: str, text: str, label: str, base_dir: str) -> None:
         try:
             outcome = ml.run_host_action(language, action, text, label, base_dir, BUILD_DIR)
             if action == "build":
-                self._events.put(("host_built", outcome))
+                self._emit_job(job_id, "host_built", outcome)
             else:
-                self._events.put(("host_info", outcome))
-                self._events.put(("run_done", (
+                self._emit_job(job_id, "host_info", outcome)
+                self._emit_job(job_id, "run_done", (
                     outcome.returncode, outcome.stdout, outcome.stderr, outcome.total_seconds,
-                )))
+                ))
         except Exception as exc:
-            self._events.put(("host_error", (language, action, exc)))
+            self._emit_job(job_id, "host_error", (language, action, exc))
         finally:
-            self._events.put(("idle", None))
+            self._emit_job(job_id, "idle", None)
 
-    def _worker(self, action: str, text: str, label: str, base_dir: str) -> None:
+    def _worker(self, job_id: int, action: str, text: str, label: str, base_dir: str) -> None:
         start = time.perf_counter()
         try:
             compiler = Compiler()
             module = compiler.frontend(text, label)
-            self._events.put(("ir_ok", (len(module.statements), module.uses_gui)))
+            self._emit_job(job_id, "ir_ok", (len(module.statements), module.uses_gui))
             if action == "ir":
-                self._events.put(("ir_done", (module.to_json(), time.perf_counter() - start)))
+                self._emit_job(job_id, "ir_done", (module.to_json(), time.perf_counter() - start))
                 return
             cpp = compiler.emit(module)
-            self._events.put(("cpp_ok", len(cpp)))
+            self._emit_job(job_id, "cpp_ok", len(cpp))
             BUILD_DIR.mkdir(parents=True, exist_ok=True)
             self._build_counter += 1
             stem = Path(label).stem if label and label != "<editor>" else "program"
@@ -1843,7 +2352,7 @@ class XStudio(tk.Tk):
             exe = BUILD_DIR / f"{safe_stem}-{os.getpid()}-{time.time_ns()}.exe"
             built = compiler.build_ir(module, exe)
             build_elapsed = time.perf_counter() - start
-            self._events.put(("built", (built, build_elapsed)))
+            self._emit_job(job_id, "built", (built, build_elapsed))
             if action == "run":
                 if module.uses_gui:
                     process = subprocess.Popen(
@@ -1853,10 +2362,10 @@ class XStudio(tk.Tk):
                         stdout=subprocess.DEVNULL,
                         stderr=subprocess.DEVNULL,
                     )
-                    self._events.put(("gui_launched", (process.pid, built)))
+                    self._emit_job(job_id, "gui_launched", (process.pid, built))
                 else:
                     try:
-                        completed = subprocess.run(
+                        completed = run_clean(
                             [str(built)],
                             cwd=base_dir,
                             stdin=subprocess.DEVNULL,
@@ -1864,27 +2373,23 @@ class XStudio(tk.Tk):
                             stderr=subprocess.PIPE,
                             timeout=12,
                         )
-                        self._events.put(
+                        self._emit_job(
+                            job_id, "run_done",
                             (
-                                "run_done",
-                                (
-                                    completed.returncode,
-                                    completed.stdout,
-                                    completed.stderr,
-                                    time.perf_counter() - start,
-                                ),
-                            )
+                                completed.returncode,
+                                completed.stdout,
+                                completed.stderr,
+                                time.perf_counter() - start,
+                            ),
                         )
                     except subprocess.TimeoutExpired as exc:
-                        self._events.put(
-                            ("run_timeout", (exc.stdout or b"", exc.stderr or b""))
-                        )
+                        self._emit_job(job_id, "run_timeout", (exc.stdout or b"", exc.stderr or b""))
             else:
-                self._events.put(("build_done", time.perf_counter() - start))
+                self._emit_job(job_id, "build_done", time.perf_counter() - start)
         except Exception as exc:
-            self._events.put(("failure", exc))
+            self._emit_job(job_id, "failure", exc)
         finally:
-            self._events.put(("idle", None))
+            self._emit_job(job_id, "idle", None)
 
     def _poll_events(self) -> None:
         self._poll_job = None
@@ -1892,14 +2397,37 @@ class XStudio(tk.Tk):
             return
         try:
             while True:
-                kind, payload = self._events.get_nowait()
-                self._handle_event(kind, payload)
+                entry = self._events.get_nowait()
+                if len(entry) == 3:
+                    kind, payload, job_id = entry
+                    self._handle_event(kind, payload, job_id)
+                else:
+                    kind, payload = entry
+                    self._handle_event(kind, payload)
         except queue.Empty:
             pass
         if not self._closing:
             self._poll_job = self.after(45, self._poll_events)
 
-    def _handle_event(self, kind: str, payload: object) -> None:
+    def _handle_event(self, kind: str, payload: object, job_id: int | None = None) -> None:
+        if job_id is not None and job_id != self._active_job_id:
+            return
+        if kind == "idle":
+            self._set_busy(False)
+            return
+        stale = False
+        if job_id is not None:
+            stale = (
+                self._active_job_uid != self._active_document.uid
+                or self.text.get("1.0", "end-1c") != self._active_job_text
+            )
+            if stale and not self._job_stale_noted:
+                self._output_write(
+                    "\n⚠ 当前编辑内容已在本次任务开始后改变；以下结果只属于提交时的快照，"
+                    "不代表当前文本编译成功。\n",
+                    "warn",
+                )
+                self._job_stale_noted = True
         if kind == "host_info":
             outcome = payload
             if outcome.language == ml.C:
@@ -2020,8 +2548,17 @@ class XStudio(tk.Tk):
                 self._output_write("✕ 工作台内部错误\n", "error")
                 self._output_write(traceback.format_exc(limit=6), "error")
                 self._set_status("error", "✕ 内部错误")
-        elif kind == "idle":
-            self._set_busy(False)
+        if stale:
+            if kind in {"build_done", "host_built", "ir_done", "gui_launched"}:
+                self._set_status("working", "● 快照完成 · 当前文本已修改")
+            elif kind in {"run_done"}:
+                code = payload[0]  # type: ignore[index]
+                if int(code) == 0:
+                    self._set_status("working", "● 快照运行成功 · 当前文本已修改")
+                else:
+                    self._set_status("working", f"● 快照退出码 {code} · 当前文本已修改")
+            elif kind in {"failure", "host_error", "run_timeout"}:
+                self._set_status("working", "● 快照未通过 · 当前文本已修改")
 
 
 def main(argv: Iterable[str] | None = None) -> int:

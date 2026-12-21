@@ -15,6 +15,7 @@ import sys
 import time
 
 from .frozen_host import is_frozen_app, python_argv
+from .proc import run_clean
 
 X, C, PYTHON = "X", "C", "Python"
 LANGUAGES = (X, C, PYTHON)
@@ -268,12 +269,14 @@ def run_host_action(
         output = build_dir / f"{token}.exe"
         source.write_text(text, encoding="utf-8", newline="\n")
         try:
-            built = subprocess.run(
+            built = run_clean(
                 [str(gcc), "-std=c11", "-O0", "-static", "-o", str(output), str(source)],
                 cwd=base_dir, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, timeout=45, env=_tool_env(gcc.parent, build_dir),
             )
-        except (OSError, subprocess.TimeoutExpired) as exc:
+        except subprocess.TimeoutExpired as exc:
+            raise HostToolError("GCC 编译超时（45 s），编译器进程树已终止。") from exc
+        except OSError as exc:
             raise HostToolError(f"GCC 调用失败：{exc}") from exc
         if built.returncode != 0:
             detail = (_decode(built.stderr) + _decode(built.stdout)).strip()
@@ -287,12 +290,14 @@ def run_host_action(
         source.write_text(text, encoding="utf-8", newline="\n")
         if action == "build":
             try:
-                built = subprocess.run(
+                built = run_clean(
                     python_argv("-m", "py_compile", str(source)), cwd=base_dir,
                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                     timeout=30,
                 )
-            except (OSError, subprocess.TimeoutExpired) as exc:
+            except subprocess.TimeoutExpired as exc:
+                raise HostToolError("Python 字节码编译超时（30 s），进程树已终止。") from exc
+            except OSError as exc:
                 raise HostToolError(f"Python 编译失败：{exc}") from exc
             if built.returncode != 0:
                 detail = (_decode(built.stderr) + _decode(built.stdout)).strip()
@@ -306,12 +311,12 @@ def run_host_action(
 
     command = [str(executable)] if language == C else python_argv(str(executable))
     try:
-        completed = subprocess.run(
+        completed = run_clean(
             command, cwd=base_dir, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, timeout=12,
         )
     except subprocess.TimeoutExpired as exc:
-        raise HostToolError("运行超时（12 s），子进程已由驱动程序结束。") from exc
+        raise HostToolError("运行超时（12 s），进程树已终止。") from exc
     except OSError as exc:
         raise HostToolError(f"无法运行工具链产物：{exc}") from exc
     return HostOutcome(language, action, executable, compile_seconds,

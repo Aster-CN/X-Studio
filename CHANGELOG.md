@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 发布后维护 · 2026-12-21（M-0.1.1 质量加固第二轮与最终重建；仍是 X v0.1.1 Beta）
+
+**早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`、语法代 `X-0.1.3`、兼容代 `M-0.1.1`、IR `xcf-ir/0.2`；不移动旧标签。
+
+- **多标签 X Studio：** 每个标签独立保留文本、路径、语言、撤销/重做、dirty、查找、补全和后台作业结果；切换/关闭标签不互相覆盖。查找继续输入不移光标、下一处从当前高亮后开始；补全失焦关闭、Tab/Enter 先替换选区；保存中/失败/另存为/撤销等状态的 dirty 与输出不再错乱；启动示例同步载入，不再延迟覆盖编辑。
+- **数值转换确定性：** `xrt_to_int`/`xrt_to_loint` 统一使用向零截断一次（`15.6 → 15`、`-2.6 → -2`、`2.59 → 2`），修正此前运行期启发式与编译期不一致的中间实现；旧的 `16` 期望已校正，新增真实编译运行回归。深/长表达式有可读 `XV2014`，不再泄漏 Python traceback；字典的数值 `str`/`printif` 说明同步。
+- **借用工具不遗留子孙进程：** `xlang/proc.py` 的 `run_clean` 用 Windows Job Object 在超时回收整棵进程树（POSIX 有回退），已接入 GCC、CPython、g++ 调用；超时给出可读错误。无新依赖/下载/安装。
+- **验证与交付：** `tests/test_quality_regressions.py` 21 条；最终 `Ran 332 tests in 101.564s / OK (skipped=1)`（331 通过、1既有skip、0失败/错误；日志 `.tmp/quality3-full.log` SHA-256 `ac0b1a33f12de38071941938f5620750ac1049fe9e566b745a03f3ceb10cc83a`）。PyInstaller onedir 最终重建并补随包借用 CPython 标准库，隔离环境真实 Python 与 X flow 截图/退出验证。最终便携目录 1750文件/45,565,572 B、manifest 1749条坏项0；ZIP **19,176,004 B** SHA-256 `b06df76a952cb84dc1733abbe5120c67d09eeded23cef006276bcc60932df427`；EXE **2,573,779 B** SHA-256 `afa93b2afd4a13f02452745d2c55d2bd0ae52c6fed10a84a06ba031a1e18ddb5`。下方旧包哈希为历史交付，已被本次替代；产物不入 Git。见 [ADR-0033](docs/decisions/0033-M-0.1.1质量加固第二轮与多标签编辑.md) 与 [最终证据](docs/evidence/X-v0.1.1-M-0.1.1质量加固第二轮-2026-12-21.md)。仍借 CPython/Tk/标准库与本机 GCC/g++，不称自有库/G4/自举完成；宣传片未改。
+
 ## 发布后维护 · 2026-12-20 夜间（M-0.1.1 质量加固、随包 CPython 标准库；仍是 X v0.1.1 Beta）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`、语法代 `X-0.1.3`、兼容代 `M-0.1.1`、IR `xcf-ir/0.2`；旧标签不移动。

@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import gc
+import os
 import shutil
 import subprocess
 import sys
+import time
 import tkinter as tk
 import unittest
 import uuid
@@ -20,6 +22,7 @@ from xlang import Compiler
 from xlang import gui as xg
 from xlang import multilang as ml
 from xlang.ir import IRFloatConst, XType
+from xlang.proc import run_clean
 
 
 class CompilerRobustnessTests(unittest.TestCase):
@@ -243,6 +246,205 @@ class EditorSafetyTests(unittest.TestCase):
             app.text.mark_set("insert", "1.5")
             app._insert_newline_indent()
             self.assertEqual(app.text.get("1.0", "end-1c"), "\n  beta gamma\nsecond\n")
+        finally:
+            self._close(app)
+
+
+class AdditionalQualityRegressionTests(unittest.TestCase):
+    """Regression coverage for the second independent quality audit."""
+
+    def _app(self) -> xg.XStudio:
+        try:
+            app = xg.XStudio()
+            app.withdraw()
+        except tk.TclError as exc:
+            self.skipTest(f"Tk display unavailable: {exc}")
+        app._closing = True
+        return app
+
+    def _close(self, app) -> None:
+        if app is not None:
+            app.destroy()
+        gc.collect()
+
+    def test_float_to_integer_truncates_toward_zero_once(self) -> None:
+        tmp = ROOT / ".testtmp" / ("audit-float-" + uuid.uuid4().hex[:10])
+        tmp.mkdir(parents=True, exist_ok=False)
+        try:
+            source = (
+                "printif(int(dabou(2.59)))\n"
+                "printif(int(float(2.59)))\n"
+                "printif(int(floats(2.59)))\n"
+                "printif(int(dabou(-2.59)))\n"
+                "printif(int(dabou(2.5001)))\n"
+                "printif(int(float(15.6)))\n"
+                "printif(loint(dabou(-2.6)))\n"
+            )
+            artifact = Compiler().build_text(source, "audit-float.x", tmp / "float.exe")
+            result = subprocess.run([str(artifact.output)], capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, b"")
+            self.assertEqual(result.stdout.decode("utf-8"), "2\n2\n2\n-2\n2\n15\n-2\n")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_long_flat_add_chain_is_a_diagnostic_not_recursion_error(self) -> None:
+        expression = "+".join(["1"] * 1200)
+        with self.assertRaises(DiagnosticError) as caught:
+            Compiler().frontend("#xiflook<>\nx = " + expression + "\nprintif(x)\n", "long.x")
+        self.assertEqual(caught.exception.code, "XV2014")
+        self.assertIn("安全递归上限", caught.exception.render())
+
+    @unittest.skipUnless(os.name == "nt", "Windows Job Object regression")
+    def test_borrowed_tool_timeout_kills_whole_process_tree(self) -> None:
+        tmp = ROOT / ".testtmp" / ("audit-proc-" + uuid.uuid4().hex[:10])
+        tmp.mkdir(parents=True, exist_ok=False)
+        pidfile = tmp / "child.pid"
+        try:
+            script = (
+                "import subprocess,sys,time\n"
+                "from pathlib import Path\n"
+                "child=subprocess.Popen([sys.executable,'-c','import time; time.sleep(90)'])\n"
+                f"Path({str(pidfile)!r}).write_text(str(child.pid), encoding='ascii')\n"
+                "print('child-started',flush=True)\n"
+                "time.sleep(90)\n"
+            )
+            started = time.perf_counter()
+            with self.assertRaises(subprocess.TimeoutExpired):
+                run_clean([sys.executable, "-B", "-c", script], capture_output=True, timeout=1.5, cwd=tmp)
+            elapsed = time.perf_counter() - started
+            self.assertLess(elapsed, 8.0, "timeout returned only after the 90s grandchild")
+            self.assertTrue(pidfile.is_file())
+            pid = int(pidfile.read_text(encoding="ascii"))
+            alive = True
+            for _ in range(20):
+                probe = subprocess.run(
+                    ["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+                    capture_output=True, text=True, timeout=10,
+                )
+                alive = str(pid) in probe.stdout
+                if not alive:
+                    break
+                time.sleep(0.1)
+            self.assertFalse(alive, "the grandchild survived the host-tool timeout")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_busy_save_does_not_discard_dirty_state_or_output(self) -> None:
+        app = None
+        tmp = ROOT / ".testtmp" / ("audit-busy-" + uuid.uuid4().hex[:10])
+        tmp.mkdir(parents=True, exist_ok=False)
+        try:
+            target = tmp / "busy.x"
+            original = "#xiflook<>\nprintif(1)\n"
+            target.write_text(original, encoding="utf-8", newline="\n")
+            app = self._app()
+            app._set_active_sample(None)
+            app._load_text(original, target.name, target)
+            app.text.insert("end-1c", "printif(2)\n")
+            app.update()
+            app._set_output_hint("previous compile report")
+            before_output = app.output.get("1.0", "end-1c")
+            app._set_busy(True)
+            try:
+                self.assertFalse(app._action_save())
+                self.assertEqual(target.read_text(encoding="utf-8"), original)
+                self.assertTrue(app._dirty)
+                self.assertEqual(app.output.get("1.0", "end-1c"), before_output)
+                self.assertFalse(app._action_new())
+            finally:
+                app._set_busy(False)
+        finally:
+            self._close(app)
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_failed_save_as_is_transactional(self) -> None:
+        app = None
+        tmp = ROOT / ".testtmp" / ("audit-saveas-" + uuid.uuid4().hex[:10])
+        tmp.mkdir(parents=True, exist_ok=False)
+        try:
+            app = self._app()
+            app._set_active_sample(None)
+            app._load_text("#xiflook<>\nprintif(1)\n", "untitled.x", None)
+            app.text.insert("end-1c", "printif(2)\n")
+            app.update()
+            target = tmp / "would-be.py"
+            with (
+                mock.patch.object(xg.filedialog, "asksaveasfilename", return_value=str(target)),
+                mock.patch.object(Path, "write_text", side_effect=OSError("disk full")),
+                mock.patch.object(xg.messagebox, "showerror") as shown,
+            ):
+                self.assertFalse(app._action_save_as())
+            shown.assert_called_once()
+            self.assertEqual(app._current_title, "untitled.x")
+            self.assertIsNone(app._current_path)
+            self.assertEqual(app._language, ml.X)
+            self.assertIsNone(app._active_sample)
+            self.assertTrue(app._dirty)
+            self.assertFalse(target.exists())
+        finally:
+            self._close(app)
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_undo_after_save_marks_document_dirty_again(self) -> None:
+        app = None
+        tmp = ROOT / ".testtmp" / ("audit-undo-" + uuid.uuid4().hex[:10])
+        tmp.mkdir(parents=True, exist_ok=False)
+        try:
+            target = tmp / "undo.x"
+            original = "#xiflook<>\nprintif(1)\n"
+            target.write_text(original, encoding="utf-8", newline="\n")
+            app = self._app()
+            app._set_active_sample(None)
+            app._load_text(original, target.name, target)
+            app.text.insert("end-1c", "printif(2)\n")
+            app.update()
+            self.assertTrue(app._dirty)
+            self.assertTrue(app._action_save())
+            self.assertFalse(app._dirty)
+            app.text.edit_undo()
+            app.update()
+            self.assertEqual(app.text.get("1.0", "end-1c"), original)
+            self.assertTrue(app._dirty)
+            self.assertIn("未保存", app.dirty_label.cget("text"))
+            app.text.edit_redo()
+            app.update()
+            self.assertFalse(app._dirty)
+            self.assertIn("已保存", app.dirty_label.cget("text"))
+        finally:
+            self._close(app)
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_live_find_keeps_current_selection_and_next_starts_after_it(self) -> None:
+        app = None
+        try:
+            app = self._app()
+            app._set_active_sample(None)
+            app._load_text("alpha beta\nalpha gamma\nalpha\n", "find.x", None)
+            app._open_find()
+            app.find_var.set("alpha")
+            app.update()
+            app._find_refresh(None)
+            self.assertEqual(app.find_count.cget("text"), "1 / 3")
+            self.assertEqual(app.text.get("sel.first", "sel.last"), "alpha")
+            app.text.insert("1.0", "X")
+            app.update()
+            self.assertEqual(app.find_count.cget("text"), "1 / 3")
+            self.assertEqual(app.text.get("sel.first", "sel.last"), "alpha")
+            self.assertEqual(app.text.index("sel.first"), "1.1")
+            app._find_refresh(1)
+            self.assertEqual(app._find_index, 1)
+            self.assertEqual(app.text.index("sel.first"), "2.0")
+        finally:
+            self._close(app)
+
+    def test_startup_sample_is_synchronous_without_delayed_overwrite(self) -> None:
+        app = None
+        try:
+            app = self._app()
+            self.assertIsNone(app._auto_job)
+            self.assertEqual(app._active_sample, "flow")
+            self.assertEqual(app.text.get("1.0", "end-1c"), xg.SAMPLE_BY_KEY["flow"].code)
         finally:
             self._close(app)
 

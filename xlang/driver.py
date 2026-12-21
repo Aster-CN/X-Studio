@@ -35,9 +35,19 @@ class Compiler:
         self.backend = backend
 
     def frontend(self, text: str, source: str = "<memory>") -> IRModule:
-        program = Parser(text, source).parse()
-        model = analyze(program)
-        return lower(program, model)
+        try:
+            program = Parser(text, source).parse()
+            model = analyze(program)
+            return lower(program, model)
+        except RecursionError:
+            # Pathological but valid-looking input (e.g. a flat 1200-term
+            # addition tree) can exhaust Python's recursive semantic walk.
+            # It is user source, never an interpreter traceback.
+            raise error(
+                "XV2014",
+                "表达式过于庞大或嵌套过深，超过编译器的安全递归上限；请拆分为多条赋值语句",
+                SourceSpan(source, 1, 1),
+            ) from None
 
     def emit(self, module: IRModule) -> str:
         return self.backend.emit(module)
