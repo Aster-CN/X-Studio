@@ -1,0 +1,69 @@
+{
+  "schema": "x-evidence/1",
+  "id": "X-v0.1.1-M-0.1.1-native-x64-first-slice-2026-12-21",
+  "date": "2026-12-21",
+  "authorization": "Aster m13232 special allocation CNY 5",
+  "version": {
+    "software": "X v0.1.1 Beta",
+    "python_package": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compat": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "new_tag": null
+  },
+  "adr": "docs/decisions/0034-原生x64后端首片与默认编译器自研化.md",
+  "changes": {
+    "added": [
+      "xlang/backends/native_asm.py",
+      "xlang/backends/native.py",
+      "tests/test_native_backend.py"
+    ],
+    "default_x_backend": "native-x64",
+    "cpp_backend": "explicit diagnostic/comparison only",
+    "external_compiler_in_default_x_build": false,
+    "embedded_python_in_generated_exe": false,
+    "scope": ["int", "str", "booleans", "variables", "if/ifs/elif/else", "while", "sum dif", "value-returning recursive dif", "printif", "uibox", "checked errors"],
+    "unsupported": ["loint globals and other native numeric families not yet lowered", "afloat/dabou native family", "native C/Python compilation compatibility (not started)"],
+    "unsupported_error": "XNAT9001",
+    "still_borrowed": ["CPython 3.14.2 compiler seed", "Tk GUI", "bundled CPython stdlib for Python compatibility", "GCC for C mode", "Windows kernel32/user32 and PE loader as OS boundary"]
+  },
+  "tests": {
+    "native_focused": {"passed": 7, "total": 7, "log": ".tmp/native-new-tests.log", "sha256": "0f806e60328a19d55976dd5870b94c9a0e665da783da0977af4212236c514ce2"},
+    "full": {"ran": 339, "passed": 338, "skipped": 1, "failed": 0, "errors": 0, "result": "OK (skipped=1)", "duration_seconds": 103.844, "log": ".tmp/native-final-tests.log", "log_bytes": 94606, "sha256": "4e1e04c00cc849d8a3be7093ce1f42c7ab0814837965ec5bcf074bd44240c70d"},
+    "note": "Final full run preceded the final native.py docstring-only correction; frozen bundle was rebuilt from final source and native focused + isolated GUI flow were rerun."
+  },
+  "examples": {
+    "matrix_json": {"path": ".tmp/native-final-examples/matrix.json", "sha256": "11714b3ad31394428d847aa7fbe1efc20731edf56599bb92b407b4afbc57b8bc"},
+    "hello": {"exit": 0, "bytes": 3584, "sha256": "b1ccf1140c529b35d21dd0404437e6e1bfcfdcc5d65b720228fc5716c3f7f000"},
+    "flow": {"exit": 0, "bytes": 5632, "sha256": "da369849d37b55824e272edd0051e244f59dc06ecb801eded9e21a469c687c4d"},
+    "sum": {"exit": 0, "bytes": 4608, "sha256": "179cb7604b73fb9165cd3e1c8349e0d49990855e499ea36f679503846ebd5a60"},
+    "overflow": {"exit": 4, "bytes": 4096, "sha256": "f276720fc5896fb52e9d8a269b15d74f31fa71e521e612306785e2668be5906f", "stdout": "before overflow / at limit", "stderr_code": "XRT01"},
+    "initial_stdlib": {"exit": 2, "error": "XNAT9001 unsupported global l (loint), no executable produced"},
+    "uibox": {"title": "X v0.1.1 · 你的第一个 X 窗口", "screenshot": "docs/evidence/assets/X-v0.1.1-M-0.1.1原生x64后端-uibox真实对话框-2026-12-21.png", "exit_after_WM_CLOSE": 0}
+  },
+  "frozen_bundle": {
+    "isolated_x_flow": {"exit": 0, "path": ".tmp/native-dist/XStudio/XStudio.exe", "screenshot": "docs/evidence/assets/X-v0.1.1-M-0.1.1原生x64后端-XStudio隔离实跑-2026-12-21.png", "exit_banner": "未调用 g++、GCC 或 Python 宿主编译 X"},
+    "frozen_python_stdlib": {"exit": 0, "output": ["stdlib-ok 42 7", "{\"tool\": \"json\", \"works\": true}"], "screenshot_before_final_docstring_rebuild": ".tmp/native-frozen-python-stdlib.png", "sha256": "68393283633ac6113b2ac0a53bf40d1d936d1ef43952c0ad9cbde33732ca4d3b"}
+  },
+  "artifacts": {
+    "bundle_dir": "dist/XStudio-v0.1.1-beta-Windows-x64",
+    "bundle_files": 1750,
+    "bundle_bytes": 45599807,
+    "manifest_path": "dist/XStudio-v0.1.1-beta-Windows-x64/SHA256SUMS.txt",
+    "manifest_encoding": "utf-8",
+    "manifest_entries": 1749,
+    "manifest_bad": 0,
+    "runtime_cache_removed": "_internal/.tmp/xstudio-builds",
+    "zip": {"path": "dist/XStudio-v0.1.1-beta-Windows-x64.zip", "bytes": 19257454, "sha256": "eba56fb5c80191386cb84b5f6870634ed646893f02eedaffe46f06894d17f9bb", "testzip": null},
+    "exe": {"path": "dist/XStudio-v0.1.1-beta-Windows-x64/XStudio.exe", "bytes": 2605140, "sha256": "b3b6a1452d615c3811d97b45923c2af80edc5f512d9d37e7a711349845d625be"},
+    "screenshots": [
+      {"path": "docs/evidence/assets/X-v0.1.1-M-0.1.1原生x64后端-XStudio隔离实跑-2026-12-21.png", "sha256": "3c035158bb4a2e3f32ab697ddcc41e3e395e5ce5b0e107f19851c6056ee0aa68"},
+      {"path": "docs/evidence/assets/X-v0.1.1-M-0.1.1原生x64后端-uibox真实对话框-2026-12-21.png", "sha256": "66cb288f741006eacfeac414fee30760f696af771f824f750f4ba3272ce5dfca"}
+    ],
+    "generated_artifacts_in_git": false
+  },
+  "storage": {"checked_at": "2026-12-21T20:57:32+08:00", "x_used_bytes": 775153814, "d_free_bytes": 184469553152, "headroom_bytes": 77095370752, "floor_ok": true, "baseline_ok": true, "snapshot_file": ".tmp/native-final-disk.json"},
+  "budget": {"authorized_cny": 5, "actual": null, "note": "No independent trustworthy per-turn billing readout; user-side measurement authoritative."},
+  "remaining": ["native coverage for native numeric families and broader stdlib", "native-compatible opening/compilation of C and Python not started", "compiler self-hosting not achieved"]
+}

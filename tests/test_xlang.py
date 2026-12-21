@@ -606,7 +606,11 @@ class CliTests(unittest.TestCase):
             self.assertIn("xfn_sum", cpp.stdout)
             self.assertIn("xrt_add", cpp.stdout)
             target = tmp / "p.exe"
-            failed = self.run_cli("build", str(source), "-o", str(target), env=env)
+            # X Studio/CLI now default to the own native backend.  This old
+            # diagnostic test explicitly exercises the retained borrowed
+            # C++ backend and its missing-g++ failure path.
+            failed = self.run_cli("build", str(source), "-o", str(target),
+                                  "--backend", "cpp", env=env)
             self.assertEqual(failed.returncode, 2)
             self.assertIn("g++", failed.stderr)
             self.assertFalse(target.exists())

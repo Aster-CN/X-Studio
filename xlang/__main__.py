@@ -36,7 +36,7 @@ def _load(compiler: Compiler, source: str):
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -B -X utf8 -m xlang",
-        description="X v0.1.1 Beta compiler (own Python front end + temporary C++20/g++ backend)",
+        description="X v0.1.1 Beta compiler (own front end + own native x86-64/PE64 backend; C++ backend retained for diagnosis)",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("version", help="print language/compiler version")
@@ -54,10 +54,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_cpp = sub.add_parser("emit-cpp", help="emit generated C++20 text only")
     p_cpp.add_argument("source")
     p_cpp.add_argument("-o", "--output")
-    p_build = sub.add_parser("build", help="build native Windows x64 PE")
+    p_build = sub.add_parser("build", help="build native Windows x64 PE (native backend by default)")
     p_build.add_argument("source")
     p_build.add_argument("-o", "--output")
     p_build.add_argument("--emit-cpp", dest="emit_cpp")
+    p_build.add_argument("--backend", choices=("native", "cpp"), default="native")
+    p_info = sub.choices["info"]
+    p_info.add_argument("--backend", choices=("native", "cpp"), default="native")
     return parser
 
 
@@ -98,7 +101,16 @@ def main(argv: list[str] | None = None) -> int:
                 if not ok:
                     print("提示：补齐宿主依赖后重新检测；缺失时源文件仍可编辑和保存。")
             return 0 if ok else 3
-        compiler = Compiler()
+        backend_name = getattr(args, "backend", "native")
+        if args.command == "emit-cpp":
+            backend_name = "cpp"
+        if backend_name == "native":
+            from .backends.native import NativeBackend
+            backend = NativeBackend()
+        else:
+            from .backends.cpp import CppBackend
+            backend = CppBackend()
+        compiler = Compiler(backend)
         if args.command == "info":
             info = compiler.backend.info
             print(f"language: {X_LANGUAGE_VERSION}")
@@ -108,6 +120,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"backend: {info.name}; {info.artifact_kind}")
             print("borrowed: " + "; ".join(info.borrowed))
             print("owned-by-project: " + "; ".join(info.owned))
+            if backend_name == "native":
+                print("alternative: cpp (temporary g++/C++ backend, retained for explicit diagnosis)")
             return 0
         module = _load(compiler, args.source)
         if args.command == "check":
@@ -147,7 +161,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "build":
             target = args.output or str(Path(args.source).with_suffix(".exe"))
             if args.emit_cpp:
-                _write_text(args.emit_cpp, compiler.emit(module))
+                from .backends.cpp import CppBackend
+                _write_text(args.emit_cpp, Compiler(CppBackend()).emit(module))
             result = compiler.build_ir(module, target)
             print(
                 f"BUILT {result} ({result.stat().st_size} bytes, backend={compiler.backend.info.name}, "

@@ -369,7 +369,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "int/loint 按最短十进制输出；float/floats/dabou 按当前实现的两位小数格式输出。",
             "每条 printif 固定追加 LF；Windows 上也按 LF 输出，不转换 CRLF。",
             "自动刷新意味着报错前已经输出的行不会因崩溃而全部丢失。",
-            "printif 目前在生成代码里借用 C++/CRT 写入，是临时脚手架，不是自有标准库完成。",
+            "默认 native-x64 后端的 printif 由自有机器码经 Win32 输出系统调用落地；显式 cpp 诊断后端仍用 C++/CRT。目前是原生后端首片，不等于完整自有标准库完成。",
         ),
     ),
     _entry(

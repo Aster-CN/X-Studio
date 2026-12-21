@@ -27,6 +27,7 @@ from . import (M_COMPATIBILITY_GENERATION, RELEASE_LABEL,
                X_GRAMMAR_GENERATION, X_LANGUAGE_VERSION, __version__)
 from .dictionary import DictionaryWindow
 from .driver import Compiler
+from .backends.native import NativeBackend, NativeUnsupported
 from .basiclib import resolve_libraries
 from . import multilang as ml
 from .frozen_host import is_frozen_app
@@ -563,7 +564,7 @@ class XStudio(tk.Tk):
         self._pill(pills, "自有前端  →  xcf-ir/0.2", "#99f6e4", "#0d3537").pack(
             side="left", padx=4
         )
-        self._pill(pills, "g++ 后端 · 借用（计划退出）", "#fde68a", "#3b2d12").pack(
+        self._pill(pills, "原生 x64 后端 · 自有首片", "#bbf7d0", "#123b2b").pack(
             side="left", padx=4
         )
 
@@ -745,7 +746,7 @@ class XStudio(tk.Tk):
             ).pack(side="left")
         tk.Label(
             side,
-            text=f"{RELEASE_LABEL}\n自有前端 / 语义 / IR\n后端与 UI 边界今为借用",
+            text=f"{RELEASE_LABEL}\n自有前端 / 语义 / IR\n自有原生 x64 后端首片\nC / Python 仍借用宿主",
             bg=PANEL, fg=SUBTLE, font=(UI, 8), justify="left",
         ).pack(side="bottom", anchor="w", padx=15, pady=14)
 
@@ -1199,7 +1200,7 @@ class XStudio(tk.Tk):
         self._output_clear()
         self._output_write("X Studio", "accent")
         self._output_write(f"  ·  {RELEASE_LABEL} 编译器工作台\n", "muted")
-        self._output_write("\nX / C / Python 三语言工作台已就绪；X 为自有前端，C、Python 借用宿主工具链。", "stdout")
+        self._output_write("\nX / C / Python 三语言工作台已就绪；X 走自有前端与原生 x64 后端首片，C、Python 借用宿主工具链。", "stdout")
         self._output_write("\n\nF5", "teal")
         self._output_write(" 编译并运行     ", "muted")
         self._output_write("Ctrl+B", "teal")
@@ -2335,14 +2336,18 @@ class XStudio(tk.Tk):
     def _worker(self, job_id: int, action: str, text: str, label: str, base_dir: str) -> None:
         start = time.perf_counter()
         try:
-            compiler = Compiler()
+            # X language builds use the project's own x86-64 encoder and
+            # PE/runtime backend.  This path never invokes g++/gcc or a host
+            # C compiler; C and Python have their own host-mode path above.
+            compiler = Compiler(NativeBackend())
             module = compiler.frontend(text, label)
             self._emit_job(job_id, "ir_ok", (len(module.statements), module.uses_gui))
             if action == "ir":
                 self._emit_job(job_id, "ir_done", (module.to_json(), time.perf_counter() - start))
                 return
-            cpp = compiler.emit(module)
-            self._emit_job(job_id, "cpp_ok", len(cpp))
+            image = compiler.emit(module)
+            image_bytes = len(image.splitlines()[-1]) // 2 if image else 0
+            self._emit_job(job_id, "native_ok", image_bytes)
             BUILD_DIR.mkdir(parents=True, exist_ok=True)
             self._build_counter += 1
             stem = Path(label).stem if label and label != "<editor>" else "program"
@@ -2467,18 +2472,18 @@ class XStudio(tk.Tk):
                 f"    {statements} 条顶层语句 · {'原生 GUI 程序' if uses_gui else '控制台程序'}\n",
                 "muted",
             )
-        elif kind == "cpp_ok":
-            self._output_write("自有后端边界 · IR → C++ 文本映射\n", "muted")
+        elif kind == "native_ok":
+            self._output_write("自有原生后端边界 · IR → x86-64 机器码 → PE64\n", "muted")
             self._output_write("  ✓ 完成", "ok")
-            self._output_write(f"    {int(payload):,} 字符的暂存代码\n", "muted")
-            self._output_write("借用后端 · GNU g++ 16.2.0（codegen / linker）\n", "warn")
+            self._output_write(f"    约 {int(payload):,} bytes 的待封装原生映像\n", "muted")
+            self._output_write("未调用 g++、GCC 或 Python 宿主编译 X\n", "ok")
         elif kind == "ir_done":
             ir_json, elapsed = payload  # type: ignore[misc]
             self._output_write("\n结构化 IR · xcf-ir/0.2\n", "accent")
             self._output_write("────────────────────────────────────────\n", "line")
             self._output_write(str(ir_json) + "\n", "ir")
             self._output_write(
-                f"────────────────────────────────────────\n前端完成  ·  {elapsed:.3f} s  ·  未调用 g++\n",
+                f"────────────────────────────────────────\n前端完成  ·  {elapsed:.3f} s  ·  未调用外部编译器\n",
                 "muted",
             )
             self._set_status("ok", "✓ IR 就绪")
@@ -2536,6 +2541,11 @@ class XStudio(tk.Tk):
 
             if isinstance(exc, DiagnosticError):
                 self._output_write("✕ 编译失败\n", "error")
+                self._output_write("────────────────────────────────────────\n", "line")
+                self._output_write(exc.render() + "\n", "error")
+                self._set_status("error", f"✕ {exc.code}")
+            elif isinstance(exc, NativeUnsupported):
+                self._output_write("✕ 原生后端暂不支持此特性（未回退宿主）\n", "error")
                 self._output_write("────────────────────────────────────────\n", "line")
                 self._output_write(exc.render() + "\n", "error")
                 self._set_status("error", f"✕ {exc.code}")

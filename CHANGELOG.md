@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 发布后维护 · 2026-12-21（自研原生 x64 后端首片成为 X 默认编译器；仍是 X v0.1.1 Beta）
+
+**早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`、语法代 `X-0.1.3`、兼容代 `M-0.1.1`、IR `xcf-ir/0.2`；不移动旧标签。
+
+- **默认 X 编译切换为自有原生后端：** 新增 `xlang/backends/native_asm.py` 与 `xlang/backends/native.py: NativeBackend`；从既有自有前端/类型化 IR 直接编码 x86-64 机器码并写 PE32+，自带栈帧/调用/递归、检查整数、字符串拼接/整数转文本、输出/诊断与原生 `uibox`（Win32 API）。默认不生成 C++、不启动 g++/GCC/clang/MSVC/ld/as/CPython 编译用户 X，EXE 不嵌入 Python 解释器或 C/C++ CRT。`xlang/gui.py`/`__main__.py` 默认 native，`cpp` 只保留显式诊断/对照。
+- **当前原生首片范围：** `int/str/布尔`、变量、分支/`while`、`printif`、求和与值返回/直接递归 `dif`、字符串/整数显示、错误退出与原生 `uibox`。未接通的 `loint` 全局/其他数值族由 native 报 `XNAT9001` 并拒绝生成物，不静默回退旧后端；官方 `x_v013_initial_stdlib.x` 因此诚实报“暂不支持”，已支持子集真实运行成功。不是完整语言/标准库、完全脱离 Python 工具或编译器自举。
+- **边界与后续：** 编译器种子/GUI 仍借 CPython/Tk，随包标准库借 CPython；C 模式仍借 GCC，Python 模式仍借随包 CPython；原生兼容 C/Python 文件的打开与编译尚未开始，三语言共工作台不等于统一 ABI/互操作。早期版本、可执行程序、没有数字证书的告知全部保留。
+- **验证与交付：** 新增原生专项 7 条；全量 `Ran 339 tests in 103.844s / OK (skipped=1)`（338通过、1既有skip；日志SHA-256 `4e1e04c00cc849d8a3be7093ce1f42c7ab0814837965ec5bcf074bd44240c70d`）。官方 hello/flow/sum 原生产物 run exit0，overflow exit4并输出XRT01；自研uibox真窗口捕获并关闭exit0；隔离冻结包X flow成功并明确显示未调用g++/GCC/Python宿主编译X。最终目录1750文件45,599,807 B、UTF-8 manifest1749条坏0、旧缓存已清；ZIP **19,257,454 B** SHA-256 `eba56fb5c80191386cb84b5f6870634ed646893f02eedaffe46f06894d17f9bb`；EXE **2,605,140 B** SHA-256 `b3b6a1452d615c3811d97b45923c2af80edc5f512d9d37e7a711349845d625be`。下方旧包哈希为历史。见 [ADR-0034](docs/decisions/0034-原生x64后端首片与默认编译器自研化.md) 与 [本轮证据](docs/evidence/X-v0.1.1-M-0.1.1自研原生x64后端首片-2026-12-21.md)。
+
 ## 发布后维护 · 2026-12-21（M-0.1.1 质量加固第二轮与最终重建；仍是 X v0.1.1 Beta）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`、语法代 `X-0.1.3`、兼容代 `M-0.1.1`、IR `xcf-ir/0.2`；不移动旧标签。
