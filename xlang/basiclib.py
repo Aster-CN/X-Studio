@@ -23,7 +23,12 @@ DEFAULT_LIBRARY = "astdio.xh"
 class BasicLibrary:
     name: str
     generation: str
+    # Verified against both backends.  This is the availability claim used
+    # for the default native-x64 build in X Studio.
     exports: tuple[str, ...]
+    # Additional surfaces implemented only by the explicit cpp diagnostic
+    # backend.  They are not silently provided by the default backend.
+    cpp_backend_exports: tuple[str, ...]
     declared_only: tuple[str, ...]
     path: Path
 
@@ -38,8 +43,14 @@ def load_library(name: str) -> BasicLibrary:
         raise ValueError(f"无法装载基本库 {name}：{exc}") from exc
     if raw.get("name") != name or raw.get("generation") != "X-0.1.3":
         raise ValueError(f"基本库描述 {name} 的格式或语法代不符")
-    return BasicLibrary(name, raw["generation"], tuple(raw["exports"]),
-                        tuple(raw["declared_only"]), path)
+    return BasicLibrary(
+        name,
+        raw["generation"],
+        tuple(raw["exports"]),
+        tuple(raw["cpp_backend_exports"]),
+        tuple(raw["declared_only"]),
+        path,
+    )
 
 
 def resolve_libraries(text: str, source: str = "<memory>") -> tuple[str, ...]:

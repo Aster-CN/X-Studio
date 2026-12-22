@@ -91,7 +91,7 @@ class DictionaryDataTests(unittest.TestCase):
         astdio = xd.find_entry("astdio.xh")
         assert astdio is not None
         self.assertEqual(astdio.status, xd.READY)
-        self.assertIn("实验性实装", astdio.title)
+        self.assertIn("基本库描述符", astdio.title)
         self.assertEqual(astdio.category, "基本库文件")
         self.assertEqual(astdio.initial, "A")
         for name in (
@@ -100,8 +100,14 @@ class DictionaryDataTests(unittest.TestCase):
             "for", "while", "list", "afts", "ifos", "rootos", "rtos",
         ):
             self.assertIn(name, "\n".join(astdio.syntax), name)
-        self.assertIn("描述符实验装载", astdio.tagline)
-        self.assertIn("不等于完整标准库", astdio.tagline)
+        self.assertIn("仅描述符被装载", astdio.tagline)
+        self.assertIn("不等于完整原始库", astdio.tagline)
+        self.assertIn("默认原生实测9项", astdio.tagline)
+        self.assertIn("不能列入默认原生导出", astdio.summary)
+        self.assertIn("原始标准库尚不完整", astdio.summary)
+        notes = "\n".join(astdio.notes)
+        self.assertIn("XNAT9001", notes)
+        self.assertIn("tools/audit_astdio.py", notes)
         for key in ("asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             assert entry is not None
@@ -277,10 +283,13 @@ class DictionaryUiTests(unittest.TestCase):
         self.assertNotIn("带文件示意", detail)
         window.show("astdio.xh")
         detail = window.detail.get("1.0", "end")
-        self.assertIn("基本库（实验性实装）", detail)
-        self.assertIn("描述符实验装载", detail)
+        self.assertIn("基本库描述符（实验性）", detail)
+        self.assertIn("仅描述符被装载", detail)
+        self.assertIn("默认原生实测9项", detail)
         self.assertIn("本版已实现", detail)
-        self.assertIn("不等于完整标准库", detail)
+        self.assertIn("不等于完整原始库", detail)
+        self.assertIn("XNAT9001", detail)
+        self.assertIn("tools/audit_astdio.py", detail)
         self.assertNotIn("定义登记示意", detail)
         self.assertNotIn("带文件示意", detail)
 

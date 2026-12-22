@@ -1,0 +1,95 @@
+"""Evidence regression for the audited astdio.xh availability claims.
+
+The descriptor is metadata, not a native library.  These tests keep three
+states distinct: accepted by the front end, executed by the default native-x64
+backend, and executed only by the explicit cpp diagnostic backend.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+import shutil
+import subprocess
+import unittest
+import uuid
+
+from tools.audit_astdio import audit
+from xlang import dictionary as xd
+from xlang.backends.native import NativeBackend
+from xlang.driver import Compiler
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class AstdioAuditTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = ROOT / ".testtmp" / ("astdio-audit-" + uuid.uuid4().hex[:10])
+        cls.tmp.mkdir(parents=True, exist_ok=True)
+        cls.report = audit(cls.tmp)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        target = cls.tmp.resolve()
+        allowed = (ROOT / ".testtmp").resolve()
+        if target.is_relative_to(allowed):
+            shutil.rmtree(target, ignore_errors=True)
+
+    def test_manifest_equals_measured_native_and_cpp_results(self) -> None:
+        report = self.report
+        self.assertEqual(report["schema"], "astdio-audit/1")
+        self.assertEqual(report["manifest_check"], {"passed": True, "mismatches": []})
+        self.assertEqual(
+            report["observed"]["native_verified"],
+            ["printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int"],
+        )
+        self.assertEqual(
+            report["observed"]["cpp_backend_only"],
+            ["loint", "float", "floats", "dabou"],
+        )
+        self.assertEqual(report["observed"]["frontend_only"], [])
+        self.assertEqual(
+            report["observed"]["not_implemented"],
+            ["scunif", "ifinput", "andifs", "for", "list", "afts", "ifos", "rootos", "rtos"],
+        )
+        self.assertEqual(
+            report["observed"]["extra_definitions"],
+            {"true": "not_implemented", "false": "not_implemented",
+             "&&": "not_implemented", "^//": "not_implemented"},
+        )
+        self.assertEqual(report["library"]["kind"], "experimental-basic-library-descriptor")
+        self.assertEqual(report["library"]["status"], "partial")
+
+    def test_backend_only_types_never_claim_default_native_success(self) -> None:
+        cases = {case["id"]: case for case in self.report["cases"]}
+        for symbol in ("loint", "float", "floats", "dabou"):
+            with self.subTest(symbol=symbol):
+                case = cases[f"{symbol}_value"]
+                self.assertEqual(case["frontend"]["state"], "accepted")
+                native = case["backends"]["native-x64"]
+                self.assertEqual(native["state"], "unsupported")
+                self.assertEqual(native["error"]["code"], "XNAT9001")
+                self.assertNotIn("matches_expected", native)
+                self.assertEqual(case["backends"]["cpp"]["state"], "passed")
+
+    def test_every_ready_console_example_actually_runs_on_native(self) -> None:
+        checked = 0
+        for entry in xd.DICTIONARY_ENTRIES:
+            if entry.status != xd.READY or not entry.example or entry.key == "uibox":
+                continue  # uibox opens a modal window; covered by native backend tests.
+            with self.subTest(entry=entry.key):
+                module = Compiler().frontend(entry.example, f"<dictionary:{entry.key}>")
+                output = self.tmp / f"dictionary-{entry.key}.exe"
+                built = Compiler(NativeBackend()).build_ir(module, output)
+                proc = subprocess.run(
+                    [str(built)], cwd=str(self.tmp), capture_output=True,
+                    timeout=12, check=False,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
+                self.assertEqual(proc.stderr, b"", entry.key)
+                checked += 1
+        self.assertGreaterEqual(checked, 10)
+
+
+if __name__ == "__main__":
+    unittest.main()

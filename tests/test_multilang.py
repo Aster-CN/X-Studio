@@ -66,21 +66,38 @@ class GenerationAndLibraryTests(unittest.TestCase):
     def test_astdio_descriptor_is_honest_about_experimental_coverage(self) -> None:
         lib = bl.load_library("astdio.xh")
         self.assertEqual(lib.generation, "X-0.1.3")
+        # ``exports`` is the default native-x64 availability claim.  Types
+        # that require the explicit cpp diagnostic backend are listed apart.
         self.assertEqual(
-            set(lib.exports),
-            {"printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int",
-             "loint", "float", "floats", "dabou"},
+            lib.exports,
+            ("printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int"),
         )
-        for missing in ("scunif", "ifinput", "andifs", "for", "list", "afts", "ifos", "rootos"):
-            self.assertIn(missing, lib.declared_only)
+        self.assertEqual(
+            lib.cpp_backend_exports,
+            ("printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int",
+             "loint", "float", "floats", "dabou"),
+        )
+        self.assertEqual(
+            lib.declared_only,
+            ("scunif", "ifinput", "andifs", "for", "list", "afts", "ifos", "rootos", "rtos"),
+        )
+        self.assertTrue(set(lib.exports) < set(lib.cpp_backend_exports))
+        self.assertTrue(set(lib.exports).isdisjoint(lib.declared_only))
         self.assertNotIn("uibox", lib.exports)
+        self.assertNotIn("uibox", lib.cpp_backend_exports)
         with self.assertRaises(ValueError):
             bl.load_library("asdrd.xh")
         entry = xd.find_entry("astdio.xh")
         assert entry is not None
         self.assertEqual(entry.status, xd.READY)
-        self.assertIn("实验性实装", entry.title)
-        self.assertIn("不等于完整标准库", entry.tagline)
+        self.assertIn("基本库描述符（实验性）", entry.title)
+        self.assertIn("不等于完整原始库", entry.tagline)
+        self.assertIn("仅描述符被装载", entry.tagline)
+        self.assertIn("默认原生实测9项", entry.tagline)
+        notes = "\n".join(entry.notes)
+        self.assertIn("native-x64", notes)
+        self.assertIn("XNAT9001", notes)
+        self.assertIn("显式 cpp", notes)
 
     def test_new_ready_tutorial_and_program_entry_use_x_header(self) -> None:
         start = xd.find_entry("start")

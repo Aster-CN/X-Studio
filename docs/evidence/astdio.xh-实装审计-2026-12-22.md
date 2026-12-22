@@ -1,0 +1,56 @@
+# `astdio.xh` 实装审计与默认原生可用性更正
+
+- 日期：2026-12-22
+- 依据：Aster m17072；ADR-0042
+- 结论：**声明已纠正；基础完整原始库未完成，暂不能进入“三语言全面独立化即可”阶段。**
+
+## 可重跑命令
+
+```powershell
+Set-Location D:\office\X
+& D:\Dev\Python\python.exe -B -X utf8 tools\audit_astdio.py --json .tmp\astdio-audit-after.json | Out-File -Encoding utf8 .tmp\astdio-audit-after.stdout.txt
+& D:\Dev\Python\python.exe -B -X utf8 -m unittest discover -s tests -v *> .tmp\astdio-full.log
+```
+
+审计工具不修改系统或全局环境；它在仓库 `.testtmp` 下使用短生命周期的构建/运行目录。
+构建仍按现有架构借用本机 GCC 做显式 cpp 对照；默认 native 结果单独记录，不作为借用证明。
+
+## 实测结果
+
+| 归属 | 数量 | 名称 | 判定 |
+|---|---:|---|---|
+| 默认 native-x64 实际编译运行 | 9 | `printif`、`str`、`dif`、`if`、`ifs`、`elif`、`else`、`while`、`int` | 前端接受、构建成功、退出码 0、stdout 匹配、stderr 空 |
+| 仅显式 cpp 诊断后端实际编译运行 | 4 | `loint`、`float`、`floats`、`dabou` | 默认 native 报 `XNAT9001` 且不产生产物，绝不回退/冒充 |
+| 两种后端均未实装 | 9 | `scunif`、`ifinput`、`andifs`、`for`、`list`、`afts`、`ifos`、`rootos`、`rtos` | 仅有定义/登记或未来内核库线索，不计入可用数 |
+
+26 个审计用例（含正例、类型/控制流边界和仅 cpp 对照）保存于
+[审计 JSON](astdio.xh-实装审计-2026-12-22.json)，字段 `observed` 与 `manifest_claims` 一致，
+`manifest_check.passed=true`、`mismatches=[]`。该 JSON 的 SHA-256：
+`99008c4c39cef0041de3e12e3cca3fa6fcd7250e1d5b632bebb3d9a3fb76c1f6`。
+
+补充探测：
+
+- 旧式固定求和 `dif` 在实际原生后端可生成/运行，输出符合测试预期；`dif` 的值返回 `-> int` 与 `-> str` 有实际原生成功路径。
+- 四个额外数值类型前端可接受，但默认 native 构建返回不支持且无产物；显式 cpp 可构建/运行，这一差异是旧清单夸大的根源。
+- 每个 READY 且非模态 `uibox` 的控制台字典示例均实际走默认 native 验证；有窗口的原型 `uibox` 另属实验内建，不计 `astdio`。
+
+## 纠正的声明
+
+- `lib/astdio.xh` 的 `exports` 从 13 项收窄到 9 项；新增 `cpp_backend_exports` 4 项；`declared_only` 为 9 项。
+- `xlang/dictionary.py` 中 `int/str/ifs/dif/printif/str(...)` 的“默认可用”说明改为已测范围；库条目标题改为“实验性基本库描述符”，避免“已实装完整库”的误读。
+- `tests/test_dictionary.py`、`tests/test_multilang.py` 中旧的“实验性实装/完整描述”断言一起纠正；新增 `tests/test_astdio_audit.py` 三条自动审计回归。
+
+## 验收记录
+
+- 定向：`tests.test_astdio_audit`、`tests.test_dictionary`、`tests.test_multilang` 共 30 条通过（`.tmp/astdio-targeted-tests.log`）。
+- 全量：`Ran 395 tests in 118.507s / OK (skipped=1)`；394 通过、1 条既有符号链接权限 skip、0 失败/错误；退出 0，日志 `.tmp/astdio-full.log`，SHA-256 `f0c3b72e2a2909eec8d373ccc337d5e8e3c49bc84aa28916ffa084b505829651`。
+- 版本仍 `X v0.1.1 Beta` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2`；未改旧标签，未发布新包，未新增外部依赖/下载/付费 API。
+- 既有未提交的 xseed 0.3.0 阶段代码和更早定义流程改动保留，不把本轮审计计作它们已发布或完成。
+- 本轮无可信的独立 bili 起止账单读数，不虚报实际花费/余额；授权与账单以用户侧为准。
+
+## 判定与后续
+
+**基础完整原始库不属实。** `astdio.xh` 仍是描述符，已实测面只覆盖默认原生 9 项，另有 9 项登记未实现；
+因此不能按“接下来即可三语言合作独立化”宣称条件已经满足。按 Aster m17072 的审计要求，本轮先纠正
+声明与证据，下一步继续补实装默认 native 的已定义基本能力，待真实可运行清单达到定义验收后再组织三语言
+协作独立化。

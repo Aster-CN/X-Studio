@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 可用性声明更正 · 2026-12-22（`astdio.xh` 实装审计；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次没有新增语言功能或发布新包，只纠正默认原生可用性的声明并加可重跑实测。
+
+- **实测而非按描述符推断：** `tools/audit_astdio.py` 对每项经实际前端检查、全新后端构建和运行，并要求 exit0、stdout 匹配、stderr 空。默认 `native-x64` 确认 9 项：`printif/str/dif/if/ifs/elif/else/while/int`；仅显式 `cpp` 诊断后端确认 4 项：`loint/float/floats/dabou`，默认原生会报 `XNAT9001` 且无产物；两种后端均未实装 9 项：`scunif/ifinput/andifs/for/list/afts/ifos/rootos/rtos`。`uibox` 仍是原型内建，不计入。
+- **修正描述：** `lib/astdio.xh` 的 `exports` 收窄为 native 已测 9 项，单列 `cpp_backend_exports` 与 `declared_only`；`xlang/basiclib.py` 装载新字段；字典更正 `int/str/ifs/dif/printif` 等说明，把 `astdio.xh` 标为实验性基本库描述符而非完整原生库。它是 JSON 描述符，不提供独立可链接的库二进制。
+- **验收：** 新增 `tests/test_astdio_audit.py` 3 条及审计工具；字典/多语言回归同步，定向 30 条通过；全量 **395 条中 394 通过、1 条既有 skip、0 失败/错误**（`Ran 395 tests in 118.507s / OK (skipped=1)`，日志 `.tmp/astdio-full.log` SHA-256 `f0c3b72e2a2909eec8d373ccc337d5e8e3c49bc84aa28916ffa084b505829651`）。审计 JSON 26 用例，`manifest_check.passed=true`。
+- **结论：** **基础完整原始库不属实、尚未完成**，不能宣布可立即全面三语言独立化；应按计划补齐默认原生实现并逐项验证。版本仍 `X v0.1.1 Beta` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2`，旧标签不动；未提交的 xseed 0.3.0 阶段代码原样保留。详见 [ADR-0042](docs/decisions/0042-astdio.xh实装审计与默认原生可用性更正.md) 与 [证据](docs/evidence/astdio.xh-实装审计-2026-12-22.md)。
+
 ## 原生预览首片 · 2026-12-22（独立 Win32 界面调用 xseed；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期实验预览；界面、`xseed` 与生成程序都是 Windows 可执行程序，我们没有数字证书。** 这是逐步解除 CPython/Tk 依赖的界面垂直切片，不是完整 X Studio，不是完整语言、自有库、G4 或自举完成。
