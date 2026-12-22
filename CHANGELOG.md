@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 当前便携包刷新与离线独立启动验证 · 2026-12-22（ADR-0048；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- 重打当前源码的 Windows x64 onedir 便携包，并随包补入借用 CPython 3.14.2/Tk/纯 Python 标准库。新ZIP内只有一个干净根 `XStudio-v0.1.1-beta-Windows-x64/`，带 [离线 README](dist/XStudio-v0.1.1-beta-Windows-x64/README-离线便携版.txt) 与全量 `SHA256SUMS.txt`。旧13:10包不含后来提交的原生行输入、三浮点、`loint`、`len(str)`，已被本次快照替换（旧包 `.tmp` 备份可回滚）。
+- [新 ZIP](dist/XStudio-v0.1.1-beta-Windows-x64.zip) **19,233,153 B**，SHA-256 `fe69cc46f1971daae6c2667e028a961bfecab475c3ad9e22cca8e9c8c92a06f7`；内层XStudio.exe **2,646,061 B**，SHA-256 `8c56055a94e26aff1ecbb2c341c2fcc19fdc7c7f828fd40a15aa2ec49f864c69`。1,753个ZIP条目CRC全过，解压后1,752条清单坏0。
+- 在仅Windows系统PATH且无`PYTHONHOME/PYTHONPATH`的隔离解压副本：冻结worker exit0、`NativeBackend`编译运行示例生成11,264 B PE，实跑输出包含有界/大整数与浮点九行；真实GUI进程响应，标题`X Studio · X v0.1.1 Beta`，stderr 0。全量`Ran 420 tests in 137.236s / OK (skipped=1)`。
+- **独立边界：** 便携包可以不另装Python启动，是因为携带借用的CPython/Tk/标准库；这不是自研运行时。源码树`bin\XStudio.exe`仍是调用开发机/PATH Python的薄壳；xseed原生预览只跑控制流子集。默认X受支持子集由自有x64编码器输出原生PE、不调用GCC/g++/CRT/CPython生成或执行；编译器种子/GUI仍借CPython/Tk。完整原始库仍缺7项声明，不宣称全去Python、完整语言、统一ABI、G4或自举完成。
+
 ## `len(str)` 按 Unicode 码点数计数 · 2026-12-22（ADR-0047；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次按 Aster m19232 的互补路线，在默认原生 X 与显式 cpp 诊断后端补一个基本只读函数切片，不发布新包、标签或版本。
