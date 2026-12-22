@@ -339,8 +339,13 @@ class NativeBackend(Backend):
         a.mov_rm(R8, R10, 0)
         a.mov_rm(RDX, R11, 0)
         a.add_rr(R8, RDX)
-        a.lea(RCX, R8, 8)
+        # Keep the raw byte length in the header, but reserve one trailing NUL
+        # byte.  Win32 UTF-16 conversion needs a terminated input; otherwise a
+        # length at an allocator boundary can read into the next allocation.
+        a.lea(RCX, R8, 9)
+        a.sub_rsp(8)                    # 16-byte stack alignment across the call
         a.call("rt_alloc")
+        a.add_rsp(8)
         a.mov_mr(RAX, 0, R8)
         a.mov_rr(R8, RAX)
         a.lea(RDX, R8, 8)
@@ -368,6 +373,8 @@ class NativeBackend(Backend):
         a.dec_r(RCX)
         a.jcc("ne", "rt_sc.b")
         a.label("rt_sc.b_done")
+        a.xor_rr(RAX, RAX)
+        a.mov_mr8(RDX, 0, RAX)          # RDX now points at the byte after data
         a.mov_rr(RAX, R8)
         a.ret()
 
@@ -779,6 +786,22 @@ class NativeBackend(Backend):
         a.push_r(RBP)
         a.mov_rr(RBP, RSP)
         a.sub_rsp(self.frame_size)
+        # Match the C++ backend's zero-initialized local slots.  The language
+        # has no definite-assignment check, so reading a slot before its first
+        # assignment is legal and must not expose stale stack bytes.
+        a.xor_rr(RAX, RAX)
+        local_types: dict[str, XType] = {}
+        if isinstance(fn, IRFunction):
+            local_types.update(zip(fn.parameter_names, fn.parameter_types))
+            local_types.update(fn.locals)
+        for name, offset in self.current_locals.items():
+            if local_types.get(name) is XType.STR:
+                # A string slot stores a pointer to an 8-byte length header;
+                # clearing it to null is not a valid empty string.
+                a.lea_rip(R10, "rt.empty")
+                a.mov_mr(RBP, -offset, R10)
+            else:
+                a.mov_mr(RBP, -offset, RAX)
 
     def _exit_function(self) -> None:
         a = self.a
@@ -799,6 +822,8 @@ class NativeBackend(Backend):
         self.imports = imports
         self.rdata = bytearray(imports.raw)
         self.rdata_labels = dict(imports.labels)
+        # A valid empty string header for zero-initialized str storage.
+        self._add_string("rt.empty", "")
         self.strings = {}
         self.functions = {fn.name: fn for fn in module.functions}
         self.globals = {name: i for i, (name, _ty) in enumerate(module.symbols)}
@@ -825,6 +850,13 @@ class NativeBackend(Backend):
         a.push_r(RBP)
         a.mov_rr(RBP, RSP)
         a.sub_rsp(align_up(32 + SCRATCH, 16))
+        # Zero-filled storage is valid for numbers; str slots must instead
+        # point at a valid empty-string header.
+        for name, ty in module.symbols:
+            if ty is XType.STR:
+                a.lea_rip(R11, "global." + name)
+                a.lea_rip(RAX, "rt.empty")
+                a.mov_mr(R11, 0, RAX)
         self.return_label = "entry.ret"
         for stmt in module.statements:
             self._emit_stmt(stmt)

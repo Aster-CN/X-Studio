@@ -61,6 +61,16 @@ class _CToken:
 
 
 def _c_tokens(source: str, label: str) -> list[_CToken]:
+    continued = re.search(r"\\(?:\r\n|\r|\n)", source)
+    if continued is not None:
+        before = source[:continued.start()]
+        line = before.count("\n") + 1
+        column = len(before.rsplit("\n", 1)[-1]) + 1
+        _fail(
+            "XNC1104",
+            "原生 C11 子集暂不支持反斜杠换行续接；请交由借用 GCC 编译以保持 C 翻译阶段语义",
+            label, line, column,
+        )
     tokens: list[_CToken] = []
     i = 0
     line = 1
@@ -325,6 +335,12 @@ class _PyCompiler:
         )
 
     def _declare(self, name: str, ty: XType, node: ast.AST, allow_new: bool) -> None:
+        if name == "print":
+            self._error(
+                "XNC2104",
+                "原生 Python 子集不允许给内建 print 重新绑定；请交由借用 CPython 执行以保持作用域语义",
+                node,
+            )
         if ty not in (XType.INT, XType.STR):
             self._error("XNC2103", "原生 Python 子集的变量类型只支持 int 或 str", node)
         old = self.types.get(name)
@@ -433,6 +449,12 @@ class _PyCompiler:
             if not isinstance(node.target, ast.Name) or not isinstance(node.op, (ast.Add, ast.Sub, ast.Mult)):
                 self._error("XNC2102", "原生 Python 子集的增量赋值只支持变量的 +=/-=/*=", node)
             name = node.target.id
+            if name == "print":
+                self._error(
+                    "XNC2104",
+                    "原生 Python 子集不允许重新绑定内建 print；请交由借用 CPython 执行",
+                    node,
+                )
             if name not in self.types:
                 self._error("XNC2102", f"增量赋值前需要先声明变量：{name}", node)
             ty = self.types[name]
@@ -465,6 +487,12 @@ class _PyCompiler:
             test = self.expression(node.test)
             if not isinstance(test, IRCompare):
                 self._error("XNC2102", "if/while 条件在该原生子集中只支持比较表达式", node.test)
+            if node.orelse:
+                self._error(
+                    "XNC2105",
+                    "原生 Python 子集暂不支持 while…else；请交由借用 CPython 执行，不能静默丢弃 else",
+                    node,
+                )
             body = []
             for child in node.body:
                 compiled = self.statement(child, False)
@@ -498,8 +526,13 @@ def _compile_python(source: str, label: str) -> IRModule:
         tree = ast.parse(source.lstrip("\ufeff"), filename=str(label), mode="exec")
     except SyntaxError as exc:
         _fail("XNC2001", f"Python 语法错误：{exc.msg}", label, exc.lineno or 1, exc.offset or 1)
+    except RecursionError:
+        _fail("XNC2201", "Python 源嵌套过深，超出原生兼容前端的分析深度", label, 1, 1)
     compiler = _PyCompiler(source, label)
-    statements = compiler.compile(tree)
+    try:
+        statements = compiler.compile(tree)
+    except RecursionError:
+        _fail("XNC2201", "Python 源嵌套过深，超出原生兼容前端的分析深度", label, 1, 1)
     return IRModule(
         source=str(label), symbols=tuple(compiler.symbols), functions=(),
         statements=statements, mode="native-compat-python-subset",

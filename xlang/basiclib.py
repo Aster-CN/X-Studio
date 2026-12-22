@@ -13,7 +13,7 @@ from pathlib import Path
 
 from xcf.diagnostics import SourceSpan, error
 
-from .modes import header_spans, normalize_source
+from .modes import header_spans
 
 LIBRARY_DIR = Path(__file__).resolve().parents[1] / "lib"
 DEFAULT_LIBRARY = "astdio.xh"
@@ -49,16 +49,22 @@ def resolve_libraries(text: str, source: str = "<memory>") -> tuple[str, ...]:
     must be named explicitly and be registered; C headers are rejected.
     Headless sources also use the default basic library.
     """
-    normalized = normalize_source(text)
+    # Keep BOM when normalizing newlines: header_spans deliberately returns
+    # original editor-text offsets, including the BOM prefix.
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
     spans = header_spans(text)
     names: list[str] = []
     for span in spans:
         if span.kind == "include":
+            line_start = normalized.rfind("\n", 0, span.start) + 1
+            column = span.start - line_start + 1
+            if line_start == 0 and normalized.startswith("\ufeff"):
+                column -= 1  # a UTF-8 BOM is not a visible source column
             raise error(
                 "XV1010",
                 "X-0.1.3 不再允许用 C 头 #include 编译 X 语言；"
                 "请改用 #xiflook<>，或把 C 代码保存为 .c 文件",
-                SourceSpan(source, span.line, span.start - normalized.rfind("\n", 0, span.start)),
+                SourceSpan(source, span.line, max(1, column)),
             )
         raw = normalized[span.start:span.end]
         inner = raw[raw.index("<") + 1:raw.rindex(">")].strip()

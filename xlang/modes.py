@@ -187,14 +187,17 @@ def inspect_source(text: str) -> SourceMode:
     x_lines = tuple(span.line for span in spans if span.kind == "xiflook")
     # X compilation never accepts a C header in X-0.1.3.
     name = HEADED if x_lines else HEADLESS
-    normalized = normalize_source(text)
+    # HeaderSpan offsets include a leading BOM when one is present (the editor
+    # also uses original-text offsets).  Keep the BOM here while normalizing
+    # newlines so slicing can never shift the library name by one character.
+    aligned = text.replace("\r\n", "\n").replace("\r", "\n")
     libraries: list[str] = []
     for span in spans:
         if span.kind != "xiflook":
             continue
-        raw = normalized[span.start:span.end]
+        raw = aligned[span.start:span.end]
         inner = raw[raw.index("<") + 1:raw.rindex(">")].strip()
-        requested = ([p.strip() for p in inner.replace("，", ",").split(",")
+        requested = ([p.strip() for p in re.split(r"[,，;；]", inner)
                       if p.strip()] if inner else ["astdio.xh"])
         for item in requested:
             if item not in libraries:

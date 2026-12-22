@@ -284,7 +284,8 @@ def run_host_action(
         source.write_text(text, encoding="utf-8", newline="\n")
         try:
             built = run_clean(
-                [str(gcc), "-std=c11", "-O0", "-static", "-o", str(output), str(source)],
+                [str(gcc), "-std=c11", "-O0", "-static", "-iquote", str(base_dir),
+                 "-o", str(output), str(source)],
                 cwd=base_dir, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE, timeout=45, env=_tool_env(gcc.parent, build_dir),
             )
@@ -324,10 +325,19 @@ def run_host_action(
         compile_seconds = 0.0
 
     command = [str(executable)] if language == C else python_argv(str(executable))
+    # A saved source is copied to BUILD_DIR so unsaved edits are compiled too.
+    # Preserve the original directory as the import/header search origin rather
+    # than accidentally treating the temporary snapshot directory as the project.
+    run_env = None
+    if language == PYTHON:
+        run_env = os.environ.copy()
+        path_key = next((k for k in run_env if k.upper() == "PYTHONPATH"), "PYTHONPATH")
+        previous = run_env.get(path_key, "")
+        run_env[path_key] = str(base_dir) + (os.pathsep + previous if previous else "")
     try:
         completed = run_clean(
             command, cwd=base_dir, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, timeout=12,
+            stderr=subprocess.PIPE, timeout=12, env=run_env,
         )
     except subprocess.TimeoutExpired as exc:
         raise HostToolError("运行超时（12 s），进程树已终止。") from exc
@@ -428,7 +438,7 @@ def completion_candidates(language: str, prefix: str, source: str = "") -> tuple
         return ()
     pool = completion_words(language, source)
     matches = [word for word in pool if word.startswith(prefix)]
-    if prefix.startswith("_"):
+    if not prefix.startswith("_"):
         matches = [word for word in matches if word == prefix or not word.startswith("_")]
     return tuple(matches[:80])
 

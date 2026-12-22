@@ -293,24 +293,33 @@ class ImportTable:
 def build_imports(iat_placeholder_base: int = 0) -> ImportTable:
     """Build Import Directory at offset 0; returns labels relative to .rdata.
 
-    iat_rva is filled later once the section RVA is known; it is the first
-    IAT slot and iat_size spans from that slot through the final zero slot.
+    The descriptor table has a mandatory all-zero terminator.  All ILTs are
+    contiguous, followed by all contiguous IATs, so the IAT data directory is
+    an exact contiguous range over the import-address slots (including their
+    zero terminators), never over an intervening ILT.
     """
     dlls = [("KERNEL32.dll", KERNEL32), ("USER32.dll", USER32)]
     raw = bytearray()
-    raw.extend(bytes(20 * len(dlls)))
+    raw.extend(bytes(20 * (len(dlls) + 1)))     # real descriptors + null terminator
     entries: list[dict[str, object]] = []
+    # Stage 1: all Import Lookup Tables (the IAT directory must not cover these).
     for dll, funcs in dlls:
         while len(raw) % 8:
             raw.append(0)
         ilt = len(raw)
         raw.extend(bytes(8 * (len(funcs) + 1)))
+        entries.append({"dll": dll, "funcs": funcs, "ilt": ilt, "iat": 0})
+    # Stage 2: all Import Address Tables, written as one contiguous run.
+    for item in entries:
+        funcs = item["funcs"]  # type: ignore[assignment]
         while len(raw) % 8:
             raw.append(0)
         iat = len(raw)
         raw.extend(bytes(8 * (len(funcs) + 1)))
-        entries.append({"dll": dll, "funcs": funcs, "ilt": ilt, "iat": iat})
+        item["iat"] = iat
     first_iat = min(int(item["iat"]) for item in entries)
+    last_iat_end = max(int(item["iat"]) + 8 * (len(item["funcs"]) + 1)  # type: ignore[arg-type]
+                       for item in entries)
     # Names and hint/name records.
     name_rvas: list[int] = []
     for item in entries:
@@ -336,7 +345,7 @@ def build_imports(iat_placeholder_base: int = 0) -> ImportTable:
                                         iat_placeholder_base + d, iat_placeholder_base + iat)
     # Patch hint/name addresses once the final section RVA is supplied.
     result = ImportTable(raw, labels, len(raw), first_iat, 0)
-    result.iat_size = sum((len(f) + 1) * 8 for _, f in dlls)
+    result.iat_size = last_iat_end - first_iat
     return result
 
 
@@ -352,14 +361,16 @@ def finalize_imports(table: ImportTable, rdata_rva: int) -> bytes:
         vals = list(struct.unpack_from("<IIIII", raw, i))
         vals[0] += rdata_rva; vals[3] += rdata_rva; vals[4] += rdata_rva
         struct.pack_into("<IIIII", raw, i, *vals)
-    # Offsets of arrays and name records are deterministic; add base to every
-    # qword entry in ILT/IAT and restore the terminating nulls.
-    pos = 20 * len(dlls)
+    # Offsets of arrays are deterministic and mirror build_imports exactly:
+    # descriptor terminator, all ILTs, then all contiguous IATs.
+    pos = 20 * (len(dlls) + 1)
+    ilts: list[int] = []
     for dll, funcs in dlls:
         while pos % 8:
             pos += 1
-        ilt = pos
+        ilts.append(pos)
         pos += 8 * (len(funcs) + 1)
+    for (dll, funcs), ilt in zip(dlls, ilts):
         while pos % 8:
             pos += 1
         iat = pos
@@ -369,8 +380,7 @@ def finalize_imports(table: ImportTable, rdata_rva: int) -> bytes:
                 value = struct.unpack_from("<Q", raw, base + j * 8)[0]
                 if value:
                     struct.pack_into("<Q", raw, base + j * 8, value + rdata_rva)
-        # names lie after all ILT/IAT blocks; they are skipped below via the
-        # actual non-zero entries already rebased above.
+        # Names lie after all ILT/IAT blocks; zero terminators stay untouched.
     return bytes(raw)
 
 

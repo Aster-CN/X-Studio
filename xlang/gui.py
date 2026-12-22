@@ -908,10 +908,10 @@ class XStudio(tk.Tk):
             return f"示例 · {kind}    ·    {sample.expectation}"
         return f"新文件 · {doc.title} · 尚未保存"
 
-    def _activate_document(self, index: int) -> bool:
+    def _activate_document(self, index: int, force: bool = False) -> bool:
         if not 0 <= index < len(self._documents):
             return False
-        if self._busy and index != self._active_document_index:
+        if self._busy and not force and index != self._active_document_index:
             # A single active worker is deliberately tied to its source
             # snapshot and owner.  Clicking another tab must not make its
             # diagnostic appear to belong to the new document.
@@ -1883,7 +1883,7 @@ class XStudio(tk.Tk):
             line += 1
 
     # -------------------------------------------------------------- files
-    def _confirm_discard(self) -> bool:
+    def _confirm_discard(self, allow_busy: bool = False) -> bool:
         if not self._dirty:
             return True
         choice = messagebox.askyesnocancel(
@@ -1892,7 +1892,7 @@ class XStudio(tk.Tk):
         if choice is None:
             return False
         if choice:
-            return self._action_save()
+            return self._action_save(allow_busy=allow_busy)
         return True
 
     def _next_untitled_title(self, language: str) -> str:
@@ -2012,11 +2012,11 @@ class XStudio(tk.Tk):
             selected = (selected,)
         self._open_paths(selected)
 
-    def _action_save(self) -> bool:
-        if self._busy:
+    def _action_save(self, allow_busy: bool = False) -> bool:
+        if self._busy and not allow_busy:
             return False
         if self._current_path is None:
-            return self._action_save_as()
+            return self._action_save_as(allow_busy=allow_busy)
         doc = self._active_document
         path = doc.path
         try:
@@ -2033,8 +2033,8 @@ class XStudio(tk.Tk):
         self._set_output_hint(f"已保存 {path}")
         return True
 
-    def _action_save_as(self) -> bool:
-        if self._busy:
+    def _action_save_as(self, allow_busy: bool = False) -> bool:
+        if self._busy and not allow_busy:
             return False
         doc = self._active_document
         start_dir = ROOT / "examples" if doc.path is None else doc.path.parent
@@ -2145,8 +2145,12 @@ class XStudio(tk.Tk):
         for index, doc in enumerate(list(self._documents)):
             if not doc.dirty:
                 continue
-            self._activate_document(index)
-            if not self._confirm_discard():
+            # Closing must still inspect every dirty tab while a worker is
+            # busy; normal tab clicks stay guarded, but this confirmation path
+            # explicitly activates the document whose save/discard is asked.
+            if not self._activate_document(index, force=True):
+                return
+            if not self._confirm_discard(allow_busy=True):
                 return
         self._closing = True
         self.destroy()
@@ -2357,7 +2361,9 @@ class XStudio(tk.Tk):
                     outcome.returncode, outcome.stdout, outcome.stderr, outcome.total_seconds,
                 ))
         except Exception as exc:
-            self._emit_job(job_id, "host_error", (language, action, exc))
+            self._emit_job(job_id, "host_error", (
+                language, action, exc, traceback.format_exc(limit=8),
+            ))
         finally:
             self._emit_job(job_id, "idle", None)
 
@@ -2420,7 +2426,9 @@ class XStudio(tk.Tk):
             else:
                 self._emit_job(job_id, "build_done", time.perf_counter() - start)
         except Exception as exc:
-            self._emit_job(job_id, "failure", exc)
+            # Format in the worker thread: format_exc() is only meaningful
+            # where the exception is active.  The GUI thread receives text.
+            self._emit_job(job_id, "failure", (exc, traceback.format_exc(limit=8)))
         finally:
             self._emit_job(job_id, "idle", None)
 
@@ -2503,11 +2511,15 @@ class XStudio(tk.Tk):
             self._output_write("────────────────────────────────────────\n", "line")
             self._output_write(f"生成完成  ·  {outcome.total_seconds:.2f} s\n", "ok")
         elif kind == "host_error":
-            language, action, exc = payload
+            if len(payload) == 4:
+                language, action, exc, trace = payload
+            else:
+                language, action, exc = payload
+                trace = f"{type(exc).__name__}: {exc}"
             verb = "编译" if action in {"build", "run"} else "检查"
             self._output_write(f"✕ {language} {verb}失败\n", "error")
             self._output_write("────────────────────────────────────────\n", "line")
-            self._output_write(_safe_output(str(exc)) + "\n", "error")
+            self._output_write(_safe_output(trace) + "\n", "error")
             self._set_status("error", f"✕ {language} 工具链失败")
         elif kind == "ir_ok":
             statements, uses_gui = payload  # type: ignore[misc]
@@ -2577,10 +2589,29 @@ class XStudio(tk.Tk):
                 self._output_write(f"进程退出码 {code}  ·  {elapsed:.2f} s\n", "error")
                 self._set_status("error", f"✕ 退出码 {code}")
         elif kind == "run_timeout":
-            self._output_write("运行超时（12 s），子进程已由驱动程序结束。\n", "error")
+            stdout_bytes, stderr_bytes = payload
+            self._output_write("运行超时（12 s），子进程树已终止。\n", "error")
+            stdout_text = _safe_output(bytes(stdout_bytes).decode("utf-8", errors="replace"))
+            stderr_text = _safe_output(bytes(stderr_bytes).decode("utf-8", errors="replace"))
+            if stdout_text or stderr_text:
+                self._output_write("已捕获超时前的部分输出：\n", "warn")
+                if stdout_text:
+                    self._output_write(stdout_text, "stdout")
+                    if not stdout_text.endswith("\n"):
+                        self._output_write("\n", "stdout")
+                if stderr_text:
+                    self._output_write(stderr_text, "error")
+                    if not stderr_text.endswith("\n"):
+                        self._output_write("\n", "error")
+            else:
+                self._output_write("（超时前未捕获到输出）\n", "muted")
             self._set_status("error", "✕ 运行超时")
         elif kind == "failure":
-            exc = payload
+            if isinstance(payload, tuple) and len(payload) == 2 and isinstance(payload[0], BaseException):
+                exc, trace_text = payload
+            else:
+                exc = payload
+                trace_text = f"{type(exc).__name__}: {exc}\n"
             from xcf.diagnostics import BackendError, DiagnosticError
 
             if isinstance(exc, DiagnosticError):
@@ -2600,7 +2631,7 @@ class XStudio(tk.Tk):
                 self._set_status("error", f"✕ {exc.code}")
             else:
                 self._output_write("✕ 工作台内部错误\n", "error")
-                self._output_write(traceback.format_exc(limit=6), "error")
+                self._output_write(str(trace_text), "error")
                 self._set_status("error", "✕ 内部错误")
         if stale:
             if kind in {"build_done", "host_built", "ir_done", "gui_launched"}:

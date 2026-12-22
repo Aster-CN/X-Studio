@@ -82,6 +82,7 @@ _CONVERTERS = {
 }
 _TYPE_BY_NAME = {ty.value: ty for ty in VALUE_TYPES}
 _NUMERIC_ARITH = {"+", "-", "*", "/", "%"}
+_BOOL_LITERAL_NAMES = frozenset({"true", "false"})
 
 
 @dataclass(frozen=True)
@@ -160,7 +161,7 @@ class SemanticAnalyzer:
         return None
 
     def _reserve_name(self, name: str, span: SourceSpan, what: str) -> None:
-        if name in _RESERVED:
+        if name in _RESERVED or name.lower() in _BOOL_LITERAL_NAMES:
             self._fail("XV3102", f"{what}名 {name!r} 是保留词/内建名，不能占用", span)
 
     # ---- legacy bounded-sum declarations -----------------------------------
@@ -310,6 +311,15 @@ class SemanticAnalyzer:
                 if all(cls._always_returns(branch_body) for _, branch_body in stmt.branches) \
                         and cls._always_returns(stmt.else_body):
                     return True
+            if isinstance(stmt, IRWhile):
+                # Only a syntactic tautology qualifies: the first condition
+                # check is guaranteed true, so a body that always returns
+                # cannot fall through to the loop exit.  This is a small
+                # conservative rule, not a general constant-expression engine.
+                c = stmt.condition
+                if c.op in {"==", "<=", ">="} and c.left == c.right \
+                        and cls._always_returns(stmt.body):
+                    return True
         return False
 
     # ---- ordinary script expressions ---------------------------------------
@@ -322,6 +332,12 @@ class SemanticAnalyzer:
         if isinstance(expr, StrLiteral):
             return IRStrConst(expr.value)
         if isinstance(expr, VarRef):
+            if expr.name.lower() in _BOOL_LITERAL_NAMES:
+                self._fail(
+                    "XV3206",
+                    f"布尔字面量 {expr.name!r} 已登记但本版尚未接通；不能把 true/false 当作变量",
+                    expr.span,
+                )
             ty = self._lookup(expr.name)
             if ty is None:
                 self._fail(

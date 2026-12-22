@@ -12,6 +12,8 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import threading
+import time
 from typing import Any
 
 
@@ -122,6 +124,7 @@ def run_clean(
     if kwargs.pop("capture_output", False):
         kwargs["stdout"] = subprocess.PIPE
         kwargs["stderr"] = subprocess.PIPE
+    job: _JobObject | None = None
     if os.name == "nt":
         job = _JobObject()
         try:
@@ -130,40 +133,81 @@ def run_clean(
             job.close()
             raise
         assigned = job.assign(process)
-        try:
-            try:
-                stdout, stderr = process.communicate(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                if assigned:
-                    job.terminate()
-                else:
-                    process.kill()
-                try:
-                    process.communicate(timeout=5)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                raise
-        finally:
-            # KILL_ON_JOB_CLOSE also removes descendants left behind by a
-            # successful parent that exited early.
-            job.close()
-            if process.poll() is None:
+
+        def terminate() -> None:
+            # KILL_ON_JOB_CLOSE/terminate also removes descendants that
+            # inherited a pipe after a successful parent exited early.
+            if assigned:
+                job.terminate()
+            else:
                 process.kill()
-                process.wait(timeout=5)
-        return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
-    process = subprocess.Popen(command, start_new_session=True, **kwargs)
-    try:
-        try:
-            stdout, stderr = process.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:
+    else:
+        process = subprocess.Popen(command, start_new_session=True, **kwargs)
+
+        def terminate() -> None:
             try:
                 os.killpg(process.pid, signal.SIGKILL)
             except OSError:
                 process.kill()
-            process.communicate(timeout=5)
-            raise
+
+    # Drain output in a helper thread, while this thread watches the *parent*
+    # exit independently.  A plain communicate(timeout=...) waits for pipe EOF,
+    # which a grandchild can keep open after a successful parent already exited.
+    # When that happens, terminate the job/process group and let the reader
+    # reach EOF.  On a real timeout the same cleanup makes any partial output
+    # available for the raised TimeoutExpired (never discard already-read bytes).
+    result: dict[str, Any] = {}
+
+    def read_pipes() -> None:
+        try:
+            result["value"] = process.communicate()
+        except BaseException as exc:  # defensive: propagate on the main thread
+            result["error"] = exc
+
+    reader = threading.Thread(
+        target=read_pipes, name="xlang-proc-output", daemon=True,
+    )
+    reader.start()
+    deadline = time.monotonic() + max(0.0, float(timeout))
+    timed_out = False
+    try:
+        while reader.is_alive():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                timed_out = True
+                terminate()
+                break
+            reader.join(min(0.02, remaining))
+            if reader.is_alive() and process.poll() is not None:
+                # Successful/finished parent with an inherited pipe still open.
+                # Kill lingering descendants first; their parent's return code
+                # and already-written output remain intact.
+                terminate()
+                break
+        reader.join(5)
+        if reader.is_alive():
+            # Last-resort cleanup for a pipe holder outside the job/group.
+            terminate()
+            reader.join(1)
+        if "error" in result:
+            raise result["error"]
+        if "value" not in result:
+            raise RuntimeError("process output reader did not finish after termination")
+        stdout, stderr = result["value"]
+        if timed_out:
+            raise subprocess.TimeoutExpired(
+                command, timeout, output=stdout, stderr=stderr,
+            )
+        return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
     finally:
+        if job is not None:
+            # KILL_ON_JOB_CLOSE also removes descendants left behind by a
+            # successful parent that exited early.
+            job.close()
         if process.poll() is None:
-            process.kill()
-            process.wait(timeout=5)
-    return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+            terminate()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=5)

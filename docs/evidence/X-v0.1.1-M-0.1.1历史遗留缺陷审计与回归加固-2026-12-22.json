@@ -1,0 +1,156 @@
+{
+  "schema": "x-audit-regression-evidence-v1",
+  "date": "2026-12-22",
+  "title": "X v0.1.1 Beta M-0.1.1 历史遗留缺陷审计与回归加固",
+  "decision": "docs/decisions/0036-历史遗留缺陷审计与回归加固.md",
+  "version": {
+    "software": "X v0.1.1 Beta",
+    "package": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "tags_moved": false
+  },
+  "authorization": {
+    "request": "Aster 要求集中修复最要紧且可复现的历史遗留 bug，做回归实测，不制造修复、不夸大成果",
+    "special_budget_cny": 2,
+    "paid_cloud_calls_this_round": 0,
+    "bill_note": "无独立可信计费差分；不虚报实际花费或余额"
+  },
+  "result": {
+    "status": "implemented_and_verified_with_explicit_limits",
+    "reproducible_defects_with_regressions_fixed": 18,
+    "claim": "修复18项有回归覆盖的可复现缺陷；未宣称穷尽全部历史bug",
+    "code_files_modified": 10,
+    "insertions": 260,
+    "deletions": 73,
+    "new_test_file": "tests/test_audit_regressions.py"
+  },
+  "fixes": [
+    {"id": "AUDIT-01", "area": "native", "test": "test_native_locals_start_zero_like_cpp_for_branch_only_assignments", "fix": "数值局部分配槽从0开始，与旧C++路径和未赋值安全行为一致；不冻结未定语言语义"},
+    {"id": "AUDIT-02", "area": "native", "test": "test_native_str_slot_zero_before_assignment_prints_empty_not_crash", "fix": "未赋值字符串槽指向rt.empty有效空头，不把0当指针"},
+    {"id": "AUDIT-03", "area": "native", "test": "test_native_string_concat_appends_nul_for_uibox", "fix": "字符串拼接分配长度left+right+1并写终止NUL，uibox转换不越界"},
+    {"id": "AUDIT-04", "area": "native", "test": "test_native_string_arena_oom_is_diagnostic_not_access_violation", "fix": "HeapAlloc失败进入原生失败诊断，不在空指针写字符串；并保持分配调用栈对齐"},
+    {"id": "AUDIT-05", "area": "c_compat", "test": "test_c_line_splice_is_rejected_not_silently_ignored", "fix": "未支持的C反斜线续行显式诊断，不静默吞并指令边界"},
+    {"id": "AUDIT-06", "area": "python_compat", "test": "test_python_while_else_and_print_rebinding_are_rejected", "fix": "while-else与print重绑定显式拒绝，不假装实现了宿主语义"},
+    {"id": "AUDIT-07", "area": "python_compat", "test": "test_python_deep_unary_is_diagnostic_not_recursion_error", "fix": "过深一元链转为可读前端诊断，不向用户泄漏Python RecursionError"},
+    {"id": "AUDIT-08", "area": "frontend", "test": "test_bool_words_are_reserved_and_not_silently_variables", "fix": "true/false大小写不敏感保留，作变量读取产生XV3206，字面量表达式保持可用"},
+    {"id": "AUDIT-09", "area": "frontend", "test": "test_syntactic_tautology_while_body_return_is_accepted", "fix": "保守接受while静态恒真且体每条路径ruturn的值返回函数"},
+    {"id": "AUDIT-10", "area": "frontend", "test": "test_bom_c_header_points_to_line_one_column_one", "fix": "UTF-8 BOM偏移下错误仍定位第1行第1列"},
+    {"id": "AUDIT-11", "area": "basiclib", "test": "test_inspect_source_mixed_library_separators_and_blank_entries", "fix": "inspect_source与编译器共用BOM/分隔符/空白/空项语义"},
+    {"id": "AUDIT-12", "area": "ir", "test": "test_pretty_ifs_chain_uses_ifs_not_elif", "fix": "ast.pretty将X风ifs链打印为ifs；不改两套分支语义"},
+    {"id": "AUDIT-13", "area": "pe_backend", "test": "test_import_directory_has_zero_terminator_and_exact_iat_run", "fix": "导入描述符补零终止，ILT/IAT连续分区且目录精确覆盖实际IAT"},
+    {"id": "AUDIT-14", "area": "proc", "test": "test_timeout_preserves_flushed_partial_output", "fix": "借用工具超时保留已flush stdout，再清理整棵进程树"},
+    {"id": "AUDIT-15", "area": "proc", "test": "test_successful_parent_with_pipe_holding_grandchild_is_reaped", "fix": "成功父进程退出但孙进程持有管道时仍回收，避免管道EOF悬挂"},
+    {"id": "AUDIT-16", "area": "gui", "test": "test_save_as_explicit_allow_busy_writes_and_keeps_document_metadata", "fix": "后台忙时显式允许的另存为写入新路径并只更新目标标签元数据/语言"},
+    {"id": "AUDIT-17", "area": "gui", "test": "test_close_confirmation_can_activate_and_discard_dirty_tab_while_busy", "fix": "忙碌时可确认激活并关闭dirty标签；取消不丢文本/不误断作业状态"},
+    {"id": "AUDIT-18", "area": "gui", "test": "test_worker_failure_carries_surviving_stack_text_to_gui", "fix": "worker失败结果保留有用堆栈尾部，GUI不清空全部诊断"}
+  ],
+  "modified_files": [
+    "xlang/ast.py",
+    "xlang/sema.py",
+    "xlang/basiclib.py",
+    "xlang/modes.py",
+    "xlang/multilang.py",
+    "xlang/native_compat.py",
+    "xlang/proc.py",
+    "xlang/gui.py",
+    "xlang/backends/native.py",
+    "xlang/backends/native_asm.py"
+  ],
+  "tests": {
+    "python": "D:\\Dev\\Python\\python.exe",
+    "command_full": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+    "baseline_before_fix": {"ran": 349, "passed": 348, "skipped": 1, "failures": 0, "errors": 0},
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_audit_regressions -v",
+      "ran": 18,
+      "passed": 18,
+      "failures": 0,
+      "errors": 0,
+      "log": ".tmp/audit-regress.log",
+      "log_sha256": "d6bec83985deefe2cc45c31f1acd88e0aa1ba4d5a3fd88325c47943ed687e74b"
+    },
+    "full": {
+      "ran": 367,
+      "passed": 366,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "elapsed_seconds": 102.058,
+      "status": "OK (skipped=1)",
+      "log": ".tmp/audit-full.log",
+      "log_bytes": 104554,
+      "log_sha256": "95208990e3fdf77f572381026d2fc862f95fa9083b409cf81bf666c230f58985",
+      "skip_note": "既有符号链接权限skip，不是本轮失败"
+    }
+  },
+  "frozen_evidence": {
+    "environment": "PyInstaller onedir最终重建；隔离PATH只留系统目录并去除PYTHONHOME/PYTHONPATH；真实冻结XStudio启动",
+    "x_flow": {
+      "exit_code": 0,
+      "stdout": "X v0.1.1 · even=6, odd=4\nadd=11\nprecedence=7",
+      "asset": "docs/evidence/assets/X-v0.1.1-M-0.1.1-审计加固-冻结X流程-2026-12-22.png",
+      "bytes": 142113,
+      "sha256": "449ce60e9dcbb8f521cac5835668cd37923dde3c4010c1ec5b0b2ac6d28dc3ae"
+    },
+    "native_compat_c": {
+      "exit_code": 0,
+      "stdout": "Hello from C in X Studio!",
+      "asset": "docs/evidence/assets/X-v0.1.1-M-0.1.1-审计加固-冻结原生兼容C-2026-12-22.png",
+      "bytes": 109777,
+      "sha256": "752a50b49a3e4a4dd5abb9384b9629ba4b82a37624f81b370b69e357f2980a36"
+    },
+    "native_compat_python": {
+      "exit_code": 0,
+      "stdout": "sum 15\n14",
+      "asset": "docs/evidence/assets/X-v0.1.1-M-0.1.1-审计加固-冻结原生兼容Python-2026-12-22.png",
+      "bytes": 108458,
+      "sha256": "fc0e0fd6d55cc59ae47a197f080bac70bbea9493dbd622cd1da9f9e7b1c7eade"
+    }
+  },
+  "package": {
+    "directory": "dist/XStudio-v0.1.1-beta-Windows-x64",
+    "files_in_directory": 1749,
+    "directory_bytes": 45616437,
+    "manifest_entries": 1748,
+    "manifest_bad": 0,
+    "zip": "dist/XStudio-v0.1.1-beta-Windows-x64.zip",
+    "zip_bytes": 19181587,
+    "zip_sha256": "39c2ced081b1f88b22b63b4cc7d4363c5779b674e4d275b839eeb8278fe04cce",
+    "zip_entries": 1749,
+    "zip_testzip": null,
+    "exe_bytes": 2627118,
+    "exe_sha256": "a327c290ca8e6017ef3dca8423ef4aaf2f250d133287e2e03f9a9b390049e6cb",
+    "generated_artifacts_in_git": false
+  },
+  "storage": {
+    "snapshot": ".tmp/audit-closing-xdisk.json",
+    "checked_at": "2026-12-22T13:10:44+08:00",
+    "x_used_bytes": 936412605,
+    "x_baseline_bytes": 50000000000,
+    "d_free_bytes": 184300978176,
+    "d_floor_bytes": 107374182400,
+    "headroom_bytes": 76926795776,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "new_downloads": 0,
+    "new_third_party_packages": 0,
+    "system_or_asterai_writes": 0
+  },
+  "boundaries": {
+    "own": ["X/C/Python限域前端", "类型化IR", "x86-64指令编码与PE写出", "已公布子集的原生运行时首片"],
+    "borrowed_planned_exit": ["CPython/Tk/GUI与编译器种子", "随包CPython标准库仍借自CPython", "GCC/g++仅显式回退或旧对照"],
+    "native_success_does_not_invoke": ["GCC", "g++", "CPython用于生成或运行", "CRT", "外部链接器"],
+    "no_claims": ["不是所有历史bug已修", "不是完整C11或Python3", "不是统一ABI或自动互操作", "不是自有完整标准库", "不是G4或技术自举完成"]
+  },
+  "unresolved": [
+    "数值溢出/显示嫌疑逐项未证实为缺陷，本轮无相关修复，不计入18项",
+    "参数与后定义函数同名的接受顺序不对称无错误机器码实证，待Aster确认，不自行改变名称规则",
+    "未实现的前向引用、完整C/Python语义、数值全集、标准库和宿主种子替换不在范围"
+  ],
+  "notice": "早期版本；X Studio与生成物是可执行程序；没有数字证书，SmartScreen/杀毒可能提示未知发布者；不要为运行而关闭安全防护"
+}

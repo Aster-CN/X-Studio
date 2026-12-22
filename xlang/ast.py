@@ -199,8 +199,10 @@ def pretty(node: object) -> str:
             return lines
         if isinstance(s, IfStmt):
             lines: list[str] = []
-            for i, (cond, body) in enumerate(s.branches):
-                word = s.dialect if i == 0 else "elif"
+            for cond, body in s.branches:
+                # ``ifs`` chains continue with ``ifs``; only an ``if`` chain
+                # uses ``elif``.  Pretty-printing must stay parseable X.
+                word = s.dialect
                 lines.append(f"{pad}{word} {condition_text(cond)}:")
                 for x in body:
                     lines.extend(stmt_lines(x, indent + 4))
