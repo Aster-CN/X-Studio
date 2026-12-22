@@ -125,7 +125,13 @@
     "floor_ok": true,
     "baseline_ok": true,
     "over_baseline": false,
-    "experiment": false
+    "experiment": false,
+    "post_push_checked_at": "2026-12-22T14:40:44+08:00",
+    "post_push_x_used_bytes": 941744358,
+    "post_push_d_free_bytes": 184296280064,
+    "post_push_headroom_bytes": 76922097664,
+    "post_push_floor_ok": true,
+    "post_push_baseline_ok": true
   },
   "limits": [
     "preview is not full X Studio and does not replace old Tk Studio",
@@ -137,6 +143,12 @@
     "early version executable no code signing certificate notice remains mandatory"
   ],
   "publication": {
-    "state": "pending-docs-commit-and-push"
+    "state": "pushed",
+    "commit": "c59730c2531116670f094d17ec1a2141d4b48bb7",
+    "github_main": "c59730c2531116670f094d17ec1a2141d4b48bb7",
+    "gitee_main": "c59730c2531116670f094d17ec1a2141d4b48bb7",
+    "ls_remote_verified": true,
+    "old_tags_moved": false,
+    "scope": "c59730c is implementation/tests/evidence; this receipt is synchronized by a later docs-only commit on main"
   }
 }
