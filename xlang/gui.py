@@ -1305,12 +1305,21 @@ class XStudio(tk.Tk):
             expanded = self._sample_expanded == initial
             arrow = "▼" if expanded else "▶"
             buttons = self._sample_group_bodies[initial]
+            frame = self._sample_group_frames[initial]
             header.configure(text=f" {arrow}  {initial}  ·  {len(buttons)} 个示例")
             for button in buttons:
                 if expanded:
                     button.pack(fill="x", padx=12, pady=3)
                 else:
                     button.pack_forget()
+            if expanded:
+                # Tk retains a frame's old geometry after its last packed child
+                # is forgotten.  Hide and re-pack the whole body, anchored back
+                # after its header, so a collapsed section really gives its
+                # rows back to the following headers.
+                frame.pack(fill="x", after=header)
+            else:
+                frame.pack_forget()
 
     def _toggle_sample_group(self, initial: str) -> str:
         self._sample_expanded = None if self._sample_expanded == initial else initial
@@ -1832,7 +1841,11 @@ class XStudio(tk.Tk):
         value = self._completion_values[selected[0] if selected else 0]
         prefix = self._completion_prefix
         insert = self.text.index("insert")
-        start = f"{insert}-{len(prefix)}c"
+        # Resolve the start to a concrete line.column index *before* deleting.
+        # Keeping the relative expression "line.n-Nc" would make Tk clamp the
+        # shifted column after the delete and insert the completion inside
+        # leading whitespace (the reported mis-positioned completion).
+        start = self.text.index(f"{insert}-{len(prefix)}c")
         self.text.delete(start, insert)
         self.text.insert(start, value)
         self.text.mark_set("insert", f"{start}+{len(value)}c")

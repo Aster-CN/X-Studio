@@ -1,0 +1,54 @@
+{
+  "schema": "x-ui-reported-bugfix-evidence-v1",
+  "date": "2026-12-22",
+  "authorization": "Aster m15238",
+  "decision": "docs/decisions/0037-XStudio示例菜单与补全异位修复.md",
+  "version": {
+    "software": "X v0.1.1 Beta",
+    "package": "0.1.1-beta",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "tags_moved": false
+  },
+  "modified_codes": ["xlang/gui.py"],
+  "new_tests": "tests/test_ui_reported_bugs.py",
+  "new_test_count": 3,
+  "results": {
+    "full_tests": "Ran 370 tests in 98.491s / OK (skipped=1)",
+    "passed": 369,
+    "skipped_existing": 1,
+    "failed": 0,
+    "errors": 0,
+    "log": ".tmp/ui-reported-full.log",
+    "log_sha256": "b921e8cbfd5d72a4c0100bf35cba92462c551f9809c2646d55114029f68bfde7"
+  },
+  "bugs": [
+    {
+      "id": "UI-2026-12-22-01",
+      "title": "示例分组收起后保留空Frame高度",
+      "root_cause": "只pack_forget按钮，没有对body Frame执行pack_forget；Tk不会自动撤销空容器几何。",
+      "fix": "展开时pack body after header；收起时清按钮后pack_forget body。"
+    },
+    {
+      "id": "UI-2026-12-22-02",
+      "title": "自动补全接受后异位填充",
+      "root_cause": "保存依赖旧列宽的相对Tk索引，先delete前缀后列号被截断，再用旧表达式插入造成缩进和尾随空格漂移。",
+      "fix": "删除前将start规范化为确定索引，使用此索引delete/insert/mark_set。"
+    }
+  ],
+  "storage_snapshot": {
+    "checked_at": "2026-12-22T13:34:56+08:00",
+    "x_used_bytes": 937423124,
+    "d_free_bytes": 184300924928,
+    "headroom_bytes": 76926742528,
+    "baseline_ok": true,
+    "floor_ok": true
+  },
+  "limits": [
+    "Two reported reproducible GUI bugs fixed; no claim all GUI bugs are gone.",
+    "Not general independence or self-hosting: Python/Tk seed and GUI remain in use.",
+    "Early version; executable program; no code-signing certificate."
+  ],
+  "authors": ["Aster-ded（Aster）", "DSH Agent"]
+}
