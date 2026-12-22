@@ -5,7 +5,7 @@
   "title": "for i in 最大值：X-0.1.5前瞻有界循环切片",
   "adr": "docs/decisions/0049-for循环0到最大值前瞻切片.md",
   "report": "docs/evidence/X-v0.1.1-M-0.1.1-for循环0到最大值前瞻切片-2026-12-22.md",
-  "status": "implemented-and-verified-default-native; not-full-X-0.1.5; package-not-rebuilt; receipt-pending",
+  "status": "implemented-and-verified-default-native; not-full-X-0.1.5; package-not-rebuilt; pushed-receipt-recorded",
   "versions": {
     "software": "0.1.1-beta",
     "release_label": "X v0.1.1 Beta",
@@ -89,6 +89,16 @@
     "x_used_bytes": 1078095278,
     "d_free_bytes": 184155639808,
     "headroom_bytes": 76781457408,
+    "post_doc_snapshot": ".tmp/for-postdoc-xdisk.json",
+    "post_doc_checked_at": "2026-12-22T21:43:20+08:00",
+    "post_doc_x_used_bytes": 1078139934,
+    "post_doc_d_free_bytes": 184155590656,
+    "post_doc_headroom_bytes": 76781408256,
+    "post_push_snapshot": ".tmp/for-postpush-xdisk.json",
+    "post_push_checked_at": "2026-12-22T21:47:48+08:00",
+    "post_push_x_used_bytes": 1078596206,
+    "post_push_d_free_bytes": 184155033600,
+    "post_push_headroom_bytes": 76780851200,
     "ok": true,
     "floor_ok": true,
     "baseline_ok": true,
@@ -110,9 +120,16 @@
     "PowerShell terminal display corrupted Chinese and made one ConvertFrom-Json fail; Python reading same audit JSON and exit0 confirm validity."
   ],
   "receipt": {
-    "commit": null,
-    "github": null,
-    "gitee": null,
-    "post_push_snapshot": null
+    "commit": "fae2aeeb295a450ac07889018b551ca953f9ac4f",
+    "github": "Aster-CN/X-Studio main pushed f356ba8..fae2aee; ls-remote main = fae2aeeb295a450ac07889018b551ca953f9ac4f",
+    "gitee": "Aster-home/X-Studio main pushed f356ba8..fae2aee; ls-remote main = fae2aeeb295a450ac07889018b551ca953f9ac4f",
+    "post_push_snapshot": ".tmp/for-postpush-xdisk.json",
+    "post_push_checked_at": "2026-12-22T21:47:48+08:00",
+    "post_push_x_used_bytes": 1078596206,
+    "post_push_d_free_bytes": 184155033600,
+    "post_push_headroom_bytes": 76780851200,
+    "post_push_ok": true,
+    "tags_moved": false,
+    "old_wip_staged": false
   }
 }

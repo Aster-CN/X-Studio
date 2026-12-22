@@ -68,4 +68,6 @@
 ## 5. 存储与发布回执
 
 - 写文档前 `.tmp/for-pre-doc-xdisk.json`（2026-12-22T21:39:12+08:00）：X used **1,078,095,278 B**，D free **184,155,639,808 B**，headroom **76,781,457,408 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、`reasons=[]`、`warnings=[]`，在50GB基线/100GiB底线内。
-- 写后及提交/推送回执：待本轮文档落盘并提交推送后补充。
+- 写后 `.tmp/for-postdoc-xdisk.json`（2026-12-22T21:43:20+08:00）：X used **1,078,139,934 B**，D free **184,155,590,656 B**，headroom **76,781,408,256 B**；`ok/floor_ok/baseline_ok=true`，无超基线或告警。
+- 发布提交 **`fae2aeeb295a450ac07889018b551ca953f9ac4f`**（`feat: add bounded for loop slice and sync astdio audit`，27 files changed）已推送 `origin`（GitHub `Aster-CN/X-Studio`）与 `gitee`（Gitee `Aster-home/X-Studio`）的 `main`：`f356ba8..fae2aee`，两次 push 均 exit0；两端 `git ls-remote --heads … main` 均返回本提交完整 SHA。仅使用既有发布密钥包装器，未改远端配置、未建/移动标签，未推 AsterAI；四份 `xseed 0.3.0` WIP未暂存。
+- 推送后 `.tmp/for-postpush-xdisk.json`（2026-12-22T21:47:48+08:00）：X used **1,078,596,206 B**，D free **184,155,033,600 B**，headroom **76,780,851,200 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、无告警；在50GB基线与100GiB底线内。本回执文档另以 docs 提交同步同一 `main`，不改验证事实。
