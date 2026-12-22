@@ -1,14 +1,48 @@
 {
   "schema": "x-scunif-input-slice/1",
   "date": "2026-12-22",
-  "versions": {"software": "0.1.1-beta", "language": "X v0.1.1", "grammar": "X-0.1.3", "compatibility": "M-0.1.1", "ir": "xcf-ir/0.2"},
-  "implemented": ["scunif", "ifinput"],
+  "versions": {
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "implemented": [
+    "scunif",
+    "ifinput"
+  ],
   "default_backend": "native-x64",
   "availability": {
-    "native_verified": ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint"],
-    "cpp_backend_only": ["float", "floats", "dabou"],
+    "native_verified": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint"
+    ],
+    "cpp_backend_only": [
+      "float",
+      "floats",
+      "dabou"
+    ],
     "frontend_only": [],
-    "not_implemented": ["andifs", "for", "list", "afts", "ifos", "rootos", "rtos"]
+    "not_implemented": [
+      "andifs",
+      "for",
+      "list",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ]
   },
   "scope": {
     "call": "no-argument scunif() or ifinput()",
@@ -18,7 +52,10 @@
     "input_encoding": "raw bytes, no UTF-8 validation in this initial slice",
     "native_limit_bytes": 65534,
     "over_limit": "runtime error XNAT02, exit4, no truncated string",
-    "known_gaps_vs_latest_definition": ["extra fixed 65534-byte line bound", "invalid UTF-8 and I/O error classification not implemented"]
+    "known_gaps_vs_latest_definition": [
+      "extra fixed 65534-byte line bound",
+      "invalid UTF-8 and I/O error classification not implemented"
+    ]
   },
   "ownership": {
     "frontend_sema": "owned",
@@ -49,8 +86,42 @@
     "manifest_passed": true,
     "mismatches": [],
     "cases_total": 28,
-    "scunif_input": {"source": "printif(scunif())", "stdin_utf8": "alpha\\r\\n", "native": {"state": "passed", "exit_code": 0, "stdout": "alpha\\n", "stderr": "", "artifact_bytes": 7168}, "cpp": {"state": "passed", "exit_code": 0, "stdout": "alpha\\n", "stderr": "", "artifact_bytes": 2709611}},
-    "ifinput_input": {"source": "printif(ifinput())", "stdin_utf8": "世界\\n", "native": {"state": "passed", "exit_code": 0, "stdout": "世界\\n", "stderr": "", "artifact_bytes": 7168}, "cpp": {"state": "passed", "exit_code": 0, "stdout": "世界\\n", "stderr": "", "artifact_bytes": 2709611}}
+    "scunif_input": {
+      "source": "printif(scunif())",
+      "stdin_utf8": "alpha\\r\\n",
+      "native": {
+        "state": "passed",
+        "exit_code": 0,
+        "stdout": "alpha\\n",
+        "stderr": "",
+        "artifact_bytes": 7168
+      },
+      "cpp": {
+        "state": "passed",
+        "exit_code": 0,
+        "stdout": "alpha\\n",
+        "stderr": "",
+        "artifact_bytes": 2709611
+      }
+    },
+    "ifinput_input": {
+      "source": "printif(ifinput())",
+      "stdin_utf8": "世界\\n",
+      "native": {
+        "state": "passed",
+        "exit_code": 0,
+        "stdout": "世界\\n",
+        "stderr": "",
+        "artifact_bytes": 7168
+      },
+      "cpp": {
+        "state": "passed",
+        "exit_code": 0,
+        "stdout": "世界\\n",
+        "stderr": "",
+        "artifact_bytes": 2709611
+      }
+    }
   },
   "cli_smoke": {
     "build_exit": 0,
@@ -84,5 +155,22 @@
     "experiment": false
   },
   "boundary": "Initial line-input slice only; not a complete scanf system, not a complete basic library, not full de-hosting/G4/self-hosting. Early version; executable programs; no digital certificate.",
-  "commit": "pending at evidence creation"
+  "commit": "260716e4e98debec79e7ba816af1e4c7acc83cfe",
+  "push_receipt": {
+    "github_main": "260716e4e98debec79e7ba816af1e4c7acc83cfe",
+    "gitee_main": "260716e4e98debec79e7ba816af1e4c7acc83cfe",
+    "verified_by_ls_remote": true,
+    "tags_unchanged": true,
+    "xseed_wip_unstaged_and_untouched": true
+  },
+  "post_push_storage_snapshot": {
+    "file": ".tmp/scunif-receipt-xdisk.json",
+    "checked_at": "2026-12-22T18:35:13+08:00",
+    "x_used_bytes": 970748879,
+    "d_free_bytes": 184266833920,
+    "headroom_bytes": 76892651520,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true
+  }
 }

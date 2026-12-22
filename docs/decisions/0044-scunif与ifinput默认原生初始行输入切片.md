@@ -38,3 +38,8 @@ ADR-0042 实查时 `scunif`、`ifinput` 只在前端声明，默认原生和显�
 版本仍 `X v0.1.1 Beta` / `0.1.1-beta`、语言 `X v0.1.1`、语法代 `X-0.1.3`、兼容代 `M-0.1.1`、IR `xcf-ir/0.2`；旧标签不动、无新包/新标签。默认 X 的原生生成不借 GCC/CPython/汇编器/链接器（OS API 除外）；编译器种子与 GUI 仍借 CPython/Tk，显式 cpp 对照仍借宿主 iostream/CRT，C/Python 兼容仍借用回退。`xseed 0.3.0` 四文件 WIP 原样保留且不暂存。
 
 **结论：`scunif`/`ifinput` 从“未实装”变为默认原生可用的初始行输入；但 65534 字节固定上限、UTF-8/I/O 错误行为尚未达到最新 §71 定义，且 `for/list/andifs/afts` 等与默认原生浮点仍未补齐。基础完整原始库不属实，继续留在“补缺口并逐项实测”阶段，不能立即宣称三语言全面独立化完成。**
+
+## 提交与推送回执
+
+- 实现、声明、测试与收尾文档提交 `260716e4e98debec79e7ba816af1e4c7acc83cfe`，已推送 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 `main`；两端 `ls-remote` 均为同一 SHA。旧标签未移动、无新标签或新包，xseed 0.3.0 WIP 四文件保持未暂存、未进入提交。
+- 推送后测量 `.tmp/scunif-receipt-xdisk.json`（2026-12-22T18:35:13+08:00）：X used **970,748,879 B**、D free **184,266,833,920 B**、headroom **76,892,651,520 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false，无告警。仅写 `D:\office\X`；无下载/安装/新工具链/第三方包/付费 API。授权花费仍以用户侧为准，无独立读数不虚报。

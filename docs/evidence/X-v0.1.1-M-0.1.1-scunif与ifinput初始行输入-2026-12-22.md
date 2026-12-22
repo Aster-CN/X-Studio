@@ -56,4 +56,5 @@
 
 - 收尾前 `tools\xdisk.py --need 0 --json`（`.tmp\scunif-closing-xdisk-final.json`，2026-12-22T18:32:47+08:00）：X used **970,365,722 B**、D free **184,267,280,384 B**、headroom **76,893,097,984 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、reasons/warnings空；在50GB基线与100GiB底线内。
 - 授权/账单以用户侧读数为主，本轮没有独立可信的bili起止账单，不虚报金额/余额。无下载、安装、第三方Python包、付费API、后台常驻；只写`D:\office\X`，不改AsterAI。
-- 提交哈希与推送回执另在收尾记录补全。
+- **提交与推送回执：** 提交 `260716e4e98debec79e7ba816af1e4c7acc83cfe` 已推送 GitHub/Gitee `main`，两端 `ls-remote` 同 SHA；旧标签未动，xseed 0.3.0 WIP 四文件保持未暂存。
+- **推送后快照：** `.tmp/scunif-receipt-xdisk.json`（2026-12-22T18:35:13+08:00）：X used **970,748,879 B**、D free **184,266,833,920 B**、headroom **76,892,651,520 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false，无告警。随后仅追加本回执并推送文档提交，不改变代码/包/标签。
