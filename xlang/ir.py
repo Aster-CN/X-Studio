@@ -151,6 +151,17 @@ class IRNumberToStr(IRExpr):
 
 
 @dataclass(frozen=True)
+class IRStrLen(IRExpr):
+    """Unicode scalar-value count of a valid X ``str`` (X-0.1.5 §87)."""
+
+    value: IRExpr
+    ty: XType = field(default=XType.INT, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.str_len", "type": "int", "value": self.value.to_obj()}
+
+
+@dataclass(frozen=True)
 class IRCompare(IRExpr):
     op: str
     left: IRExpr
@@ -320,4 +331,4 @@ class IRModule:
         return json.dumps(self.to_obj(), ensure_ascii=False, indent=2) + "\n"
 
 
-SumExpr: TypeAlias = IRIntConst | IRStrConst | IRVar | IRUnaryNeg | IRBinary | IRCall | IRIntToStr
+SumExpr: TypeAlias = IRIntConst | IRStrConst | IRVar | IRUnaryNeg | IRBinary | IRCall | IRIntToStr | IRStrLen

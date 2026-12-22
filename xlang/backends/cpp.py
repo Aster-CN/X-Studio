@@ -36,6 +36,7 @@ from ..ir import (
     IRShowMessage,
     IRStmt,
     IRStrConst,
+    IRStrLen,
     IRSumFunction,
     IRFunction,
     IRUnaryNeg,
@@ -72,6 +73,14 @@ def _runtime() -> list[str]:
         "    if (!std::getline(std::cin, value)) return std::string();",
         "    if (!value.empty() && value.back() == '\\r') value.pop_back();",
         "    return value;",
+        "}",
+        "",
+        "std::int64_t xrt_str_len(const std::string& value) {",
+        "    std::int64_t count = 0;",
+        "    for (unsigned char byte : value) {",
+        "        if ((byte & 0xC0u) != 0x80u) ++count;",
+        "    }",
+        "    return count;",
         "}",
         "",
         f"constexpr std::int64_t xrt_int_min = {INT_MIN};",
@@ -412,6 +421,11 @@ class _Emitter:
             value = self.expr(expr.value)
             temp = self.temp()
             self.line(f"const std::string {temp} = xrt_float_to_str(static_cast<long double>({value}));")
+            return temp
+        if isinstance(expr, IRStrLen):
+            value = self.expr(expr.value)
+            temp = self.temp()
+            self.line(f"const std::int64_t {temp} = xrt_str_len({value});")
             return temp
         if isinstance(expr, IRConvert):
             value = self.expr(expr.value)

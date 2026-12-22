@@ -59,6 +59,7 @@ from .ir import (
     IRShowMessage,
     IRStmt,
     IRStrConst,
+    IRStrLen,
     IRSumFunction,
     IRFunction,
     IRUnaryNeg,
@@ -71,7 +72,7 @@ _RESERVED = frozenset({
     "dif", "printif", "int", "if", "ifs", "elif", "else", "for", "while",
     "wlier", "ste", "str", "list", "scunif", "ifinput", "andifs", "loint",
     "fulaot", "fulaots", "falot", "float", "floats", "dabou", "afts",
-    "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox",
+    "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox", "len",
 })
 _CONVERTERS = {
     "int": XType.INT,
@@ -387,6 +388,17 @@ class SemanticAnalyzer:
                 if arg.ty in FLOAT_TYPES:
                     return IRNumberToStr(arg)
                 self._fail("XV3211", "str(...) 的参数必须是数值；本版不接受 str 转 str", expr.span)
+            if expr.name == "len":
+                if len(expr.args) != 1:
+                    self._fail("XV3217", "len(...) 需要且只需要一个 str 参数", expr.span)
+                arg = self._expr(expr.args[0])
+                if arg.ty is not XType.STR:
+                    self._fail(
+                        "XV3218",
+                        "len(...) 当前仅支持 str，按 Unicode 码点数计数；list 尚未实现",
+                        expr.span,
+                    )
+                return IRStrLen(arg)
             if expr.name in _CONVERTERS:
                 if len(expr.args) != 1:
                     self._fail("XV3210", f"{expr.name}(...) 需要且只需要一个数值参数", expr.span)

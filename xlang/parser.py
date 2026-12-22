@@ -40,7 +40,7 @@ _KEYWORDS = frozenset({
     "dif", "printif", "int", "if", "ifs", "elif", "else", "for", "while",
     "wlier", "ste", "str", "list", "scunif", "ifinput", "andifs", "loint",
     "fulaot", "fulaots", "falot", "float", "floats", "dabou", "afts",
-    "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox",
+    "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox", "len",
 })
 
 

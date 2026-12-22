@@ -65,7 +65,7 @@ class DictionaryDataTests(unittest.TestCase):
 
     def test_dictionary_distinguishes_available_from_documented_only(self) -> None:
         ready = {entry.key for entry in xd.search_entries("") if entry.status == xd.READY}
-        for key in {"start", "int", "loint", "str", "variables", "ifs", "while", "dif", "uibox", "commands"}:
+        for key in {"start", "int", "loint", "str", "len", "variables", "ifs", "while", "dif", "uibox", "commands"}:
             self.assertIn(key, ready)
         planned = xd.find_entry("planned")
         self.assertIsNotNone(planned)
@@ -80,7 +80,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertIn("定义已登记 · 本版尚未实现", plain)
 
     def test_astdio_is_experimentally_ready_while_kernel_libraries_stay_reference(self) -> None:
-        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 21)
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 22)
         for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             self.assertIsNotNone(entry, key)

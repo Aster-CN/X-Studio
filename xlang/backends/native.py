@@ -31,7 +31,7 @@ from .native_asm import (
 from ..ir import (
     INT_MIN, INT_MAX, IRModule, IRSumFunction, IRFunction, IRExpr, IRStmt,
     IRIntConst, IRFloatConst, IRStrConst, IRVar, IRUnaryNeg, IRBinary,
-    IRCall, IRConvert, IRIntToStr, IRNumberToStr, IRCompare, IRAssign,
+    IRCall, IRConvert, IRIntToStr, IRNumberToStr, IRStrLen, IRCompare, IRAssign,
     IRPrint, IRShowMessage, IRIf, IRWhile, IRReturn, XType, FLOAT_TYPES,
 )
 ROOT = Path(__file__).resolve().parents[2]
@@ -601,6 +601,31 @@ class NativeBackend(Backend):
         a.ret()
         a.label("rt_seq.false")
         a.xor_rr(RAX, RAX)
+        a.ret()
+
+        # rt_str_len: RCX string header -> RAX Unicode scalar-value count.
+        # X strings are strict UTF-8, so each scalar starts at one byte whose
+        # top two bits are not the continuation marker 10xxxxxx.  This counts
+        # code points, not UTF-8 bytes, UTF-16 code units or grapheme clusters.
+        a.label("rt_str_len")
+        a.mov_rm(R8, RCX, 0)
+        a.lea(R9, RCX, 8)
+        a.xor_rr(RAX, RAX)
+        a.test_rr(R8, R8)
+        a.jcc("e", "rt_slen.done")
+        a.label("rt_slen.loop")
+        a.movzx_r32_rm8(R10, R9, 0)
+        a.mov_ri32(R11, 0xC0)
+        a.and_rr(R10, R11)
+        a.mov_ri32(R11, 0x80)
+        a.cmp_rr(R10, R11)
+        a.jcc("e", "rt_slen.cont")
+        a.inc_r(RAX)
+        a.label("rt_slen.cont")
+        a.inc_r(R9)
+        a.dec_r(R8)
+        a.jcc("ne", "rt_slen.loop")
+        a.label("rt_slen.done")
         a.ret()
 
         # Bounds-preserving integer helpers (closed [-2**32, +2**32] for int).
@@ -1681,6 +1706,13 @@ class NativeBackend(Backend):
             self._fp_to_double_bits(expr.value.ty)
             a.mov_rr(RCX, RAX)
             a.call("rt_float_to_str")
+            return
+        if isinstance(expr, IRStrLen):
+            if expr.value.ty is not XType.STR:
+                self._unsupported(f"len({expr.value.ty.value})")
+            self._emit_expr(expr.value)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_str_len")
             return
         if isinstance(expr, IRConvert):
             self._assert_type(expr.ty, "显式转换")

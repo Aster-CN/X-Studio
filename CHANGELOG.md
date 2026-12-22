@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## `len(str)` 按 Unicode 码点数计数 · 2026-12-22（ADR-0047；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次按 Aster m19232 的互补路线，在默认原生 X 与显式 cpp 诊断后端补一个基本只读函数切片，不发布新包、标签或版本。
+
+- 新 `len(str)` 返回 Unicode 码点数：`len("") == 0`、ASCII 每字符1、中文/代理对外的 emoji 各按实际码点计数；**组合字符 `e\u0301` 返回 2**，不等于字素簇或显示宽度。只接受一个 `str`，不做规范化、不读字节长度；`XV3217` 报参数个数不是1，`XV3218` 报参数类型不是 `str`（含 `len(list)`、int、bool 等）。
+- 默认 native 用自有 x64 机器码读取已验证 UTF-8 文本的字节序列，按首字节规则跳过 UTF-8 continuation bytes 计码点数；显式 cpp 用独立 UTF-8 解码参考实现，两者逐例一致。生成/运行不调用宿主 `len`、CPython、GCC 或 g++。IR 增 `ir.str_len`、解析/语义/类型检查及字典 `len` READY（22条）、补全词同步；这是通用定义，不是 `astdio.xh` 的新导出，manifest导出仍15项。
+- 新 `tests/test_str_len.py`、`examples/x_v015_len_str.x`、审计副本 `docs/evidence/astdio-audit-len-str-2026-12-22.json`。定向新专项+字典18条、追加多语言/后端39条全过；全量 **`Ran 420 tests in 165.246s / OK (skipped=1)`**（419过1既有skip、0失败；日志SHA-256 `3926a9b1af22548bacbe5ef1d7b611d17efb11d041fc9cb64758b0eae48e2a83`）。CLI默认原生PE 10752B，SHA-256 `f20ca9e016aacb64528cad264b180351cba8af8eb47872e34cc069708baefaa4`，输出 `0\n2\n3\n2\n3\n10\n` exit0。
+- **范围与边界：** `len(list)`、`list`、`for`、`andifs`、`afts`、`ifos`、`rootos`/`rtos` 仍未实装；`astdio.xh` 仍 `partial`，完整原始库不属实、不能立即全面三语言独立化。版本 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`、旧标签与旧包不动；种子/GUI仍借CPython/Tk，C/Python回退边界不变；未提交 `xseed 0.3.0` 四文件WIP保留。见 [ADR-0047](docs/decisions/0047-len-str按Unicode码点数前瞻切片.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-len-str按Unicode码点数前瞻切片-2026-12-22.md)。
+
 ## 默认原生浮点三型与 `astdio.xh` 实测同步 · 2026-12-22（ADR-0046；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次补齐已有定义中的浮点默认后端缺口，不发布新包、标签或软件版本。

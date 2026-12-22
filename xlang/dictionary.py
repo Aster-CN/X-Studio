@@ -230,6 +230,30 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
+        "len", "len · 文本码点数", "内建函数", READY,
+        "len(str) · Unicode 码点数 · 默认原生已实测",
+        "len(str) 返回文本的 Unicode 码点数，也就是 Unicode 标量值个数。"
+        "它不数 UTF-8 字节、UTF-16 码元、字素簇或显示宽度；"
+        "空串为 0，中文、emoji 和带重音字符各按码点数计。",
+        syntax=(
+            "len(str表达式) -> int",
+            r'len("你好")          ← 2，不是 6 个 UTF-8 字节',
+            r'len("😀")            ← 1，不是 4 个字节或 2 个 UTF-16 码元',
+        ),
+        example=r"""
+            #xiflook<>
+            printif(len("你好"))
+            printif(len("A😀中"))
+            printif(len("e\u0301"))
+        """,
+        notes=(
+            "默认原生与显式 cpp 后端均已实测；字符串由拼接、str(数值) 或输入产生时也按实际码点数计。",
+            "只接受一个 str 参数；len()、len(a, b) 报 XV3217，非 str 参数报 XV3218。",
+            "list 和 len(list) 仍尚未实现；不能把当前 len(str) 切片说成完整 len。",
+            "按 Unicode 码点数计数，不做规范化、不合并组合字符，也不按字素簇计数。",
+        ),
+    ),
+    _entry(
         "variables", "变量与赋值", "类型", READY,
         "首次赋值确定类型 · 块内变量不外泄",
         "普通变量用 = 赋值。第一次赋值会创建变量并固定类型为 int、loint、float、floats、dabou 或 str，"
@@ -540,7 +564,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "dif、printif、scunif/ifinput、if…elif…else、ifs…ifs…else、while 等初始子集。"
         "仍缺 andifs、for、list、afts 等；不能只因数值类型接通就称原始库已经完整实装。",
         syntax=(
-            "默认原生已实测：int · loint · float · floats · dabou · str · dif · printif · scunif/ifinput · if/elif/else · ifs/else · while",
+        "默认原生已实测：int · loint · float · floats · dabou · str · dif · printif · scunif/ifinput · if/elif/else · ifs/else · while",
+            "X-0.1.5 前瞻切片已实测：len(str) 按 Unicode 码点数返回 int",
             "未实现：for · 逻辑运算 · list",
             "未实现：andifs · ifos / rootos / rtos · afts · true / false · ^//",
         ),
@@ -549,6 +574,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "「定义已登记」不等于「默认原生可用」，更不等于原始库完整。",
             "无头模式的基础编译已接通（无 C/X 头即无头）；ifos 等无头专属语法仍未实现。",
             "scunif / ifinput 已接通默认原生与显式 cpp；for、list、完整原始库与 X 自举尚未完成，当前只是初始基本子集。",
+            "len(str) 已接通默认原生与显式 cpp；len(list) 与 list 尚未实现，不能称完整 len 或 X-0.1.5 已完成。",
             "uibox 是 DSH 原型内建，不是定稿标准库；astdio.xh 仍是实验性初始基本库描述符。",
             "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
             "实际可用性审计见 tools/audit_astdio.py：前端接受、默认原生实跑与显式 cpp 对照分开记录。",
