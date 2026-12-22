@@ -125,3 +125,5 @@ sum(-16, 16, 16) = 16
 - **告知不变：这是早期实验；xseed 与生成的程序是可执行程序，我们没有数字证书。** 不改变软件 `X v0.1.1 Beta`/语法代 `X-0.1.3`/兼容代 `M-0.1.1`/IR `xcf-ir/0.2`，不重打标签。默认 `xlang` 已用自有 native 后端（ADR-0034），C/Python 原生兼容仅限域首片（ADR-0035）；X Studio 的 CPython/Tk 种子/界面仍借用。
 - 新增独立 C 种子 `seed/xseed.c`、`seed/README.md`、`examples/xseed-basic.x`、`tests/test_xseed.py`。种子构建时借本机 GCC/UCRT；之后它自己读 X、检查、编码 x64、写 PE，不调用 Python/GCC/汇编器/链接器，产物只导 KERNEL32。支持顶层整数变量/有界四则与一元负号/`printif` 整数或字符串字面量，闭区间±2^32、XNS0 溢出/除零退出4；不含控制流/`dif`/字符串变量/浮点loint/C/Python，也未接入 Studio。不是完全独立化、完整标准库、全部换血或自举完成。
 - 验证：专项 8/8、全量 378 中 377 过+1既有skip；样本 stdout `42\nhello from xseed\n24\n`、exit0；种子 exe 66,695 B SHA-256 `320aebe5619ba1f5dfa9eff879f786559b716174c3d76a779808c49399491391`。详见 [ADR-0038](../decisions/0038-独立原生xseed编译种子首片.md)、[证据](../evidence/xseed-0.1.0-独立原生编译种子首片-2026-12-22.md) 与 CHANGELOG 顶部。
+
+- **发布回执（2026-12-22 13:55）：** 提交 `aa9c5b435e6e6c39aea6972402fde19d8b365289` 已推 GitHub/Gitee `main`，两端 `ls-remote` 同 SHA；旧标签 peel 后未动，未建新标签。推送后 X used 938,368,075 B、D free 184,299,851,776 B、headroom 76,925,669,376 B，floor/baseline OK。详见[证据发布回执](../evidence/xseed-0.1.0-独立原生编译种子首片-2026-12-22.md)。

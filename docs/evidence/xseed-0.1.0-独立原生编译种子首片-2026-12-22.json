@@ -99,6 +99,25 @@
     "native-opening and native-compatibility work for C and Python remains limited and separate",
     "no code signing, no malicious-input compiler security audit, no G4 or full replacement claim"
   ],
-  "publish_receipt": null,
+  "publish_receipt": {
+    "status": "pushed_and_ls_remote_verified",
+    "commit": "aa9c5b435e6e6c39aea6972402fde19d8b365289",
+    "github_origin_main": "aa9c5b435e6e6c39aea6972402fde19d8b365289",
+    "gitee_main": "aa9c5b435e6e6c39aea6972402fde19d8b365289",
+    "tags_unchanged": true,
+    "tag_peeled_on_both_remotes": {
+      "v0.1.0-beta": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+      "v0.1.1-beta": "b8616d83ea6a77994795ffa1157fe3d915c7b1df"
+    },
+    "post_push_snapshot": {
+      "checked_at": "2026-12-22T13:55:50+08:00",
+      "used_bytes": 938368075,
+      "free_bytes": 184299851776,
+      "headroom_bytes": 76925669376,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    }
+  },
   "cost": {"awarded_cny": 5, "charged_cny": null, "note": "No independent trusted retained balance or billing delta was available; do not invent spend or remaining balance."}
 }

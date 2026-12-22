@@ -62,3 +62,9 @@ Copy-Item .tmp\xseed-build\xseed.exe dist\xseed-0.1.0-slice-win64.exe -Force
   无实验/超基线/告警。写入文档后收尾值见 JSON `closing_disk`/账本。
 - 无新下载/安装/第三方包/付费云端；只用仓内已有 Python、GCC、工具，全部写入 X 内。
 - 仍是早期版本/可执行程序/无数字证书；不称完整 X、自举、G4、统一 ABI、全部去宿主或 Studio 独立化完成。
+
+## 发布回执（2026-12-22 13:55 +08:00）
+
+- 代码/文档提交 `aa9c5b435e6e6c39aea6972402fde19d8b365289` 已推 GitHub `origin` 与 Gitee `gitee` 的 `main`，两端 `ls-remote` 均为该 SHA。
+- 旧标签未移动：两端 peel 后 `v0.1.0-beta` 指向 `bffa87cccad367939f233cbca9ddc54b4ac45766`、`v0.1.1-beta` 指向 `b8616d83ea6a77994795ffa1157fe3d915c7b1df`；未建新标签。
+- 推送后 `tools\xdisk.py --json`（`.tmp\xseed-build\closing-xdisk-push.json`，2026-12-22T13:55:50+08:00）：X used **938,368,075 B**、D free **184,299,851,776 B**、headroom **76,925,669,376 B**；ok/floor_ok/baseline_ok=true、无告警/超基线实验。仅本仓代码/文档/截图/Git对象，无下载/新包/付费API/后台常驻；回执随后以 docs 提交同步。
