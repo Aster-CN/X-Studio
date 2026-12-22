@@ -1,0 +1,122 @@
+{
+  "id": "xseed-0.2.0-independent-native-control-flow-2026-12-22",
+  "date": "2026-12-22",
+  "adr": "docs/decisions/0039-xseed-0.2.0有界控制流切片.md",
+  "status": "experimental-vertical-slice-not-studio-independence",
+  "version_unchanged": {
+    "software": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir_format": "xcf-ir/0.2",
+    "seed_experimental_version": "xseed 0.2.0"
+  },
+  "attribution": {
+    "first_author_theory_developer": "Aster-ded（Aster）",
+    "code_development_support": "DSH Agent",
+    "seed_language": "C11, build-time bootstrap only",
+    "compiler_seed_build_dependency": "existing local GCC 16.2.0 plus system UCRT for the seed executable itself",
+    "x_generated_program_dependencies": ["KERNEL32.dll"],
+    "uses_python_gcc_assembler_or_linker_while_compiling_x": false,
+    "embed_cpython_or_crt_in_generated_program": false
+  },
+  "implemented_subset": {
+    "control_flow": [
+      "if / elif / else with optional branches",
+      "ifs / ifs / else X-style independent branches",
+      "while condition: indented suite",
+      "nested branches and nested while loops"
+    ],
+    "conditions": [
+      "one integer comparison using == != < <= > >=",
+      "boolean literals true and false",
+      "boolean values only as conditions, not integer variables or arithmetic"
+    ],
+    "layout": {
+      "block_introducer": "colon, newline, indented suite",
+      "tabs_to_columns": 4,
+      "blank_and_comment_lines_preserve_indentation_context": true,
+      "dedent_must_match_outer_level": true,
+      "single_line_suite_supported": false
+    },
+    "integer_range_inclusive": [-4294967296, 4294967296],
+    "runtime_failure": {
+      "stderr": "XNS0: native overflow or division by zero\n",
+      "exit_code": 4,
+      "prior_stdout_preserved": true
+    },
+    "not_implemented": [
+      "dif or any user functions",
+      "recursion and calls",
+      "for break continue",
+      "logical operators and chained comparisons",
+      "string variables concatenation or str()",
+      "loint floats and lists",
+      "input files modules libraries and native GUI",
+      "C or Python sources"
+    ]
+  },
+  "source_and_artifact_sha256": {
+    "seed/xseed.c": "f1af0c82966d16a38f080145ab8bb241134aa50c4bb70de30cbb823c776b3c83",
+    "tests/test_xseed.py": "50f21582322602a2cccb0b01d161eb7c0556b11fe40fd77081d2670de927c0a5",
+    "examples/xseed-flow.x": "4090ff66f08797dbd5661a426ac0fed43eee2ebff1d489f80c47932da3b3316b",
+    "dist/xseed-0.2.0-flow-win64.exe": "9651f3e4e146110f0f0278d6baa6eaf1274a0c15200d3fd42aa4615c056616bc",
+    ".tmp/xseed-build/flow-example.exe": "7be2b2a554a2ba875f7301252d3046b097422153760fe11f09babbec56396c"
+  },
+  "binary_sizes_bytes": {
+    "dist/xseed-0.2.0-flow-win64.exe": 71399,
+    ".tmp/xseed-build/flow-example.exe": 2560
+  },
+  "build_command": "gcc.exe -std=c11 -O2 -Wall -Wextra -Werror seed\\xseed.c -o dist\\xseed-0.2.0-flow-win64.exe (PATH prefixed with D:\\Dev\\C-MSYS\\ucrt64\\bin)",
+  "sample_command": "dist\\xseed-0.2.0-flow-win64.exe build examples\\xseed-flow.x -o .tmp\\xseed-build\\flow-example.exe",
+  "sample_generated_report": "xseed: wrote .\\.tmp\\xseed-build\\flow-example.exe (1111 bytes code, 315 bytes rdata, no Python/GCC/assembler invoked)",
+  "sample_stdout": "6\n9\neven-sum-ok\nodd-small\n",
+  "sample_exit_code": 0,
+  "isolated_runtime_path": "%SystemRoot%\\System32 only",
+  "targeted_tests": {
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_xseed -v",
+    "run": 13,
+    "passed": 13,
+    "result": "OK",
+    "seconds": 3.609
+  },
+  "full_suite": {
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+    "run": 383,
+    "passed": 382,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 99.715,
+    "log": ".tmp/xseed-flow-full.log",
+    "log_sha256": "5b452eb182c508bb3431ca00a1e0e3559e5f36e209e1f96a3562f258e695809d"
+  },
+  "recorded_failures_and_corrections": [
+    "first strict build warned about a codegen path without explicit return; added return; and rebuilt clean under -Werror",
+    "initial expanded test source had a placeholder typo; replaced with real diagnostic expectation",
+    "initial example accidentally attached elif to an ifs chain; corrected to if / elif and kept parser strict"
+  ],
+  "disk": {
+    "preflight_need_bytes": 4000000,
+    "preflight_ok": true,
+    "closing": {
+      "file": ".tmp/xseed-build/closing-xdisk-flow-final.json",
+      "checked_at": "2026-12-22T14:08:17+08:00",
+      "x_used_bytes": 938864654,
+      "d_free_bytes": 184299311104,
+      "headroom_bytes": 76925128704,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false
+    }
+  },
+  "limitations": [
+    "xseed is a build-time C seed, not self-hosted",
+    "not integrated into X Studio; xlang GUI and compiler seed still use CPython/Tk",
+    "only a bounded integer control-flow slice; not complete language, standard library, G4 or full independence",
+    "no malicious-input compiler security audit; infinite while loop is a user program behavior",
+    "distribution generated executables are not committed to Git"
+  ]
+}

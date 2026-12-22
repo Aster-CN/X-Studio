@@ -2,6 +2,16 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 实验种子 · 2026-12-22（`xseed` 0.2.0 有界控制流切片；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期实验；`xseed` 与它生成的程序都是 Windows 可执行程序，我们没有数字证书。** 仍为独立的命令行 C 种子、未接入 X Studio，不是完全独立化、完整 X、G4 或自举完成。
+
+- **新增控制流：** 有符号整数关系比较 `== != < <= > >=`、`true/false` 条件、`if…elif…else`、X 风 `ifs…ifs…else`、`while` 与嵌套缩进块。块用冒号+换行+更深缩进，制表符按4列，DEDENT 必须回到既有外围缩进；`elif` 接在 `ifs` 链后明确报错，不悄悄解释。仍没有逻辑运算、`for`/`break`/`continue`、`dif`/任意函数/递归、字符串变量/拼接、`loint`/浮点、`list`、输入/文件/模块/库、C/Python 或原生 UI。
+- **语义与归属：** 仍为有限整数表达式，闭区间±2^32；循环每轮重评条件，循环体内溢出/除零保留已输出 stdout 后写 `XNS0` 并 exit4。`xseed --version`→`xseed 0.2.0` 只是种子实验版本。构建期借既有 GCC/UCRT；编译 X 不调用 Python/GCC/汇编器/链接器，生成 PE 仍只导 KERNEL32、不含 CPython/CRT。没有宿主回退。
+- **验证：** `python -B -X utf8 -m unittest tests.test_xseed -v` → `Ran 13 tests in 3.609s / OK`；新增分支矩阵、fibonacci/while、循环溢出、嵌套缩进、非法控制流/布尔赋值拒绝与版本/宿主标记测试。全量 **383 条中 382 通过、1 条既有 skip、0 失败/错误**（`Ran 383 tests in 99.715s / OK (skipped=1)`，日志 `.tmp/xseed-flow-full.log` SHA-256 `5b452eb182c508bb3431ca00a1e0e3559e5f36e209e1f96a3562f258e695809d`）。新示例 `examples/xseed-flow.x` 由发布种子在隔离 PATH 生成并运行 exit0，stdout `6\n9\neven-sum-ok\nodd-small\n`。
+- **交付：** `dist/xseed-0.2.0-flow-win64.exe` 71,399 B，SHA-256 `9651f3e4e146110f0f0278d6baa6eaf1274a0c15200d3fd42aa4615c056616bc`，生成物不入 Git；旧 `dist/xseed-0.1.0-slice-win64.exe` 保留作历史。`seed/xseed.c` SHA-256 `f1af0c82966d16a38f080145ab8bb241134aa50c4bb70de30cbb823c776b3c83`、`tests/test_xseed.py` SHA-256 `50f21582322602a2cccb0b01d161eb7c0556b11fe40fd77081d2670de927c0a5`、`examples/xseed-flow.x` SHA-256 `4090ff66f08797dbd5661a426ac0fed43eee2ebff1d489f80c47932da3b3316b`。
+- **边界：** 只完成 ADR-0039 的有界控制流切片，未改 `xlang` 默认流程/X Studio、旧标签或正式 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`。未做恶意输入安全审计，`while` 不保证终止。详见 [ADR-0039](docs/decisions/0039-xseed-0.2.0有界控制流切片.md) 与 [证据](docs/evidence/xseed-0.2.0-独立原生控制流切片-2026-12-22.md)。
+
 ## 实验种子 · 2026-12-22（独立原生 `xseed` 编译种子首片；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期实验；`xseed` 与它生成的程序都是 Windows 可执行程序，我们没有数字证书。** `xseed` 是单独命令行种子，未接入 X Studio；它只证明一个有限 X 子集可以不借其他语言编译工具直接变成原生 PE，不是完全独立化、完整 X 或自举完成。

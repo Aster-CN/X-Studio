@@ -127,3 +127,10 @@ sum(-16, 16, 16) = 16
 - 验证：专项 8/8、全量 378 中 377 过+1既有skip；样本 stdout `42\nhello from xseed\n24\n`、exit0；种子 exe 66,695 B SHA-256 `320aebe5619ba1f5dfa9eff879f786559b716174c3d76a779808c49399491391`。详见 [ADR-0038](../decisions/0038-独立原生xseed编译种子首片.md)、[证据](../evidence/xseed-0.1.0-独立原生编译种子首片-2026-12-22.md) 与 CHANGELOG 顶部。
 
 - **发布回执（2026-12-22 13:55）：** 提交 `aa9c5b435e6e6c39aea6972402fde19d8b365289` 已推 GitHub/Gitee `main`，两端 `ls-remote` 同 SHA；旧标签 peel 后未动，未建新标签。推送后 X used 938,368,075 B、D free 184,299,851,776 B、headroom 76,925,669,376 B，floor/baseline OK。详见[证据发布回执](../evidence/xseed-0.1.0-独立原生编译种子首片-2026-12-22.md)。
+
+## 发布后实验 · `xseed` 0.2.0 有界控制流切片（2026-12-22，ADR-0039）
+
+- **告知不变：这是早期实验；xseed 与生成的程序是可执行程序，我们没有数字证书。** 不改变软件 `X v0.1.1 Beta`/语法代 `X-0.1.3`/兼容代 `M-0.1.1`/IR `xcf-ir/0.2`，不重打标签；xseed 0.2.0 只是种子自身实验版本。
+- 在 ADR-0038 的独立 C 种子上增加 `int` 关系比较、`true/false` 条件、`if…elif…else`、X 风 `ifs…ifs…else`、`while` 与嵌套缩进块。构建种子时借本机 GCC/UCRT；xseed 自己读 X、检查、编码 x64/写 PE、只用 KERNEL32。**没有** `dif`/任何函数/递归、字符串变量、`loint`/浮点、`list`、输入/文件/库/GUI、C/Python，无宿主回退；仍未接入 X Studio，不是完整 X、G4、Studio 完全独立化或自举完成，也未做恶意输入审计。
+- 验证：`tests.test_xseed` 13/13，全量 **383 条中 382 通过、1 条既有 skip、0 失败/错误**（99.715s，`.tmp/xseed-flow-full.log` SHA-256 `5b452eb182c508bb3431ca00a1e0e3559e5f36e209e1f96a3562f258e695809d`）；`examples/xseed-flow.x` 隔离 PATH 实际生成运行 exit0，stdout `6\n9\neven-sum-ok\nodd-small\n`。发布种子 `dist/xseed-0.2.0-flow-win64.exe` 71,399 B SHA-256 `9651f3e4e146110f0f0278d6baa6eaf1274a0c15200d3fd42aa4615c056616bc`，生成物不入 Git；旧 0.1.0 包保留为历史。
+- 证据：[ADR-0039](../decisions/0039-xseed-0.2.0有界控制流切片.md)、[证据 MD](../evidence/xseed-0.2.0-独立原生控制流切片-2026-12-22.md)、[证据 JSON](../evidence/xseed-0.2.0-独立原生控制流切片-2026-12-22.json)。文档完成后快照 X used 938,864,654 B、D free 184,299,311,104 B、headroom 76,925,128,704 B，floor/baseline OK；提交推送回执随后补。

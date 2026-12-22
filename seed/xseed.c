@@ -4,9 +4,9 @@
  * This is NOT the mature xlang compiler and does not run Python, GCC, an
  * assembler or a linker.  It parses a small subset of X source, directly
  * writes Win64 machine code and emits a PE32+ image.  The implemented
- * bootstrap slice is intentionally narrow: top-level integer
- * variables, checked integer arithmetic, and printif of an integer
- * expression or a direct string literal.
+ * bootstrap slice remains intentionally narrow: integer variables, checked
+ * arithmetic, if/elif/else/ifs, while, comparisons, and printif of an
+ * integer expression or a direct string literal.
  *
  * No libc is required by generated programs.  Only Windows kernel32 imports
  * are used by emitted executables.  The compiler itself is a build-time
@@ -91,7 +91,8 @@ static void wr32(unsigned char *p, uint32_t v) {
 
 typedef enum {
     T_EOF, T_NEWLINE, T_IDENT, T_INT, T_STRING,
-    T_LPAREN, T_RPAREN, T_PLUS, T_MINUS, T_STAR, T_SLASH, T_PERCENT, T_EQ
+    T_LPAREN, T_RPAREN, T_PLUS, T_MINUS, T_STAR, T_SLASH, T_PERCENT, T_EQ,
+    T_COLON, T_LT, T_GT, T_LE, T_GE, T_EQEQ, T_NE, T_INDENT, T_DEDENT
 } Kind;
 
 typedef struct {
@@ -128,40 +129,63 @@ static void syntax(const char *msg) {
 static void lex_source(const char *src, size_t n, Tokens *out) {
     size_t i = 0;
     int line = 1, bol = 1;
+    int levels[64] = {0}, nlevels = 1;
     while (i < n) {
         unsigned char c = (unsigned char)src[i];
-        if (c == '\r') {
-            i++;
-            continue;
-        }
+        if (c == '\r') { i++; continue; }
         if (c == '\n') {
-            tokens_push(out, (Token){.kind = T_NEWLINE, .line = line});
+            if (!bol) tokens_push(out, (Token){.kind = T_NEWLINE, .line = line});
             i++;
             line++;
             bol = 1;
+            continue;
+        }
+        if (bol) {
+            size_t j = i;
+            int indent = 0;
+            while (j < n && (src[j] == ' ' || src[j] == '\t')) {
+                if (src[j] == '\t') indent = (indent + 4) / 4 * 4;
+                else indent++;
+                j++;
+            }
+            if (j >= n) { i = j; break; }
+            if (src[j] == '\n' || src[j] == '\r') { i = j; continue; }
+            if (src[j] == '#') {
+                size_t e = j;
+                while (e < n && src[e] != '\n' && src[e] != '\r') e++;
+                if (j + 1 < e && src[j + 1] == '#') {
+                    i = e;
+                    continue; /* X 0.1.1+ line comment */
+                }
+                if (j + 8 <= e && !strncmp(src + j, "#xiflook", 8)) {
+                    i = e;
+                    continue; /* accepted headed-mode marker; no library loading */
+                }
+                err_line = line;
+                syntax("unsupported preprocessor/header line in xseed");
+            }
+            if (indent > levels[nlevels - 1]) {
+                if (nlevels >= 64) syntax("too many indentation levels");
+                levels[nlevels++] = indent;
+                tokens_push(out, (Token){.kind = T_INDENT, .line = line});
+            } else if (indent < levels[nlevels - 1]) {
+                while (nlevels > 1 && levels[nlevels - 1] > indent) {
+                    nlevels--;
+                    tokens_push(out, (Token){.kind = T_DEDENT, .line = line});
+                }
+                if (levels[nlevels - 1] != indent) {
+                    err_line = line;
+                    syntax("unindent does not match any outer indentation level");
+                }
+            }
+            i = j;
+            bol = 0;
             continue;
         }
         if (c == ' ' || c == '\t' || c == '\f' || c == '\v') {
             i++;
             continue;
         }
-        if (bol && c == '#') {
-            size_t e = i;
-            while (e < n && src[e] != '\n' && src[e] != '\r') e++;
-            size_t j = i;
-            while (j < e && (src[j] == ' ' || src[j] == '\t')) j++;
-            if (j + 1 < e && src[j] == '#' && src[j + 1] == '#') {
-                i = e;
-                continue; /* X 0.1.1+ line comment */
-            }
-            if (j + 8 <= e && !strncmp(src + j, "#xiflook", 8)) {
-                i = e;
-                continue; /* accepted headed-mode marker; no library loading */
-            }
-            err_line = line;
-            syntax("unsupported preprocessor/header line in xseed-0 slice");
-        }
-        bol = 0;
         if (isalpha(c) || c == '_') {
             size_t s = i++;
             while (i < n && (isalnum((unsigned char)src[i]) || src[i] == '_')) i++;
@@ -232,12 +256,35 @@ static void lex_source(const char *src, size_t n, Tokens *out) {
             case '*': k = T_STAR; break;
             case '/': k = T_SLASH; break;
             case '%': k = T_PERCENT; break;
-            case '=': k = T_EQ; break;
+            case ':': k = T_COLON; break;
+            case '=':
+                if (i < n && src[i] == '=') { i++; k = T_EQEQ; }
+                else k = T_EQ;
+                break;
+            case '!':
+                if (i < n && src[i] == '=') { i++; k = T_NE; break; }
+                err_line = line;
+                syntax("unsupported character in xseed source");
+                return;
+            case '<':
+                if (i < n && src[i] == '=') { i++; k = T_LE; }
+                else k = T_LT;
+                break;
+            case '>':
+                if (i < n && src[i] == '=') { i++; k = T_GE; }
+                else k = T_GT;
+                break;
             default:
                 err_line = line;
-                syntax("unsupported character in xseed-0 source");
+                syntax("unsupported character in xseed source");
         }
         tokens_push(out, (Token){.kind = k, .line = line});
+    }
+    if (out->n && out->v[out->n - 1].kind != T_NEWLINE)
+        tokens_push(out, (Token){.kind = T_NEWLINE, .line = line});
+    while (nlevels > 1) {
+        nlevels--;
+        tokens_push(out, (Token){.kind = T_DEDENT, .line = line});
     }
     tokens_push(out, (Token){.kind = T_EOF, .line = line});
 }
@@ -246,7 +293,10 @@ static void lex_source(const char *src, size_t n, Tokens *out) {
 /* AST and parser                                                      */
 /* ------------------------------------------------------------------ */
 
-typedef enum { E_INT, E_STR, E_VAR, E_NEG, E_ADD, E_SUB, E_MUL, E_DIV, E_MOD } EKind;
+typedef enum {
+    E_INT, E_STR, E_VAR, E_NEG, E_ADD, E_SUB, E_MUL, E_DIV, E_MOD,
+    E_BOOL, E_CMPEQ, E_CMPNE, E_CMPLT, E_CMPLE, E_CMPGT, E_CMPGE
+} EKind;
 typedef struct Expr {
     EKind kind;
     long long value;
@@ -255,11 +305,13 @@ typedef struct Expr {
     struct Expr *left, *right;
 } Expr;
 
-typedef enum { S_ASSIGN, S_PRINT } SKind;
+typedef enum { S_ASSIGN, S_PRINT, S_IF, S_WHILE, S_BLOCK } SKind;
 typedef struct Stmt {
     SKind kind;
     char *name;
     Expr *expr;
+    struct Stmt *body;
+    struct Stmt *otherwise; /* chained elif/ifs clause or final else block */
     struct Stmt *next;
 } Stmt;
 
@@ -328,9 +380,15 @@ static Expr *parse_primary(Parser *p) {
         return e;
     }
     if (t->kind == T_IDENT) {
-        if (is_kw(t, "true") || is_kw(t, "false") || is_kw(t, "printif")) {
+        if (is_kw(t, "true") || is_kw(t, "false")) {
+            p->at++;
+            Expr *e = new_expr(E_BOOL, NULL, NULL);
+            e->value = is_kw(t, "true") ? 1 : 0;
+            return e;
+        }
+        if (is_kw(t, "printif")) {
             err_line = t->line;
-            syntax("identifier is not an xseed-0 integer value");
+            syntax("identifier is not an xseed integer value");
         }
         if (var_index(p, t->text) < 0) {
             err_line = t->line;
@@ -381,50 +439,169 @@ static Expr *parse_expr(Parser *p) {
     return parse_add(p);
 }
 
-static void parse_program(Parser *p) {
+static Expr *parse_condition(Parser *p) {
+    Expr *left = parse_expr(p);
+    Kind k = peek(p)->kind;
+    EKind ek;
+    switch (k) {
+        case T_EQEQ: ek = E_CMPEQ; break;
+        case T_NE:   ek = E_CMPNE; break;
+        case T_LT:   ek = E_CMPLT; break;
+        case T_LE:   ek = E_CMPLE; break;
+        case T_GT:   ek = E_CMPGT; break;
+        case T_GE:   ek = E_CMPGE; break;
+        default: return left;
+    }
+    if (left->kind == E_BOOL || left->kind == E_STR) {
+        err_line = peek(p)->line;
+        syntax("xseed conditions compare two integer expressions");
+    }
+    p->at++;
+    Expr *right = parse_expr(p);
+    if (right->kind == E_BOOL || right->kind == E_STR) {
+        err_line = peek(p)->line;
+        syntax("xseed conditions compare two integer expressions");
+    }
+    return new_expr(ek, left, right);
+}
+
+static Stmt *new_stmt(SKind kind) {
+    Stmt *s = calloc(1, sizeof(*s));
+    if (!s) oom();
+    s->kind = kind;
+    return s;
+}
+
+static void append_stmt(Stmt **head, Stmt **tail, Stmt *s) {
+    if (!*head) *head = s; else (*tail)->next = s;
+    *tail = s;
+}
+
+static Stmt *parse_statement(Parser *p);
+
+static Stmt *parse_list(Parser *p, int indented) {
+    if (indented) {
+        expect(p, T_NEWLINE, "expected newline after ':'");
+        expect(p, T_INDENT, "expected an indented block");
+    }
+    Stmt *head = NULL, *tail = NULL;
     for (;;) {
         while (accept(p, T_NEWLINE)) {}
-        if (peek(p)->kind == T_EOF) return;
-        Stmt *s = calloc(1, sizeof(*s));
-        if (!s) oom();
-        Token *t = peek(p);
-        if (t->kind != T_IDENT) {
-            err_line = t->line;
-            syntax("expected a top-level assignment or printif statement");
-        }
-        if (is_kw(t, "printif")) {
-            p->at++;
-            expect(p, T_LPAREN, "expected '(' after printif");
-            Expr *e = parse_expr(p);
-            expect(p, T_RPAREN, "expected ')' after printif argument");
-            if (e->kind == E_STR) {
-                if (peek(p)->kind == T_PLUS) {
-                    err_line = peek(p)->line;
-                    syntax("xseed-0 does not yet implement string concatenation");
-                }
+        if (indented && peek(p)->kind == T_DEDENT) { p->at++; break; }
+        if (peek(p)->kind == T_EOF) {
+            if (indented) {
+                err_line = peek(p)->line;
+                syntax("unterminated indented block");
             }
-            s->kind = S_PRINT;
-            s->expr = e;
-        } else {
-            char *name = t->text;
-            p->at++;
-            expect(p, T_EQ, "expected '=' after assignment target");
-            add_var(p, name);
-            s->kind = S_ASSIGN;
-            s->name = name;
-            s->expr = parse_expr(p);
-            if (s->expr->kind == E_STR) {
-                err_line = t->line;
-                syntax("xseed-0 variables are integer-only");
-            }
+            break;
         }
-        if (peek(p)->kind != T_NEWLINE && peek(p)->kind != T_EOF) {
+        if (peek(p)->kind == T_INDENT) {
             err_line = peek(p)->line;
-            syntax("unexpected token after statement (one statement per line in xseed-0)");
+            syntax("unexpected indentation");
         }
-        if (!p->head) p->head = s; else p->tail->next = s;
-        p->tail = s;
+        append_stmt(&head, &tail, parse_statement(p));
     }
+    return head;
+}
+
+static Stmt *parse_if(Parser *p, int ifs_mode) {
+    Stmt *first = NULL, *last = NULL;
+    for (;;) {
+        Expr *cond = parse_condition(p);
+        expect(p, T_COLON, "expected ':' after condition");
+        Stmt *s = new_stmt(S_IF);
+        s->expr = cond;
+        s->body = parse_list(p, 1);
+        if (!first) first = s; else last->otherwise = s;
+        last = s;
+        Token *n = peek(p);
+        if (is_kw(n, "elif")) {
+            if (ifs_mode) {
+                err_line = n->line;
+                syntax("elif cannot continue an ifs chain; use if...elif or ifs...ifs");
+            }
+            p->at++;
+            continue;
+        }
+        if (ifs_mode && is_kw(n, "ifs")) { p->at++; continue; }
+        if (is_kw(n, "else")) {
+            p->at++;
+            expect(p, T_COLON, "expected ':' after else");
+            Stmt *b = new_stmt(S_BLOCK);
+            b->body = parse_list(p, 1);
+            last->otherwise = b;
+        }
+        break;
+    }
+    return first;
+}
+
+static Stmt *parse_statement(Parser *p) {
+    Token *t = peek(p);
+    if (t->kind != T_IDENT) {
+        err_line = t->line;
+        syntax("expected a statement");
+    }
+    if (is_kw(t, "if") || is_kw(t, "ifs")) {
+        int ifs_mode = is_kw(t, "ifs");
+        p->at++;
+        return parse_if(p, ifs_mode);
+    }
+    if (is_kw(t, "while")) {
+        p->at++;
+        Stmt *s = new_stmt(S_WHILE);
+        s->expr = parse_condition(p);
+        expect(p, T_COLON, "expected ':' after while condition");
+        s->body = parse_list(p, 1);
+        return s;
+    }
+    if (is_kw(t, "elif") || is_kw(t, "else")) {
+        err_line = t->line;
+        syntax("unexpected elif/else without a matching if");
+    }
+    Stmt *s = new_stmt(S_ASSIGN);
+    if (is_kw(t, "printif")) {
+        p->at++;
+        expect(p, T_LPAREN, "expected '(' after printif");
+        Expr *e = parse_expr(p);
+        expect(p, T_RPAREN, "expected ')' after printif argument");
+        if (e->kind == E_STR && peek(p)->kind == T_PLUS) {
+            err_line = peek(p)->line;
+            syntax("xseed does not yet implement string concatenation");
+        }
+        s->kind = S_PRINT;
+        s->expr = e;
+    } else {
+        if (is_kw(t, "true") || is_kw(t, "false")) {
+            err_line = t->line;
+            syntax("cannot assign to a reserved boolean literal");
+        }
+        char *name = t->text;
+        p->at++;
+        expect(p, T_EQ, "expected '=' after assignment target");
+        add_var(p, name);
+        s->name = name;
+        s->expr = parse_expr(p);
+        if (s->expr->kind == E_STR) {
+            err_line = t->line;
+            syntax("xseed variables are integer-only");
+        }
+        if (s->expr->kind == E_BOOL) {
+            err_line = t->line;
+            syntax("xseed variables are integer-only; booleans are only conditions");
+        }
+    }
+    if (peek(p)->kind != T_NEWLINE && peek(p)->kind != T_EOF) {
+        err_line = peek(p)->line;
+        syntax("unexpected token after statement");
+    }
+    return s;
+}
+
+static void parse_program(Parser *p) {
+    p->head = parse_list(p, 0);
+    p->tail = p->head;
+    while (p->tail && p->tail->next) p->tail = p->tail->next;
 }
 
 /* ------------------------------------------------------------------ */
@@ -444,7 +621,8 @@ static void parse_program(Parser *p) {
 enum {
     L_RT_WRITE, L_RT_INT, L_RT_CHECK, L_RT_ABORT, L_RT_ADD, L_RT_SUB,
     L_RT_MUL, L_RT_NEG, L_RT_DIV, L_RT_MOD,
-    L_INT_NONNEG, L_INT_LOOP, L_INT_NO_SIGN
+    L_INT_NONNEG, L_INT_LOOP, L_INT_NO_SIGN,
+    L_STATIC_COUNT
 };
 
 typedef struct {
@@ -461,6 +639,14 @@ static void label_here(Gen *g, int id) {
     if (id < 0 || id >= MAX_LABELS) syntax("internal label overflow");
     g->labels[id] = g->code.n;
     if (id + 1 > g->nlabels) g->nlabels = id + 1;
+}
+
+static int new_label(Gen *g) {
+    int id = g->nlabels;
+    if (id < L_STATIC_COUNT) id = L_STATIC_COUNT;
+    if (id >= MAX_LABELS) syntax("too many control-flow labels in xseed program");
+    g->nlabels = id + 1;
+    return id;
 }
 
 static void fixadd(Gen *g, size_t pos, int kind, size_t val) {
@@ -766,7 +952,12 @@ static void codegen_expr(Gen *g, Parser *p, Expr *e, int depth) {
             return;
         }
         case E_STR:
-            syntax("string expression is not supported in this xseed-0 integer position");
+            syntax("string expression is not supported in this xseed integer position");
+            return;
+        case E_BOOL: case E_CMPEQ: case E_CMPNE: case E_CMPLT:
+        case E_CMPLE: case E_CMPGT: case E_CMPGE:
+            syntax("boolean/comparison expression is only allowed as a condition");
+            return;
     }
 }
 
@@ -775,30 +966,95 @@ static int expr_has_string(Expr *e) {
     return e->kind == E_STR || expr_has_string(e->left) || expr_has_string(e->right);
 }
 
-static void codegen_program(Gen *g, Parser *p) {
-    uint32_t frame = (uint32_t)(24 + p->nvars * 8 + MAX_SCRATCH * 8 + 32);
-    frame = (frame + 15u) & ~15u;
-    put8b(&g->code, 0x55);
-    e_mov_rr(g, RBP, RSP);
-    e_sub_rsp(g, frame);
-    for (Stmt *s = p->head; s; s = s->next) {
-        if (s->kind == S_ASSIGN) {
-            codegen_expr(g, p, s->expr, 0);
-            int i = var_index(p, s->name);
-            if (i < 0) syntax("internal variable table error");
-            e_mov_mr(g, RBP, -24 - i * 8, RAX);
-        } else if (s->expr->kind == E_STR) {
+static void codegen_cond_false(Gen *g, Parser *p, Expr *e, int false_label, int depth) {
+    if (depth >= MAX_SCRATCH) syntax("condition nesting exceeds xseed scratch budget");
+    if (e->kind == E_BOOL) {
+        if (!e->value) e_jmp_label(g, false_label);
+        return;
+    }
+    int cc;
+    switch (e->kind) {
+        case E_CMPEQ: cc = 0x85; break; /* jne when == is false */
+        case E_CMPNE: cc = 0x84; break; /* je when != is false */
+        case E_CMPLT: cc = 0x8D; break; /* jge when < is false */
+        case E_CMPLE: cc = 0x8F; break; /* jg when <= is false */
+        case E_CMPGT: cc = 0x8E; break; /* jle when > is false */
+        case E_CMPGE: cc = 0x8C; break; /* jl when >= is false */
+        default: syntax("condition must be an integer comparison or true/false"); return;
+    }
+    codegen_expr(g, p, e->left, depth);
+    int slot = -24 - p->nvars * 8 - (depth + 1) * 8;
+    e_mov_mr(g, RBP, slot, RAX);
+    codegen_expr(g, p, e->right, depth + 1);
+    e_mov_rr(g, RCX, RAX);
+    e_mov_rm(g, RAX, RBP, slot);
+    e_alu_rr(g, 0x39, RAX, RCX);           /* signed cmp rax,rcx */
+    e_jcc_label(g, cc, false_label);
+}
+
+static void codegen_stmt(Gen *g, Parser *p, Stmt *s);
+
+static void codegen_stmt_list(Gen *g, Parser *p, Stmt *s) {
+    for (; s; s = s->next) codegen_stmt(g, p, s);
+}
+
+static void codegen_stmt(Gen *g, Parser *p, Stmt *s) {
+    if (s->kind == S_ASSIGN) {
+        codegen_expr(g, p, s->expr, 0);
+        int i = var_index(p, s->name);
+        if (i < 0) syntax("internal variable table error");
+        e_mov_mr(g, RBP, -24 - i * 8, RAX);
+    } else if (s->kind == S_PRINT) {
+        if (s->expr->kind == E_STR) {
             size_t off = add_blob(g, (const unsigned char *)s->expr->text, s->expr->len, 1);
             e_lea_label(g, RCX, off);
             e_mov_ri32(g, RDX, (uint32_t)(s->expr->len + 1));
             e_mov_ri32(g, R8, 0xFFFFFFF5u);
             e_call_label(g, L_RT_WRITE);
         } else {
-            if (expr_has_string(s->expr)) syntax("xseed-0 has no string concatenation or string variables");
+            if (expr_has_string(s->expr)) syntax("xseed has no string concatenation or string variables");
             codegen_expr(g, p, s->expr, 0);
             e_call_label(g, L_RT_INT);
         }
+    } else if (s->kind == S_BLOCK) {
+        codegen_stmt_list(g, p, s->body);
+    } else if (s->kind == S_IF) {
+        int end = new_label(g);
+        for (Stmt *c = s; c && c->kind == S_IF; c = c->otherwise) {
+            int next = c->otherwise ? new_label(g) : end;
+            codegen_cond_false(g, p, c->expr, next, 0);
+            codegen_stmt_list(g, p, c->body);
+            if (c->otherwise) {
+                e_jmp_label(g, end);
+                label_here(g, next);
+            }
+        }
+        if (s->kind == S_IF) {
+            /* The final otherwise, when it is an else block, is reached by falling through. */
+            Stmt *last = s;
+            while (last->otherwise && last->otherwise->kind == S_IF) last = last->otherwise;
+            if (last->otherwise && last->otherwise->kind == S_BLOCK)
+                codegen_stmt_list(g, p, last->otherwise->body);
+        }
+        label_here(g, end);
+    } else if (s->kind == S_WHILE) {
+        int start = new_label(g);
+        int end = new_label(g);
+        label_here(g, start);
+        codegen_cond_false(g, p, s->expr, end, 0);
+        codegen_stmt_list(g, p, s->body);
+        e_jmp_label(g, start);
+        label_here(g, end);
     }
+}
+
+static void codegen_program(Gen *g, Parser *p) {
+    uint32_t frame = (uint32_t)(24 + p->nvars * 8 + MAX_SCRATCH * 8 + 32);
+    frame = (frame + 15u) & ~15u;
+    put8b(&g->code, 0x55);
+    e_mov_rr(g, RBP, RSP);
+    e_sub_rsp(g, frame);
+    codegen_stmt_list(g, p, p->head);
     e_mov_ri32(g, RCX, 0);
     e_call_iat(g, 0);                       /* ExitProcess(0) */
     put8b(&g->code, 0xCC);
@@ -937,15 +1193,15 @@ static char *read_file(const char *path, size_t *out_n) {
 }
 
 static void usage(void) {
-    puts("xseed 0.1.0 - standalone native X bootstrap slice (C seed, Win64)");
+    puts("xseed 0.2.0 - standalone native X control-flow slice (C seed, Win64)");
     puts("usage: xseed build <source.x> -o <output.exe>");
-    puts("slice: integer variables, + - * / % and unary -, printif(int|string literal)");
-    puts("not supported: flow control, dif/functions, floats/loint, string variables, C/Python sources");
+    puts("slice: integer variables, arithmetic/comparisons, if/elif/else/ifs, while, printif(int|string literal)");
+    puts("not supported: dif/functions, break, floats/loint, string variables, C/Python sources");
 }
 
 int main(int argc, char **argv) {
     if (argc == 2 && (!strcmp(argv[1], "--version") || !strcmp(argv[1], "-v"))) {
-        puts("xseed 0.1.0"); return 0;
+        puts("xseed 0.2.0"); return 0;
     }
     if (argc != 5 || strcmp(argv[1], "build") || strcmp(argv[3], "-o")) {
         usage(); return 2;

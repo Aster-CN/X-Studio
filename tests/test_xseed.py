@@ -1,4 +1,4 @@
-"""Tests for the standalone native compiler seed's first integer slice.
+"""Tests for the standalone native compiler seed's integer/control-flow slice.
 
 The seed is built during this test from C (only to bootstrap the experiment).
 Every executable it emits is then exercised without Python or GCC in PATH,
@@ -157,8 +157,8 @@ class XSeedStandaloneTests(unittest.TestCase):
             ("include", "#include <stdio.h>\nprintif(1)\n", "unsupported preprocessor"),
             ("literal", "printif(4294967297)\n", "integer literal exceeds int range"),
             ("float", "printif(1.5)\n", "unsupported character"),
-            ("flow", "while 1:\nprintif(2)\n", "unsupported character"),
-            ("strvar", 's = "x"\nprintif(s)\n', "variables are integer-only"),
+            ("xor", "printif(1 ^ 2)\n", "unsupported character"),
+            ("strvar", 's = "x"\nprintif(s)\n', "integer-only"),
         )
         for name, source, error in invalid:
             with self.subTest(name=name):
@@ -179,6 +179,104 @@ class XSeedStandaloneTests(unittest.TestCase):
         result = self.run_isolated(exe)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, b"42\n")
+
+    def test_if_elif_else_and_ifs_select_the_expected_branch(self) -> None:
+        exe = self.build_ok(
+            "branches",
+            'flag = 4\n'
+            'if flag < 0:\n    printif("negative")\n'
+            'elif flag == 0:\n    printif("zero")\n'
+            'elif flag >= 4:\n    printif("ge-four")\n'
+            'else:\n    printif("small")\n'
+            'ifs flag == 0:\n    printif("wrong")\n'
+            'ifs flag == 4:\n    printif("ifs-hit")\n'
+            'else:\n    printif("wrong-else")\n'
+            'if false:\n    printif("wrong")\n'
+            'elif 2 != 3:\n    printif("ne-hit")\n'
+            'else:\n    printif("wrong")\n'
+            'if true:\n    printif("true-hit")\n'
+            'if flag <= 4:\n    printif("le-hit")\n'
+            'if flag > 4:\n    printif("wrong")\n'
+            'elif flag != 4:\n    printif("wrong")\n'
+            'else:\n    printif("else-hit")\n',
+        )
+        result = self.run_isolated(exe)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            result.stdout,
+            b"ge-four\nifs-hit\nne-hit\ntrue-hit\nle-hit\nelse-hit\n",
+        )
+
+    def test_while_accumulator_fibonacci_and_overflow_in_loop(self) -> None:
+        exe = self.build_ok(
+            "loops",
+            'a = 0\nb = 1\ni = 0\n'
+            'while i < 10:\n    nxt = a + b\n    a = b\n    b = nxt\n    i = i + 1\n'
+            'printif(a)\nprintif(i)\n'
+            'i = 6\nwhile i < 3:\n    printif("never")\n    i = i + 1\n'
+            'printif("loop-done")\n',
+        )
+        result = self.run_isolated(exe)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b"55\n10\nloop-done\n")
+        overflow = self.build_ok(
+            "loop-overflow",
+            'x = 4294967296\ni = 0\nprintif("before")\n'
+            'while i < 2:\n    x = x + 1\n    i = i + 1\nprintif("never")\n',
+        )
+        result = self.run_isolated(overflow)
+        self.assertEqual(result.returncode, 4)
+        self.assertEqual(result.stdout, b"before\n")
+        self.assertEqual(result.stderr, b"XNS0: native overflow or division by zero\n")
+
+    def test_nested_if_else_binds_to_its_own_dedent_level(self) -> None:
+        exe = self.build_ok(
+            "nested",
+            'a = 1\n'
+            'if a == 1:\n'
+            '    if a == 2:\n        printif("inner-then-wrong")\n'
+            '    else:\n        printif("inner-else")\n'
+            'else:\n    printif("outer-else-wrong")\n'
+            'if a == 2:\n'
+            '    if true:\n        printif("nest-wrong")\n'
+            'else:\n    printif("outer-else-bound")\n'
+            'if true:\n    if true:\n        i = 0\n'
+            '        while i < 3:\n            printif(i)\n            i = i + 1\n'
+            'printif("end")\n',
+        )
+        result = self.run_isolated(exe)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b"inner-else\nouter-else-bound\n0\n1\n2\nend\n")
+
+    def test_malformed_flow_and_indentation_are_rejected_without_output(self) -> None:
+        invalid = (
+            ("elif_after_ifs", "ifs true:\n    printif(1)\nelif false:\n    printif(2)\n", "elif cannot continue"),
+            ("dangling_else", "else:\n    printif(1)\n", "unexpected elif/else"),
+            ("bad_dedent", "if true:\n    a = 1\n  b = 2\n", "unindent does not match"),
+            ("missing_indent", "if true:\nprintif(1)\n", "expected an indented block"),
+            ("int_condition", "if 1:\n    printif(1)\n", "condition must be"),
+            ("str_compare", 'if "a" == "a":\n    printif(1)\n', "compare two integer expressions"),
+            ("bool_var", "b = true\n", "booleans are only conditions"),
+        )
+        for name, source, error in invalid:
+            with self.subTest(name=name):
+                result, exe = self.compile_seed("badflow_" + name, source)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(error, result.stderr.decode("utf-8", "replace"))
+                self.assertFalse(exe.exists())
+
+    def test_version_and_no_host_dependency_markers(self) -> None:
+        result = subprocess.run([str(self.seed), "--version"], capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout.strip(), b"xseed 0.2.0")
+        exe = self.build_ok(
+            "flow_import",
+            'i = 0\nwhile i < 2:\n    if i == 0:\n        printif("zero")\n    else:\n        printif("one")\n    i = i + 1\n',
+        )
+        lower = exe.read_bytes().lower()
+        self.assertNotIn(b"python", lower)
+        self.assertNotIn(b"libgcc", lower)
+        self.assertNotIn(b"api-ms-win-crt", lower)
 
 
 if __name__ == "__main__":
