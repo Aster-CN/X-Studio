@@ -16,6 +16,7 @@ import uuid
 from xlang.__main__ import main as cli_main
 from xlang.backends.native import NativeBackend, NativeUnsupported
 from xlang.driver import Compiler, compile_file
+from xlang.ir import IRBinary, IRFloatConst, IRModule, IRPrint, XType
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,13 +117,25 @@ class NativeBackendTests(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout), (0, b"3\n"))
 
     def test_unsupported_ir_is_explicit_and_never_silently_host_compiled(self) -> None:
-        source = self.tmp / "unsupported.x"
-        # loint is now implemented by the native backend; keep the explicit
-        # refusal contract tested on a still-unsupported numeric type.
-        source.write_text('x = float(1.5)\nprintif(x)\n', encoding="utf-8")
         target = self.tmp / "unsupported.exe"
+        # float/floats/dabou now have native support.  Their front end still
+        # forbids a non-integer remainder, so exercise the backend refusal
+        # contract with a hand-built typed IR node that has no native lowering.
+        module = IRModule(
+            source="<unsupported-native-ir>",
+            symbols=(),
+            functions=(),
+            statements=(
+                IRPrint(IRBinary(
+                    "%",
+                    IRFloatConst(5.5, XType.DABOU),
+                    IRFloatConst(2.0, XType.DABOU),
+                    XType.DABOU,
+                )),
+            ),
+        )
         with self.assertRaises(NativeUnsupported) as caught:
-            self.compiler.build_ir(compile_file(str(source)), target)
+            self.compiler.build_ir(module, target)
         self.assertEqual(caught.exception.code, "XNAT9001")
         self.assertIn("暂不支持", str(caught.exception))
         self.assertFalse(target.exists())

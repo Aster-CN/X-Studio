@@ -42,12 +42,9 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(
             report["observed"]["native_verified"],
             ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
-             "else", "while", "int", "loint"],
+             "else", "while", "int", "loint", "float", "floats", "dabou"],
         )
-        self.assertEqual(
-            report["observed"]["cpp_backend_only"],
-            ["float", "floats", "dabou"],
-        )
+        self.assertEqual(report["observed"]["cpp_backend_only"], [])
         self.assertEqual(report["observed"]["frontend_only"], [])
         self.assertEqual(
             report["observed"]["not_implemented"],
@@ -61,16 +58,18 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(report["library"]["kind"], "experimental-basic-library-descriptor")
         self.assertEqual(report["library"]["status"], "partial")
 
-    def test_backend_only_types_never_claim_default_native_success(self) -> None:
+    def test_float_types_are_verified_on_default_native_and_cpp(self) -> None:
         cases = {case["id"]: case for case in self.report["cases"]}
         for symbol in ("float", "floats", "dabou"):
             with self.subTest(symbol=symbol):
                 case = cases[f"{symbol}_value"]
                 self.assertEqual(case["frontend"]["state"], "accepted")
                 native = case["backends"]["native-x64"]
-                self.assertEqual(native["state"], "unsupported")
-                self.assertEqual(native["error"]["code"], "XNAT9001")
-                self.assertNotIn("matches_expected", native)
+                self.assertEqual(native["state"], "passed")
+                self.assertEqual(native["exit_code"], 0)
+                self.assertEqual(native["stdout"], "1.75\n")
+                self.assertEqual(native["stderr"], "")
+                self.assertTrue(native["matches_expected"])
                 self.assertEqual(case["backends"]["cpp"]["state"], "passed")
 
     def test_loint_is_now_verified_on_default_native(self) -> None:

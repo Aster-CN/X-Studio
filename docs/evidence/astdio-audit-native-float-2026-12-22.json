@@ -1,0 +1,767 @@
+{
+  "schema": "astdio-audit/1",
+  "audit_date": "2026-12-22",
+  "versions": {
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "library": {
+    "name": "astdio.xh",
+    "generation": "X-0.1.3",
+    "kind": "experimental-basic-library-descriptor",
+    "status": "partial"
+  },
+  "method": "Compiler.frontend must accept, build with a fresh backend, run exit0 and match expected stdout with empty stderr. default native-x64 and explicit cpp are recorded separately; front-end acceptance alone is never availability.",
+  "cases": [
+    {
+      "id": "int_arithmetic",
+      "symbols": [
+        "int",
+        "printif"
+      ],
+      "source": "printif(2 + 3 * 4)",
+      "expected_stdout": "14\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "14\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494111,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "14\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "str_concat",
+      "symbols": [
+        "str",
+        "printif"
+      ],
+      "source": "printif(\"x\" + str(3))",
+      "expected_stdout": "x3\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "x3\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "x3\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "if_elif_else_paths",
+      "symbols": [
+        "if",
+        "elif",
+        "else",
+        "printif"
+      ],
+      "source": "if 1 < 2:\n    printif(\"if\")\nif 2 < 1:\n    printif(\"bad\")\nelif 2 < 3:\n    printif(\"elif\")\nelse:\n    printif(\"bad\")\nif 2 < 1:\n    printif(\"bad\")\nelif 3 < 2:\n    printif(\"bad\")\nelse:\n    printif(\"else\")",
+      "expected_stdout": "if\nelif\nelse\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10752,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "if\nelif\nelse\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494200,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "if\nelif\nelse\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "ifs_true_path",
+      "symbols": [
+        "ifs",
+        "printif"
+      ],
+      "source": "ifs 1 < 2:\n    printif(\"ifs-true\")",
+      "expected_stdout": "ifs-true\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "ifs-true\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "ifs-true\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "ifs_else_path",
+      "symbols": [
+        "ifs",
+        "else",
+        "printif"
+      ],
+      "source": "ifs 2 < 1:\n    printif(\"bad\")\nelse:\n    printif(\"ifs-else\")",
+      "expected_stdout": "ifs-else\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "ifs-else\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "ifs-else\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "while_loop",
+      "symbols": [
+        "while",
+        "int",
+        "printif"
+      ],
+      "source": "i = 0\nwhile i < 3:\n    i = i + 1\nprintif(i)",
+      "expected_stdout": "3\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "3\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494111,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "3\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "dif_value_return",
+      "symbols": [
+        "dif",
+        "int",
+        "printif"
+      ],
+      "source": "dif add(x: int, y: int) -> int:\n    ruturn x + y\nprintif(add(2, 3))",
+      "expected_stdout": "5\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494111,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "dif_legacy_sum",
+      "symbols": [
+        "dif",
+        "int",
+        "printif"
+      ],
+      "source": "dif sum（int/int……）：\n    sum=a+b+……\nprintif(sum(1, 2, 3, 4))\n",
+      "expected_stdout": "10\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 11264,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "10\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 497555,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "10\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "dif_str_return",
+      "symbols": [
+        "dif",
+        "int",
+        "str",
+        "ifs",
+        "else",
+        "printif"
+      ],
+      "source": "dif classify(x: int) -> str:\n    ifs x < 0:\n        ruturn \"negative\"\n    else:\n        ruturn \"other\"\nprintif(classify(-1))\n",
+      "expected_stdout": "negative\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "negative\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "negative\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "loint_value",
+      "symbols": [
+        "loint",
+        "printif"
+      ],
+      "source": "printif(loint(1) + loint(2))",
+      "expected_stdout": "3\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "3\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 496982,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "3\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "float_value",
+      "symbols": [
+        "float",
+        "printif"
+      ],
+      "source": "printif(float(1.25) + float(0.5))",
+      "expected_stdout": "1.75\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494657,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "floats_value",
+      "symbols": [
+        "floats",
+        "printif"
+      ],
+      "source": "printif(floats(1.25) + floats(0.5))",
+      "expected_stdout": "1.75\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494657,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "dabou_value",
+      "symbols": [
+        "dabou",
+        "printif"
+      ],
+      "source": "printif(dabou(1.25) + dabou(0.5))",
+      "expected_stdout": "1.75\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494657,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "scunif_input",
+      "symbols": [
+        "scunif"
+      ],
+      "source": "printif(scunif())",
+      "expected_stdout": "alpha\n",
+      "stdin_utf8": "alpha\r\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "alpha\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 2709611,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "alpha\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "ifinput_input",
+      "symbols": [
+        "ifinput"
+      ],
+      "source": "printif(ifinput())",
+      "expected_stdout": "世界\n",
+      "stdin_utf8": "世界\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 10240,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "世界\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 2709611,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "世界\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "for_loop",
+      "symbols": [
+        "for",
+        "printif"
+      ],
+      "source": "total = 0\nfor i in 3:\n    total = total + i\nprintif(total)",
+      "expected_stdout": "3\n",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "这条语句尚不支持；X-0.1.3 支持赋值、if…elif…else、ifs…ifs…else、while、printif、uibox 与 dif",
+          "code": "XV2001"
+        }
+      }
+    },
+    {
+      "id": "list_literal",
+      "symbols": [
+        "list",
+        "printif"
+      ],
+      "source": "printif([1, \"a\"])",
+      "expected_stdout": "[1, \"a\"]\n",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "X v0.1.1 不认识的字符 '['",
+          "code": "XV1001"
+        }
+      }
+    },
+    {
+      "id": "andifs_dependency",
+      "symbols": [
+        "andifs",
+        "printif"
+      ],
+      "source": "andifs(\"dependency\")\nprintif(1)",
+      "expected_stdout": "1\n",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "这条语句尚不支持；X-0.1.3 支持赋值、if…elif…else、ifs…ifs…else、while、printif、uibox 与 dif",
+          "code": "XV2001"
+        }
+      }
+    },
+    {
+      "id": "afts_pack",
+      "symbols": [
+        "afts",
+        "printif"
+      ],
+      "source": "printif(afts(\"x\"))",
+      "expected_stdout": "",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "afts(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
+          "code": "XV3213"
+        }
+      }
+    },
+    {
+      "id": "ifos_input",
+      "symbols": [
+        "ifos",
+        "printif"
+      ],
+      "source": "printif(ifos(\"x\"))",
+      "expected_stdout": "",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "ifos(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
+          "code": "XV3213"
+        }
+      }
+    },
+    {
+      "id": "rootos_input",
+      "symbols": [
+        "rootos",
+        "printif"
+      ],
+      "source": "printif(rootos(\"x\"))",
+      "expected_stdout": "",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "rootos(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
+          "code": "XV3213"
+        }
+      }
+    },
+    {
+      "id": "rtos_alias",
+      "symbols": [
+        "rtos",
+        "printif"
+      ],
+      "source": "printif(rtos(\"x\"))",
+      "expected_stdout": "",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "rtos(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
+          "code": "XV3213"
+        }
+      }
+    },
+    {
+      "id": "true_condition",
+      "symbols": [
+        "true",
+        "printif"
+      ],
+      "source": "if true:\n    printif(\"yes\")",
+      "expected_stdout": "yes\n",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "ifs/while 的条件需要一个比较运算符（== != < <= > >=）",
+          "code": "XV2020"
+        }
+      }
+    },
+    {
+      "id": "false_literal",
+      "symbols": [
+        "false",
+        "printif"
+      ],
+      "source": "printif(false)",
+      "expected_stdout": "false\n",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "布尔字面量 'false' 已登记但本版尚未接通；不能把 true/false 当作变量",
+          "code": "XV3206"
+        }
+      }
+    },
+    {
+      "id": "logical_and_operator",
+      "symbols": [
+        "&&",
+        "printif"
+      ],
+      "source": "printif((1 < 2) && (2 < 3))",
+      "expected_stdout": "true\n",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "X v0.1.1 不认识的字符 '&'",
+          "code": "XV1001"
+        }
+      }
+    },
+    {
+      "id": "root2_literal",
+      "symbols": [
+        "^//",
+        "printif"
+      ],
+      "source": "printif(^//)",
+      "expected_stdout": "1.41\n",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "X v0.1.1 不认识的字符 '^'",
+          "code": "XV1001"
+        }
+      }
+    }
+  ],
+  "observed": {
+    "native_verified": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "dabou"
+    ],
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": [
+      "andifs",
+      "for",
+      "list",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "extra_definitions": {
+      "true": "not_implemented",
+      "false": "not_implemented",
+      "&&": "not_implemented",
+      "^//": "not_implemented"
+    }
+  },
+  "manifest_claims": {
+    "exports": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "dabou"
+    ],
+    "cpp_backend_exports": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "dabou"
+    ],
+    "declared_only": [
+      "andifs",
+      "for",
+      "list",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ]
+  },
+  "manifest_check": {
+    "passed": true,
+    "mismatches": []
+  }
+}

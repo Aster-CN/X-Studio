@@ -266,6 +266,19 @@ class Asm:
     def shr_imm(self, reg: int, amount: int) -> None:
         self._shift_imm(5, reg, amount)
 
+    def _shift_cl(self, ext: int, reg: int) -> None:
+        self._prefix(True, 0, 0, reg)
+        self.emit(0xD3)
+        self._modrm_reg(ext, reg)
+
+    def shl_cl(self, reg: int) -> None:
+        """Shift ``reg`` left by CL (the low byte of RCX)."""
+        self._shift_cl(4, reg)
+
+    def shr_cl(self, reg: int) -> None:
+        """Logical right shift of ``reg`` by CL."""
+        self._shift_cl(5, reg)
+
     def link(self, code_rva: int, external: dict[str, int]) -> bytes:
         data = bytearray(self.buf)
         for pos, name in self.fixups:

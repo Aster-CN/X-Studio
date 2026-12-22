@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 默认原生浮点三型与 `astdio.xh` 实测同步 · 2026-12-22（ADR-0046；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次补齐已有定义中的浮点默认后端缺口，不发布新包、标签或软件版本。
+
+- 默认 `native-x64` 现在直接编码并执行 `float`、`floats`、`dabou` 的 x64/SSE 机器码：有界算术/负号、跨型数值比较、显式转换、`str`/`printif` 两位小数、带浮点参数/局部/返回/递归的 `dif`。不调用 C++/CRT/float 库、GCC、g++ 或 CPython。
+- 三型仍按已确认的闭区间 `±2**32` 做运行期溢出、除零及转换检查，失败 `XRT04`/exit4，保留已 flush 前缀；`int`/`loint` 到浮点越界拒绝，浮点转整向零截断一次。两位小数格式与显式 `cpp` 参照一致。
+- `lib/astdio.xh` 仍 `partial`：`exports`/`cpp_backend_exports` 均 **15 项**，默认原生实测与 `cpp` 一致，`cpp_backend_only` 清空；`andifs/for/list/afts/ifos/rootos/rtos` **7 项仍未实装**。字典共21条并清除旧“浮点仅cpp”状态。**仍非完整原始库，不能立即全面三语言独立化。**
+- 新 `tests/test_native_float.py` 8条；全量 **`Ran 415 tests in 164.720s / OK (skipped=1)`**（414通过1既有skip、0失败/错误）。`tools/audit_astdio.py` exit0，manifest一致；默认原生构建示例PE 11264B，CLI全输出与cpp诊断对照一致。旧407条/旧可用性保留历史；xseed0.3.0四文件WIP不暂存，版本/IR/标签不变。见 [ADR-0046](docs/decisions/0046-默认原生浮点与astdio可用性同步.md)、[证据](docs/evidence/X-v0.1.1-M-0.1.1-默认原生浮点与astdio可用性同步-2026-12-22.md)。
+
 ## `scunif`／`ifinput` 动态长行、严格 UTF-8 与 I/O 错误 · 2026-12-22（ADR-0045；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次补的是已有基本原始库定义中的输入函数缺口，不发布新包、标签或软件版本。

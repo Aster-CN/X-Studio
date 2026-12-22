@@ -32,7 +32,7 @@ from ..ir import (
     INT_MIN, INT_MAX, IRModule, IRSumFunction, IRFunction, IRExpr, IRStmt,
     IRIntConst, IRFloatConst, IRStrConst, IRVar, IRUnaryNeg, IRBinary,
     IRCall, IRConvert, IRIntToStr, IRNumberToStr, IRCompare, IRAssign,
-    IRPrint, IRShowMessage, IRIf, IRWhile, IRReturn, XType,
+    IRPrint, IRShowMessage, IRIf, IRWhile, IRReturn, XType, FLOAT_TYPES,
 )
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -146,7 +146,8 @@ class NativeBackend(Backend):
         raise NativeUnsupported(f"原生后端首片暂不支持 {what}；X Studio 不会偷偷调用其他语言代替")
 
     def _type_ok(self, ty: XType) -> bool:
-        return ty in (XType.INT, XType.LOINT, XType.STR, XType.BOOL)
+        return ty in (XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS,
+                      XType.DABOU, XType.STR, XType.BOOL)
 
     def _assert_type(self, ty: XType, what: str) -> None:
         if not self._type_ok(ty):
@@ -189,9 +190,18 @@ class NativeBackend(Backend):
             "rt.err.loint.div0": "runtime error XRT02: int loint division by zero\n",
             "rt.err.loint.mod0": "runtime error XRT02: int loint modulo by zero\n",
             "rt.err.loint.to_int": "runtime error XRT04: int overflow in conversion\n",
+            "rt.err.loint.conv": "runtime error XRT04: loint overflow in conversion\n",
             "rt.err.input_io": "runtime error XNAT03: standard input read failed\n",
             "rt.err.input_utf8": "runtime error XNAT04: invalid UTF-8 on standard input\n",
         }
+        for kind in ("float", "floats", "dabou"):
+            for suffix, operation in (("add", "+"), ("sub", "-"), ("mul", "*"),
+                                      ("div", "/"), ("neg", "neg"),
+                                      ("zero", "division by zero"),
+                                      ("conv", "conversion")):
+                messages[f"rt.err.{kind}.{suffix}"] = (
+                    f"runtime error XRT04: {kind} overflow in {operation}\n"
+                )
         for label, text in messages.items():
             self._add_string(label, text)
 
@@ -1117,6 +1127,419 @@ class NativeBackend(Backend):
         a.leave()
         a.ret()
 
+        # -- SSE2 floating-point runtime (binary32 / binary64) ------------
+        # rt_loint_to_fdouble: RCX=loint box, RDX=error header -> RAX=f64 bits.
+        # Only used by explicit integer-to-float conversion, where the closed
+        # target range is ±2**32.  The caller selects the target's error text.
+        a.label("rt_loint_to_fdouble")
+        a.mov_rm(R8, RCX, 0)
+        a.mov_rm(R9, RCX, 8)
+        a.test_rr(R9, R9)
+        a.jcc("ne", "rt_ltf.negative")
+        a.mov_ri(R10, INT_MAX)
+        a.cmp_rr(R8, R10)
+        a.jcc("a", "rt_ltf.fail")
+        a.jmp("rt_ltf.ok")
+        a.label("rt_ltf.negative")
+        a.mov_ri(R10, -1)
+        a.cmp_rr(R9, R10)
+        a.jcc("ne", "rt_ltf.fail")
+        a.mov_ri(R10, INT_MIN)
+        a.cmp_rr(R8, R10)
+        a.jcc("b", "rt_ltf.fail")
+        a.label("rt_ltf.ok")
+        self._sse_cvtsi2sd(0, R8)
+        self._sse_movq_gpr_xmm(RAX, 0)
+        a.ret()
+        a.label("rt_ltf.fail")
+        a.mov_rr(RCX, RDX)
+        a.jmp("rt_die")
+
+        # rt_f64_to_loint: RCX=signed binary64 bits -> RAX=boxed checked int128.
+        # Truncation is toward zero.  The closed ±2**64 range includes values
+        # outside signed64, so the large-magnitude branch builds the 128-bit
+        # representation from the exact binary64 bits without signed overflow.
+        a.label("rt_f64_to_loint")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(48)
+        a.mov_mr(RBP, -8, RCX)
+        a.mov_rr(RAX, RCX)
+        a.mov_ri(R11, 0x7FFFFFFFFFFFFFFF)
+        a.and_rr(RAX, R11)
+        a.mov_ri(R11, 0x43F0000000000000)       # |value| == 2**64
+        a.cmp_rr(RAX, R11)
+        a.jcc("a", "rt_f2l.fail")
+        a.mov_ri(R11, 0x43E0000000000000)       # |value| == 2**63
+        a.cmp_rr(RAX, R11)
+        a.jcc("ae", "rt_f2l.large")
+        self._sse_movq_xmm_gpr(0, RCX)
+        self._sse_cvttsd2si(RAX, 0)
+        a.mov_rr(RDX, RAX)
+        a.sar_imm(RDX, 63)
+        a.test_rr(RDX, RDX)
+        a.jcc("ns", "rt_f2l.small.positive")
+        neg128(RAX, RDX)
+        a.label("rt_f2l.small.positive")
+        a.jmp("rt_f2l.sign")
+        a.label("rt_f2l.large")
+        a.mov_ri(R11, 0x43F0000000000000)
+        a.cmp_rr(RAX, R11)
+        a.jcc("e", "rt_f2l.maxmag")
+        self._sse_movq_xmm_gpr(0, RAX)
+        a.mov_ri(R11, struct.unpack("<Q", struct.pack("<d", 0.25))[0])
+        self._sse_movq_xmm_gpr(1, R11)
+        self._sse_op("mulsd", 0, 1)
+        self._sse_cvttsd2si(RAX, 0)
+        a.shl_imm(RAX, 2)
+        a.xor_rr(RDX, RDX)
+        a.jmp("rt_f2l.sign")
+        a.label("rt_f2l.maxmag")
+        a.xor_rr(RAX, RAX)
+        a.mov_ri32(RDX, 1)
+        a.label("rt_f2l.sign")
+        a.mov_mr(RBP, -16, RAX)
+        a.mov_mr(RBP, -24, RDX)
+        a.mov_rm(RAX, RBP, -8)
+        a.test_rr(RAX, RAX)
+        a.jcc("ns", "rt_f2l.positive")
+        a.mov_rm(R8, RBP, -16)
+        a.mov_rm(R9, RBP, -24)
+        neg128(R8, R9)
+        a.mov_mr(RBP, -16, R8)
+        a.mov_mr(RBP, -24, R9)
+        a.label("rt_f2l.positive")
+        a.mov_ri32(RCX, 16)
+        a.call("rt_alloc")
+        a.mov_rm(R10, RBP, -16)
+        a.mov_mr(RAX, 0, R10)
+        a.mov_rm(R10, RBP, -24)
+        a.mov_mr(RAX, 8, R10)
+        a.leave()
+        a.ret()
+        a.label("rt_f2l.fail")
+        a.lea_rip(RCX, "rt.err.loint.conv")
+        a.leave()
+        a.jmp("rt_die")
+
+        # rt_loint_to_double: RCX=boxed signed128 -> RAX=nearest binary64 bits.
+        # Used only to compare a loint with a floating value.  Small values
+        # use CVTSI2SD directly; magnitudes in [2**63, 2**64) are converted
+        # via an exact quarter then restored, avoiding unsigned narrowing.
+        a.label("rt_loint_to_double")
+        a.mov_rm(R8, RCX, 0)
+        a.mov_rm(R9, RCX, 8)
+        a.xor_rr(R10, R10)
+        a.test_rr(R9, R9)
+        a.jcc("ns", "rt_l2d.positive")
+        a.mov_ri32(R10, 1)
+        neg128(R8, R9)
+        a.label("rt_l2d.positive")
+        a.test_rr(R9, R9)
+        a.jcc("ne", "rt_l2d.maxmag")
+        a.test_rr(R8, R8)
+        a.jcc("s", "rt_l2d.big")
+        self._sse_cvtsi2sd(0, R8)
+        self._sse_movq_gpr_xmm(RAX, 0)
+        a.jmp("rt_l2d.sign")
+        a.label("rt_l2d.big")
+        a.mov_rr(RAX, R8)
+        a.shr_imm(RAX, 2)
+        self._sse_cvtsi2sd(0, RAX)
+        a.mov_ri(R11, struct.unpack("<Q", struct.pack("<d", 4.0))[0])
+        self._sse_movq_xmm_gpr(1, R11)
+        self._sse_op("mulsd", 0, 1)
+        self._sse_movq_gpr_xmm(RAX, 0)
+        a.jmp("rt_l2d.sign")
+        a.label("rt_l2d.maxmag")
+        a.mov_ri(RAX, 0x43F0000000000000)
+        a.label("rt_l2d.sign")
+        a.test_rr(R10, R10)
+        a.jcc("e", "rt_l2d.done")
+        a.mov_ri(R11, 0x8000000000000000)
+        a.xor_rr(RAX, R11)
+        a.label("rt_l2d.done")
+        a.ret()
+
+        # rt_float_to_str: RCX=signed binary64 bits -> RAX=new str header.
+        # The reference cpp formatter scales |value| by 100 in an x87
+        # long-double (a 64-bit significand) and rounds when the fraction is
+        # strictly greater than 0.5.  A binary64 * 100 is exact in that
+        # precision, so recover the same integer quotient/remainder with the
+        # integer significand M instead of a rounded SSE multiply:
+        #   |bits| = M*2**(E-1075)  =>  cents numerator = 25*M, 2**(1073-E)
+        # Here E is the biased binary64 exponent and 1010 <= E <= 1055 for
+        # the language's closed range; smaller magnitudes round to 0.00.
+        a.label("rt_float_to_str")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(80)
+        a.mov_mr(RBP, -8, RCX)
+        a.mov_rr(RAX, RCX)
+        a.mov_ri(RDX, 0x7FFFFFFFFFFFFFFF)
+        a.and_rr(RAX, RDX)
+        a.mov_rr(R8, RAX)
+        a.shr_imm(R8, 52)                         # E
+        a.mov_ri(R10, 1010)
+        a.cmp_rr(R8, R10)
+        a.jcc("b", "rt_fts.tiny")
+        a.mov_ri(R10, 0x000FFFFFFFFFFFFF)
+        a.and_rr(RAX, R10)                        # fraction
+        a.mov_ri(R10, 1 << 52)
+        a.or_rr(RAX, R10)                         # M = implicit one + fraction
+        a.mov_rr(R11, RAX)
+        a.shl_imm(R11, 4)                         # 16*M
+        a.mov_rr(R9, RAX)
+        a.shl_imm(R9, 3)                          # 8*M
+        a.add_rr(RAX, R11)
+        a.add_rr(RAX, R9)                         # RAX = 25*M
+        a.mov_ri(R10, 1073)
+        a.sub_rr(R10, R8)                         # k = 1073-E, 18..63
+        a.mov_rr(RCX, R10)
+        a.mov_rr(R11, RAX)
+        a.shr_cl(R11)                             # floor(cents)
+        a.mov_rr(R9, R11)
+        a.shl_cl(R9)
+        a.sub_rr(RAX, R9)                         # exact remainder
+        a.mov_ri(R9, 1)
+        a.dec_r(RCX)                              # k-1 (k is at least 18)
+        a.shl_cl(R9)                              # half of the divisor
+        a.cmp_rr(RAX, R9)
+        a.jcc("be", "rt_fts.no_round")            # ties round down
+        a.inc_r(R11)
+        a.label("rt_fts.no_round")
+        a.mov_mr(RBP, -16, R11)                   # non-negative cents
+        a.jmp("rt_fts.cents_ready")
+        a.label("rt_fts.tiny")
+        a.xor_rr(R11, R11)
+        a.mov_mr(RBP, -16, R11)
+        a.label("rt_fts.cents_ready")
+        a.mov_rr(RCX, R11)
+        a.call("rt_int_to_str")
+        a.mov_mr(RBP, -24, RAX)                  # temporary decimal header
+        a.mov_rm(RCX, RAX, 0)
+        a.mov_mr(RBP, -32, RCX)                  # digit count d
+        a.mov_rm(RDX, RBP, -32)
+        a.mov_ri32(R10, 3)
+        a.cmp_rr(RDX, R10)
+        a.jcc("ae", "rt_fts.padded")
+        a.mov_ri32(RDX, 3)
+        a.label("rt_fts.padded")
+        a.mov_mr(RBP, -40, RDX)                  # padded digit count p >= 3
+        a.mov_rm(RAX, RBP, -8)
+        a.shr_imm(RAX, 63)
+        a.mov_rm(RCX, RBP, -16)
+        a.test_rr(RCX, RCX)
+        a.jcc("ne", "rt_fts.sign_ready")
+        a.xor_rr(RAX, RAX)
+        a.label("rt_fts.sign_ready")
+        a.mov_mr(RBP, -48, RAX)                  # sign byte count 0 or 1
+        a.mov_rm(RCX, RBP, -40)
+        a.inc_r(RCX)
+        a.add_rr(RCX, RAX)
+        a.mov_mr(RBP, -56, RCX)                  # output byte length
+        a.lea(RCX, RCX, 9)                       # header + trailing NUL space
+        a.call("rt_alloc")
+        a.mov_mr(RBP, -64, RAX)
+        a.mov_rm(RCX, RBP, -56)
+        a.mov_mr(RAX, 0, RCX)
+        a.lea(R9, RAX, 8)
+        a.mov_rm(RCX, RBP, -48)
+        a.test_rr(RCX, RCX)
+        a.jcc("e", "rt_fts.nosign")
+        a.mov_al_imm(ord("-"))
+        a.mov_mr8(R9, 0, RAX)
+        a.inc_r(R9)
+        a.label("rt_fts.nosign")
+        a.mov_mr(RBP, -72, R9)                   # destination cursor
+        a.mov_rm(R10, RBP, -24)
+        a.lea(R10, R10, 8)                       # source digits
+        a.mov_rm(R11, RBP, -40)                  # p
+        a.lea(RCX, R11, -2)                      # decimal point position
+        a.mov_rm(RDX, RBP, -40)
+        a.mov_rm(RAX, RBP, -32)
+        a.sub_rr(RDX, RAX)                       # zero padding count z = p-d
+        a.xor_rr(R8, R8)                         # j = 0
+        a.label("rt_fts.loop")
+        a.cmp_rr(R8, R11)
+        a.jcc("ae", "rt_fts.done")
+        a.mov_rr(RAX, R8)
+        a.cmp_rr(RAX, RCX)
+        a.jcc("ne", "rt_fts.nodot")
+        a.mov_ri32(RAX, ord("."))
+        a.mov_rm(R9, RBP, -72)
+        a.mov_mr8(R9, 0, RAX)
+        a.inc_r(R9)
+        a.mov_mr(RBP, -72, R9)
+        a.label("rt_fts.nodot")
+        a.cmp_rr(R8, RDX)
+        a.jcc("ae", "rt_fts.real")
+        a.mov_ri32(RAX, ord("0"))
+        a.mov_rm(R9, RBP, -72)
+        a.mov_mr8(R9, 0, RAX)
+        a.inc_r(R9)
+        a.mov_mr(RBP, -72, R9)
+        a.jmp("rt_fts.next")
+        a.label("rt_fts.real")
+        a.mov_rm8(RAX, R10, 0)
+        a.mov_rm(R9, RBP, -72)
+        a.mov_mr8(R9, 0, RAX)
+        a.inc_r(R10)
+        a.inc_r(R9)
+        a.mov_mr(RBP, -72, R9)
+        a.label("rt_fts.next")
+        a.inc_r(R8)
+        a.jmp("rt_fts.loop")
+        a.label("rt_fts.done")
+        a.mov_rm(RAX, RBP, -64)
+        a.leave()
+        a.ret()
+
+    # -- native SSE2 helpers -----------------------------------------
+    # Only XMM0/XMM1 are used, as volatile scratch registers inside one IR
+    # operation.  Floating values in X slots and RAX are raw IEEE bit patterns.
+    def _sse_movq_xmm_gpr(self, xmm: int, gpr: int) -> None:
+        """MOVQ xmm, r64 (66 REX.W 0F 6E /r)."""
+        rex = 0x48 | (4 if xmm >= 8 else 0) | (1 if gpr >= 8 else 0)
+        self.a.emit(0x66, rex, 0x0F, 0x6E,
+                    0xC0 | ((xmm & 7) << 3) | (gpr & 7))
+
+    def _sse_movq_gpr_xmm(self, gpr: int, xmm: int) -> None:
+        """MOVQ r64, xmm (66 REX.W 0F 7E /r)."""
+        rex = 0x48 | (4 if xmm >= 8 else 0) | (1 if gpr >= 8 else 0)
+        self.a.emit(0x66, rex, 0x0F, 0x7E,
+                    0xC0 | ((xmm & 7) << 3) | (gpr & 7))
+
+    def _sse_movd_xmm_gpr(self, xmm: int, gpr: int) -> None:
+        """MOVD xmm, r32 (66 optional-REX 0F 6E /r)."""
+        rex = 0x40 | (4 if xmm >= 8 else 0) | (1 if gpr >= 8 else 0)
+        self.a.emit(0x66)
+        if rex != 0x40:
+            self.a.emit(rex)
+        self.a.emit(0x0F, 0x6E, 0xC0 | ((xmm & 7) << 3) | (gpr & 7))
+
+    def _sse_movd_gpr_xmm(self, gpr: int, xmm: int) -> None:
+        """MOVD r32, xmm (66 optional-REX 0F 7E /r)."""
+        rex = 0x40 | (4 if xmm >= 8 else 0) | (1 if gpr >= 8 else 0)
+        self.a.emit(0x66)
+        if rex != 0x40:
+            self.a.emit(rex)
+        self.a.emit(0x0F, 0x7E, 0xC0 | ((xmm & 7) << 3) | (gpr & 7))
+
+    def _sse_cvtsi2sd(self, xmm: int, gpr: int) -> None:
+        """CVTSI2SD xmm, r/m64 (F2 REX.W 0F 2A /r)."""
+        rex = 0x48 | (4 if xmm >= 8 else 0) | (1 if gpr >= 8 else 0)
+        self.a.emit(0xF2, rex, 0x0F, 0x2A,
+                    0xC0 | ((xmm & 7) << 3) | (gpr & 7))
+
+    def _sse_cvtsi2ss(self, xmm: int, gpr: int) -> None:
+        """CVTSI2SS xmm, r/m64 (F3 REX.W 0F 2A /r)."""
+        rex = 0x48 | (4 if xmm >= 8 else 0) | (1 if gpr >= 8 else 0)
+        self.a.emit(0xF3, rex, 0x0F, 0x2A,
+                    0xC0 | ((xmm & 7) << 3) | (gpr & 7))
+
+    def _sse_cvttsd2si(self, gpr: int, xmm: int) -> None:
+        """CVTTSD2SI r64, xmm (F2 REX.W 0F 2C /r), truncation toward zero."""
+        rex = 0x48 | (4 if gpr >= 8 else 0) | (1 if xmm >= 8 else 0)
+        self.a.emit(0xF2, rex, 0x0F, 0x2C,
+                    0xC0 | ((gpr & 7) << 3) | (xmm & 7))
+
+    def _sse_cvttss2si(self, gpr: int, xmm: int) -> None:
+        """CVTTSS2SI r64, xmm (F3 REX.W 0F 2C /r), truncation toward zero."""
+        rex = 0x48 | (4 if gpr >= 8 else 0) | (1 if xmm >= 8 else 0)
+        self.a.emit(0xF3, rex, 0x0F, 0x2C,
+                    0xC0 | ((gpr & 7) << 3) | (xmm & 7))
+
+    def _sse_convert(self, name: str, dst: int, src: int) -> None:
+        prefix, opcode = {
+            "cvtss2sd": (0xF3, 0x5A),
+            "cvtsd2ss": (0xF2, 0x5A),
+        }[name]
+        self.a.emit(prefix, 0x0F, opcode,
+                    0xC0 | ((dst & 7) << 3) | (src & 7))
+
+    def _sse_op(self, name: str, dst: int, src: int) -> None:
+        ops = {
+            "addss": (0xF3, 0x58), "subss": (0xF3, 0x5C),
+            "mulss": (0xF3, 0x59), "divss": (0xF3, 0x5E),
+            "addsd": (0xF2, 0x58), "subsd": (0xF2, 0x5C),
+            "mulsd": (0xF2, 0x59), "divsd": (0xF2, 0x5E),
+        }
+        prefix, opcode = ops[name]
+        self.a.emit(prefix, 0x0F, opcode,
+                    0xC0 | ((dst & 7) << 3) | (src & 7))
+
+    def _sse_ucomisd(self, dst: int, src: int) -> None:
+        self.a.emit(0x66, 0x0F, 0x2E,
+                    0xC0 | ((dst & 7) << 3) | (src & 7))
+
+    def _sse_ucomiss(self, dst: int, src: int) -> None:
+        self.a.emit(0x0F, 0x2E,
+                    0xC0 | ((dst & 7) << 3) | (src & 7))
+
+    def _fp_load_bits(self, ty: XType, gpr: int, xmm: int = 0) -> None:
+        if ty is XType.FLOAT:
+            self._sse_movd_xmm_gpr(xmm, gpr)
+        else:
+            self._sse_movq_xmm_gpr(xmm, gpr)
+
+    def _fp_store_bits(self, ty: XType, gpr: int, xmm: int = 0) -> None:
+        if ty is XType.FLOAT:
+            self._sse_movd_gpr_xmm(gpr, xmm)
+        else:
+            self._sse_movq_gpr_xmm(gpr, xmm)
+
+    def _fp_fail(self, ty: XType, suffix: str) -> None:
+        self.a.lea_rip(RCX, f"rt.err.{ty.value}.{suffix}")
+        # These checks live inside an ordinary native frame, whose stack is
+        # aligned before a call.  Enter rt_die with a real call (it never
+        # returns) so the Win32 calls in the fatal reporter stay aligned.
+        # Runtime helpers which already own a CALL frame keep tail-jumping.
+        self.a.call("rt_die")
+
+    def _fp_check_range(self, ty: XType, suffix: str) -> None:
+        """Reject NaN/Inf and closed-range overflow; preserve RAX on success."""
+        a = self.a
+        if ty is XType.FLOAT:
+            a.mov_rr(R11, RAX)
+            a.mov_ri32(R10, 0x7FFFFFFF)
+            a.and_rr(R11, R10)
+            a.mov_ri32(R10, 0x4F800000)          # +2**32 in binary32
+        else:
+            a.mov_rr(R11, RAX)
+            a.mov_ri(R10, 0x7FFFFFFFFFFFFFFF)
+            a.and_rr(R11, R10)
+            a.mov_ri(R10, 0x41F0000000000000)    # +2**32 in binary64
+        a.cmp_rr(R11, R10)
+        ok = self._fresh("fp.range.ok")
+        a.jcc("be", ok)
+        self._fp_fail(ty, suffix)
+        a.label(ok)
+
+    def _fp_error_suffix(self, op: str) -> str:
+        return {"+": "add", "-": "sub", "*": "mul", "/": "div"}.get(op, "neg")
+
+    def _fp_to_double_bits(self, ty: XType) -> None:
+        """Normalize a floating value in RAX to binary64 bits in RAX."""
+        if ty is XType.FLOAT:
+            self._sse_movd_xmm_gpr(0, RAX)
+            self._sse_convert("cvtss2sd", 0, 0)
+            self._sse_movq_gpr_xmm(RAX, 0)
+
+    def _emit_as_double_bits(self, expr: IRExpr) -> None:
+        """Evaluate any numeric expression and leave a binary64 bit pattern."""
+        self._emit_expr(expr)
+        if expr.ty is XType.FLOAT:
+            self._fp_to_double_bits(expr.ty)
+        elif expr.ty is XType.INT:
+            self._sse_cvtsi2sd(0, RAX)
+            self._sse_movq_gpr_xmm(RAX, 0)
+        elif expr.ty is XType.LOINT:
+            self.a.mov_rr(RCX, RAX)
+            self.a.call("rt_loint_to_double")
+        elif expr.ty not in (XType.FLOATS, XType.DABOU):
+            self._unsupported(f"{expr.ty.value} 作为浮点比较操作数")
+
     # -- expressions --------------------------------------------------
     def _emit_expr(self, expr: IRExpr) -> None:
         a = self.a
@@ -1133,7 +1556,16 @@ class NativeBackend(Backend):
             a.lea_rip(RAX, self._literal(expr.value))
             return
         if isinstance(expr, IRFloatConst):
-            self._unsupported("浮点常量")
+            value = float(expr.value)
+            if expr.ty is XType.FLOAT:
+                bits = struct.unpack("<I", struct.pack("<f", value))[0]
+                a.mov_ri32(RAX, bits)
+            elif expr.ty in (XType.FLOATS, XType.DABOU):
+                bits = struct.unpack("<Q", struct.pack("<d", value))[0]
+                a.mov_ri(RAX, bits)
+            else:
+                self._unsupported(f"{expr.ty.value} 常量")
+            return
         if isinstance(expr, IRVar):
             self._assert_type(expr.ty, "变量")
             if self.current_locals is not None and expr.name in self.current_locals:
@@ -1145,6 +1577,14 @@ class NativeBackend(Backend):
             return
         if isinstance(expr, IRUnaryNeg):
             self._assert_type(expr.ty, "一元负号")
+            if expr.ty in FLOAT_TYPES:
+                self._emit_expr(expr.operand)
+                if expr.ty is XType.FLOAT:
+                    a.mov_ri32(R11, 0x80000000)
+                else:
+                    a.mov_ri(R11, 0x8000000000000000)
+                a.xor_rr(RAX, R11)
+                return
             if expr.ty not in (XType.INT, XType.LOINT):
                 self._unsupported(f"{expr.ty.value} 一元负号")
             self._emit_expr(expr.operand)
@@ -1154,6 +1594,38 @@ class NativeBackend(Backend):
         if isinstance(expr, IRBinary):
             self._assert_type(expr.ty, "二元表达式")
             if expr.op in ("+", "-", "*", "/", "%"):
+                if expr.ty in FLOAT_TYPES:
+                    if expr.op == "%":
+                        self._unsupported(f"{expr.ty.value} 取模")
+                    self._emit_expr(expr.left)
+                    slot = self._push()
+                    a.mov_mr(RBP, self._scratch(slot), RAX)
+                    self._emit_expr(expr.right)
+                    a.mov_rr(RDX, RAX)
+                    if expr.op == "/":
+                        a.mov_rr(R11, RDX)
+                        if expr.ty is XType.FLOAT:
+                            a.mov_ri32(R10, 0x7FFFFFFF)
+                        else:
+                            a.mov_ri(R10, 0x7FFFFFFFFFFFFFFF)
+                        a.and_rr(R11, R10)
+                        nonzero = self._fresh("fp.div.nonzero")
+                        a.test_rr(R11, R11)
+                        a.jcc("ne", nonzero)
+                        self._fp_fail(expr.ty, "zero")
+                        a.label(nonzero)
+                    a.mov_rm(RAX, RBP, self._scratch(slot))
+                    self._pop()
+                    self._fp_load_bits(expr.ty, RAX, 0)
+                    self._fp_load_bits(expr.ty, RDX, 1)
+                    suffix = self._fp_error_suffix(expr.op)
+                    opname = {"+": "add", "-": "sub", "*": "mul",
+                              "/": "div"}[expr.op]
+                    self._sse_op(opname + ("ss" if expr.ty is XType.FLOAT else "sd"),
+                                 0, 1)
+                    self._fp_store_bits(expr.ty, RAX, 0)
+                    self._fp_check_range(expr.ty, suffix)
+                    return
                 if expr.ty is XType.STR:
                     if expr.op != "+":
                         self._unsupported(f"字符串运算符 {expr.op}")
@@ -1203,9 +1675,20 @@ class NativeBackend(Backend):
             a.call("rt_int_to_str" if expr.value.ty is XType.INT else "rt_loint_to_str")
             return
         if isinstance(expr, IRNumberToStr):
-            self._unsupported("浮点转文本")
+            if expr.value.ty not in FLOAT_TYPES:
+                self._unsupported(f"{expr.value.ty.value} 数值转文本")
+            self._emit_expr(expr.value)
+            self._fp_to_double_bits(expr.value.ty)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_float_to_str")
+            return
         if isinstance(expr, IRConvert):
             self._assert_type(expr.ty, "显式转换")
+            source = expr.value.ty
+            target = expr.ty
+            if source is target:
+                self._emit_expr(expr.value)
+                return
             if expr.ty is XType.INT and expr.value.ty is XType.INT:
                 self._emit_expr(expr.value)
                 return
@@ -1219,7 +1702,74 @@ class NativeBackend(Backend):
                 a.mov_rr(RCX, RAX)
                 a.call("rt_loint_to_int")
                 return
-            self._unsupported(f"{expr.value.ty.value} → {expr.ty.value} 转换")
+            if target in FLOAT_TYPES:
+                if source is XType.INT:
+                    self._emit_expr(expr.value)
+                    if target is XType.FLOAT:
+                        self._sse_cvtsi2ss(0, RAX)
+                        self._sse_movd_gpr_xmm(RAX, 0)
+                    else:
+                        self._sse_cvtsi2sd(0, RAX)
+                        self._sse_movq_gpr_xmm(RAX, 0)
+                    self._fp_check_range(target, "conv")
+                    return
+                if source is XType.LOINT:
+                    self._emit_expr(expr.value)
+                    a.mov_rr(RCX, RAX)
+                    a.lea_rip(RDX, f"rt.err.{target.value}.conv")
+                    a.call("rt_loint_to_fdouble")
+                    if target is XType.FLOAT:
+                        self._sse_convert("cvtsd2ss", 0, 0)
+                        self._sse_movd_gpr_xmm(RAX, 0)
+                    self._fp_check_range(target, "conv")
+                    return
+                if source in FLOAT_TYPES:
+                    self._emit_expr(expr.value)
+                    if source is XType.FLOAT and target is not XType.FLOAT:
+                        self._sse_movd_xmm_gpr(0, RAX)
+                        self._sse_convert("cvtss2sd", 0, 0)
+                        self._sse_movq_gpr_xmm(RAX, 0)
+                    elif source is not XType.FLOAT and target is XType.FLOAT:
+                        self._sse_movq_xmm_gpr(0, RAX)
+                        self._sse_convert("cvtsd2ss", 0, 0)
+                        self._sse_movd_gpr_xmm(RAX, 0)
+                    self._fp_check_range(target, "conv")
+                    return
+                self._unsupported(f"{source.value} → {target.value} 转换")
+            if target is XType.INT and source in FLOAT_TYPES:
+                self._emit_expr(expr.value)
+                self._fp_load_bits(source, RAX, 0)
+                if source is XType.FLOAT:
+                    self._sse_cvttss2si(RAX, 0)
+                else:
+                    self._sse_cvttsd2si(RAX, 0)
+                # Truncation happens first.  INT64_MIN is also the hardware
+                # indefinite result for NaN/Inf/overflow, and lies outside the
+                # X int range, so a signed range check catches every failure.
+                bad = self._fresh("f2i.range.bad")
+                ok = self._fresh("f2i.range.ok")
+                a.mov_ri(R10, INT_MIN)
+                a.cmp_rr(RAX, R10)
+                a.jcc("l", bad)
+                a.mov_ri(R10, INT_MAX)
+                a.cmp_rr(RAX, R10)
+                a.jcc("le", ok)
+                a.label(bad)
+                a.lea_rip(RCX, "rt.err.loint.to_int")
+                a.call("rt_die")
+                a.label(ok)
+                return
+            if target is XType.LOINT and source in FLOAT_TYPES:
+                self._emit_expr(expr.value)
+                if source is XType.FLOAT:
+                    self._sse_movd_xmm_gpr(0, RAX)
+                    self._sse_convert("cvtss2sd", 0, 0)
+                    self._sse_movq_gpr_xmm(RCX, 0)
+                else:
+                    a.mov_rr(RCX, RAX)
+                a.call("rt_f64_to_loint")
+                return
+            self._unsupported(f"{source.value} → {target.value} 转换")
         if isinstance(expr, IRCompare):
             self._emit_compare(expr)
             return
@@ -1242,9 +1792,25 @@ class NativeBackend(Backend):
             if expr.op == "!=":
                 a.emit(0x34, 0x01)       # xor al, 1: canonical boolean inversion
             return
+        if expr.left.ty in FLOAT_TYPES or expr.right.ty in FLOAT_TYPES:
+            self._emit_as_double_bits(expr.left)
+            slot = self._push()
+            a.mov_mr(RBP, self._scratch(slot), RAX)
+            self._emit_as_double_bits(expr.right)
+            a.mov_rr(RDX, RAX)
+            a.mov_rm(RAX, RBP, self._scratch(slot))
+            self._pop()
+            self._sse_movq_xmm_gpr(0, RAX)
+            self._sse_movq_xmm_gpr(1, RDX)
+            self._sse_ucomisd(0, 1)
+            cond = {"==": "e", "!=": "ne", "<": "b", "<=": "be",
+                    ">": "a", ">=": "ae"}[expr.op]
+            a.setcc_al(cond)
+            a.movzx_eax_al()
+            return
         numeric = (XType.INT, XType.LOINT)
         if expr.left.ty not in numeric or expr.right.ty not in numeric:
-            self._unsupported("非整数数值比较（或混合类型）")
+            self._unsupported("非数值比较（或混合类型）")
         if expr.left.ty is XType.LOINT or expr.right.ty is XType.LOINT:
             # Comparisons may mix int and loint (front-end rule); widen the
             # small side to a temporary signed-128 box, then compare both.
@@ -1352,6 +1918,11 @@ class NativeBackend(Backend):
                 self._emit_expr(stmt.value)
                 a.mov_rr(RCX, RAX)
                 a.call("rt_loint_to_str")
+            elif stmt.value.ty in FLOAT_TYPES:
+                self._emit_expr(stmt.value)
+                self._fp_to_double_bits(stmt.value.ty)
+                a.mov_rr(RCX, RAX)
+                a.call("rt_float_to_str")
             else:
                 self._unsupported(f"printif 的 {stmt.value.ty.value} 输出")
             a.mov_rr(RCX, RAX)
