@@ -68,3 +68,8 @@ pass
 - 写盘后（清理副本前）`.tmp/portable-refresh-disk.json`：2026-12-22T21:02:43+08:00，X used **1,164,870,167 B**、D free **184,063,037,440 B**、headroom **76,688,855,040 B**，floor/baseline OK。
 - 清理经`Resolve-Path`核对的本轮临时目录后，`.tmp/portable-refresh-closing-disk.json`：2026-12-22T21:04:06+08:00，X used **1,064,325,448 B**、D free **184,169,009,152 B**、headroom **76,794,826,752 B**，`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`。旧包备份保留在 `.tmp` 可回滚。此处X账包含本项目工作区全部缓存/实验备份，不等于新ZIP大小。
 - 本轮无下载、安装、新工具链、第三方包、付费API、后台常驻；只写 `D:\office\X`，不改AsterAI。Aster的专项额度不得被虚报为独立可信账单读数；本轮没有独立美元/人民币账单，不虚报实际花费/余额。逐项功能实现提交历史见ADR-0041～0047与既有证据，本证据只声称本轮快照/启动验证。
+
+## 6. 提交与推送回执
+
+- 文档/证据/ADR提交 `a8d7877d3fb453cb902b29baf06115658dd05641`（`docs: verify refreshed portable package and offline startup`，9文件），已推 GitHub `origin` 与 Gitee `gitee` 的 `main`；两端 `git ls-remote --heads` 均返回该SHA。未创建或移动旧标签，生成物没有入Git。
+- 推送后 `.tmp/portable-refresh-postpush-xdisk.json`（2026-12-22T21:06:44+08:00）：X used **1,064,637,886 B**、D free **184,169,177,088 B**、headroom **76,794,994,688 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、reasons/warnings为空。唯一工作区改动仍是原四份 `xseed0.3.0` WIP，未暂存、未打包、未发布。回执随后以本文件的小提交同步。

@@ -135,6 +135,24 @@
       "snapshot": ".tmp/portable-refresh-closing-disk.json"
     }
   },
+  "release": {
+    "docs_commit": "a8d7877d3fb453cb902b29baf06115658dd05641",
+    "pushed_to": ["origin", "gitee"],
+    "branch": "main",
+    "ls_remote_confirmed": true,
+    "tags_moved": false,
+    "postpush_snapshot": {
+      "checked_at": "2026-12-22T21:06:44+08:00",
+      "free_bytes": 184169177088,
+      "used_bytes": 1064637886,
+      "headroom_bytes": 76794994688,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "path": ".tmp/portable-refresh-postpush-xdisk.json"
+    },
+    "working_tree_remaining": ["seed/xseed.c", "seed/xstudio_native.c", "tests/test_xseed.py", "tests/test_xstudio_native.py"]
+  },
   "not_claimed": [
     "完整原始标准库已属实",
     "完全自研运行时或GUI",
