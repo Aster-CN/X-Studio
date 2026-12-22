@@ -242,6 +242,34 @@ class IRWhile(IRStmt):
 
 
 @dataclass(frozen=True)
+class IRFor(IRStmt):
+    """Bounded upward loop with an int bound evaluated once at entry."""
+
+    name: str
+    limit: IRExpr
+    body: tuple["IRStmt", ...]
+
+    def to_obj(self) -> dict[str, object]:
+        return {
+            "kind": "ir.for", "variable": self.name,
+            "limit": self.limit.to_obj(),
+            "body": [s.to_obj() for s in self.body],
+        }
+
+
+@dataclass(frozen=True)
+class IRBreak(IRStmt):
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.break"}
+
+
+@dataclass(frozen=True)
+class IRContinue(IRStmt):
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.continue"}
+
+
+@dataclass(frozen=True)
 class IRReturn(IRStmt):
     value: IRExpr
 
@@ -310,6 +338,8 @@ class IRModule:
                     has_gui(s) for s in stmt.else_body
                 )
             if isinstance(stmt, IRWhile):
+                return any(has_gui(s) for s in stmt.body)
+            if isinstance(stmt, IRFor):
                 return any(has_gui(s) for s in stmt.body)
             return False
 

@@ -14,10 +14,13 @@ from xcf.diagnostics import SourceSpan, error
 from .ast import (
     Assignment,
     BinaryOp,
+    BreakStmt,
     Call,
     Compare,
+    ContinueStmt,
     Expr,
     FloatLiteral,
+    ForStmt,
     IfStmt,
     IntLiteral,
     PrintStmt,
@@ -45,11 +48,14 @@ from .ir import (
     VALUE_TYPES,
     IRAssign,
     IRBinary,
+    IRBreak,
     IRCall,
     IRCompare,
+    IRContinue,
     IRConvert,
     IRExpr,
     IRFloatConst,
+    IRFor,
     IRIf,
     IRIntConst,
     IRIntToStr,
@@ -70,6 +76,7 @@ from .ir import (
 
 _RESERVED = frozenset({
     "dif", "printif", "int", "if", "ifs", "elif", "else", "for", "while",
+    "break", "continue",
     "wlier", "ste", "str", "list", "scunif", "ifinput", "andifs", "loint",
     "fulaot", "fulaots", "falot", "float", "floats", "dabou", "afts",
     "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox", "len",
@@ -103,6 +110,8 @@ class SemanticModel:
                 )
             if isinstance(stmt, IRWhile):
                 return any(scan(s) for s in stmt.body)
+            if isinstance(stmt, IRFor):
+                return any(scan(s) for s in stmt.body)
             return False
         return any(scan(s) for s in self.statements)
 
@@ -117,6 +126,8 @@ class SemanticModel:
                 )
             if isinstance(stmt, IRWhile):
                 return any(scan(s) for s in stmt.body)
+            if isinstance(stmt, IRFor):
+                return any(scan(s) for s in stmt.body)
             return False
         return any(scan(s) for s in self.statements)
 
@@ -130,6 +141,7 @@ class SemanticAnalyzer:
         self.function_map: dict[str, IRSumFunction | IRFunction] = {}
         self.function_lines: dict[str, int] = {}
         self._returning: XType | None = None
+        self._loop_depth = 0
 
     def _fail(self, code: str, message: str, span: SourceSpan) -> None:
         raise error(code, message, span)
@@ -276,19 +288,22 @@ class SemanticAnalyzer:
         )
         self.function_map[fn.name] = placeholder
         self.function_lines[fn.name] = fn.span.line
-        saved_scopes, saved_symbols, saved_names, saved_returning = (
+        saved_scopes, saved_symbols, saved_names, saved_returning, saved_loop_depth = (
             self.scopes, self.symbol_order, self._symbol_names, self._returning,
+            self._loop_depth,
         )
         self.scopes = [{name: ty for name, ty in zip(names, param_types)}]
         self.symbol_order = []
         self._symbol_names = set(names)
         self._returning = return_type
+        self._loop_depth = 0
         try:
             body = tuple(self._stmt(stmt) for stmt in fn.body)
             locals_ = tuple(self.symbol_order)
         finally:
-            self.scopes, self.symbol_order, self._symbol_names, self._returning = (
+            self.scopes, self.symbol_order, self._symbol_names, self._returning, self._loop_depth = (
                 saved_scopes, saved_symbols, saved_names, saved_returning,
+                saved_loop_depth,
             )
         if not self._always_returns(body):
             self._fail(
@@ -305,6 +320,22 @@ class SemanticAnalyzer:
 
     @classmethod
     def _always_returns(cls, body: tuple[IRStmt, ...]) -> bool:
+        def has_loop_break(statements: tuple[IRStmt, ...]) -> bool:
+            """A break directly in this loop body defeats the while-true rule.
+
+            Nested loops own their breaks; a break inside an if belongs to the
+            enclosing loop and therefore still counts here.
+            """
+            for s in statements:
+                if isinstance(s, IRBreak):
+                    return True
+                if isinstance(s, IRIf):
+                    if any(has_loop_break(b) for _, b in s.branches) or has_loop_break(s.else_body):
+                        return True
+                if isinstance(s, (IRWhile, IRFor)):
+                    continue
+            return False
+
         for stmt in body:
             if isinstance(stmt, IRReturn):
                 return True
@@ -319,7 +350,8 @@ class SemanticAnalyzer:
                 # conservative rule, not a general constant-expression engine.
                 c = stmt.condition
                 if c.op in {"==", "<=", ">="} and c.left == c.right \
-                        and cls._always_returns(stmt.body):
+                        and cls._always_returns(stmt.body) \
+                        and not has_loop_break(stmt.body):
                     return True
         return False
 
@@ -580,8 +612,37 @@ class SemanticAnalyzer:
             return IRIf(tuple(branches), else_body)
         if isinstance(stmt, WhileStmt):
             icond = self._compare(stmt.condition)
-            ibody = self._block(stmt.body)
+            self._loop_depth += 1
+            try:
+                ibody = self._block(stmt.body)
+            finally:
+                self._loop_depth -= 1
             return IRWhile(icond, ibody)
+        if isinstance(stmt, ForStmt):
+            limit = self._expr(stmt.limit)
+            if limit.ty is not XType.INT:
+                self._fail(
+                    "XV3305",
+                    "for 的循环最大值必须是 int 表达式；其它类型请先显式转换",
+                    stmt.limit.span,
+                )
+            # The existing function/program-scope assignment rule deliberately
+            # reuses an existing int i.  A str/other type is a type error.
+            self._assign(stmt.name, IRIntConst(0), stmt.span)
+            self._loop_depth += 1
+            try:
+                body = self._block(stmt.body)
+            finally:
+                self._loop_depth -= 1
+            return IRFor(stmt.name, limit, body)
+        if isinstance(stmt, BreakStmt):
+            if self._loop_depth == 0:
+                self._fail("XV3303", "break 只能直接写在 while 或 for 循环体内", stmt.span)
+            return IRBreak()
+        if isinstance(stmt, ContinueStmt):
+            if self._loop_depth == 0:
+                self._fail("XV3304", "continue 只能直接写在 while 或 for 循环体内", stmt.span)
+            return IRContinue()
         if isinstance(stmt, ReturnStmt):
             if self._returning is None:
                 self._fail("XV3400", "ruturn 只能写在 dif 的函数体内", stmt.span)

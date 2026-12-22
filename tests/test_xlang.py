@@ -325,7 +325,7 @@ class FrontendTests(unittest.TestCase):
             ("ifs 1==1:\n    printif(1)\n        printif(2)\n", "XV2005"),
             ("elif 1==1:\n    printif(1)\n", "XV2021"),
             ("else:\n    printif(1)\n", "XV2021"),
-            ("for i=0<3:\n    printif(i)\n", "XV2001"),
+            ("for i=0<3:\n    printif(i)\n", "XV2006"),
             ("return 1\n", "XV2001"),
         ]:
             with self.subTest(text=text.splitlines()[0]):

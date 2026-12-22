@@ -21,10 +21,13 @@ from ..ir import (
     INT_MIN,
     IRAssign,
     IRBinary,
+    IRBreak,
     IRCall,
     IRCompare,
+    IRContinue,
     IRConvert,
     IRExpr,
+    IRFor,
     IRIf,
     IRFloatConst,
     IRIntConst,
@@ -374,6 +377,8 @@ class _Emitter:
         self.indent = 1
         self.next_temp = 0
         self.plain_vars = False
+        # (break label, continue label, for variable or None, for limit or None)
+        self.loops: list[tuple[str, str, str | None, str | None]] = []
 
     def line(self, text: str) -> None:
         self.lines.append("    " * self.indent + text)
@@ -489,6 +494,11 @@ class _Emitter:
                 self.line(f"{_var(stmt.name)} = {value};")
             else:
                 self.line(f"{_var(stmt.name)} = {value};")
+            if stmt.ty is XType.INT:
+                for end, _step, binder, bound in reversed(self.loops):
+                    if binder == stmt.name and bound is not None:
+                        self.line(f"if ({_var(stmt.name)} > {bound}) goto {end};")
+                        break
             return
         if isinstance(stmt, IRPrint):
             value = self.expr(stmt.value)
@@ -510,14 +520,59 @@ class _Emitter:
             self.if_chain(stmt.branches, stmt.else_body, first=True)
             return
         if isinstance(stmt, IRWhile):
+            end = self.temp()
+            cont = self.temp()
+            self.loops.append((end, cont, None, None))
             self.line("while (true) {")
             self.indent += 1
+            self.line(f"{cont}: ;")
             condition = self.expr(stmt.condition)
-            self.line(f"if (!{condition}) break;")
+            self.line(f"if (!({condition})) goto {end};")
             for child in stmt.body:
                 self.stmt(child)
             self.indent -= 1
             self.line("}")
+            self.line(f"{end}: ;")
+            self.loops.pop()
+            return
+        if isinstance(stmt, IRFor):
+            limit_expr = self.expr(stmt.limit)
+            bound = self.temp()
+            end = self.temp()
+            step = self.temp()
+            self.line("{")
+            self.indent += 1
+            self.line(f"const std::int64_t {bound} = {limit_expr};")
+            self.line(f"{_var(stmt.name)} = static_cast<std::int64_t>(0);")
+            self.loops.append((end, step, stmt.name, bound))
+            self.line("while (true) {")
+            self.indent += 1
+            self.line(f"if (!({_var(stmt.name)} <= {bound})) goto {end};")
+            self.line("{")
+            self.indent += 1
+            for child in stmt.body:
+                self.stmt(child)
+            self.indent -= 1
+            self.line("}")
+            self.line(f"{step}: ;")
+            self.line(f"if ({_var(stmt.name)} > {bound}) goto {end};")
+            self.line(f"{_var(stmt.name)} = xrt_add({_var(stmt.name)}, static_cast<std::int64_t>(1));")
+            self.indent -= 1
+            self.line("}")
+            self.line(f"{end}: ;")
+            self.loops.pop()
+            self.indent -= 1
+            self.line("}")
+            return
+        if isinstance(stmt, IRBreak):
+            if not self.loops:
+                raise BackendError("cpp backend: break outside loop", code="XLANG9003")
+            self.line(f"goto {self.loops[-1][0]};")
+            return
+        if isinstance(stmt, IRContinue):
+            if not self.loops:
+                raise BackendError("cpp backend: continue outside loop", code="XLANG9003")
+            self.line(f"goto {self.loops[-1][1]};")
             return
         if isinstance(stmt, IRReturn):
             self.line(f"return {self.expr(stmt.value)};")

@@ -171,7 +171,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "裸大整数不自动升级为 loint；显式转换结果仍受目标类型范围检查。",
             "加减乘以及函数求和等每一步遇到溢出：运行时报错并停止，不返回越界值。",
             "多个正整数相加时每一步都要在范围内；例如 4294967296 + 1 会运行期溢出。",
-            "默认原生当前已接通 int、loint、float、floats、dabou；仍有 for/list/andifs 等未实现项，不能称完整原始库。",
+            "默认原生当前已接通 int、loint、float、floats、dabou；仍有 list/andifs 等未实现项，不能称完整原始库。",
         ),
     ),
     _entry(
@@ -347,8 +347,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     _entry(
         "while", "while · 当型循环", "流程控制", READY,
         "先判断条件 · 循环体缩进 · 手动更新变量",
-        "while 在条件为真时反复执行缩进块。Beta 没有 break / continue"
-        "等循环跳转；循环变量通常需要在循环体内手动更新。",
+        "while 在条件为真时反复执行缩进块。break 提前离开最内层循环，"
+        "continue 跳过本轮剩余语句并回到条件判断；循环变量通常需要在循环体内手动更新。",
         syntax=(
             "while 条件:",
             "    语句",
@@ -366,7 +366,40 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         notes=(
             "条件与 ifs 相同：用一个比较表达式，不接受逻辑连接或布尔字面量。",
             "循环体内更新 int 时同样按 [-2^32, +2^32] 检查；不要把循环计数推到范围之外。",
-            "while 属于当前可用功能；for 已在定义稿登记，但本版尚未实现。",
+            "while 属于当前可用功能；闭区间 for 循环和 break/continue 也已接通默认原生与显式 cpp。",
+        ),
+    ),
+    _entry(
+        "for", "for · 闭区间计数循环", "流程控制", READY,
+        "0..max 闭区间上限 · 自动步进 1 · 默认原生与显式 cpp 已实测",
+        "for i in max: 让整数 i 从 0 开始，每轮执行循环体后自动加 1，覆盖 0 到 max 的闭区间；"
+        "max 小于 0 时跳过。i 是当前作用域的有界 int，也可以复用已有 int 变量。"
+        "break 立即结束最内层循环，continue 跳过本轮剩余语句再进入下一轮检查或步进。",
+        syntax=(
+            "for i in 最大值:",
+            "    循环体  ## i 从 0 开始，每轮结束自动加 1，直到包含 max",
+            "    ifs i == 2:",
+            "        continue  ## 跳过本轮剩余语句",
+            "    ifs i == 4:",
+            "        break     ## 立即结束最内层循环",
+        ),
+        example=r"""
+            #xiflook<>
+            total = 0
+            for i in 4:
+                total = total + i
+                printif(i)
+            printif(total)
+        """,
+        notes=(
+            "当前接通的是 `for i in <int表达式>:` 的向上计数、步长 1、闭区间 0..max；"
+            "不是通用 C 式 for，也不支持范围区间、步长参数、反向循环或 +=。",
+            "上限表达式只求值一次；max<0 时直接跳过且 i 保持原值（新建时从 0 开始）。"
+            "达到 max 后正常步进到 max+1；若 max 已是 int 上限，自动步进仍按已有 checked 溢出规则报错停止。",
+            "循环体内给 i 赋值超过 max 会立即结束循环且不再自动加 1；正常步进仍加 1。"
+            "break/continue 只作用于最内层 for/while。",
+            "for 可在顶层与值返回函数体中使用；函数要保证返回，循环之外仍须有可达的 ruturn。"
+            "这是 X-0.1.5 的前瞻 for 切片，不代表 X-0.1.5 的全部定义已经实现。",
         ),
     ),
     _entry(
@@ -561,19 +594,20 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "planned", "已定义但本版尚未实现 · 速览", "边界", REFERENCE,
         "定义稿有登记 ≠ 默认原生可用 ≠ 完整原始库",
         "Aster 正在逐项给出 X 的完整定义。默认原生 native-x64 已实测：int、loint、float、floats、dabou、str、"
-        "dif、printif、scunif/ifinput、if…elif…else、ifs…ifs…else、while 等初始子集。"
-        "仍缺 andifs、for、list、afts 等；不能只因数值类型接通就称原始库已经完整实装。",
+        "dif、printif、scunif/ifinput、if…elif…else、ifs…ifs…else、while、for 等初始子集。"
+        "仍缺 andifs、list、afts 等；不能只因部分函数接通就称原始库已经完整实装。",
         syntax=(
-        "默认原生已实测：int · loint · float · floats · dabou · str · dif · printif · scunif/ifinput · if/elif/else · ifs/else · while",
+        "默认原生已实测：int · loint · float · floats · dabou · str · dif · printif · scunif/ifinput · if/elif/else · ifs/else · while · for",
             "X-0.1.5 前瞻切片已实测：len(str) 按 Unicode 码点数返回 int",
-            "未实现：for · 逻辑运算 · list",
+            "X-0.1.5 前瞻切片已实测：for 闭区间循环、break、continue",
+            "未实现：逻辑运算 · list",
             "未实现：andifs · ifos / rootos / rtos · afts · true / false · ^//",
         ),
         notes=(
             "loint 与 float/floats/dabou 均已接通默认原生与 X Studio；浮点同型算术、比较、转换、格式化及运行期越界已实测；"
             "「定义已登记」不等于「默认原生可用」，更不等于原始库完整。",
             "无头模式的基础编译已接通（无 C/X 头即无头）；ifos 等无头专属语法仍未实现。",
-            "scunif / ifinput 已接通默认原生与显式 cpp；for、list、完整原始库与 X 自举尚未完成，当前只是初始基本子集。",
+            "scunif / ifinput、for 已接通默认原生与显式 cpp；list、完整原始库与 X 自举尚未完成，当前只是初始基本子集。",
             "len(str) 已接通默认原生与显式 cpp；len(list) 与 list 尚未实现，不能称完整 len 或 X-0.1.5 已完成。",
             "uibox 是 DSH 原型内建，不是定稿标准库；astdio.xh 仍是实验性初始基本库描述符。",
             "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
@@ -583,19 +617,20 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "astdio.xh", "astdio.xh · 基本库描述符（实验性）", "基本库文件", READY,
-        "仅描述符被装载 · 默认原生实测15项 · 不等于完整原始库",
+        "仅描述符被装载 · 默认原生实测16项 · 不等于完整原始库",
         "X-0.1.3 实验性装载 astdio.xh：空 X 头默认包含它，编译器读取仓库内描述符并校验显式库名。"
         "该文件不是可执行库。经 tools/audit_astdio.py 在默认原生 native-x64 实跑，"
-        "当前可确认的导出为 printif、scunif、ifinput、str、dif、if、ifs、elif、else、while、int、loint、float、floats、dabou 共15项；"
+        "当前可确认的导出为 printif、scunif、ifinput、str、dif、if、ifs、elif、else、while、int、loint、float、floats、dabou、for 共16项；"
         "其中浮点三类型现由默认原生 native-x64 直接支持，不是仅显式 cpp 诊断后端可用；"
-        "另外7项仅登记，未实现。原始标准库尚不完整，不能因文件可加载就称已实装完整原始库。",
+        "另外6项仅登记，未实现。原始标准库尚不完整，不能因文件可加载就称已实装完整原始库。",
         syntax=(
             "astdio.xh  ← 第一手列出的基本库文件",
-            "默认原生已实测15项：printif · scunif · ifinput · str · dif · if · ifs · elif · else · while · int · loint · float · floats · dabou",
+            "默认原生已实测16项：printif · scunif · ifinput · str · dif · if · ifs · elif · else · while · int · loint · float · floats · dabou · for",
             "浮点：float（原 fulaot）· floats · dabou，闭区间 ±2^32；与显式 cpp 对照的边界舍入一致",
             "已实现：scunif / ifinput（无参读一行，二者同义）",
             "第一手提及、尚未实现：andifs（补充函数）",
-            "尚未实现：for（循环）· list · afts（数据结构与打包）",
+            "已实现：for 闭区间循环 + break/continue（X-0.1.5 前瞻切片）",
+            "尚未实现：list · afts（数据结构与打包）",
             "尚未实现：ifos · rootos（简写 rtos）",
             "while 原 wlier；str 原 ste",
         ),
@@ -604,7 +639,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "`wlier→while`、`fulaot→float`、`ste→str` 经 Aster 审定；其余 X 风名字保留，不能自动按 C/Python 同名推断语义。",
             "`andifs` 由原始定义声明为无头不可用；`ifos` 的后续归属仍待明确。其余通用性以最新总则及后续第一手为准。",
             "本文件是元数据描述符而非原生库或完整标准库。默认 native-x64 已接通 loint 与 float/floats/dabou，浮点直接生成 x64/SSE 机器码；"
-            "scunif/ifinput 已接通默认原生与显式 cpp；andifs/for/list/afts/ifos/rootos/rtos 仍未实现，不能称完整原始库。"
+            "scunif/ifinput、for 已接通默认原生与显式 cpp；andifs/list/afts/ifos/rootos/rtos 仍未实现，不能称完整原始库。"
             "其他 X 库必须明确填入名称，未知库报 XV1013；C 头 #include 报 XV1010。",
             "可重跑审计：D:\\Dev\\Python\\python.exe -B -X utf8 tools/audit_astdio.py；"
             "只有前端接受、后端生成并运行且输出匹配、stderr 为空，才记为该后端实测通过。",

@@ -32,7 +32,8 @@ from ..ir import (
     INT_MIN, INT_MAX, IRModule, IRSumFunction, IRFunction, IRExpr, IRStmt,
     IRIntConst, IRFloatConst, IRStrConst, IRVar, IRUnaryNeg, IRBinary,
     IRCall, IRConvert, IRIntToStr, IRNumberToStr, IRStrLen, IRCompare, IRAssign,
-    IRPrint, IRShowMessage, IRIf, IRWhile, IRReturn, XType, FLOAT_TYPES,
+    IRPrint, IRShowMessage, IRIf, IRWhile, IRFor, IRBreak, IRContinue,
+    IRReturn, XType, FLOAT_TYPES,
 )
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -80,6 +81,8 @@ class NativeBackend(Backend):
         self.local_count = 0
         self.depth = 0
         self.counter = 0
+        # (break label, continue label, for binder or None, bound scratch or None)
+        self.loops: list[tuple[str, str, str | None, int | None]] = []
 
     # -- public Backend contract --------------------------------------
     def emit(self, module: IRModule) -> str:
@@ -1938,6 +1941,18 @@ class NativeBackend(Backend):
             self._assert_type(stmt.ty, "赋值")
             self._emit_expr(stmt.expression)
             self._store_var(stmt.name, stmt.ty)
+            # X-0.1.5 (Aster's first-hand clarification): assigning a for
+            # variable beyond its maximum ends that loop immediately, without
+            # a further automatic increment.  Values inside the range continue
+            # normally; a negative/new value is likewise handled by this test.
+            if stmt.ty is XType.INT:
+                for end, _step, binder, limit_slot in reversed(self.loops):
+                    if binder == stmt.name and limit_slot is not None:
+                        self._emit_expr(IRVar(stmt.name, XType.INT))
+                        a.mov_rm(RDX, RBP, self._scratch(limit_slot))
+                        a.cmp_rr(RAX, RDX)
+                        a.jcc("g", end)
+                        break
             return
         if isinstance(stmt, IRPrint):
             if stmt.value.ty is XType.STR:
@@ -1995,10 +2010,54 @@ class NativeBackend(Backend):
             self._emit_compare(stmt.condition)
             a.test_rr(RAX, RAX)
             a.jcc("e", end)
+            self.loops.append((end, start, None, None))
             for child in stmt.body:
                 self._emit_stmt(child)
+            self.loops.pop()
             a.jmp(start)
             a.label(end)
+            return
+        if isinstance(stmt, IRFor):
+            # Evaluate the maximum once, before the binder's implicit zero.
+            limit_slot = self._push()
+            self._emit_expr(stmt.limit)
+            a.mov_mr(RBP, self._scratch(limit_slot), RAX)
+            a.xor_rr(RAX, RAX)
+            self._store_var(stmt.name, XType.INT)
+            start = self._fresh("for.start")
+            step = self._fresh("for.step")
+            end = self._fresh("for.end")
+            a.label(start)
+            self._emit_expr(IRVar(stmt.name, XType.INT))
+            a.mov_rm(RDX, RBP, self._scratch(limit_slot))
+            a.cmp_rr(RAX, RDX)
+            a.jcc("g", end)             # include i == maximum; negative max skips
+            self.loops.append((end, step, stmt.name, limit_slot))
+            for child in stmt.body:
+                self._emit_stmt(child)
+            self.loops.pop()
+            a.label(step)               # continue arrives here, then normal +1
+            self._emit_expr(IRVar(stmt.name, XType.INT))
+            a.mov_rm(RDX, RBP, self._scratch(limit_slot))
+            a.cmp_rr(RAX, RDX)
+            a.jcc("g", end)             # a body assignment above max ends here
+            a.mov_rr(RCX, RAX)
+            a.mov_ri(RDX, 1)
+            a.call("rt_add_int")       # checked int + 1, existing XRT01 boundary
+            self._store_var(stmt.name, XType.INT)
+            a.jmp(start)
+            a.label(end)
+            self._pop()
+            return
+        if isinstance(stmt, IRBreak):
+            if not self.loops:
+                self._unsupported("循环外 break")
+            a.jmp(self.loops[-1][0])
+            return
+        if isinstance(stmt, IRContinue):
+            if not self.loops:
+                self._unsupported("循环外 continue")
+            a.jmp(self.loops[-1][1])
             return
         if isinstance(stmt, IRReturn):
             self._assert_type(stmt.value.ty, "返回值")
@@ -2085,6 +2144,7 @@ class NativeBackend(Backend):
         self.local_count = slots
         self.current_function = fn
         self.depth = 0
+        self.loops = []
         self.return_label = self._fresh("return")
         self.frame_size = align_up(self.local_count * 8 + SCRATCH + 32, 16)
         a.label("fn." + fn.name)
@@ -2123,6 +2183,7 @@ class NativeBackend(Backend):
         self.current_function = None
         self.return_label = None
         self.depth = 0
+        self.loops = []
 
     def _script(self, module: IRModule) -> bytes:
         a = Asm()
@@ -2143,6 +2204,7 @@ class NativeBackend(Backend):
         self.return_label = None
         self.depth = 0
         self.counter = 0
+        self.loops = []
 
         for name, ty in module.symbols:
             self._assert_type(ty, f"全局变量 {name}")

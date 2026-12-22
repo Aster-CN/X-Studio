@@ -138,7 +138,7 @@ CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
     ),
     (
         "for_loop", ("for", "printif"),
-        "total = 0\nfor i in 3:\n    total = total + i\nprintif(total)", "3\n",
+        "total = 0\nfor i in 3:\n    total = total + i\nprintif(total)", "6\n",
     ),
     (
         "list_literal", ("list", "printif"),

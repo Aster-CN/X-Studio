@@ -42,13 +42,13 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(
             report["observed"]["native_verified"],
             ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
-             "else", "while", "int", "loint", "float", "floats", "dabou"],
+             "else", "while", "int", "loint", "float", "floats", "dabou", "for"],
         )
         self.assertEqual(report["observed"]["cpp_backend_only"], [])
         self.assertEqual(report["observed"]["frontend_only"], [])
         self.assertEqual(
             report["observed"]["not_implemented"],
-            ["andifs", "for", "list", "afts", "ifos", "rootos", "rtos"],
+            ["andifs", "list", "afts", "ifos", "rootos", "rtos"],
         )
         self.assertEqual(
             report["observed"]["extra_definitions"],

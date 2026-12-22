@@ -9,10 +9,13 @@ from __future__ import annotations
 from .ast import (
     Assignment,
     BinaryOp,
+    BreakStmt,
     Call,
     Compare,
+    ContinueStmt,
     Expr,
     FloatLiteral,
+    ForStmt,
     IfStmt,
     IntLiteral,
     PrintStmt,
@@ -38,6 +41,7 @@ from .tokens import LexedLine, Token
 _COMPARE_KINDS = frozenset({"EQ", "NE", "LT", "LE", "GT", "GE"})
 _KEYWORDS = frozenset({
     "dif", "printif", "int", "if", "ifs", "elif", "else", "for", "while",
+    "break", "continue",
     "wlier", "ste", "str", "list", "scunif", "ifinput", "andifs", "loint",
     "fulaot", "fulaots", "falot", "float", "floats", "dabou", "afts",
     "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox", "len",
@@ -300,6 +304,30 @@ class Parser:
         body, i = self._parse_suite(line_index + 1, indent, first.span)
         return WhileStmt(condition, body, first.span), i
 
+    def _parse_for(self, line_index: int, indent: int) -> tuple[ForStmt, int]:
+        """Parse only the first-hand X-0.1.5 shape ``for i in 最大值:``."""
+        line = self.lines[line_index]
+        tokens = line.tokens
+        first = tokens[0]
+        if len(tokens) < 4 or tokens[1].kind != "IDENT":
+            raise error(
+                "XV2006", "for 的写法是 for i in 最大值:；需要循环变量名", first.span
+            )
+        name_token = tokens[1]
+        if name_token.value == "in" or name_token.value in _KEYWORDS:
+            raise error(
+                "XV2006", "for 后面需要一个普通循环变量名，不能使用关键字或 in", name_token.span
+            )
+        if tokens[2].kind != "IDENT" or tokens[2].value != "in":
+            raise error(
+                "XV2006", "for 的写法是 for i in 最大值:；变量名后需要 in", tokens[2].span
+            )
+        limit, j = self._parse_expr(tokens, 3)
+        self._expect(tokens, j, "COLON", "for 最大值后须有 :")
+        self._expect(tokens, j + 1, "EOF", "for 行末有多余记号")
+        body, i = self._parse_suite(line_index + 1, indent, first.span)
+        return ForStmt(name_token.value, limit, body, first.span), i
+
     def _parse_statement(self, line_index: int, indent: int) -> tuple[Stmt, int]:
         line = self.lines[line_index]
         if line.indent != indent:
@@ -316,6 +344,14 @@ class Parser:
             return self._parse_if(line_index, indent)
         if word == "while":
             return self._parse_while(line_index, indent)
+        if word == "for":
+            return self._parse_for(line_index, indent)
+        if word == "break":
+            self._expect(tokens, 1, "EOF", "break 单独成行，行末不能跟表达式")
+            return BreakStmt(first.span), line_index + 1
+        if word == "continue":
+            self._expect(tokens, 1, "EOF", "continue 单独成行，行末不能跟表达式")
+            return ContinueStmt(first.span), line_index + 1
         if word in {"elif", "else"}:
             raise error("XV2021", f"{word} 前面没有同一缩进级别的 ifs", first.span)
         if word == "dif":
@@ -339,7 +375,7 @@ class Parser:
             return Assignment(first.value, expression, first.span), line_index + 1
         raise error(
             "XV2001",
-            "这条语句尚不支持；X-0.1.3 支持赋值、if…elif…else、ifs…ifs…else、while、printif、uibox 与 dif",
+            "这条语句尚不支持；X Studio 当前支持赋值、if…elif…else、ifs…ifs…else、while、for i in 最大值、break、continue、printif、uibox 与 dif",
             first.span,
         )
 

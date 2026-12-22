@@ -728,11 +728,12 @@ class XStudio(tk.Tk):
             font=(UI, 10, "bold"), anchor="w",
         ).pack(fill="x", padx=15, pady=(0, 6))
         for token, description in (
-            ("dif", "定义函数 · 求和体 / 值返回体"),
-            ("if / ifs", "elif / else · 条件分支"),
-            ("while", "有界循环"),
-            ("printif", "UTF-8 控制台输出"),
-            ("uibox", "原生窗口（原型内建）"),
+              ("dif", "定义函数 · 求和体 / 值返回体"),
+              ("if / ifs", "elif / else · 条件分支"),
+              ("while", "有界循环"),
+              ("for", "0..max · 闭区间循环"),
+              ("printif", "UTF-8 控制台输出"),
+              ("uibox", "原生窗口（原型内建）"),
         ):
             row = tk.Frame(side, bg=PANEL)
             row.pack(fill="x", padx=15, pady=2)
@@ -1568,7 +1569,7 @@ class XStudio(tk.Tk):
             # lines.  X strings are single-line, so exclude newlines here;
             # comment spans are raised above strings afterwards.
             ("string", r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\''),
-            ("keyword", r"\b(?:dif|ifs|if|elif|else|while|ruturn|len)\b"),
+            ("keyword", r"\b(?:dif|ifs|if|elif|else|while|for|break|continue|ruturn|len)\b"),
             ("builtin", r"\b(?:printif|uibox|int|str)\b"),
             ("number", r"\b\d+\b"),
             ("operator", r"==|!=|<=|>=|[+\-*/%=<>]"),

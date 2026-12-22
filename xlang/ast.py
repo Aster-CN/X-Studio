@@ -110,12 +110,40 @@ class WhileStmt:
 
 
 @dataclass(frozen=True, slots=True)
+class ForStmt:
+    """X-0.1.5 bounded upward loop: ``for i in 最大值:``.
+
+    The bound is an int expression.  The loop variable is an int visible in
+    the surrounding function/program scope; body assignments to it use the
+    super-limit rule.  The first slice keeps only this first-hand shape.
+    """
+
+    name: str
+    limit: Expr
+    body: tuple["Stmt", ...]
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class BreakStmt:
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class ContinueStmt:
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
 class ReturnStmt:
     value: Expr
     span: SourceSpan
 
 
-Stmt: TypeAlias = Assignment | PrintStmt | UiStmt | IfStmt | WhileStmt | ReturnStmt
+Stmt: TypeAlias = (
+    Assignment | PrintStmt | UiStmt | IfStmt | WhileStmt | ForStmt
+    | BreakStmt | ContinueStmt | ReturnStmt
+)
 
 
 # ---- declarations and program -------------------------------------------
@@ -197,6 +225,15 @@ def pretty(node: object) -> str:
             for x in s.body:
                 lines.extend(stmt_lines(x, indent + 4))
             return lines
+        if isinstance(s, ForStmt):
+            lines = [f"{pad}for {s.name} in {expr_text(s.limit)}:"]
+            for x in s.body:
+                lines.extend(stmt_lines(x, indent + 4))
+            return lines
+        if isinstance(s, BreakStmt):
+            return [pad + "break"]
+        if isinstance(s, ContinueStmt):
+            return [pad + "continue"]
         if isinstance(s, IfStmt):
             lines: list[str] = []
             for cond, body in s.branches:

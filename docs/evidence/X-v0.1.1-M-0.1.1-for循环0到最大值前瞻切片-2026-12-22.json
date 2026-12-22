@@ -1,0 +1,118 @@
+{
+  "schema": "x-evidence/1",
+  "id": "X-v0.1.1-M-0.1.1-for-slice-2026-12-22",
+  "date": "2026-12-22",
+  "title": "for i in 最大值：X-0.1.5前瞻有界循环切片",
+  "adr": "docs/decisions/0049-for循环0到最大值前瞻切片.md",
+  "report": "docs/evidence/X-v0.1.1-M-0.1.1-for循环0到最大值前瞻切片-2026-12-22.md",
+  "status": "implemented-and-verified-default-native; not-full-X-0.1.5; package-not-rebuilt; receipt-pending",
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "slice": "X-0.1.5-foresight-for-only"
+  },
+  "claim": "默认 native-x64 与显式 cpp 对照后端均支持 for i in <int表达式> 的 0..max 闭区间、正向步长1循环，以及最内层 break/continue；并同步 astdio.xh 实测清单。",
+  "change": {
+    "frontend": ["xlang/ast.py", "xlang/parser.py", "xlang/ir.py", "xlang/sema.py"],
+    "default_backend": ["xlang/backends/native.py"],
+    "comparison_backend": ["xlang/backends/cpp.py"],
+    "ui_dictionary": ["xlang/dictionary.py", "xlang/gui.py", "xlang/multilang.py"],
+    "manifest": ["lib/astdio.xh"],
+    "tests": ["tests/test_for_loop.py", "tests/test_xlang.py", "tests/test_astdio_audit.py", "tests/test_dictionary.py", "tests/test_multilang.py", "tools/audit_astdio.py"],
+    "examples": ["examples/x_v015_for_loop.x"]
+  },
+  "semantics": {
+    "syntax": "for i in <int expression>:",
+    "range": "inclusive 0..max; max evaluated once; zero iterations when max < 0",
+    "step": "normal checked int +1 after each body unless break/return",
+    "binding": "reusable and assignable int in current function/script scope; body assignment above max exits before step; smaller assignment still gets one step",
+    "break_continue": "break exits innermost loop; continue enters for step/next iteration, or jumps to while condition",
+    "errors": ["XV2006", "XV3302", "XV3303", "XV3304", "XV3305", "XV3401"],
+    "termination": "not guaranteed for every program (body can alter binding); no cancellation/timeout slice"
+  },
+  "tests": {
+    "new_for_tests": {"ran": 9, "ok": 9},
+    "targeted": ["tests.test_xlang", "tests.test_for_loop", "tests.test_dictionary", "tests.test_multilang", "tests.test_astdio_audit", "tests.test_quality_regressions", "tests.test_ui_reported_bugs"],
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "cwd": "D:\\office\\X",
+      "ran": 429,
+      "passed": 428,
+      "skipped_existing_permission": 1,
+      "failures": 0,
+      "errors": 0,
+      "duration_seconds": 144.306,
+      "result": "OK (skipped=1)",
+      "log": ".tmp/for-full.log",
+      "log_sha256": "cbcd2844129a77a826bb8a71851ddf96b571e87d82932e2765e31a0a03bc185a"
+    }
+  },
+  "native_cli": {
+    "command": "python -B -X utf8 -m xlang build examples\\x_v015_for_loop.x -o .tmp\\for-slice-demo.exe",
+    "build_exit": 0,
+    "backend": "native-x64",
+    "output": ".tmp/for-slice-demo.exe",
+    "pe_kind": "console",
+    "pe_bytes": 10752,
+    "pe_sha256": "0b853c94d996e2eba77ca3f4b1b9d4742cfd9f3c0e37441db080d602dfedbd7d",
+    "run_exit": 0,
+    "stderr_bytes": 0,
+    "stdout_lines": ["15", "0", "1", "3", "4", "0", "1", "2", "3"],
+    "no_host_compiler_or_interpreter": "verified for supported loop by tests.test_for_loop mock prohibition on subprocess/os.system and audit actual native outputs"
+  },
+  "astdio_audit": {
+    "command": "python -B -X utf8 tools\\audit_astdio.py --workdir .tmp\\for-audit --json .tmp\\for-audit.json",
+    "exit": 0,
+    "json_copy": "docs/evidence/astdio-audit-for-2026-12-22.json",
+    "json_bytes": 18464,
+    "json_sha256": "e2d9179aa7e0995f729ba61cc3178977e7ca5c61f4e18d0300ad7b93c39bcc2b",
+    "cases": 26,
+    "manifest_passed": true,
+    "mismatches": [],
+    "native_verified_count": 16,
+    "native_verified": ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint", "float", "floats", "dabou", "for"],
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": ["andifs", "list", "afts", "ifos", "rootos", "rtos"],
+    "also_unimplemented_keywords": ["true", "false", "&&", "^", "//"],
+    "for_native_stdout": "6\n",
+    "for_cpp_stdout": "6\n",
+    "manifest_status": "partial-experimental-basic-library-descriptor"
+  },
+  "storage": {
+    "pre_doc_snapshot": ".tmp/for-pre-doc-xdisk.json",
+    "checked_at": "2026-12-22T21:39:12+08:00",
+    "x_used_bytes": 1078095278,
+    "d_free_bytes": 184155639808,
+    "headroom_bytes": 76781457408,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": []
+  },
+  "boundaries": [
+    "Only one-step upward 0..max for i in expression; no generic C for, step/range/multi-variable/+=/Alt+C; not full X-0.1.5.",
+    "andifs/list/afts/ifos/rootos/rtos and len(list) remain unimplemented; astdio.xh stays partial.",
+    "Default native-x64 generates/runs supported X without GCC/g++/CPython; compiler seed and Studio GUI still borrow CPython/Tk; C/Python compatibility fallback boundaries unchanged; no G4/self-host claim.",
+    "Dist package not rebuilt this slice and remains earlier snapshot; no version/tag changes; xseed0.3.0 WIP preserved untouched/uncommitted.",
+    "Early software, executable binary, no digital certificate notices remain in public entry points; no invented actual budget charge reading."
+  ],
+  "failure_record": [
+    "New test draft accessed nonexistent IRModule.language; updated to assert IRModule.statements; final tests pass.",
+    "One stale old-test expectation for generic XV2001 updated to actual specific XV2006; final tests pass.",
+    "PowerShell terminal display corrupted Chinese and made one ConvertFrom-Json fail; Python reading same audit JSON and exit0 confirm validity."
+  ],
+  "receipt": {
+    "commit": null,
+    "github": null,
+    "gitee": null,
+    "post_push_snapshot": null
+  }
+}

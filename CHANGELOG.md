@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## `for i in 最大值`、`break`、`continue` 前瞻循环切片 · 2026-12-22（ADR-0049；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次只补 X-0.1.5 已登记的 `for` 前瞻子集，不发布新包、标签或软件/正式语法版本。
+
+- 新语法 `for i in <int表达式>:` 加缩进体；`i` 从 0 到 max（含端点）每轮正常 +1，上界只求值一次，`max < 0` 零次执行。`i` 是当前作用域可复用/赋值的 `int`；体内把 `i` 赋到 max 之上立即结束，赋小仍在本轮末正常 +1。退出步进遇到 `INT_MAX` 时仍按 `XRT01`，循环体可改写 `i`，**不保证所有程序终止**。`break` 只退出最内层循环；`continue` 在 for 中进步进/下一轮，在 while 中回条件；循环外跳转 `XV3303/XV3304`，非法 for 形状 `XV2006`，绑定/上界类型 `XV3302`/`XV3305`。
+- 默认自有 `native-x64` 直接生成检查步进/比较/跳转的机器码，显式 `cpp` 仅保留等价 goto 对照。GUI/字典同步 READY `for` 与 `break`/`continue` 的速览、高亮、补全；`lib/astdio.xh` 仍 `partial`，exports 与实测清单升到 **16项**，`declared_only` 剩 `andifs/list/afts/ifos/rootos/rtos` 6项；通用 `len(str)` 不属导出表。
+- 新 `tests/test_for_loop.py` 9条全过；全量 **`Ran 429 tests in 144.306s / OK (skipped=1)`**（428通过+1既有符号链接权限skip，0失败/错误；`.tmp/for-full.log` SHA-256 `cbcd2844129a77a826bb8a71851ddf96b571e87d82932e2765e31a0a03bc185a`）。真实默认原生 CLI 生成 PE **10752 B**，SHA-256 `0b853c94d996e2eba77ca3f4b1b9d4742cfd9f3c0e37441db080d602dfedbd7d`，运行 exit0、stdout `15,0,1,3,4,0,1,2,3` 九行、stderr 空；`tools/audit_astdio.py` exit0、26用例 manifest一致、native_verified16、cpp_backend_only空。
+- **范围与边界：** 不实现通用 C 式 for、步长/反向/范围/多变量/`+=`/Alt+C；不称完整 X-0.1.5。`andifs/list/afts/ifos/rootos/rtos`、`len(list)`仍未实现，`astdio.xh`仍partial，不能宣称基础原始库已完整属实或立即全面三语言独立化。默认原生X受支持子集生成/运行不借宿主，编译器种子/GUI仍借CPython/Tk，C/Python回退边界不变；非G4/自举完成。软件/正式语法/兼容/IR版本及旧标签/旧包不动，**本轮未重打便携包**，当前`dist`是ADR-0048旧源码快照不含本切片；`xseed0.3.0`四文件未提交WIP原样保留。见 [ADR-0049](docs/decisions/0049-for循环0到最大值前瞻切片.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-for循环0到最大值前瞻切片-2026-12-22.md)。
+
 ## 当前便携包刷新与离线独立启动验证 · 2026-12-22（ADR-0048；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
