@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 实验种子 · 2026-12-22（独立原生 `xseed` 编译种子首片；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期实验；`xseed` 与它生成的程序都是 Windows 可执行程序，我们没有数字证书。** `xseed` 是单独命令行种子，未接入 X Studio；它只证明一个有限 X 子集可以不借其他语言编译工具直接变成原生 PE，不是完全独立化、完整 X 或自举完成。
+
+- **独立种子路径：** 新增 `seed/xseed.c`、`seed/README.md`、`examples/xseed-basic.x`、`tests/test_xseed.py`（8 条）。构建 `xseed.exe` 时只借本机既有 GCC 16.2.0 把 C 种子编译成可执行文件；之后 `xseed` 自己读源码、检查、编码 Win64 指令、写 PE32+ 并处理重定位，不启动 Python/GCC/汇编器/链接器。种子自身是 C 构建期借用（带系统 UCRT），**不是 X 写的自举种子**。
+- **生成的 X 程序：** PE32+ 仅导入 Windows `KERNEL32.dll` 的 `GetStdHandle`/`WriteFile`/`ExitProcess`，不含 CPython、C/C++ CRT 或 MinGW DLL。支持顶层整数变量、`printif(整数表达式)` / `printif("字面量")`、`+ - * / %`/一元负号、括号和 `##` 注释；整数为有界闭区间 `[-2^32,+2^32]`，溢出/除零写 `XNS0` 退出4并保留已输出。不支持控制流、函数/`dif`、字符串变量、`loint`/浮点、C/Python 等；没有宿主回退。
+- **验证：** `python -B -X utf8 -m unittest tests.test_xseed -v` → `Ran 8 tests in 2.573s / OK`；全量 **378 条中 377 通过、1 条既有 skip、0 失败/错误**（`Ran 378 tests in 99.890s / OK (skipped=1)`，日志 SHA-256 `a0c928dfb6001700f3821cc0cd4fc7fc022a693e7a5fd230e77bba7cc5d9d47b`）。样例输出 `42`、`hello from xseed`、`24`、exit0；失败包括 jcc 编码和 IAT 清零点错，均留档修复。种子 exe 66,695 B SHA-256 `320aebe5619ba1f5dfa9eff879f786559b716174c3d76a779808c49399491391`；生成物不入 Git。
+- **边界：** 只完成 ADR-0038 的独立原生种子首片；X Studio 自身仍借 CPython/Tk，默认 `xlang` 仍是原 native 后端，C/Python 原生兼容仍限域首片，未做恶意输入安全审计。仍 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`，旧标签不动。详见 [ADR-0038](docs/decisions/0038-独立原生xseed编译种子首片.md) 与 [证据](docs/evidence/xseed-0.1.0-独立原生编译种子首片-2026-12-22.md)。
+
 ## 发布后维护 · 2026-12-22（修复示例菜单不收回与补全异位；仍是 X v0.1.1 Beta）
 
 **早期版本告知不变：这是早期版本；X Studio 与生成物是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），SmartScreen/防病毒可能提示未知发布者。请勿关闭安全防护，不承诺生产、关键或高安全适用。** 软件仍 `X v0.1.1 Beta`、语法代 `X-0.1.3`、兼容代 `M-0.1.1`、IR `xcf-ir/0.2`；不移动旧标签。

@@ -119,3 +119,9 @@ sum(-16, 16, 16) = 16
 - ADR-0034：默认 X 编译改由自有前端/语义/IR → 自有 native x64 编码 → PE，不再经 g++/GCC 生成或嵌入 CPython/CRT。这是当前语言子集的首片；`loint` 等未接通范围明确 `XNAT9001` 拒绝，不静默回退。
 - ADR-0035：同一原生后端新增限域原生 C/Python 兼容首片，native 路径不调用 GCC/CPython 生成或运行；子集外合法输入显式借用本机 GCC（C）或随包 CPython（Python），宿主缺失时仅可编写。解析、X Studio GUI/种子与随包标准库仍借用 CPython/Tk；C++ 未保证。不是完整 C11/Python、统一 ABI、全部去 Python、G4 或自举完成。
 - 全量 349 条中 348 通过、1 既有 skip；最终便携包 ZIP SHA-256 `2c0bddf111158c0a909950c144de9f04dd1aca67eddaf01c89bcbec0bc8dbacf`。详见 [ADR-0035](../decisions/0035-原生兼容C与Python首片.md)、[证据](../evidence/X-v0.1.1-M-0.1.1原生兼容C与Python首片-2026-12-21.md) 与 CHANGELOG 顶部。
+
+## 发布后实验 · 独立原生 xseed 编译种子首片（2026-12-22，ADR-0038）
+
+- **告知不变：这是早期实验；xseed 与生成的程序是可执行程序，我们没有数字证书。** 不改变软件 `X v0.1.1 Beta`/语法代 `X-0.1.3`/兼容代 `M-0.1.1`/IR `xcf-ir/0.2`，不重打标签。默认 `xlang` 已用自有 native 后端（ADR-0034），C/Python 原生兼容仅限域首片（ADR-0035）；X Studio 的 CPython/Tk 种子/界面仍借用。
+- 新增独立 C 种子 `seed/xseed.c`、`seed/README.md`、`examples/xseed-basic.x`、`tests/test_xseed.py`。种子构建时借本机 GCC/UCRT；之后它自己读 X、检查、编码 x64、写 PE，不调用 Python/GCC/汇编器/链接器，产物只导 KERNEL32。支持顶层整数变量/有界四则与一元负号/`printif` 整数或字符串字面量，闭区间±2^32、XNS0 溢出/除零退出4；不含控制流/`dif`/字符串变量/浮点loint/C/Python，也未接入 Studio。不是完全独立化、完整标准库、全部换血或自举完成。
+- 验证：专项 8/8、全量 378 中 377 过+1既有skip；样本 stdout `42\nhello from xseed\n24\n`、exit0；种子 exe 66,695 B SHA-256 `320aebe5619ba1f5dfa9eff879f786559b716174c3d76a779808c49399491391`。详见 [ADR-0038](../decisions/0038-独立原生xseed编译种子首片.md)、[证据](../evidence/xseed-0.1.0-独立原生编译种子首片-2026-12-22.md) 与 CHANGELOG 顶部。
