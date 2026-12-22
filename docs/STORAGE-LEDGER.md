@@ -323,3 +323,7 @@
 
 ## 2026-12-22 17:03 路 astdio.xh 实装审计与声明纠正（ADR-0042）
 - 按 Aster m17072 核对后确认：默认 native 真实可用 9 项，4 项仅显式 cpp，9 项未实装；astdio.xh 是部分 JSON 描述符而非完整原生库。已收紧 manifest、纠正字典/多语言测试并落 ADR-0042/证据 MD+JSON/README/CHANGELOG/AGENTS/策略/历史；未新增库实现/下载/安装/第三方包/付费API/后台常驻，仅写 D:\office\X、未改 AsterAI。审计 JSON 26 用例通过、定向 30 条通过、全量 395 条中 394 通过 +1 既有 skip、0失败/错误（`.tmp/astdio-full.log` SHA-256 `f0c3b72e2a2909eec8d373ccc337d5e8e3c49bc84aa28916ffa084b505829651`）。写文档并收尾后 `tools\xdisk.py --need 0 --json`（`.tmp/astdio-closing-xdisk.json`，2026-12-22T17:03:14+08:00）：X used **953,959,433 B**、D free **184,283,942,912 B**、headroom **76,909,760,512 B**，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，无告警/原因；远高于100GiB底线且在50GB基线内。授权账单无独立可信起止读数，不虚报金额/余额。未发布新包/标签/软件版本；WIP xseed0.3.0 保留，不称完整原始库/全面三语言独立化完成。提交及推送回执另补。
+
+### 2026-12-22 17:06:09 · astdio 审计提交/推送收尾（补充回执）
+- 提交 `f6dcf0bc9759370d02c51d86ac2457ffe0d10595` 推 GitHub/Gitee main，两端 `ls-remote` 同 SHA；首次直连 ssh signal pipe 错误改用既有 `.tmp/git-ssh-wrapper.cmd` 系统 OpenSSH 后 exit0。旧 tags 未动、无新标签/包/版本，xseed0.3.0 WIP四文件保持未暂存。
+- 最终 `tools\xdisk.py --need 0 --json`（`.tmp/astdio-closing-xdisk-final.json`, 2026-12-22T17:06:09+08:00）：X used **954,341,387 B**、D free **184,283,516,928 B**（约171.62GiB）、headroom **76,909,334,528 B**，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，reasons/warnings空；在50GB基线与100GiB底线内。随后仅追加/提交文档回执，未新增构建/下载/依赖。上方条目“提交及推送回执另补”现由本段补全。

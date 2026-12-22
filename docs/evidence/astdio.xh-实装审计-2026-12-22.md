@@ -45,7 +45,7 @@ Set-Location D:\office\X
 - 定向：`tests.test_astdio_audit`、`tests.test_dictionary`、`tests.test_multilang` 共 30 条通过（`.tmp/astdio-targeted-tests.log`）。
 - 全量：`Ran 395 tests in 118.507s / OK (skipped=1)`；394 通过、1 条既有符号链接权限 skip、0 失败/错误；退出 0，日志 `.tmp/astdio-full.log`，SHA-256 `f0c3b72e2a2909eec8d373ccc337d5e8e3c49bc84aa28916ffa084b505829651`。
 - 版本仍 `X v0.1.1 Beta` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2`；未改旧标签，未发布新包，未新增外部依赖/下载/付费 API。
-- 既有未提交的 xseed 0.3.0 阶段代码和更早定义流程改动保留，不把本轮审计计作它们已发布或完成。
+- 更早定义流程文档与本次审计共 20 个文件提交为 `f6dcf0bc9759370d02c51d86ac2457ffe0d10595`；它们不把定义登记当库实现。既有 xseed 0.3.0 阶段代码（`seed/xseed.c`、`seed/xstudio_native.c`、`tests/test_xseed.py`、`tests/test_xstudio_native.py`）仍未暂存/未提交、未发布。
 - 本轮无可信的独立 bili 起止账单读数，不虚报实际花费/余额；授权与账单以用户侧为准。
 
 ## 判定与后续
@@ -54,3 +54,11 @@ Set-Location D:\office\X
 因此不能按“接下来即可三语言合作独立化”宣称条件已经满足。按 Aster m17072 的审计要求，本轮先纠正
 声明与证据，下一步继续补实装默认 native 的已定义基本能力，待真实可运行清单达到定义验收后再组织三语言
 协作独立化。
+
+## 提交、推送与收尾回执（2026-12-22 17:06:09 +08:00）
+
+- 本地提交：`f6dcf0bc9759370d02c51d86ac2457ffe0d10595`（`audit: correct astdio native availability claims`），20 文件，严格不包含 xseed 0.3.0 的 4 个未暂存 WIP 文件。
+- `git push origin main` 与 `git push gitee main` 均退出 0；`git ls-remote origin refs/heads/main` 与 `git ls-remote gitee refs/heads/main` 均为 `f6dcf0bc9759370d02c51d86ac2457ffe0d10595`。首次直连 SSH 的 `signal pipe, Win32 error 5` 是环境错误；使用仓库既有 `.tmp/git-ssh-wrapper.cmd` 调用系统 OpenSSH 后成功，不是认证/权限失败。
+- 旧标签未移动、未建新标签、未新发软件包/版本：`v0.1.0-beta` 标签对象 `a960d4ae1cc7859c4752c00e07c202983b326bf1`（peel `bffa87cccad367939f233cbca9ddc54b4ac45766`）；`v0.1.1-beta` 标签对象 `c3bea911d30898ccd364409e82334af98e5768e3`（peel `b8616d83ea6a77994795ffa1157fe3d915c7b1df`）；两端 ls-remote 与本地一致。
+- 推送后收尾测盘：`used_bytes=954,341,387`、`free_bytes=184,283,516,928`、headroom=76,909,334,528，floor/baseline OK，无超基线实验/告警。WIP 四文件仍在工作区且不属已发布提交。
+- 本回执文档随后再同步至两端的 main；这不改变软件版本、标签、语言功能或库实现范围。
