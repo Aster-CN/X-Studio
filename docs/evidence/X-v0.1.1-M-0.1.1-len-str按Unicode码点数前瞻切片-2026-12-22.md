@@ -72,6 +72,8 @@
 
 - 文档写前快照 `.tmp/len-str-pre-doc-xdisk.json`：`checked_at=2026-12-22T20:03:34+08:00`，X used 998,597,993 B，D free 184,238,497,792 B，headroom 76,864,315,392 B；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、`reasons/warnings=[]`。
 - 文档写后/提交前快照 `.tmp/len-str-closing-xdisk.json`：`checked_at=2026-12-22T20:06:09+08:00`，X used **998,626,313 B**，D free **184,238,465,024 B**，headroom **76,864,282,624 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、`reasons/warnings=[]`。仍在 50GB 基线与 100GiB 底线内。
-- 无新下载/安装/第三方包/付费 API/后台常驻；不写 AsterAI，不改系统/全局工具链。提交、推送与推送后最终快照回执随后补记到历史册/账本和本证据的追加段。
+- 提交与推送：实现/文档提交 `f0f95a22050697780ab5c8dd8e9bd95e50b8cbd3`（`feat(native): add Unicode code-point len for str`）已推 GitHub `origin` 与 Gitee `gitee` 的 `main`，两端 `ls-remote refs/heads/main` 均返回该 SHA；未创建/推送新标签，旧标签未动，xseed0.3.0 四份 WIP 未暂存。首次误用 `GIT_SSH_COMMAND` 报 `couldn't create signal pipe, Win32 error 5`（未推送，失败留档）；改用既有 `.tmp/git-ssh-wrapper.cmd` 作为 `GIT_SSH` 后两端成功，未改全局配置。
+- 推送后最终快照 `.tmp/len-str-postpush-xdisk.json`（2026-12-22T20:08:25+08:00）：X used **999,050,477 B**，D free **184,237,780,992 B**，headroom **76,863,598,592 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、`reasons/warnings=[]`。本回执以 docs 提交同步两端。
+- 无新下载/安装/第三方包/付费 API/后台常驻；不写 AsterAI，不改系统/全局工具链。
 - 授权与花费：不声称有独立可信的本轮账单读数；实际金额/余额以用户侧为准。
 - 告知：这是早期版本，输出是可执行程序，项目没有数字证书，Windows 可能提示未知发布者；不要为运行而关闭安全防护。

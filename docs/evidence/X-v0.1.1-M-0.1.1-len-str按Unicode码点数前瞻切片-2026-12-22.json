@@ -101,7 +101,25 @@
       "experiment": false,
       "reasons": [],
       "warnings": []
-    }
+    },
+    "post_push_snapshot": {
+      "file": ".tmp/len-str-postpush-xdisk.json",
+      "checked_at": "2026-12-22T20:08:25+08:00",
+      "x_used_bytes": 999050477,
+      "d_free_bytes": 184237780992,
+      "headroom_bytes": 76863598592,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "reasons": [],
+      "warnings": []
+    },
+    "implementation_commit": "f0f95a22050697780ab5c8dd8e9bd95e50b8cbd3",
+    "remote_main_verified": ["origin", "gitee"],
+    "default_ssh_failed": "GIT_SSH_COMMAND wrapper attempt: couldn't create signal pipe, Win32 error 5; not pushed",
+    "successful_ssh": "existing .tmp/git-ssh-wrapper.cmd via GIT_SSH"
   },
   "boundaries": [
     "Only len(str) is implemented in this slice; len(list) and list remain unimplemented.",
