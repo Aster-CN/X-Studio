@@ -2,7 +2,18 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
-## `scunif`／`ifinput` 默认原生初始行输入 · 2026-12-22（ADR-0044；不改变 X v0.1.1 Beta）
+## `scunif`／`ifinput` 动态长行、严格 UTF-8 与 I/O 错误 · 2026-12-22（ADR-0045；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次补的是已有基本原始库定义中的输入函数缺口，不发布新包、标签或软件版本。
+
+- **移除 65534 行长上限：** 默认 `native-x64` 输入缓冲初始 4096 字节，数据填满时容量翻倍并复制旧内容，由产物自己的机器码完成。真实回归读入 **1,000,000 数据字节 + LF** 并完整回显，紧接的下一行仍正确；不再在 65535 字节报旧 `XNAT02`。
+- **§71 行语义：** LF 或 EOF 终止；仅 LF 终止时去掉其前一个 CR，单独 LF 只去 LF；EOF 尾 CR 保留为内容；EOF 无数据与空行均返回空 `str`，不报错；输入按原字节保留，包括嵌入 NUL 和合法多字节 UTF-8。
+- **严格 UTF-8 与 I/O：** 非空结果由 Win32 `MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS)` 仅校验；非法序列报 `runtime error XNAT04: invalid UTF-8 on standard input`、exit4，stdout 为空。`ReadFile` 失败经 `GetLastError` 区分 `ERROR_BROKEN_PIPE`/`ERROR_HANDLE_EOF` 正常 EOF 与其它 I/O 失败；后者报 `runtime error XNAT03: standard input read failed`、exit4，不返回部分行。真实文件重定向 EOF 与只读文件作 stdin 的失败均实测。
+- **剩余内存边界：** 缓冲仍来自该产物的 **32 MiB native arena**，用尽报 `XNAT01`/exit4、不截断；它不是 OS 堆上可回收的通用输入分配器，尚不能称“仅受整机可用内存限制”的 §71 完整内存口径。`float/floats/dabou` 仍只在显式 cpp，`andifs/for/list/afts/ifos/rootos/rtos` 未实装，仍非完整原始库、不能立即全面三语言独立化。
+- **验收与版本：** `tests/test_native_input.py` 5 条通过；全量 **`Ran 407 tests in 130.985s / OK (skipped=1)`**（406通过1既有skip0失败/错误；`.tmp/native-input-complete-full.log` SHA-256 `10740edb4355bb0352f7a43f0ba3a1c5bd0b27bec74f96809087f7c5bb67f345`）。`tools/audit_astdio.py` exit0，manifest一致；native实测仍12、仅cpp3、未实现7。旧 ADR-0044 初始切片和406条记录保留为历史；`xseed 0.3.0` 四文件WIP不暂存。见 [ADR-0045](docs/decisions/0045-scunif与ifinput完整行输入边界.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-scunif与ifinput完整行输入-2026-12-22.md)。
+
+
+## `scunif`／`ifinput` 默认原生初始行输入 · 2026-12-22（ADR-0044，历史；已由 ADR-0045 补缺）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次只补已有基本原始库定义中的一个初始输入切片，不发布新包、标签或版本。
 

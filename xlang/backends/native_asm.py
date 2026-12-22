@@ -288,6 +288,7 @@ KERNEL32 = (
     ("MultiByteToWideChar", 0x0003),
     ("WriteFile", 0x0004),
     ("ReadFile", 0x0005),
+    ("GetLastError", 0x0006),
 )
 USER32 = (("MessageBoxW", 0x0001),)
 

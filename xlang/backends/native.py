@@ -8,7 +8,9 @@ arithmetic, strings, integer formatting and bump allocator in machine code.
 
 Current verified scope: ``int`` and ``loint``, ``str`` and comparison
 booleans; checked arithmetic, branches, while, recursion, value-returning dif,
-the legacy variadic checked-sum dif, and ``uibox`` through the Windows API.
+the legacy variadic checked-sum dif, strict UTF-8 line input through
+``scunif``/``ifinput`` with a dynamically grown native buffer, and ``uibox``
+through the Windows API.
 The wider ``loint`` values are represented by immutable signed 128-bit boxes
 and their arithmetic/formatting/division are emitted here as x86-64 machine
 code.  Other numeric types are rejected with a clear NativeUnsupported error,
@@ -187,7 +189,8 @@ class NativeBackend(Backend):
             "rt.err.loint.div0": "runtime error XRT02: int loint division by zero\n",
             "rt.err.loint.mod0": "runtime error XRT02: int loint modulo by zero\n",
             "rt.err.loint.to_int": "runtime error XRT04: int overflow in conversion\n",
-            "rt.err.input_long": "runtime error XNAT02: input line exceeds 65534 bytes\n",
+            "rt.err.input_io": "runtime error XNAT03: standard input read failed\n",
+            "rt.err.input_utf8": "runtime error XNAT04: invalid UTF-8 on standard input\n",
         }
         for label, text in messages.items():
             self._add_string(label, text)
@@ -263,31 +266,43 @@ class NativeBackend(Backend):
         a.lea_rip(RCX, "rt.lf")
         a.jmp("rt_print")
 
-        # rt_read_line: no arguments -> RAX string header.  Reads standard
-        # input bytes with Win32 ReadFile.  A line stops at LF, excluding that
-        # LF; one trailing CR before LF is also stripped for CRLF input.
-        # The initial slice accepts at most 65534 data bytes per line and
-        # returns an empty string on EOF before any byte.  It performs no
-        # locale decoding; bytes are retained exactly as supplied by stdin.
+        # rt_read_line: no arguments -> RAX string header.  Read standard input
+        # one byte at a time through Win32 ReadFile, growing the string in the
+        # native arena as needed (there is no fixed per-line length cap beyond
+        # arena capacity).  LF terminates a line and is excluded.  A CR directly
+        # before that LF is also excluded; a CR at EOF is data.  EOF with no
+        # bytes returns an empty string.  A failed read is an I/O error, and a
+        # non-empty result is checked as strict UTF-8 by the Windows API.  Both
+        # failures terminate the program with exit code 4 and never return a
+        # partial line.
         a.label("rt_read_line")
         a.push_r(RBP)
         a.mov_rr(RBP, RSP)
         a.sub_rsp(128)
-        a.mov_ri32(RCX, 65544)             # {len, bytes[65534], NUL, padding}
+        a.mov_ri32(RCX, 4105)              # {len, 4096-byte initial buffer, NUL}
         a.call("rt_alloc")
         a.mov_mr(RBP, -8, RAX)             # string header
         a.xor_rr(R11, R11)
         a.mov_mr(RAX, 0, R11)              # length starts at zero
+        a.mov_mr(RBP, -32, R11)            # current data length
+        a.mov_ri32(RCX, 4096)
+        a.mov_mr(RBP, -40, RCX)            # current data capacity
+        a.mov_mr(RBP, -48, R11)            # saw terminating LF?
         a.mov_ri32(RCX, 0xFFFFFFF6)        # STD_INPUT_HANDLE = -10 as DWORD
         a.call_rip("iat.GetStdHandle")
         a.mov_mr(RBP, -16, RAX)            # stdin handle
+        a.mov_ri(RDX, -1)                  # INVALID_HANDLE_VALUE
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_read_line.io_error")
         a.xor_rr(R11, R11)
-        a.mov_mr(RBP, -32, R11)            # current data length (<= 65534)
+        a.test_rr(RAX, RAX)
+        a.jcc("e", "rt_read_line.io_error")
         a.label("rt_read_line.more")
         a.mov_rm(RAX, RBP, -32)
-        a.mov_ri32(RDX, 65535)
+        a.mov_rm(RDX, RBP, -40)
         a.cmp_rr(RAX, RDX)
-        a.jcc("ae", "rt_read_line.too_long")
+        a.jcc("ae", "rt_read_line.grow")
+        a.label("rt_read_line.read")
         a.xor_rr(R11, R11)
         a.mov_mr(RBP, -24, R11)            # DWORD bytesRead, upper half zero
         a.mov_rm(R11, RBP, -8)
@@ -302,10 +317,19 @@ class NativeBackend(Backend):
         a.mov_mr(RSP, 32, RAX)             # lpOverlapped = NULL (shadow slot)
         a.call_rip("iat.ReadFile")
         a.test_rr(RAX, RAX)
-        a.jcc("e", "rt_read_line.done")    # EOF or input error: return bytes so far
+        a.jcc("ne", "rt_read_line.read_ok")
+        a.call_rip("iat.GetLastError")
+        a.mov_ri32(RDX, 109)                # ERROR_BROKEN_PIPE: clean pipe EOF
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_read_line.eof")
+        a.mov_ri32(RDX, 38)                 # ERROR_HANDLE_EOF: clean file EOF
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_read_line.eof")
+        a.jmp("rt_read_line.io_error")
+        a.label("rt_read_line.read_ok")
         a.mov_rm(RAX, RBP, -24)
         a.test_rr(RAX, RAX)
-        a.jcc("e", "rt_read_line.done")
+        a.jcc("e", "rt_read_line.eof")
         a.mov_rm(R11, RBP, -8)
         a.lea(R11, R11, 8)
         a.mov_rm(RDX, RBP, -32)
@@ -313,14 +337,22 @@ class NativeBackend(Backend):
         a.movzx_r32_rm8(RAX, R11, 0)
         a.mov_ri32(RDX, 10)                 # LF terminates the line, excluded
         a.cmp_rr(RAX, RDX)
-        a.jcc("e", "rt_read_line.done")
+        a.jcc("e", "rt_read_line.lf")
         a.mov_rm(RDX, RBP, -32)
         a.inc_r(RDX)
         a.mov_mr(RBP, -32, RDX)
         a.jmp("rt_read_line.more")
-        a.label("rt_read_line.done")
+        a.label("rt_read_line.lf")
+        a.mov_ri32(RDX, 1)
+        a.mov_mr(RBP, -48, RDX)
+        a.jmp("rt_read_line.finish")
+        a.label("rt_read_line.eof")
+        a.label("rt_read_line.finish")
         a.mov_rm(R11, RBP, -8)
         a.mov_rm(RDX, RBP, -32)
+        a.mov_rm(RAX, RBP, -48)            # only LF-terminated CRLF loses its CR
+        a.test_rr(RAX, RAX)
+        a.jcc("e", "rt_read_line.store_len")
         a.test_rr(RDX, RDX)
         a.jcc("e", "rt_read_line.store_len")
         a.lea(R11, R11, 8)
@@ -340,15 +372,56 @@ class NativeBackend(Backend):
         a.add_rr(R11, RDX)
         a.xor_rr(RAX, RAX)
         a.mov_mr8(R11, 0, RAX)             # NUL sentinel for UTF-16 conversion
+        a.test_rr(RDX, RDX)
+        a.jcc("e", "rt_read_line.ok")
+        a.mov_rm(R8, RBP, -8)
+        a.lea(R8, R8, 8)
+        a.mov_rm(R9, RBP, -32)
+        a.mov_ri32(RCX, 65001)             # CP_UTF8
+        a.mov_ri32(RDX, 8)                 # MB_ERR_INVALID_CHARS
+        a.xor_rr(RAX, RAX)
+        a.mov_mr(RSP, 32, RAX)             # lpWideCharStr = NULL (validate only)
+        a.mov_mr(RSP, 40, RAX)             # cchWideChar = 0
+        a.call_rip("iat.MultiByteToWideChar")
+        a.test_rr(RAX, RAX)
+        a.jcc("e", "rt_read_line.utf8_error")
+        a.label("rt_read_line.ok")
         a.mov_rm(RAX, RBP, -8)
         a.leave()
         a.ret()
-        a.label("rt_read_line.too_long")
-        # Tail-call convention: rt_die expects the same entry alignment as a
-        # called helper.  Discard this frame before jumping so Win32/CRT
-        # unwinding code never sees a misaligned stack on the failure path.
+        a.label("rt_read_line.grow")
+        a.mov_rm(R10, RBP, -40)
+        a.add_rr(R10, R10)                 # double capacity; allocation is checked
+        a.mov_mr(RBP, -40, R10)
+        a.mov_rr(RCX, R10)
+        a.mov_ri32(R9, 9)                  # header + data + trailing NUL
+        a.add_rr(RCX, R9)
+        a.call("rt_alloc")
+        a.mov_mr(RBP, -64, RAX)            # new string header
+        a.xor_rr(R10, R10)
+        a.label("rt_read_line.copy")
+        a.mov_rm(R9, RBP, -8)
+        a.add_rr(R9, R10)
+        a.movzx_r32_rm8(RAX, R9, 8)
+        a.mov_rm(R8, RBP, -64)
+        a.add_rr(R8, R10)
+        a.mov_mr8(R8, 8, RAX)
+        a.inc_r(R10)
+        a.mov_rm(RDX, RBP, -32)
+        a.cmp_rr(R10, RDX)
+        a.jcc("b", "rt_read_line.copy")
+        a.mov_rm(RAX, RBP, -64)
+        a.mov_mr(RBP, -8, RAX)
+        a.jmp("rt_read_line.more")
+        a.label("rt_read_line.io_error")
+        # Tail-call convention: discard this frame before entering rt_die so
+        # the Win32 calls in the fatal diagnostic keep a properly aligned stack.
         a.leave()
-        a.lea_rip(RCX, "rt.err.input_long")
+        a.lea_rip(RCX, "rt.err.input_io")
+        a.jmp("rt_die")
+        a.label("rt_read_line.utf8_error")
+        a.leave()
+        a.lea_rip(RCX, "rt.err.input_utf8")
         a.jmp("rt_die")
 
         # rt_utf8_to_wide: RCX string header -> RAX zero-terminated UTF-16LE

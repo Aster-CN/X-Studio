@@ -1,0 +1,102 @@
+{
+  "schema": "x-scunif-complete-line-input/1",
+  "date": "2026-12-22",
+  "supersedes": "ADR-0044 initial 65534-byte slice",
+  "versions": {
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "implemented": ["scunif", "ifinput"],
+  "default_backend": "native-x64",
+  "availability": {
+    "native_verified": ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint"],
+    "cpp_backend_only": ["float", "floats", "dabou"],
+    "frontend_only": [],
+    "not_implemented": ["andifs", "for", "list", "afts", "ifos", "rootos", "rtos"]
+  },
+  "scope": {
+    "call": "no-argument scunif() or ifinput() returns str",
+    "line_termination": "LF or EOF; CRLF removes CR and LF; a lone LF removes LF; a CR at EOF is data",
+    "empty_eof": "empty str, not an error",
+    "native_buffer": "4096-byte initial data capacity; doubles and copies on growth; no 65534-byte line cap",
+    "input_encoding": "raw input bytes retained including embedded NUL; non-empty result validated by Win32 MultiByteToWideChar CP_UTF8 with MB_ERR_INVALID_CHARS",
+    "io_error": "GetLastError ERROR_BROKEN_PIPE=109 or ERROR_HANDLE_EOF=38 means EOF; other ReadFile failure exits 4 with XNAT03",
+    "invalid_utf8": "exit 4 with XNAT04, no partial result",
+    "residual_memory_bound": "the product's native arena totals 32 MiB; exhaustion exits 4 with XNAT01 and never returns a truncated line"
+  },
+  "ownership": {
+    "frontend_sema_and_native_codegen": "owned",
+    "native_input_runtime": "owned x86-64 machine code; Win32 ReadFile/GetLastError/MultiByteToWideChar are OS boundary",
+    "cpp_parity": "explicit diagnostic backend only; borrowed iostream/CRT",
+    "compiler_seed_and_gui": "still borrowed CPython/Tk",
+    "xseed_0.3.0_wip": "untouched/uncommitted, not part of this delivery"
+  },
+  "tests": {
+    "file": "tests/test_native_input.py",
+    "count": 5,
+    "targeted_result": "Ran 5 tests in 2.189s / OK",
+    "targeted_log": ".tmp/native-input-complete-targeted.log",
+    "targeted_log_sha256": "bfb2f4d2bff83056e86af46d204850d7e44eac6bbbf140c604bf372ac5357fac",
+    "full_command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+    "full_result": "Ran 407 tests in 130.985s / OK (skipped=1)",
+    "full_total": 407,
+    "full_passed": 406,
+    "full_skipped": 1,
+    "full_failed_or_errored": 0,
+    "full_log": ".tmp/native-input-complete-full.log",
+    "full_log_sha256": "10740edb4355bb0352f7a43f0ba3a1c5bd0b27bec74f96809087f7c5bb67f345"
+  },
+  "verified_cases": {
+    "million_byte_line": "1,000,000 data bytes plus LF returned in full; following after-a line still read as after",
+    "eof_trailing_cr": "65535 data bytes plus CR at EOF returned with CR retained",
+    "file_redirect_eof": "file-line\\nlast-without-lf\\r\\nafter\\n as expected; ERROR_HANDLE_EOF is normal EOF",
+    "invalid_utf8": ["\\x80", "\\xc0\\xaf", "\\xed\\xa0\\x80", "\\xf4\\x90\\x80\\x80", "ok\\xe4\\xb8"],
+    "invalid_utf8_diagnostic": "runtime error XNAT04: invalid UTF-8 on standard input\\n; exit4; empty stdout",
+    "io_failure_diagnostic": "runtime error XNAT03: standard input read failed\\n; exit4; empty stdout",
+    "raw_bytes": "embedded NUL and valid UTF-8 multibyte input preserved",
+    "arguments": "both names take zero args; one arg gives XV3210",
+    "cpp_parity": "explicit cpp diagnostic backend matches stdout on tested inputs"
+  },
+  "audit": {
+    "report": "docs/evidence/astdio-audit-native-input-complete-2026-12-22.json",
+    "report_sha256": "0ad311887a7c4fa03bdf067afcddf827b831a18dc4082916326acf8b27a4bce6",
+    "manifest_passed": true,
+    "mismatches": [],
+    "native_verified_count": 12,
+    "cpp_backend_only_count": 3,
+    "not_implemented_count": 7,
+    "scunif_input_native": "passed exit0 stdout alpha\\n",
+    "ifinput_input_native": "passed exit0 stdout 世界\\n",
+    "both_also_passed_cpp": true
+  },
+  "source_hashes_sha256": {
+    "xlang/backends/native.py": "05b2711d5e8e32669ceb48b05b0a7c8ba7eab42ddb7b0e1723612539b3070eb2",
+    "xlang/backends/native_asm.py": "e6a761f0a360a7839ed3957e2006b70e36b53f2366471970fb7e4ab36e3ce25f",
+    "xlang/dictionary.py": "e6255255cc88755c4765cdf6bed2eece2237e943306af44886a9dc963e6c1935",
+    "tests/test_native_input.py": "4d67895f234cde0c58c95535537c85524423eeb138a75a0f993995fedd66b5d9"
+  },
+  "known_gaps": [
+    "native arena total 32 MiB is still a fixed memory bound, not an OS-heap reusable allocator up to available memory",
+    "default native float/floats/dabou are still cpp-only",
+    "andifs/for/list/afts/ifos/rootos/rtos still unimplemented",
+    "compiler seed and GUI still borrow CPython/Tk; no full de-hosting/G4/self-hosting claim"
+  ],
+  "boundary": "Practical gap closure for the defined input line semantics, with an explicit remaining arena bound; not a complete basic library or full three-language independence release. Early version; executable programs; no digital certificate.",
+  "storage_snapshot": {
+    "file": ".tmp/scunif-complete-xdisk.json",
+    "checked_at": "2026-12-22T18:49:53+08:00",
+    "x_used_bytes": 971167056,
+    "d_free_bytes": 184266301440,
+    "headroom_bytes": 76892119040,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "commit": null,
+  "push_receipt": null
+}
