@@ -112,6 +112,30 @@
       "experiment": false
     }
   },
+  "publication": {
+    "commit": "200aae7eca4c80720ba21246ddeda0fbe6a13304",
+    "message": "feat(seed): add independent xseed control-flow slice",
+    "authority": "Aster m13232 完全独立化专项 ¥5；本轮仅新增独立控制流种子切片",
+    "origin_main": "200aae7eca4c80720ba21246ddeda0fbe6a13304",
+    "gitee_main": "200aae7eca4c80720ba21246ddeda0fbe6a13304",
+    "ls_remote_both_match": true,
+    "tags_unchanged_peeled": {
+      "v0.1.0-beta": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+      "v0.1.1-beta": "b8616d83ea6a77994795ffa1157fe3d915c7b1df"
+    },
+    "post_push_disk": {
+      "file": ".tmp/xseed-build/closing-xdisk-flow-push.json",
+      "checked_at": "2026-12-22T14:09:47+08:00",
+      "x_used_bytes": 939151037,
+      "d_free_bytes": 184298987520,
+      "headroom_bytes": 76924805120,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false
+    }
+  },
   "limitations": [
     "xseed is a build-time C seed, not self-hosted",
     "not integrated into X Studio; xlang GUI and compiler seed still use CPython/Tk",

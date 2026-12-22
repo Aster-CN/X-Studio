@@ -87,4 +87,17 @@ headroom **76,925,128,704 B**；ok/floor_ok/baseline_ok=true、over_baseline=fal
 experiment=false、reasons/warnings 空。仅写 `D:\office\X`；未改 AsterAI、未下载安装、
 未新增第三方包或全局工具、无付费 API、无常驻服务；授权额度内实际花费无独立可信
 bili 差分，不虚报。**仍为 C 种子 xseed 0.2.0 的独立控制流切片，不是 Studio 已独立化、
-不是完整 X/标准库/全部换血/G4/自举完成。** 发布回执另补。
+不是完整 X/标准库/全部换血/G4/自举完成。**
+
+## 发布回执（2026-12-22 14:10）
+
+实现与文档提交 `200aae7eca4c80720ba21246ddeda0fbe6a13304`
+（`feat(seed): add independent xseed control-flow slice`）已推 GitHub `origin` 与
+Gitee `gitee` 的 `main`；两端 `ls-remote refs/heads/main` 同为该 SHA。旧标签 peel 后
+仍为 `v0.1.0-beta` `bffa87cccad367939f233cbca9ddc54b4ac45766`、`v0.1.1-beta`
+`b8616d83ea6a77994795ffa1157fe3d915c7b1df`，未移动、未建新标签。推送后
+`tools\xdisk.py --json`（`.tmp/xseed-build/closing-xdisk-flow-push.json`，
+2026-12-22T14:09:47+08:00）：X used **939,151,037 B**、D free **184,298,987,520 B**、
+headroom **76,924,805,120 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、
+无告警。只写 `D:\office\X` 与既有仓库 Git 对象；未改 AsterAI、无下载/安装/付费API/常驻。
+回执以 docs 提交同步两端 `main`；上述边界与早期版本/可执行程序/没有数字证书告知不变。
