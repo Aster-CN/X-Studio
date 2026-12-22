@@ -119,6 +119,17 @@ ADR-0034 默认 X 原生后端，ADR-0035 C/Python 原生限域首片。本证�
   `over_baseline=false`，`experiment=false`；X used **936,412,605 B**；D free
   **184,300,978,176 B**，高于 100 GiB 底线 107,374,182,400 B；headroom
   **76,926,795,776 B**。无新增大型下载、无安装第三方包，工具链未改。
+- **发布回执（2026-12-22 13:19，Asia/Shanghai）：** 实现、回归、最终便携包说明与
+  审计证据的提交 **`348d3b155edbf063f984d3b8ff322fab120c7d07`** 已推 GitHub
+  `origin`（Aster-CN/X-Studio）与 Gitee `gitee`（Aster-home/X-Studio）的 `main`；
+  两端均成功快进，`git ls-remote` 返回同一完整 SHA，本地 `HEAD/main` 一致。既有
+  `v0.1.0-beta`（对象 `a960d4ae…`）与 `v0.1.1-beta`（对象 `c3bea911…`）未移动，
+  未创建新标签。沿用仓库 `.tmp/git-ssh-wrapper.cmd` 与既有只读密钥/known_hosts，
+  未改全局配置。推送后快照 `.tmp/audit-push-xdisk.json`
+  （`2026-12-22T13:19:51+08:00`）：X used **937,140,227 B**，D free
+  **184,301,215,744 B**，headroom **76,927,033,344 B**；`ok/floor_ok/baseline_ok=true`、
+  `over_baseline/experiment=false`、无 reasons/warnings。仅追加本回执的 docs 提交
+  将随后再同步两端 `main`，不复述为另一个版本或功能验收。
 
 ## 6. 未决、已知限制与后续
 

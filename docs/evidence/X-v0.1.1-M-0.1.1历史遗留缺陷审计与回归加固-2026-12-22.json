@@ -152,5 +152,34 @@
     "参数与后定义函数同名的接受顺序不对称无错误机器码实证，待Aster确认，不自行改变名称规则",
     "未实现的前向引用、完整C/Python语义、数值全集、标准库和宿主种子替换不在范围"
   ],
+  "publish_receipt": {
+    "commit": "348d3b155edbf063f984d3b8ff322fab120c7d07",
+    "commit_subject": "fix: 审计并加固原生后端与工作台回归",
+    "remote_main_github": "348d3b155edbf063f984d3b8ff322fab120c7d07",
+    "remote_main_gitee": "348d3b155edbf063f984d3b8ff322fab120c7d07",
+    "github_push": "4b35396..348d3b1 main -> main (exit 0)",
+    "gitee_push": "4b35396..348d3b1 main -> main (exit 0)",
+    "remote_verification": "git ls-remote origin/gitee refs/heads/main 均返回上述完整 SHA；本地 HEAD/main 同 SHA",
+    "existing_tags_unchanged": {
+      "v0.1.0-beta_annotated_object": "a960d4ae1cc7859c4752c00e07c202983b326bf1",
+      "v0.1.1-beta_annotated_object": "c3bea911d30898ccd364409e82334af98e5768e3"
+    },
+    "ssh": "沿用仓库 .tmp/git-ssh-wrapper.cmd 与既有只读密钥/known_hosts；未修改全局配置",
+    "receipt_docs_commit": "本回执另以 docs 提交同步两端 main；最终远端 main 应为该回执提交",
+    "post_push_snapshot": {
+      "checked_at": "2026-12-22T13:19:51+08:00",
+      "source": ".tmp/audit-push-xdisk.json",
+      "x_used_bytes": 937140227,
+      "d_free_bytes": 184301215744,
+      "headroom_bytes": 76927033344,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "reasons": [],
+      "warnings": []
+    }
+  },
   "notice": "早期版本；X Studio与生成物是可执行程序；没有数字证书，SmartScreen/杀毒可能提示未知发布者；不要为运行而关闭安全防护"
 }
