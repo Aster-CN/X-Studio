@@ -39,3 +39,8 @@ ADR-0042 的初轮审计：默认 native 通过9项，`loint` 只经显式 cpp �
 ## 4. 结论与下一步
 
 `loint` 已从“只在显式 cpp 对照”变为默认 X 原生真实可运行，并从字典/描述符的准确声明中得到支持。当前准确矩阵是 **native 10 / cpp-only3 / 未实现9**。三语言协作独立化的前置基础仍未完整，不立即宣布可全面独立化；下一步继续按 ADR-0041 逐项处理 `for/list/scunif` 等已登记缺口并逐项实测，不把定义、字典 READY 或描述符计数当作完整库实现。`xseed 0.3.0` WIP 原样保留，不混入本轮提交；无新标签/新包。早期版本、可执行程序、没有数字证书的告知保持显著。
+
+## 5. 提交、推送与收尾
+
+- 实现/测试/证据/文档提交：`1e5e30e7341939847f424797257a719789ae3000`（19 文件，+1729/−71），已推 GitHub `origin` 与 Gitee `gitee` 的 `main`；两端 `git ls-remote refs/heads/main` 均为同 SHA。旧标签 `v0.1.0-beta`（peel `bffa87cccad367939f233cbca9ddc54b4ac45766`）与 `v0.1.1-beta`（peel `b8616d83ea6a77994795ffa1157fe3d915c7b1df`）未移动、无新标签/新包；两端标签复核一致。未提交 xseed0.3.0 四文件仍为未暂存 WIP。
+- 推送后收尾快照：`.tmp/loint-closing-xdisk.json`，`checked_at=2026-12-22T17:41:23+08:00`，X used **961,729,823 B**、D free **184,275,968,000 B**、headroom **76,901,785,600 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、reasons/warnings 空；在 50GB 基线、100GiB 底线内。仅本仓源码/测试/文档/Git 对象，无下载/安装/付费 API/后台常驻，不改 AsterAI。授权账单无独立可信本轮读数，不虚报实际花费/余额。
