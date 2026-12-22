@@ -66,5 +66,25 @@
     "编译器种子/GUI 借 CPython/Tk，显式 cpp 对照及 C/Python 借用回退仍存在；不是完整原始库、统一ABI、G4或自举。",
     "xseed 0.3.0 四 WIP 文件保持未暂存、未发布；本轮不改版本、标签或便携包。"
   ],
-  "notice": "这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。"
+  "notice": "这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。",
+  "release_receipt": {
+    "implementation_commit": "07d8fb56492943d3b5f082a0aa2f652cd80ff295",
+    "commit_subject": "feat(native): implement float, floats and dabou",
+    "origin_main_verified": "07d8fb56492943d3b5f082a0aa2f652cd80ff295",
+    "gitee_main_verified": "07d8fb56492943d3b5f082a0aa2f652cd80ff295",
+    "only_main_pushed": true,
+    "old_tags_moved": false,
+    "new_tag_or_package": false,
+    "push_transport": "existing .tmp/git-ssh-wrapper.cmd; default ssh earlier failed with signal pipe Win32 error 5",
+    "postpush_snapshot": ".tmp/native-float-postpush-xdisk.json",
+    "postpush_checked_at": "2026-12-22T19:44:49+08:00",
+    "postpush_used_bytes": 986208022,
+    "postpush_free_bytes": 184250974208,
+    "postpush_headroom_bytes": 76876791808,
+    "postpush_ok": true,
+    "postpush_floor_ok": true,
+    "postpush_baseline_ok": true,
+    "remaining_unstaged_wip": ["seed/xseed.c", "seed/xstudio_native.c", "tests/test_xseed.py", "tests/test_xstudio_native.py"],
+    "receipt_doc_commit_pending_at_this_measurement": true
+  }
 }

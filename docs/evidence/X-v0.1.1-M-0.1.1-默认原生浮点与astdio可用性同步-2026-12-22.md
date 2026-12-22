@@ -42,3 +42,9 @@
 - 仅写 `D:\office\X`；无下载/安装/第三方包/付费 API/后台常驻；不改 AsterAI/不写对方账本。四份 `xseed 0.3.0` WIP 保持未暂存。软件/语法/兼容/IR 版本和旧标签都不动，不发布新 ZIP。
 - **未完成：** `andifs/for/list/afts/ifos/rootos/rtos` 七项；`astdio.xh` JSON 描述符不是链接库，`uibox` 是原型内建不计导出；完整原始库、全部去宿主、三语言统一 ABI、G4/自举均不宣称。编译器种子/GUI 仍借 CPython/Tk，显式 cpp 对照与 C/Python 兼容回退仍可能借宿主，xseed0.3 未集成。
 - 存储与提交推送回执见证据 JSON 与历史册。授权额度不凭无独立读数虚报。
+
+## 提交、推送与收尾回执
+
+- 实现、测试、审计、清单和首版文档提交 `07d8fb56492943d3b5f082a0aa2f652cd80ff295`（`feat(native): implement float, floats and dabou`）已推送 `origin`/`gitee` 的 `main`，两端 `git ls-remote --heads` 均返回该 SHA。仅推 `main`，旧标签 `v0.1.0-beta`/`v0.1.1-beta` 未移动，无新标签/新 ZIP/版本。默认 Git ssh 先前出现 `couldn't create signal pipe, Win32 error 5`，改用仓内既有 `.tmp/git-ssh-wrapper.cmd` 后 push exit0 并校验远端。
+- 推送后 `tools/xdisk.py --need 0 --json` 快照 `.tmp/native-float-postpush-xdisk.json`（2026-12-22T19:44:49+08:00）：X used **986,208,022 B**、D free **184,250,974,208 B**、headroom **76,876,791,808 B**，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，reasons/warnings=[]。工作区只剩原本四份未暂存 xseed0.3.0 WIP；本回执文档另提交同一 `main`。
+- 这仍只是局部浮点缺口闭合的证据，不是完整原始库、全部去宿主、统一 ABI、G4 或自举完成，也不替代三语言独立化后续任务。
