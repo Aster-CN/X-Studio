@@ -5,6 +5,8 @@
 - 执行：DSH Agent；第一署名理论开发者仍为 Aster-ded（Aster）
 - 状态：**审计完成；可用性声明已收紧；完整原始库仍未完成**
 
+> 后继更新（2026-12-22）：[ADR-0043](0043-loint默认原生接通与astdio可用性同步.md) 已将 `loint` 接通默认 native-x64 并重新实测，默认原生已测由 9 项增至 10 项；本页“9 项/仅显式 cpp 含 loint”的记录是当时审计历史，不再代表最新可用性。其余 `float/floats/dabou` 仅显式 cpp、9 项未实装等仍有效。
+
 ## 背景
 
 `lib/astdio.xh` 是 X-0.1.3 的 JSON 基本库描述符，不是可执行库。其 `exports` 曾把

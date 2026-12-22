@@ -3,8 +3,8 @@
   "generation": "X-0.1.3",
   "kind": "experimental-basic-library-descriptor",
   "status": "partial",
-  "exports": ["printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int"],
+  "exports": ["printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint"],
   "cpp_backend_exports": ["printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint", "float", "floats", "dabou"],
   "declared_only": ["scunif", "ifinput", "andifs", "for", "list", "afts", "ifos", "rootos", "rtos"],
-  "note": "Descriptor loaded by the X front end; not a native binary or a complete standard library. exports are the surfaces verified on the default native-x64 backend as well as the explicit cpp backend in grammar X-0.1.3. cpp_backend_exports adds loint/float/floats/dabou, which build and run only through the explicit cpp diagnostic backend; default native-x64/X Studio reject them with XNAT9001. declared_only are registered but not implemented in either backend. uibox is a prototype intrinsic and is not an astdio export."
+  "note": "Descriptor loaded by the X front end; not a native binary or a complete standard library. exports are the surfaces verified on the default native-x64 backend as well as the explicit cpp backend in grammar X-0.1.3. cpp_backend_exports adds float/floats/dabou, which build and run only through the explicit cpp diagnostic backend; default native-x64/X Studio reject those floating types with XNAT9001. declared_only are registered but not implemented in either backend. uibox is a prototype intrinsic and is not an astdio export."
 }

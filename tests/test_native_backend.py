@@ -117,7 +117,9 @@ class NativeBackendTests(unittest.TestCase):
 
     def test_unsupported_ir_is_explicit_and_never_silently_host_compiled(self) -> None:
         source = self.tmp / "unsupported.x"
-        source.write_text('x = loint(4294967296)\nprintif(x)\n', encoding="utf-8")
+        # loint is now implemented by the native backend; keep the explicit
+        # refusal contract tested on a still-unsupported numeric type.
+        source.write_text('x = float(1.5)\nprintif(x)\n', encoding="utf-8")
         target = self.tmp / "unsupported.exe"
         with self.assertRaises(NativeUnsupported) as caught:
             self.compiler.build_ir(compile_file(str(source)), target)

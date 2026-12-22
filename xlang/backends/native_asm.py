@@ -191,6 +191,12 @@ class Asm:
     def sub_rr(self, dst: int, src: int) -> None:
         self._alu_rr(0x29, dst, src)
 
+    def adc_rr(self, dst: int, src: int) -> None:
+        self._alu_rr(0x11, dst, src)
+
+    def sbb_rr(self, dst: int, src: int) -> None:
+        self._alu_rr(0x19, dst, src)
+
     def and_rr(self, dst: int, src: int) -> None:
         self._alu_rr(0x21, dst, src)
 
@@ -224,6 +230,10 @@ class Asm:
 
     def div_r(self, reg: int) -> None:
         self._group_r(6, reg)
+
+    def mul_r(self, reg: int) -> None:
+        """Unsigned RDX:RAX = RAX * reg, without a ModRM memory operand."""
+        self._group_r(4, reg)
 
     def mov_al_imm(self, value: int) -> None:
         self.emit(0xB0, value & 0xFF)

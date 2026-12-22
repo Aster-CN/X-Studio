@@ -41,11 +41,11 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(report["manifest_check"], {"passed": True, "mismatches": []})
         self.assertEqual(
             report["observed"]["native_verified"],
-            ["printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int"],
+            ["printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint"],
         )
         self.assertEqual(
             report["observed"]["cpp_backend_only"],
-            ["loint", "float", "floats", "dabou"],
+            ["float", "floats", "dabou"],
         )
         self.assertEqual(report["observed"]["frontend_only"], [])
         self.assertEqual(
@@ -62,7 +62,7 @@ class AstdioAuditTests(unittest.TestCase):
 
     def test_backend_only_types_never_claim_default_native_success(self) -> None:
         cases = {case["id"]: case for case in self.report["cases"]}
-        for symbol in ("loint", "float", "floats", "dabou"):
+        for symbol in ("float", "floats", "dabou"):
             with self.subTest(symbol=symbol):
                 case = cases[f"{symbol}_value"]
                 self.assertEqual(case["frontend"]["state"], "accepted")
@@ -71,6 +71,13 @@ class AstdioAuditTests(unittest.TestCase):
                 self.assertEqual(native["error"]["code"], "XNAT9001")
                 self.assertNotIn("matches_expected", native)
                 self.assertEqual(case["backends"]["cpp"]["state"], "passed")
+
+    def test_loint_is_now_verified_on_default_native(self) -> None:
+        cases = {case["id"]: case for case in self.report["cases"]}
+        case = cases["loint_value"]
+        self.assertEqual(case["frontend"]["state"], "accepted")
+        self.assertEqual(case["backends"]["native-x64"]["state"], "passed")
+        self.assertEqual(case["backends"]["cpp"]["state"], "passed")
 
     def test_every_ready_console_example_actually_runs_on_native(self) -> None:
         checked = 0

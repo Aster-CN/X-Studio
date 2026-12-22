@@ -70,7 +70,7 @@ class GenerationAndLibraryTests(unittest.TestCase):
         # that require the explicit cpp diagnostic backend are listed apart.
         self.assertEqual(
             lib.exports,
-            ("printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int"),
+            ("printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint"),
         )
         self.assertEqual(
             lib.cpp_backend_exports,
@@ -93,7 +93,7 @@ class GenerationAndLibraryTests(unittest.TestCase):
         self.assertIn("基本库描述符（实验性）", entry.title)
         self.assertIn("不等于完整原始库", entry.tagline)
         self.assertIn("仅描述符被装载", entry.tagline)
-        self.assertIn("默认原生实测9项", entry.tagline)
+        self.assertIn("默认原生实测10项", entry.tagline)
         notes = "\n".join(entry.notes)
         self.assertIn("native-x64", notes)
         self.assertIn("XNAT9001", notes)

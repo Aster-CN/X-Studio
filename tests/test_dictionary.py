@@ -65,7 +65,7 @@ class DictionaryDataTests(unittest.TestCase):
 
     def test_dictionary_distinguishes_available_from_documented_only(self) -> None:
         ready = {entry.key for entry in xd.search_entries("") if entry.status == xd.READY}
-        for key in {"start", "int", "str", "variables", "ifs", "while", "dif", "uibox", "commands"}:
+        for key in {"start", "int", "loint", "str", "variables", "ifs", "while", "dif", "uibox", "commands"}:
             self.assertIn(key, ready)
         planned = xd.find_entry("planned")
         self.assertIsNotNone(planned)
@@ -80,7 +80,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertIn("定义已登记 · 本版尚未实现", plain)
 
     def test_astdio_is_experimentally_ready_while_kernel_libraries_stay_reference(self) -> None:
-        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 18)
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 19)
         for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             self.assertIsNotNone(entry, key)
@@ -102,7 +102,7 @@ class DictionaryDataTests(unittest.TestCase):
             self.assertIn(name, "\n".join(astdio.syntax), name)
         self.assertIn("仅描述符被装载", astdio.tagline)
         self.assertIn("不等于完整原始库", astdio.tagline)
-        self.assertIn("默认原生实测9项", astdio.tagline)
+        self.assertIn("默认原生实测10项", astdio.tagline)
         self.assertIn("不能列入默认原生导出", astdio.summary)
         self.assertIn("原始标准库尚不完整", astdio.summary)
         notes = "\n".join(astdio.notes)
@@ -285,7 +285,7 @@ class DictionaryUiTests(unittest.TestCase):
         detail = window.detail.get("1.0", "end")
         self.assertIn("基本库描述符（实验性）", detail)
         self.assertIn("仅描述符被装载", detail)
-        self.assertIn("默认原生实测9项", detail)
+        self.assertIn("默认原生实测10项", detail)
         self.assertIn("本版已实现", detail)
         self.assertIn("不等于完整原始库", detail)
         self.assertIn("XNAT9001", detail)

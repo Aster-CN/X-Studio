@@ -2,7 +2,16 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
-## 可用性声明更正 · 2026-12-22（`astdio.xh` 实装审计；不改变 X v0.1.1 Beta）
+## `loint` 默认原生接通与 `astdio.xh` 可用性同步 · 2026-12-22（ADR-0043；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次补齐已有语法代中的一个默认后端缺口，不发布新包/标签/版本。
+
+- **`loint` 不再只靠显式 cpp：** 默认 `native-x64` 已接通闭区间 ±2^64 的有界整数：显式转换、同型 `+ - * / %`/一元负号/比较、合法 `int/loint` 双向比较、带类型注解的递归 `dif`、局部变量、`printif`/`str(loint)`/有界 `int(loint)`。越界/除零走明确诊断非零退出，不静默回绕；混合算术仍需显式转换。当前值/文本缓冲用产物内 arena，不逐次回收，深递归/大量临时值可能报 `XNAT01`。
+- **声明同步：** `lib/astdio.xh` 的 `exports` 增 `loint`，默认原生实测10项；`cpp_backend_exports` 仍13项，其中多出的仅 `float/floats/dabou`；`declared_only` 仍9项：`scunif/ifinput/andifs/for/list/afts/ifos/rootos/rtos`。`xlang/dictionary.py` 增 READY `loint`（共19条），更新相关限制/示例。
+- **验收：** `tests/test_native_loint.py` 6条（边界、向零商余、转换、210个混合比较断言矩阵、递归、报错、无宿主调用）及描述符/字典同步；定向21+31条通过，全量 **402 条中 401 通过、1 条既有符号链接权限 skip、0 失败/错误**（`Ran 402 tests in 149.596s / OK (skipped=1)`，`.tmp/loint-full.log` SHA-256 `d5a338657958ba106a75251e2e5b421eb37ca4d93269f25eca2aa315f1ecd070`）。新鲜审计报告 `.tmp/astdio-audit-after-loint.json`：`loint_value` 默认原生 exit0/stdout `3\n`，manifest一致、无失配。
+- **结论与边界：** 仅补齐 `loint`，**基础完整原始库仍不属实/未完成**；默认原生仍缺9项声明，浮点仍只在显式 cpp，X Studio/GUI/种子仍借 CPython/Tk，不能宣布立即全面三语言独立化、G4 或自举完成。未提交的 xseed 0.3.0 WIP四文件原样保留。见 [ADR-0043](docs/decisions/0043-loint默认原生接通与astdio可用性同步.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-loint默认原生与astdio同步-2026-12-22.md)。
+
+## 初轮可用性声明更正（历史） · 2026-12-22（`astdio.xh` 实装审计；后继见今上条 ADR-0043）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次没有新增语言功能或发布新包，只纠正默认原生可用性的声明并加可重跑实测。
 

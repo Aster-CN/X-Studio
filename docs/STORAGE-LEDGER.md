@@ -321,6 +321,10 @@
 - **2026-12-22 14:42:40 · ADR-0040 回执落盘后终检（docs 提交前）：** `tools\xdisk.py --need 0 --json` exit0：X used **941,748,198 B**、D free **184,296,275,968 B**、headroom **76,922,093,568 B**；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、无告警。仅增加仓内文档字节，随后只提交并推送回执文档；不改代码、版本、标签、依赖或付费设置。
 
 
+## 2026-12-22 17:35–17:37 · `loint`默认原生接通与astdio同步（ADR-0043）
+- Aster m17072 同一审计任务内的缺口补齐：`xlang/backends/native.py`、`native_asm.py`、`xlang/dictionary.py`、`lib/astdio.xh`、测试与 ADR/证据/README/CHANGELOG/策略/历史/账本；未新增包/安装/下载/第三方依赖/后台常驻/付费API，仅写 `D:\office\X`，不改AsterAI。未提交的xseed0.3.0 WIP四文件仍保留且不暂存。
+- 文档修改前快照（`.tmp/xdisk.py --need 0 --json`，时间取本机2026-12-22T17:35:00）：X used **961,357,507 B**、D free **184,276,406,272 B**、headroom **76,902,223,872 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、quota50,000,000,000 B、floor107,374,182,400 B。测试与文档小量写盘，未达基线/底线，无新增下载。授权账单无可信本轮独立起止读数，不虚报金额/余额。最终回执与提交后再补快照。
+
 ## 2026-12-22 17:03 路 astdio.xh 实装审计与声明纠正（ADR-0042）
 - 按 Aster m17072 核对后确认：默认 native 真实可用 9 项，4 项仅显式 cpp，9 项未实装；astdio.xh 是部分 JSON 描述符而非完整原生库。已收紧 manifest、纠正字典/多语言测试并落 ADR-0042/证据 MD+JSON/README/CHANGELOG/AGENTS/策略/历史；未新增库实现/下载/安装/第三方包/付费API/后台常驻，仅写 D:\office\X、未改 AsterAI。审计 JSON 26 用例通过、定向 30 条通过、全量 395 条中 394 通过 +1 既有 skip、0失败/错误（`.tmp/astdio-full.log` SHA-256 `f0c3b72e2a2909eec8d373ccc337d5e8e3c49bc84aa28916ffa084b505829651`）。写文档并收尾后 `tools\xdisk.py --need 0 --json`（`.tmp/astdio-closing-xdisk.json`，2026-12-22T17:03:14+08:00）：X used **953,959,433 B**、D free **184,283,942,912 B**、headroom **76,909,760,512 B**，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，无告警/原因；远高于100GiB底线且在50GB基线内。授权账单无独立可信起止读数，不虚报金额/余额。未发布新包/标签/软件版本；WIP xseed0.3.0 保留，不称完整原始库/全面三语言独立化完成。提交及推送回执另补。
 

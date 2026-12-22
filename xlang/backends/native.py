@@ -6,10 +6,12 @@ X IR and writes Win64 machine code plus a PE32+ executable.  The generated
 program talks only to Windows kernel32/user32, with its own checked integer
 arithmetic, strings, integer formatting and bump allocator in machine code.
 
-First milestone scope: ``int``, ``str`` and comparison booleans; checked
-arithmetic, branches, while, recursion, value-returning dif, the legacy
-variadic checked-sum dif, and ``uibox`` through the Windows API.  Other
-numeric types are rejected with a clear NativeUnsupported error for now,
+Current verified scope: ``int`` and ``loint``, ``str`` and comparison
+booleans; checked arithmetic, branches, while, recursion, value-returning dif,
+the legacy variadic checked-sum dif, and ``uibox`` through the Windows API.
+The wider ``loint`` values are represented by immutable signed 128-bit boxes
+and their arithmetic/formatting/division are emitted here as x86-64 machine
+code.  Other numeric types are rejected with a clear NativeUnsupported error,
 never silently compiled by a host language.
 """
 from __future__ import annotations
@@ -66,6 +68,7 @@ class NativeBackend(Backend):
         self.rdata_labels: dict[str, int] = {}
         self.imports = None
         self.strings: dict[str, str] = {}
+        self.loint_literals: dict[int, str] = {}
         self.globals: dict[str, int] = {}
         self.functions: dict[str, IRSumFunction | IRFunction] = {}
         self.current_locals: dict[str, int] | None = None
@@ -120,11 +123,28 @@ class NativeBackend(Backend):
         self._add_string(label, value)
         return label
 
+    def _add_loint(self, label: str, value: int) -> None:
+        """Append an immutable little-endian signed 128-bit constant."""
+        if label in self.rdata_labels:
+            return
+        while len(self.rdata) % 8:  # type: ignore[union-attr]
+            self.rdata.append(0)  # type: ignore[union-attr]
+        self.rdata_labels[label] = len(self.rdata)  # type: ignore[arg-type]
+        self.rdata.extend(value.to_bytes(16, "little", signed=True))  # type: ignore[union-attr]
+
+    def _loint_literal(self, value: int) -> str:
+        label = self.loint_literals.get(value)
+        if label is None:
+            label = f"loint.{len(self.loint_literals)}"
+            self.loint_literals[value] = label
+            self._add_loint(label, value)
+        return label
+
     def _unsupported(self, what: str) -> None:
         raise NativeUnsupported(f"原生后端首片暂不支持 {what}；X Studio 不会偷偷调用其他语言代替")
 
     def _type_ok(self, ty: XType) -> bool:
-        return ty in (XType.INT, XType.STR, XType.BOOL)
+        return ty in (XType.INT, XType.LOINT, XType.STR, XType.BOOL)
 
     def _assert_type(self, ty: XType, what: str) -> None:
         if not self._type_ok(ty):
@@ -159,7 +179,14 @@ class NativeBackend(Backend):
             "rt.err.neg": "runtime error XRT01: int overflow in unary -; use loint\n",
             "rt.err.div0": "runtime error XRT02: int division by zero\n",
             "rt.err.mod0": "runtime error XRT02: int modulo by zero\n",
-            "rt.err.oom": "runtime error XNAT01: native string arena exhausted\n",
+            "rt.err.oom": "runtime error XNAT01: native arena exhausted\n",
+            "rt.err.loint.add": "runtime error XRT04: loint overflow in +\n",
+            "rt.err.loint.sub": "runtime error XRT04: loint overflow in -\n",
+            "rt.err.loint.mul": "runtime error XRT04: loint overflow in *\n",
+            "rt.err.loint.neg": "runtime error XRT04: loint overflow in neg\n",
+            "rt.err.loint.div0": "runtime error XRT02: int loint division by zero\n",
+            "rt.err.loint.mod0": "runtime error XRT02: int loint modulo by zero\n",
+            "rt.err.loint.to_int": "runtime error XRT04: int overflow in conversion\n",
         }
         for label, text in messages.items():
             self._add_string(label, text)
@@ -471,11 +498,471 @@ class NativeBackend(Backend):
         a.lea_rip(RCX, "rt.err.mod0")
         a.jmp("rt_die")
 
+        # -- signed 128-bit loint helpers -----------------------------
+        # A loint value is a pointer to two little-endian 64-bit words.  All
+        # boxes are immutable and allocated from the same native bump arena as
+        # strings; no host representation or runtime is involved.
+        def neg128(low: int, high: int) -> None:
+            # two's complement: ~value + 1, with the carry crossing the word.
+            a.mov_ri(R10, -1)
+            a.xor_rr(low, R10)
+            a.xor_rr(high, R10)
+            a.mov_ri32(R11, 1)
+            a.add_rr(low, R11)
+            a.mov_ri32(R11, 0)
+            a.adc_rr(high, R11)
+
+        def check_loint(low: int, high: int, fail: str) -> None:
+            # Closed range [-2**64, +2**64] in signed 128-bit two's complement:
+            # high in {-1,0} allows any low; high == 1 requires low == 0.
+            a.mov_ri32(R10, 1)
+            a.cmp_rr(high, R10)
+            a.jcc("g", fail)
+            a.mov_ri(R10, -1)
+            a.cmp_rr(high, R10)
+            a.jcc("l", fail)
+            ok = self._fresh("loint.range.ok")
+            a.mov_ri32(R10, 1)
+            a.cmp_rr(high, R10)
+            a.jcc("ne", ok)
+            a.test_rr(low, low)
+            a.jcc("ne", fail)
+            a.label(ok)
+
+        def store_boxed_result(prefix: str) -> None:
+            # R8:R9 is the final signed 128-bit value; return a fresh box.
+            a.mov_mr(RBP, -8, R8)
+            a.mov_mr(RBP, -16, R9)
+            a.mov_ri32(RCX, 16)
+            a.call("rt_alloc")
+            a.mov_rm(R10, RBP, -8)
+            a.mov_mr(RAX, 0, R10)
+            a.mov_rm(R10, RBP, -16)
+            a.mov_mr(RAX, 8, R10)
+            a.leave()
+            a.ret()
+            a.label(prefix)
+
+        for op, mnemonic, msg in (
+            ("add", "add", "rt.err.loint.add"),
+            ("sub", "sub", "rt.err.loint.sub"),
+        ):
+            name = "rt_loint_" + op
+            fail = name + ".fail"
+            a.label(name)
+            a.push_r(RBP)
+            a.mov_rr(RBP, RSP)
+            a.sub_rsp(32)
+            a.mov_rm(R8, RCX, 0)
+            a.mov_rm(R9, RCX, 8)
+            a.mov_rm(R10, RDX, 0)
+            a.mov_rm(R11, RDX, 8)
+            if mnemonic == "add":
+                a.add_rr(R8, R10)
+                a.adc_rr(R9, R11)
+            else:
+                a.sub_rr(R8, R10)
+                a.sbb_rr(R9, R11)
+            check_loint(R8, R9, fail)
+            store_boxed_result(fail)
+            a.lea_rip(RCX, msg)
+            a.leave()
+            a.jmp("rt_die")
+
+        # rt_loint_from_i64: RCX signed int -> boxed signed 128-bit value.
+        a.label("rt_loint_from_i64")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(32)
+        a.mov_rr(R10, RCX)
+        a.sar_imm(R10, 63)
+        a.mov_mr(RBP, -8, RCX)
+        a.mov_mr(RBP, -16, R10)
+        a.mov_ri32(RCX, 16)
+        a.call("rt_alloc")
+        a.mov_rm(R10, RBP, -8)
+        a.mov_mr(RAX, 0, R10)
+        a.mov_rm(R10, RBP, -16)
+        a.mov_mr(RAX, 8, R10)
+        a.leave()
+        a.ret()
+
+        # rt_loint_to_int: checked narrowing from loint to closed ±2**32 int.
+        a.label("rt_loint_to_int")
+        a.mov_rm(R8, RCX, 0)
+        a.mov_rm(R9, RCX, 8)
+        a.test_rr(R9, R9)
+        a.jcc("ne", "rt_lti.negative")
+        a.mov_ri(R10, INT_MAX)
+        a.cmp_rr(R8, R10)
+        a.jcc("a", "rt_lti.fail")
+        a.mov_rr(RAX, R8)
+        a.ret()
+        a.label("rt_lti.negative")
+        a.mov_ri(R10, -1)
+        a.cmp_rr(R9, R10)
+        a.jcc("ne", "rt_lti.fail")
+        a.mov_ri(R10, INT_MIN)
+        a.cmp_rr(R8, R10)
+        a.jcc("b", "rt_lti.fail")
+        a.mov_rr(RAX, R8)
+        a.ret()
+        a.label("rt_lti.fail")
+        a.lea_rip(RCX, "rt.err.loint.to_int")
+        a.jmp("rt_die")
+
+        # rt_loint_neg: RCX box -> RAX box of the checked negation.
+        a.label("rt_loint_neg")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(32)
+        a.mov_rm(R8, RCX, 0)
+        a.mov_rm(R9, RCX, 8)
+        neg128(R8, R9)
+        check_loint(R8, R9, "rt_loint_neg.fail")
+        store_boxed_result("rt_loint_neg.fail")
+        a.lea_rip(RCX, "rt.err.loint.neg")
+        a.leave()
+        a.jmp("rt_die")
+
+        # Signed 128-bit multiplication via sign/magnitude and x86 MUL.  The
+        # unsigned 128-bit product is checked before the sign is restored.
+        a.label("rt_loint_mul")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(96)
+        a.mov_rm(R8, RCX, 0)
+        a.mov_rm(R9, RCX, 8)
+        a.mov_mi32(RBP, -8, 0)
+        a.test_rr(R9, R9)
+        a.jcc("ns", "rt_lmul.amag")
+        a.mov_mi32(RBP, -8, 1)
+        neg128(R8, R9)
+        a.label("rt_lmul.amag")
+        a.mov_mr(RBP, -24, R8)
+        a.mov_mr(RBP, -32, R9)
+        a.mov_rm(R8, RDX, 0)
+        a.mov_rm(R9, RDX, 8)
+        a.mov_mi32(RBP, -16, 0)
+        a.test_rr(R9, R9)
+        a.jcc("ns", "rt_lmul.bmag")
+        a.mov_mi32(RBP, -16, 1)
+        neg128(R8, R9)
+        a.label("rt_lmul.bmag")
+        a.mov_mr(RBP, -40, R8)
+        a.mov_mr(RBP, -48, R9)
+        # Any non-zero high word means the magnitude is exactly 2**64.
+        a.mov_rm(R10, RBP, -32)
+        a.mov_rm(R11, RBP, -48)
+        a.mov_rr(R8, R10)
+        a.or_rr(R8, R11)
+        a.test_rr(R8, R8)
+        a.jcc("ne", "rt_lmul.big")
+        a.mov_rm(RAX, RBP, -24)
+        a.mov_rm(R10, RBP, -40)
+        a.mul_r(R10)
+        # RDX:RAX now holds the unsigned product of two 64-bit magnitudes.
+        a.test_rr(RDX, RDX)
+        a.jcc("e", "rt_lmul.product")
+        a.mov_ri32(R10, 1)
+        a.cmp_rr(RDX, R10)
+        a.jcc("ne", "rt_lmul.fail")
+        a.test_rr(RAX, RAX)
+        a.jcc("ne", "rt_lmul.fail")
+        a.jmp("rt_lmul.product")
+        a.label("rt_lmul.big")
+        a.mov_rm(R8, RBP, -24)
+        a.mov_rm(R9, RBP, -40)
+        a.test_rr(R10, R10)
+        a.jcc("e", "rt_lmul.b_has_big")
+        a.test_rr(R11, R11)
+        a.jcc("ne", "rt_lmul.fail")
+        # A has magnitude 2**64; B must be 0 or 1.
+        a.test_rr(R9, R9)
+        a.jcc("e", "rt_lmul.zero")
+        a.mov_ri32(R10, 1)
+        a.cmp_rr(R9, R10)
+        a.jcc("ne", "rt_lmul.fail")
+        a.xor_rr(RAX, RAX)
+        a.mov_ri32(RDX, 1)
+        a.jmp("rt_lmul.product")
+        a.label("rt_lmul.b_has_big")
+        # B has magnitude 2**64; A must be 0 or 1.
+        a.test_rr(R8, R8)
+        a.jcc("e", "rt_lmul.zero")
+        a.mov_ri32(R10, 1)
+        a.cmp_rr(R8, R10)
+        a.jcc("ne", "rt_lmul.fail")
+        a.xor_rr(RAX, RAX)
+        a.mov_ri32(RDX, 1)
+        a.jmp("rt_lmul.product")
+        a.label("rt_lmul.zero")
+        a.xor_rr(RAX, RAX)
+        a.xor_rr(RDX, RDX)
+        a.label("rt_lmul.product")
+        a.mov_mr(RBP, -56, RAX)
+        a.mov_mr(RBP, -64, RDX)
+        a.mov_rm(R10, RBP, -8)
+        a.mov_rm(R11, RBP, -16)
+        a.xor_rr(R10, R11)
+        a.test_rr(R10, R10)
+        a.jcc("e", "rt_lmul.signok")
+        a.mov_rm(R8, RBP, -56)
+        a.mov_rm(R9, RBP, -64)
+        neg128(R8, R9)
+        a.mov_mr(RBP, -56, R8)
+        a.mov_mr(RBP, -64, R9)
+        a.label("rt_lmul.signok")
+        a.mov_rm(R8, RBP, -56)
+        a.mov_rm(R9, RBP, -64)
+        check_loint(R8, R9, "rt_lmul.fail")
+        store_boxed_result("rt_lmul.fail")
+        a.lea_rip(RCX, "rt.err.loint.mul")
+        a.leave()
+        a.jmp("rt_die")
+
+        # rt_loint_cmp: signed 128-bit comparison -> RAX in {-1, 0, +1}.
+        a.label("rt_loint_cmp")
+        a.mov_rm(R8, RCX, 0)
+        a.mov_rm(R9, RCX, 8)
+        a.mov_rm(R10, RDX, 0)
+        a.mov_rm(R11, RDX, 8)
+        a.cmp_rr(R9, R11)
+        a.jcc("g", "rt_lcmp.greater")
+        a.jcc("l", "rt_lcmp.less")
+        a.cmp_rr(R8, R10)
+        a.jcc("a", "rt_lcmp.greater")
+        a.jcc("b", "rt_lcmp.less")
+        a.xor_rr(RAX, RAX)
+        a.ret()
+        a.label("rt_lcmp.greater")
+        a.mov_ri32(RAX, 1)
+        a.ret()
+        a.label("rt_lcmp.less")
+        a.mov_ri(RAX, -1)
+        a.ret()
+
+        # rt_loint_div / rt_loint_mod: shared signed magnitude division.
+        # Inputs RCX and RDX are boxes. Returns quotient box in RAX and
+        # remainder box in RDX (truncation toward zero, remainder sign = lhs).
+        for entry, msg in (("rt_loint_div", "rt.err.loint.div0"),
+                           ("rt_loint_mod", "rt.err.loint.mod0")):
+            a.label(entry)
+            a.lea_rip(R11, msg)
+            a.jmp("rt_loint_divmod")
+        a.label("rt_loint_divmod")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(160)
+        a.mov_mr(RBP, -136, R11)
+        a.mov_rm(R8, RCX, 0)
+        a.mov_mr(RBP, -8, R8)
+        a.mov_rm(R8, RCX, 8)
+        a.mov_mr(RBP, -16, R8)
+        a.mov_rm(R8, RDX, 0)
+        a.mov_mr(RBP, -24, R8)
+        a.mov_rm(R8, RDX, 8)
+        a.mov_mr(RBP, -32, R8)
+        # Divisor zero check.
+        a.mov_rm(R8, RBP, -24)
+        a.mov_rm(R9, RBP, -32)
+        a.mov_rr(R10, R8)
+        a.or_rr(R10, R9)
+        a.test_rr(R10, R10)
+        a.jcc("e", "rt_ldm.zero")
+        # Absolute value of lhs.
+        a.mov_rm(R8, RBP, -8)
+        a.mov_rm(R9, RBP, -16)
+        a.mov_mi32(RBP, -40, 0)
+        a.test_rr(R9, R9)
+        a.jcc("ns", "rt_ldm.amag")
+        a.mov_mi32(RBP, -40, 1)
+        neg128(R8, R9)
+        a.label("rt_ldm.amag")
+        a.mov_mr(RBP, -56, R8)
+        a.mov_mr(RBP, -64, R9)
+        # Absolute value of rhs.
+        a.mov_rm(R8, RBP, -24)
+        a.mov_rm(R9, RBP, -32)
+        a.mov_mi32(RBP, -48, 0)
+        a.test_rr(R9, R9)
+        a.jcc("ns", "rt_ldm.bmag")
+        a.mov_mi32(RBP, -48, 1)
+        neg128(R8, R9)
+        a.label("rt_ldm.bmag")
+        a.mov_mr(RBP, -72, R8)
+        a.mov_mr(RBP, -80, R9)
+        a.mov_rm(R11, RBP, -80)
+        a.test_rr(R11, R11)
+        a.jcc("ne", "rt_ldm.bpow")
+        a.mov_rm(R10, RBP, -72)
+        a.mov_rm(R9, RBP, -64)
+        a.test_rr(R9, R9)
+        a.jcc("ne", "rt_ldm.apow")
+        # Both magnitudes fit in 64 bits.
+        a.mov_rm(RAX, RBP, -56)
+        a.xor_rr(RDX, RDX)
+        a.div_r(R10)
+        a.mov_mr(RBP, -88, RAX)
+        a.mov_mi32(RBP, -96, 0)
+        a.mov_mr(RBP, -104, RDX)
+        a.mov_mi32(RBP, -112, 0)
+        a.jmp("rt_ldm.adjust")
+        a.label("rt_ldm.apow")
+        # lhs magnitude is 2**64; rhs is a non-zero u64.
+        a.mov_rm(R10, RBP, -72)
+        a.mov_ri32(R11, 1)
+        a.cmp_rr(R10, R11)
+        a.jcc("ne", "rt_ldm.apow.general")
+        # 2**64 / 1 = 2**64.
+        a.xor_rr(RAX, RAX)
+        a.mov_ri32(RDX, 1)
+        a.mov_mr(RBP, -88, RAX)
+        a.mov_mr(RBP, -96, RDX)
+        a.mov_mi32(RBP, -104, 0)
+        a.mov_mi32(RBP, -112, 0)
+        a.jmp("rt_ldm.adjust")
+        a.label("rt_ldm.apow.general")
+        a.mov_ri32(RDX, 1)
+        a.xor_rr(RAX, RAX)
+        a.div_r(R10)
+        a.mov_mr(RBP, -88, RAX)
+        a.mov_mi32(RBP, -96, 0)
+        a.mov_mr(RBP, -104, RDX)
+        a.mov_mi32(RBP, -112, 0)
+        a.jmp("rt_ldm.adjust")
+        a.label("rt_ldm.bpow")
+        # rhs magnitude is 2**64; lhs is at most 2**64.
+        a.mov_rm(R9, RBP, -64)
+        a.test_rr(R9, R9)
+        a.jcc("e", "rt_ldm.bpow.small")
+        a.mov_mi32(RBP, -88, 1)
+        a.mov_mi32(RBP, -96, 0)
+        a.mov_mi32(RBP, -104, 0)
+        a.mov_mi32(RBP, -112, 0)
+        a.jmp("rt_ldm.adjust")
+        a.label("rt_ldm.bpow.small")
+        a.mov_mi32(RBP, -88, 0)
+        a.mov_mi32(RBP, -96, 0)
+        a.mov_rm(R8, RBP, -56)
+        a.mov_mr(RBP, -104, R8)
+        a.mov_mi32(RBP, -112, 0)
+        a.label("rt_ldm.adjust")
+        # Quotient sign = sign(lhs) XOR sign(rhs).
+        a.mov_rm(R10, RBP, -40)
+        a.mov_rm(R11, RBP, -48)
+        a.xor_rr(R10, R11)
+        a.test_rr(R10, R10)
+        a.jcc("e", "rt_ldm.qsign")
+        a.mov_rm(R8, RBP, -88)
+        a.mov_rm(R9, RBP, -96)
+        neg128(R8, R9)
+        a.mov_mr(RBP, -88, R8)
+        a.mov_mr(RBP, -96, R9)
+        a.label("rt_ldm.qsign")
+        # Remainder takes the sign of lhs (C/C++ and X truncation).
+        a.mov_rm(R10, RBP, -40)
+        a.test_rr(R10, R10)
+        a.jcc("e", "rt_ldm.rsign")
+        a.mov_rm(R8, RBP, -104)
+        a.mov_rm(R9, RBP, -112)
+        neg128(R8, R9)
+        a.mov_mr(RBP, -104, R8)
+        a.mov_mr(RBP, -112, R9)
+        a.label("rt_ldm.rsign")
+        a.mov_ri32(RCX, 16)
+        a.call("rt_alloc")
+        a.mov_mr(RBP, -120, RAX)
+        a.mov_ri32(RCX, 16)
+        a.call("rt_alloc")
+        a.mov_mr(RBP, -128, RAX)
+        a.mov_rm(R8, RBP, -120)
+        a.mov_rm(R10, RBP, -88)
+        a.mov_mr(R8, 0, R10)
+        a.mov_rm(R10, RBP, -96)
+        a.mov_mr(R8, 8, R10)
+        a.mov_rm(R8, RBP, -128)
+        a.mov_rm(R10, RBP, -104)
+        a.mov_mr(R8, 0, R10)
+        a.mov_rm(R10, RBP, -112)
+        a.mov_mr(R8, 8, R10)
+        a.mov_rm(RAX, RBP, -120)
+        a.mov_rm(RDX, RBP, -128)
+        a.leave()
+        a.ret()
+        a.label("rt_ldm.zero")
+        a.mov_rm(RCX, RBP, -136)
+        a.leave()
+        a.jmp("rt_die")
+
+        # rt_loint_to_str: signed 128-bit value box -> decimal string header.
+        # Repeated 128/64 division by ten; the quotient always fits 64 bits
+        # after the first step for the closed ±2**64 range.
+        a.label("rt_loint_to_str")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(80)
+        a.mov_rm(R8, RCX, 0)
+        a.mov_rm(R9, RCX, 8)
+        a.mov_mi32(RBP, -8, 0)
+        a.test_rr(R9, R9)
+        a.jcc("ns", "rt_ltos.mag")
+        a.mov_mi32(RBP, -8, 1)
+        neg128(R8, R9)
+        a.label("rt_ltos.mag")
+        a.mov_mr(RBP, -16, R8)
+        a.mov_mr(RBP, -24, R9)
+        a.mov_ri32(RCX, 64)
+        a.call("rt_alloc")
+        a.mov_rr(R8, RAX)
+        a.lea(R9, R8, 63)
+        a.label("rt_ltos.digit")
+        a.mov_rm(RAX, RBP, -16)
+        a.mov_rm(RDX, RBP, -24)
+        a.mov_ri32(RCX, 10)
+        a.div_r(RCX)
+        a.mov_mr(RBP, -16, RAX)
+        a.mov_mi32(RBP, -24, 0)
+        a.emit(0x80, 0xC2, 0x30)       # add dl, '0'
+        a.mov_mr8(R9, 0, RDX)
+        a.dec_r(R9)
+        a.test_rr(RAX, RAX)
+        a.jcc("ne", "rt_ltos.digit")
+        a.lea(R10, R8, 63)
+        a.sub_rr(R10, R9)
+        a.mov_rm(R11, RBP, -8)
+        a.test_rr(R11, R11)
+        a.jcc("e", "rt_ltos.nosign")
+        a.mov_ri32(RAX, ord("-"))
+        a.mov_mr8(R9, 0, RAX)
+        a.dec_r(R9)
+        a.inc_r(R10)
+        a.label("rt_ltos.nosign")
+        a.mov_mr(R8, 0, R10)
+        a.inc_r(R9)
+        a.lea(R11, R8, 8)
+        a.mov_rr(RCX, R10)
+        a.label("rt_ltos.copy")
+        a.mov_rm8(RAX, R9, 0)
+        a.mov_mr8(R11, 0, RAX)
+        a.inc_r(R9)
+        a.inc_r(R11)
+        a.dec_r(RCX)
+        a.jcc("ne", "rt_ltos.copy")
+        a.xor_rr(RAX, RAX)
+        a.mov_mr8(R11, 0, RAX)
+        a.mov_rr(RAX, R8)
+        a.leave()
+        a.ret()
+
     # -- expressions --------------------------------------------------
     def _emit_expr(self, expr: IRExpr) -> None:
         a = self.a
         assert a is not None
         if isinstance(expr, IRIntConst):
+            if expr.ty is XType.LOINT:
+                a.lea_rip(RAX, self._loint_literal(expr.value))
+                return
             if expr.ty is not XType.INT:
                 self._unsupported(f"{expr.ty.value} 常量")
             a.mov_ri(RAX, expr.value)
@@ -496,11 +983,11 @@ class NativeBackend(Backend):
             return
         if isinstance(expr, IRUnaryNeg):
             self._assert_type(expr.ty, "一元负号")
-            if expr.ty is not XType.INT:
-                self._unsupported("非 int 一元负号")
+            if expr.ty not in (XType.INT, XType.LOINT):
+                self._unsupported(f"{expr.ty.value} 一元负号")
             self._emit_expr(expr.operand)
             a.mov_rr(RCX, RAX)
-            a.call("rt_neg_int")
+            a.call("rt_neg_int" if expr.ty is XType.INT else "rt_loint_neg")
             return
         if isinstance(expr, IRBinary):
             self._assert_type(expr.ty, "二元表达式")
@@ -517,7 +1004,7 @@ class NativeBackend(Backend):
                     self._pop()
                     a.call("rt_str_concat")
                     return
-                if expr.ty is not XType.INT:
+                if expr.ty not in (XType.INT, XType.LOINT):
                     self._unsupported(f"{expr.ty.value} 运算")
                 self._emit_expr(expr.left)
                 slot = self._push()
@@ -526,9 +1013,19 @@ class NativeBackend(Backend):
                 a.mov_rr(RDX, RAX)
                 a.mov_rm(RCX, RBP, self._scratch(slot))
                 self._pop()
-                helper = {"+": "rt_add_int", "-": "rt_sub_int", "*": "rt_mul_int",
-                          "/": "rt_div_int", "%": "rt_mod_int"}[expr.op]
+                if expr.ty is XType.LOINT:
+                    helper = {"+": "rt_loint_add", "-": "rt_loint_sub",
+                              "*": "rt_loint_mul", "/": "rt_loint_div",
+                              "%": "rt_loint_mod"}[expr.op]
+                else:
+                    helper = {"+": "rt_add_int", "-": "rt_sub_int", "*": "rt_mul_int",
+                              "/": "rt_div_int", "%": "rt_mod_int"}[expr.op]
                 a.call(helper)
+                if expr.ty is XType.LOINT and expr.op in ("/", "%"):
+                    # The shared signed-128 helper returns quotient in RAX,
+                    # remainder in RDX; expose the selected one as the value.
+                    if expr.op == "%":
+                        a.mov_rr(RAX, RDX)
                 return
             self._unsupported(f"运算符 {expr.op}")
         if isinstance(expr, IRCall):
@@ -537,11 +1034,11 @@ class NativeBackend(Backend):
             return
         if isinstance(expr, IRIntToStr):
             self._assert_type(expr.value.ty, "整数转文本")
-            if expr.value.ty is not XType.INT:
+            if expr.value.ty not in (XType.INT, XType.LOINT):
                 self._unsupported("非 int 的整数转文本")
             self._emit_expr(expr.value)
             a.mov_rr(RCX, RAX)
-            a.call("rt_int_to_str")
+            a.call("rt_int_to_str" if expr.value.ty is XType.INT else "rt_loint_to_str")
             return
         if isinstance(expr, IRNumberToStr):
             self._unsupported("浮点转文本")
@@ -549,6 +1046,16 @@ class NativeBackend(Backend):
             self._assert_type(expr.ty, "显式转换")
             if expr.ty is XType.INT and expr.value.ty is XType.INT:
                 self._emit_expr(expr.value)
+                return
+            if expr.ty is XType.LOINT and expr.value.ty is XType.INT:
+                self._emit_expr(expr.value)
+                a.mov_rr(RCX, RAX)
+                a.call("rt_loint_from_i64")
+                return
+            if expr.ty is XType.INT and expr.value.ty is XType.LOINT:
+                self._emit_expr(expr.value)
+                a.mov_rr(RCX, RAX)
+                a.call("rt_loint_to_int")
                 return
             self._unsupported(f"{expr.value.ty.value} → {expr.ty.value} 转换")
         if isinstance(expr, IRCompare):
@@ -573,8 +1080,32 @@ class NativeBackend(Backend):
             if expr.op == "!=":
                 a.emit(0x34, 0x01)       # xor al, 1: canonical boolean inversion
             return
-        if expr.left.ty is not XType.INT or expr.right.ty is not XType.INT:
-            self._unsupported("非 int 数值比较（或混合类型）")
+        numeric = (XType.INT, XType.LOINT)
+        if expr.left.ty not in numeric or expr.right.ty not in numeric:
+            self._unsupported("非整数数值比较（或混合类型）")
+        if expr.left.ty is XType.LOINT or expr.right.ty is XType.LOINT:
+            # Comparisons may mix int and loint (front-end rule); widen the
+            # small side to a temporary signed-128 box, then compare both.
+            self._emit_expr(expr.left)
+            if expr.left.ty is XType.INT:
+                a.mov_rr(RCX, RAX)
+                a.call("rt_loint_from_i64")
+            slot = self._push()
+            a.mov_mr(RBP, self._scratch(slot), RAX)
+            self._emit_expr(expr.right)
+            if expr.right.ty is XType.INT:
+                a.mov_rr(RCX, RAX)
+                a.call("rt_loint_from_i64")
+            a.mov_rr(RDX, RAX)
+            a.mov_rm(RCX, RBP, self._scratch(slot))
+            self._pop()
+            a.call("rt_loint_cmp")
+            a.xor_rr(R11, R11)
+            a.cmp_rr(RAX, R11)
+            cond = {"==": "e", "!=": "ne", "<": "l", "<=": "le", ">": "g", ">=": "ge"}[expr.op]
+            a.setcc_al(cond)
+            a.movzx_eax_al()
+            return
         self._emit_expr(expr.left)
         slot = self._push()
         a.mov_mr(RBP, self._scratch(slot), RAX)
@@ -650,6 +1181,10 @@ class NativeBackend(Backend):
                 self._emit_expr(stmt.value)
                 a.mov_rr(RCX, RAX)
                 a.call("rt_int_to_str")
+            elif stmt.value.ty is XType.LOINT:
+                self._emit_expr(stmt.value)
+                a.mov_rr(RCX, RAX)
+                a.call("rt_loint_to_str")
             else:
                 self._unsupported(f"printif 的 {stmt.value.ty.value} 输出")
             a.mov_rr(RCX, RAX)
@@ -800,6 +1335,10 @@ class NativeBackend(Backend):
                 # clearing it to null is not a valid empty string.
                 a.lea_rip(R10, "rt.empty")
                 a.mov_mr(RBP, -offset, R10)
+            elif local_types.get(name) is XType.LOINT:
+                # loint slots hold a pointer to an immutable signed-128 box.
+                a.lea_rip(R10, "rt.zero_loint")
+                a.mov_mr(RBP, -offset, R10)
             else:
                 a.mov_mr(RBP, -offset, RAX)
 
@@ -824,6 +1363,8 @@ class NativeBackend(Backend):
         self.rdata_labels = dict(imports.labels)
         # A valid empty string header for zero-initialized str storage.
         self._add_string("rt.empty", "")
+        self.loint_literals = {}
+        self._add_loint("rt.zero_loint", 0)
         self.strings = {}
         self.functions = {fn.name: fn for fn in module.functions}
         self.globals = {name: i for i, (name, _ty) in enumerate(module.symbols)}
@@ -856,6 +1397,10 @@ class NativeBackend(Backend):
             if ty is XType.STR:
                 a.lea_rip(R11, "global." + name)
                 a.lea_rip(RAX, "rt.empty")
+                a.mov_mr(R11, 0, RAX)
+            elif ty is XType.LOINT:
+                a.lea_rip(R11, "global." + name)
+                a.lea_rip(RAX, "rt.zero_loint")
                 a.mov_mr(R11, 0, RAX)
         self.return_label = "entry.ret"
         for stmt in module.statements:
