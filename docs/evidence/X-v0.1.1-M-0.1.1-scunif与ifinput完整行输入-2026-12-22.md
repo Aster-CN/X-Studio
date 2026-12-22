@@ -50,4 +50,4 @@
 ## 收尾
 
 - 旧版本/旧标签不动、无新包/版本。只写 `D:\office\X`，无下载/安装/第三方包/付费API/后台常驻，不改AsterAI；无可信独立账单起止读数不虚报消费。
-- 写盘后存储快照：`.tmp/scunif-complete-xdisk.json`（2026-12-22T18:49:53+08:00），X used 971,167,056 B、D free 184,266,301,440 B、headroom 76,892,119,040 B，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false；提交/推送回执见证据 JSON。早期版本、可执行程序、没有数字证书的告知保留。
+- 写盘后存储快照：`.tmp/scunif-complete-postpush-xdisk.json`（2026-12-22T18:55:16+08:00），X used 971,506,201 B、D free 184,265,916,416 B、headroom 76,891,734,016 B，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false。提交 `54caa3915af94e9b353a02d020250b01c8c8ece1` 已推送并经 `ls-remote` 验证 GitHub/Gitee main 同SHA；旧标签未动，四份xseed WIP仍未暂存。首次push因默认Git ssh信号管道Win32 error 5失败，改用仓内已有`.tmp/git-ssh-wrapper.cmd`后成功；失败留档。早期版本、可执行程序、没有数字证书的告知保留。

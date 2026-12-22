@@ -86,17 +86,24 @@
   ],
   "boundary": "Practical gap closure for the defined input line semantics, with an explicit remaining arena bound; not a complete basic library or full three-language independence release. Early version; executable programs; no digital certificate.",
   "storage_snapshot": {
-    "file": ".tmp/scunif-complete-xdisk.json",
-    "checked_at": "2026-12-22T18:49:53+08:00",
-    "x_used_bytes": 971167056,
-    "d_free_bytes": 184266301440,
-    "headroom_bytes": 76892119040,
+    "file": ".tmp/scunif-complete-postpush-xdisk.json",
+    "checked_at": "2026-12-22T18:55:16+08:00",
+    "x_used_bytes": 971506201,
+    "d_free_bytes": 184265916416,
+    "headroom_bytes": 76891734016,
     "ok": true,
     "floor_ok": true,
     "baseline_ok": true,
     "over_baseline": false,
     "experiment": false
   },
-  "commit": null,
-  "push_receipt": null
+  "commit": "54caa3915af94e9b353a02d020250b01c8c8ece1",
+  "push_receipt": {
+    "github_main": "54caa3915af94e9b353a02d020250b01c8c8ece1",
+    "gitee_main": "54caa3915af94e9b353a02d020250b01c8c8ece1",
+    "verified_by_ls_remote": true,
+    "tags_unchanged": true,
+    "xseed_wip_unstaged_and_untouched": true,
+    "initial_attempt": "default bundled Git ssh.exe failed: couldn't create signal pipe, Win32 error 5; retried with repository-local git-ssh-wrapper.cmd and both pushes succeeded"
+  }
 }
