@@ -2,6 +2,17 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 原生预览首片 · 2026-12-22（独立 Win32 界面调用 xseed；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期实验预览；界面、`xseed` 与生成程序都是 Windows 可执行程序，我们没有数字证书。** 这是逐步解除 CPython/Tk 依赖的界面垂直切片，不是完整 X Studio，不是完整语言、自有库、G4 或自举完成。
+
+- **新增独立界面：** `seed/xstudio_native.c` + `seed/xstudio_native.rc` 是构建期用既有 GCC/UCRT 编成的小型原生 Win32 窗口（约 70 KB），不导入/启动 Python 或 Tk。深色自绘界面、七帧 X 图标；真实可编辑源码控件、只读自动换行输出、打开/保存/另存为/新建/运行及 F5、Ctrl+O/S/N 快捷键；接受 UTF-8 ≤16 MiB 的 `.x`，保留 `##`、缩进与可选 `#xiflook<...>`。界面归属是**构建期 C 种子**，不是 X 自写 GUI。
+- **真实编译当前缓冲：** F5 把当前编辑文本写到独立临时 `.x`，调用同目录 `xseed.exe`（或 `XSEED_EXE`）直接编 x64/PE，再运行并显示 stdout/errors。可用 `--open/--output/--report/--auto-run` 验收。xseed 本身为 ADR-0038/0039 独立 C 种子；没有宿主回退，找不到种子或源码超出其有限子集就诚实失败。
+- **当前界面语言范围：** 完全沿用 `xseed 0.2.0` 的有界 int、整数算术、比较、`if/elif/else`、X 风 `ifs…`、while、嵌套缩进、`printif`。没有 `dif`/函数/递归、字符串变量与拼接、`loint`/浮点/list/for、输入/文件/模块/标准库、C/Python 或旧完整 Studio 的多标签、着色、补全、查找、字典等功能。
+- **验证：** 新增 `tests/test_xstudio_native.py` 4 条真实 Win32/隔离运行回归全过；全量 **387 条中 386 通过、1 条既有 skip、0 失败/错误**（`Ran 387 tests in 105.519s / OK (skipped=1)`，日志 SHA-256 `8b34373659a8159708e6ff734740b40e66a4dc338d3439e576a9c2eee21ec961`）。最终包自带示例隔离运行 exit0，输出 `6\n9\neven-sum-ok\nodd-small\n`；编译报告“未调用 Python、GCC、汇编器或链接器；生成物只导 KERNEL32”，截图 `docs/evidence/assets/xstudio-native-preview-0.2.0-2026-12-22.png`。
+- **交付：** `dist/xstudio-native-preview-0.2.0-win64.zip` 75,626 B，SHA-256 `c46ee2e371014db0fc4ba9f187c1f2dde9b7f86f1ee5f43314d2f743105e578b`；内含 native preview exe 70,144 B（SHA-256 `f828cd0eb58734967d128d58685a691cf6744b8c6b31e626b205eb0ca1d728b0`）、随包 `xseed.exe` 71,399 B、示例与离线 README。生成物不入 Git，旧 Tk 正式包/标签不动。
+- **边界：** 新窗口没有替换旧完整 Tk Studio；旧 Studio 仍借随包 CPython/Tk/标准库，C/Python 原生兼容仍限域。没有代码签名，未做恶意输入安全审计，while 可无限运行。详见 [ADR-0040](docs/decisions/0040-XStudio原生预览首片与独立Win32种子.md) 与 [证据](docs/evidence/XStudio原生预览首片-2026-12-22.md)。
+
 ## 实验种子 · 2026-12-22（`xseed` 0.2.0 有界控制流切片；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期实验；`xseed` 与它生成的程序都是 Windows 可执行程序，我们没有数字证书。** 仍为独立的命令行 C 种子、未接入 X Studio，不是完全独立化、完整 X、G4 或自举完成。

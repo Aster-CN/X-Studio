@@ -9,6 +9,8 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 **X 语言与 X Studio 目前是早期版本，是可执行程序，我们没有数字证书。**
 
+**2026-12-22 · X Studio 原生预览首片（ADR-0040，最新实验）：** 新增不经 CPython/Tk 启动的 Win32 原生预览 `seed/xstudio_native.c/.rc`：可打开/编辑/保存 UTF-8 `.x`、F5 用同目录独立 `xseed.exe` 编译并运行**当前缓冲**，供独立进程验收的 `--open/--output/--report/--auto-run` 也已接通。它仍是**构建期 C 种子界面**（Win32/UCRT 系统 DLL，约 70 KB，无 Python/Tk 导入），只调用 `xseed 0.2.0` 的有限整数/比较/分支/while/printif 子集；没有 `dif`/函数/字符串变量/浮点/loint/list/C或Python，无宿主回退。打包版 `dist\xstudio-native-preview-0.2.0-win64.zip`（75,626 B，SHA-256 `c46ee2e371014db0fc4ba9f187c1f2dde9b7f86f1ee5f43314d2f743105e578b`）隔离运行成功并留图。新专项 4/4，全量 **387 条中 386 通过、1 条既有 skip、0 失败/错误**。旧完整 Tk Studio 与既有包保留，**仍不是完整 X Studio 已完全独立化、完整语言/库/统一 ABI/G4/自举完成**；早期版本、可执行程序、没有数字证书告知不变。见 [ADR-0040](docs/decisions/0040-XStudio原生预览首片与独立Win32种子.md) 与 [本轮证据](docs/evidence/XStudio原生预览首片-2026-12-22.md)。
+
 **2026-12-22 · 独立原生 `xseed` 0.2.0 有界控制流切片（ADR-0039，最新）：** 在 ADR-0038 的独立 C 种子上增加 `int` 关系比较、`true/false` 条件、`if…elif…else`、X 风 `ifs…ifs…else`、`while`、嵌套缩进块。`xseed` 仍自己读 X、检查、直接编码 x64、写 PE32+ 并只用 KERNEL32；编译 X 时不调用 Python/GCC/汇编器/链接器，生成 PE 不含 CPython/CRT。它仍是**单独的构建期 C 种子、尚未接入 X Studio**；无 `dif`/函数/递归、字符串变量、`loint`/浮点、`list`、输入/文件、C/Python 或原生 UI。专项 **13/13**，全量 **383 条中 382 通过、1 条既有 skip、0 失败/错误**；发布种子 `dist\xseed-0.2.0-flow-win64.exe` 71,399 B SHA-256 `9651f3e4e146110f0f0278d6baa6eaf1274a0c15200d3fd42aa4615c056616bc`，生成物不入 Git。**不是 Studio 已完全独立化、完整 X/G4 或自举完成**；早期版本/可执行程序/没有数字证书告知不变。见 [ADR-0039](docs/decisions/0039-xseed-0.2.0有界控制流切片.md) 与 [本轮证据](docs/evidence/xseed-0.2.0-独立原生控制流切片-2026-12-22.md)。
 
 **2026-12-22 · Aster 报告的两处 X Studio 界面缺陷修复（ADR-0037，最新）：** 示例手风琴分组切换/关闭时，空 body `Frame` 现在一并退出 pack，不再累计空栏位；补全接受前先解析确定的起始索引，再删除前缀、插入补全词和设置光标，修复缩进后 `pri` 变成 ` printif   `、行中后缀漂移等异位填充。新增真实 Tk 回归 `tests/test_ui_reported_bugs.py` 3 条；全量 **370 条中 369 通过、1 条既有 skip、0 失败/错误**（`Ran 370 tests in 98.491s / OK (skipped=1)`，`.tmp/ui-reported-full.log` SHA-256 `b921e8cbfd5d72a4c0100bf35cba92462c551f9809c2646d55114029f68bfde7`）。只修这两处已复现缺陷，未改语言/版本/标签；完全独立化仍进行中，不能称已完全去宿主。见 [ADR-0037](docs/decisions/0037-XStudio示例菜单与补全异位修复.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1示例菜单与补全异位修复-2026-12-22.md)。
@@ -42,7 +44,7 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 ## 当前版本：X v0.1.1 Beta · 语法代 X-0.1.3 / 兼容代 M-0.1.1
 
-软件版本仍为 **X v0.1.1 Beta**，不重打旧版本/标签。当前实验语法代为 **X-0.1.3**，长期 Beta 兼容代更新为 **M-0.1.1**：在 X-0.1.2 三语言工作台、无背景头着色与自动补全之上，实装初代基本数值、完整条件族与增强 `dif`，并提供随包借用 CPython/Tk 的可启动便携版。**截至 2026-12-22：默认 X 生成已切到自有原生 x64/PE 后端（ADR-0034）；限域 C/Python 原生兼容仅到首片（ADR-0035）；独立 C 种子 `xseed` 已从有界整数/输出扩展到比较、分支与 `while` 控制流（ADR-0038/0039）。** 这不是完全独立化：`xlang` 的编译器种子仍是 CPython，X Studio 界面仍借 Tk，xseed 也还是 C 种子、尚未接入 Studio；完整标准库、整套语言与 G4 自举仍未完成。详见 [ADR-0029](docs/decisions/0029-X-0.1.3初始基本数值与dif增强.md)、[ADR-0039](docs/decisions/0039-xseed-0.2.0有界控制流切片.md)、[ADR-0038](docs/decisions/0038-独立原生xseed编译种子首片.md) 与 [ADR-0031](docs/decisions/0031-M-0.1.1自携CPython运行时与三语言便携工作台.md)。
+软件版本仍为 **X v0.1.1 Beta**，不重打旧版本/标签。当前实验语法代为 **X-0.1.3**，长期 Beta 兼容代更新为 **M-0.1.1**：在 X-0.1.2 三语言工作台、无背景头着色与自动补全之上，实装初代基本数值、完整条件族与增强 `dif`，并提供随包借用 CPython/Tk 的可启动便携版。**截至 2026-12-22：默认 X 生成已切到自有原生 x64/PE 后端（ADR-0034）；限域 C/Python 原生兼容仅到首片（ADR-0035）；独立 C 种子 `xseed` 已从有界整数/输出扩展到比较、分支与 `while` 控制流（ADR-0038/0039），并新增调用 xseed 的原生 Win32 预览界面首片（ADR-0040）。** 这不是完全独立化：旧完整 `xlang` 的编译器种子仍是 CPython，旧 X Studio 界面仍借 Tk，xseed 是 C 种子，新原生预览也只是 C 种子小界面且尚未替代旧工作台；完整标准库、整套语言与 G4 自举仍未完成。详见 [ADR-0029](docs/decisions/0029-X-0.1.3初始基本数值与dif增强.md)、[ADR-0040](docs/decisions/0040-XStudio原生预览首片与独立Win32种子.md)、[ADR-0039](docs/decisions/0039-xseed-0.2.0有界控制流切片.md)、[ADR-0038](docs/decisions/0038-独立原生xseed编译种子首片.md) 与 [ADR-0031](docs/decisions/0031-M-0.1.1自携CPython运行时与三语言便携工作台.md)。
 
 | 项 | 当前值 |
 |---|---|
@@ -75,7 +77,7 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 
 ### X Studio
 
-`XStudio.pyw` / `xlang/gui.py` / 本机启动器 `bin\XStudio.exe`（源码在 `tools/`，二进制不入 Git，可按下文重建）。提供深色三栏工作台、多标签编辑（每标签独立撤销、保存、查找、补全与后台结果）、语法着色与行号、示例片段、新建 / 打开 / 保存 / 另存为、后台编译、输出与诊断、F5 编译运行、Ctrl+B 生成 EXE、F6 查看 IR、查找条、自动补全与三语言开关。顶栏显示“语法代 X-0.1.3 · 兼容代 M-0.1.1”。**X Studio 的编译器种子与 GUI 仍借 CPython/Tk；本轮 xseed 是独立命令行种子，未接入 Studio，所以不能把 Studio 称为已完全独立化。**
+`XStudio.pyw` / `xlang/gui.py` / 本机启动器 `bin\XStudio.exe`（源码在 `tools/`，二进制不入 Git，可按下文重建）。提供深色三栏工作台、多标签编辑（每标签独立撤销、保存、查找、补全与后台结果）、语法着色与行号、示例片段、新建 / 打开 / 保存 / 另存为、后台编译、输出与诊断、F5 编译运行、Ctrl+B 生成 EXE、F6 查看 IR、查找条、自动补全与三语言开关。顶栏显示“语法代 X-0.1.3 · 兼容代 M-0.1.1”。**旧完整 X Studio 的编译器种子与 GUI 仍借 CPython/Tk。另有一个原生预览首片 `dist\xstudio-native-preview-0.2.0-win64.zip`：它用不依赖 Python/Tk 的独立 Win32 C 种子窗口直接调用 xseed，当前只支持打开/编辑/保存/运行有界控制流 X 子集，不是完整工作台替代，更不代表 Studio 已完全独立化。**
 
 - 工具栏**新建** / `Ctrl+N` 创建 `untitled.x` 有头模板（`#xiflook<>`）；另设 **新建 C**（`untitled.c`，C11 借用 GCC 模板）与 **新建 Python**（`untitled.py`，借用 CPython 模板）。保存/打开按扩展名 `.x`/`.c`/`.py` 切换语言，其余仍按 X 扩展名习惯处理。
 - **三语言运行边界（2026-12-22 更新）：** X 默认走自有前端/IR→自有 native x64/PE；C/Python 先尝试限域自有 native 兼容首片，子集外才显式借用 GCC/随包 CPython 回退并明示归属，宿主缺失则仅可编写、不伪造产物；C++ 未实践兼容、不保证。借用回退路径的 Python“生成 EXE”实际为 `.pyc`，不是原生/独立打包。三语言共工作台不等于统一 ABI、自动互操作或 X 自举。
@@ -118,6 +120,9 @@ $py = 'D:\Dev\Python\python.exe'
 # X Studio 桌面工作台
 & .\bin\XStudio.exe
 
+# 原生预览首片（解压后，两个 exe 同目录；当前仅支持 xseed 0.2.0 子集）
+# dist\xstudio-native-preview-0.2.0-win64\xstudio-native-preview.exe
+
 # 专项与全量回归
 & $py -B -X utf8 -m unittest tests.test_xlang -v
 & $py -B -X utf8 -m unittest tests.test_xstudio -v
@@ -139,6 +144,7 @@ Copy-Item .tmp\XStudio-new.exe bin\XStudio.exe -Force
 
 ## 验证状态
 
+- 2026-12-22 原生预览首片：新增 `tests/test_xstudio_native.py` 4 条真实 Win32/隔离子进程编辑保存运行回归，全过；全量 **387 条中 386 通过、1 条既有 skip、0 失败/错误**（`Ran 387 tests in 105.519s / OK (skipped=1)`，日志 SHA-256 `8b34373659a8159708e6ff734740b40e66a4dc338d3439e576a9c2eee21ec961`）。独立预览 exe 70,144 B（SHA-256 `f828cd0eb58734967d128d58685a691cf6744b8c6b31e626b205eb0ca1d728b0`），包内 xseed 71,399 B，ZIP 75,626 B（SHA-256 `c46ee2e371014db0fc4ba9f187c1f2dde9b7f86f1ee5f43314d2f743105e578b`）。最终包隔离运行自己示例：编译成功、编译链未调用 Python/GCC/汇编器/链接器、只导 KERNEL32，输出 `6\n9\neven-sum-ok\nodd-small\n` exit0；截图和失败修复见 [本轮证据](docs/evidence/XStudio原生预览首片-2026-12-22.md)。这只是原生界面首片，不是完整独立化。
 - 2026-12-20 夜间质量加固与重新打包：新增 `tests/test_quality_regressions.py` 13 条、`tests/test_frozen_host.py` 增3条；全量 **324 条中 323 通过、1 条既有 skip、0 失败/错误**（`Ran 324 tests in 89.103s / OK (skipped=1)`，日志 SHA-256 `b079df67eecc572639173ba8b732a2a3919f570276f3552474f23ee1e0e2beaf`）。新便携ZIP 19,153,399 B，SHA-256 `59a8b383a13ae294ec9d0a739bb7e4a71647e2db2f662510663e7fc47c2c5f9d`；`XStudio.exe` 2,551,560 B，SHA-256 `8cc04128de496f39179d400aa6a964a12f0989982fab64468cbb07e52c610d7d`。冻结 worker 探针证明随包标准库可用。详见 [质量证据](docs/evidence/X-v0.1.1-M-0.1.1质量加固与宣传片-2026-12-20.md)。宣传片亦已生成，见 [分镜文案](docs/promo/分镜文案-2026-12-20.md)。
 - 2026-12-20 `dif` 值返回（`ruturn`/局部变量/分支/直接递归）与 X Studio 查找条：新增 `test_xlang_dif` 8、`test_xstudio_find` 3；全量 **287 条中 286 通过、1 条既有符号链接权限 skip、0 失败/错误**（`Ran 287 tests in 63.053s / OK (skipped=1)`，日志 SHA-256 `65D1CA9CED209C78FA2F83E6C6A59B910D85A2BC118CB493CB5F6B77C3084D0F`）。真实 X Studio 运行递归示例输出 `sumto(5) = 15`/`fib(6) = 8`，查找 `ruturn` 命中6处，原生启动器自动运行退出0。未改版本/IR/标签。详见 [本轮证据](docs/evidence/X-v0.1.1-XStudio查找与dif值返回-2026-12-20.md) 与 [ADR-0027](docs/decisions/0027-XStudio查找与dif值返回扩展.md)。
 - 2026-12-20 v0.1.1：`tests.test_xlang` 28、`tests.test_xstudio` 11、`tests.test_dictionary` 9、`tests.test_xstudio_icon` 4；全量 **249 条，248 通过、1 条既有符号链接权限 skip，0 FAIL / 0 ERROR**（`Ran 249 tests in 52.888s / OK (skipped=1)`，日志 SHA-256 `8a7091e08efa0b34be51adfa77bced9a87f4e7c7af2c4037f1e097b309722001`）。
@@ -151,8 +157,8 @@ Copy-Item .tmp\XStudio-new.exe bin\XStudio.exe -Force
 
 ## 归属与尚未完成
 
-**自有实验代码：**词法、模式识别、parser/AST、静态检查、lowering、类型化 IR、诊断、CLI、字典、X Studio 编排、默认 native x64 编码/PE 写出，以及单独的 C 种子 `seed/xseed.c`（仅在构建该种子时借 GCC/系统 UCRT）。
-**借用 / 系统边界：**Python 3.14.2 与 Tkinter（`xlang` 编译器种子与 GUI 运行时，便携包随包附带仍是借宿主）、C/Python native 子集外回退的 GCC/CPython、显式 `cpp` 对照后端的 g++/C++/CRT/UCRT，以及各原生程序使用的 Win32 OS API。`xseed` 编译后生成的 PE 只导入 KERNEL32；这不等于整个 X Studio 已独立化。
+**自有实验代码：**词法、模式识别、parser/AST、静态检查、lowering、类型化 IR、诊断、CLI、字典、X Studio 编排、默认 native x64 编码/PE 写出，以及单独的 C 种子 `seed/xseed.c`（仅在构建该种子时借 GCC/系统 UCRT）和原生预览界面 `seed/xstudio_native.c/.rc`（构建期同样借 GCC/UCRT，不是 X 自写 GUI）。
+**借用 / 系统边界：**Python 3.14.2 与 Tkinter（旧完整 `xlang` 编译器种子与 GUI 运行时，便携包随包附带仍是借宿主）、C/Python native 子集外回退的 GCC/CPython、显式 `cpp` 对照后端的 g++/C++/CRT/UCRT，以及各原生程序使用的 Win32 OS API。`xseed` 编译后生成的 PE 只导入 KERNEL32；新预览窗口只导入系统 GUI/COM 对话框/UCRT DLL，启动和编译 X 时不调用 Python/Tk。这都不等于整个 X Studio 已独立化。
 
 **未实现：**`list`、`for`、`andifs` / 逻辑运算、输入 / 文件 / 模块、完整原生 `astdio.xh` 标准库、让 X Studio 自身脱离 CPython/Tk 的完整独立编译器、自举验收、代码签名。默认 native 首片不支持的 `loint`/浮点等会明确拒绝；`xseed` 仅支持独立的整数表达式与有界控制流小切片（无函数/字符串变量/浮点/loint/GUI），尚不替代 `xlang`/Studio。`float`/`floats`/`dabou`/`loint` 与 `if`/`elif`/`else`、增强 `dif` 在旧借用对照路径已有实验实现，不等于完整标准库/完整浮点规范或所有路径已换血。`uibox` 仍是 DSH 原型内建。**没有 G4，也没有“X Studio 完全独立化/库已完成”声明。**
 
