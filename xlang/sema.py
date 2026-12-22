@@ -367,6 +367,17 @@ class SemanticAnalyzer:
                 return IRBinary(expr.op, left, right, left.ty)
             self._fail("XV3205", f"尚不支持运算符 {expr.op}", expr.span)
         if isinstance(expr, Call):
+            if expr.name in {"scunif", "ifinput"}:
+                if expr.args:
+                    self._fail(
+                        "XV3210", f"{expr.name}(...) 不接受实参；它从标准输入读取一行并返回 str",
+                        expr.span,
+                    )
+                # scunif() and ifinput() are two spellings of the same input
+                # boundary (Aster definition §4.8).  The IR keeps the name so
+                # the explicit cpp backend can also provide its host shim;
+                # default native lowers this call to its own Win32 reader.
+                return IRCall(expr.name, (), XType.STR)
             if expr.name == "str":
                 if len(expr.args) != 1:
                     self._fail("XV3210", "str(...) 需要且只需要一个数值参数", expr.span)

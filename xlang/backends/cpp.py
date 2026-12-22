@@ -61,10 +61,18 @@ def _runtime() -> list[str]:
         "#include <cstdlib>",
         "#include <fcntl.h>",
         "#include <io.h>",
+        "#include <iostream>",
         "#include <string>",
         "#include <system_error>",
         "",
         "namespace {",
+        "",
+        "std::string xrt_input_line() {",
+        "    std::string value;",
+        "    if (!std::getline(std::cin, value)) return std::string();",
+        "    if (!value.empty() && value.back() == '\\r') value.pop_back();",
+        "    return value;",
+        "}",
         "",
         f"constexpr std::int64_t xrt_int_min = {INT_MIN};",
         f"constexpr std::int64_t xrt_int_max = {INT_MAX};",
@@ -442,6 +450,10 @@ class _Emitter:
             self.line(f"const {_cpp_type(expr.ty)} {temp} = {call};")
             return temp
         if isinstance(expr, IRCall):
+            if expr.name in {"scunif", "ifinput"} and not expr.args:
+                # Host shim for the explicit cpp diagnostic backend only.
+                # The default native backend reads stdin in its own machine code.
+                return "xrt_input_line()"
             args = [self.expr(arg) for arg in expr.args]
             temp = self.temp()
             self.line(f"const {_cpp_type(expr.ty)} {temp} = xfn_{expr.name}({', '.join(args)});")

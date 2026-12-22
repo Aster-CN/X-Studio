@@ -1,0 +1,88 @@
+{
+  "schema": "x-scunif-input-slice/1",
+  "date": "2026-12-22",
+  "versions": {"software": "0.1.1-beta", "language": "X v0.1.1", "grammar": "X-0.1.3", "compatibility": "M-0.1.1", "ir": "xcf-ir/0.2"},
+  "implemented": ["scunif", "ifinput"],
+  "default_backend": "native-x64",
+  "availability": {
+    "native_verified": ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint"],
+    "cpp_backend_only": ["float", "floats", "dabou"],
+    "frontend_only": [],
+    "not_implemented": ["andifs", "for", "list", "afts", "ifos", "rootos", "rtos"]
+  },
+  "scope": {
+    "call": "no-argument scunif() or ifinput()",
+    "returns": "str",
+    "line_termination": "LF or EOF; one trailing CR before LF or EOF is removed; CR elsewhere retained",
+    "empty_eof": "",
+    "input_encoding": "raw bytes, no UTF-8 validation in this initial slice",
+    "native_limit_bytes": 65534,
+    "over_limit": "runtime error XNAT02, exit4, no truncated string",
+    "known_gaps_vs_latest_definition": ["extra fixed 65534-byte line bound", "invalid UTF-8 and I/O error classification not implemented"]
+  },
+  "ownership": {
+    "frontend_sema": "owned",
+    "native_runtime_and_pe": "owned x86-64 machine code; Win32 GetStdHandle/ReadFile are OS boundary",
+    "cpp_parity": "explicit diagnostic backend only; borrowed iostream/CRT",
+    "compiler_seed_and_gui": "still borrowed CPython/Tk",
+    "xseed_0.3.0_wip": "untouched/uncommitted, not part of this delivery"
+  },
+  "tests": {
+    "new_file": "tests/test_native_input.py",
+    "new_tests": 4,
+    "focused_command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_native_input tests.test_dictionary tests.test_multilang tests.test_astdio_audit -v",
+    "focused_result": "21 tests OK (final rerun of audit/dictionary/native_input)",
+    "full_command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+    "full_result": "Ran 406 tests in 133.869s / OK (skipped=1)",
+    "full_total": 406,
+    "full_passed": 405,
+    "full_skipped": 1,
+    "full_failed_or_errored": 0,
+    "full_log": ".tmp/scunif-full-tests.log",
+    "full_log_sha256": "eec432dffc759ef9deda08914c39d15b28d1fc7d99dda0b3cd5fd9549a93f86c",
+    "initial_full_failure_history": "One audit expectation failed (hard-coded native10/not-implemented9 vs newly measured native12/not-implemented7); expectation updated then full rerun green. Raw failure log was overwritten by final rerun; this record preserves the failure fact."
+  },
+  "audit": {
+    "report": "docs/evidence/astdio-audit-scunif-2026-12-22.json",
+    "report_bytes": 18387,
+    "report_sha256": "20bf7662260fbd11c8723be9a514101f15c007894219ddbef1714fe5b00b6719",
+    "manifest_passed": true,
+    "mismatches": [],
+    "cases_total": 28,
+    "scunif_input": {"source": "printif(scunif())", "stdin_utf8": "alpha\\r\\n", "native": {"state": "passed", "exit_code": 0, "stdout": "alpha\\n", "stderr": "", "artifact_bytes": 7168}, "cpp": {"state": "passed", "exit_code": 0, "stdout": "alpha\\n", "stderr": "", "artifact_bytes": 2709611}},
+    "ifinput_input": {"source": "printif(ifinput())", "stdin_utf8": "世界\\n", "native": {"state": "passed", "exit_code": 0, "stdout": "世界\\n", "stderr": "", "artifact_bytes": 7168}, "cpp": {"state": "passed", "exit_code": 0, "stdout": "世界\\n", "stderr": "", "artifact_bytes": 2709611}}
+  },
+  "cli_smoke": {
+    "build_exit": 0,
+    "backend": "native-x64",
+    "artifact": ".tmp/scunif-demo.exe",
+    "artifact_bytes": 7168,
+    "stdin_utf8": "Aster\\r\\n世界\\n",
+    "stdout_utf8": "hello Aster\\n世界\\n",
+    "stderr": "",
+    "run_exit": 0
+  },
+  "source_hashes_sha256": {
+    "xlang/backends/native.py": "16728a68e144c6bab3ce08bf9431406d8df85bf82447213a771ed2fc20a08847",
+    "xlang/backends/cpp.py": "dab417180234c807f58ef73b293591dd77c97dec1aab21f249b90083f2a36209",
+    "xlang/sema.py": "d6cedd85aa05fa650a2814e4c74b9bd383d2d851b01263b0af2dbcd650576cbf",
+    "xlang/dictionary.py": "dcac86d0d26adb8c6a11e87bb769bb6ef55fc8bdd20209f79147161c1fa11d43",
+    "lib/astdio.xh": "237bbeed4c5b344bc2cb31a35314f2c921772f527647a96bfcae61b6c6247297",
+    "tools/audit_astdio.py": "35a2716af58f3b05efdd2310ebf4b00689c972a9b7f6d0baa120a34fbd820b9f",
+    "tests/test_native_input.py": "6e9ced2aa556db7d765ab9329e1cc3c14af8b0df39e85c0763f3b7becfc58a17"
+  },
+  "storage_snapshot": {
+    "file": ".tmp/scunif-closing-xdisk-final.json",
+    "checked_at": "2026-12-22T18:32:47+08:00",
+    "x_used_bytes": 970365722,
+    "d_free_bytes": 184267280384,
+    "headroom_bytes": 76893097984,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "boundary": "Initial line-input slice only; not a complete scanf system, not a complete basic library, not full de-hosting/G4/self-hosting. Early version; executable programs; no digital certificate.",
+  "commit": "pending at evidence creation"
+}

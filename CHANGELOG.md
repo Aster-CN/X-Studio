@@ -2,6 +2,18 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## `scunif`／`ifinput` 默认原生初始行输入 · 2026-12-22（ADR-0044；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次只补已有基本原始库定义中的一个初始输入切片，不发布新包、标签或版本。
+
+- **默认原生可读一行：** `scunif()` 与 `ifinput()` 零参同义，返回 `str`，由 `native-x64` 自己的机器码经 Win32 `GetStdHandle`/`ReadFile` 读取标准输入，不调用宿主输入库或宿主编译器。显式 `cpp` 诊断后端使用 `getline` 提供同输出对照；带参调用报 `XV3210`。
+- **行与 EOF：** LF 或 EOF 终止；CRLF 去掉 LF 前的一个 CR，单独 LF 只去 LF，中间 CR 保留，EOF 无字节返回空串。空行产生空串并返回，这与无数据 EOF 的返回值同为 `""`。
+- **限制必须明说：** 本切片仍是原生固定容量缓冲，最多 65534 数据字节，超限报 `XNAT02`/exit4 且不返回截断文本；输入按原字节保留，**未做 UTF-8 合法性校验、I/O 错误分类、无限行长或完整错误文案**。因此只完成初始行输入，不满足最新 §71 的全部边界，不能称完整输入库或完整原始库。
+- **声明与 UI 同步：** `lib/astdio.xh` 的默认 native 已测 exports 为 12 项（新增 `scunif`、`ifinput`）；`float/floats/dabou` 仍仅在 `cpp_backend_exports`；`andifs/for/list/afts/ifos/rootos/rtos` 仍列为未实装。字典加入两条 READY 输入条目并标注限制；真实复测工具 `tools/audit_astdio.py` 覆盖两名称的双后端正反例。
+- **验收：** `tests/test_native_input.py` 4 条覆盖别名/CRLF/中文/空白与 EOF、显式 cpp 一致、65534 边界与 65535 拒绝、零参签名；全量 **`Ran 406 tests in 133.869s / OK (skipped=1)`**（405通过1既有skip0失败/错误）。CLI 原生构建输出 `hello Aster\n世界\n`、exit0。早期全量一次硬编码旧审计计数失败，期望同步后重跑全绿，已留档说明。
+- **边界：** 编译器种子/GUI仍借CPython/Tk，C/Python兼容仍有借用回退，`uibox`仍原型内建，未提交的xseed0.3.0 WIP四文件保留。仍不称完整原始库、全部去宿主、G4或自举完成。见 [ADR-0044](docs/decisions/0044-scunif与ifinput默认原生初始行输入切片.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-scunif与ifinput初始行输入-2026-12-22.md)。
+
+
 ## `loint` 默认原生接通与 `astdio.xh` 可用性同步 · 2026-12-22（ADR-0043；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。** 本次补齐已有语法代中的一个默认后端缺口，不发布新包/标签/版本。

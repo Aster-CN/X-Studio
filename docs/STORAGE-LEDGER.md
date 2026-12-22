@@ -332,3 +332,7 @@
 ### 2026-12-22 17:06:09 · astdio 审计提交/推送收尾（补充回执）
 - 提交 `f6dcf0bc9759370d02c51d86ac2457ffe0d10595` 推 GitHub/Gitee main，两端 `ls-remote` 同 SHA；首次直连 ssh signal pipe 错误改用既有 `.tmp/git-ssh-wrapper.cmd` 系统 OpenSSH 后 exit0。旧 tags 未动、无新标签/包/版本，xseed0.3.0 WIP四文件保持未暂存。
 - 最终 `tools\xdisk.py --need 0 --json`（`.tmp/astdio-closing-xdisk-final.json`, 2026-12-22T17:06:09+08:00）：X used **954,341,387 B**、D free **184,283,516,928 B**（约171.62GiB）、headroom **76,909,334,528 B**，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，reasons/warnings空；在50GB基线与100GiB底线内。随后仅追加/提交文档回执，未新增构建/下载/依赖。上方条目“提交及推送回执另补”现由本段补全。
+
+## 2026-12-22 18:32 · `scunif`／`ifinput` 默认原生初始行输入（ADR-0044）
+- 写盘：5个实现文件、审计/字典/测试与文档更新，仅仓内；无下载/安装/新第三方包/付费API/后台常驻，未改AsterAI；版本/标签不变，xseed0.3.0 WIP四文件保持未暂存。
+- `tools\xdisk.py --need 0 --json`（`.tmp\scunif-closing-xdisk-final.json`, 2026-12-22T18:32:47+08:00）：X used **970,365,722 B**、D free **184,267,280,384 B**、headroom **76,893,097,984 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false，reasons/warnings空。远在50GB基线与100GiB底线内。功能实现全量406条中405通过1既有skip0失败/错误，日志SHA-256 `eec432dffc759ef9deda08914c39d15b28d1fc7d99dda0b3cd5fd9549a93f86c`；审计JSON副本 `docs/evidence/astdio-audit-scunif-2026-12-22.json` manifest一致。初始输入切片65534上限与UTF8/IO未完整达标已明确留档。授权/账单无独立可信起止读数，不虚报金额余额。提交及推送回执另补。

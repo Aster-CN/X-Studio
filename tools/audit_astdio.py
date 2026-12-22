@@ -51,9 +51,9 @@ AUDIT_SCHEMA = "astdio-audit/1"
 # about that same file.  rtos is the explicitly registered short spelling of
 # rootos.  The original page also lists the then-unavailable andifs.
 ASTDIO_SYMBOLS = (
-    "printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int",
-    "loint", "float", "floats", "dabou",
-    "scunif", "ifinput", "andifs", "for", "list", "afts", "ifos", "rootos", "rtos",
+    "printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif", "else",
+    "while", "int", "loint", "float", "floats", "dabou",
+    "andifs", "for", "list", "afts", "ifos", "rootos", "rtos",
 )
 
 # New definitions that are not part of the original astdio.xh export page.
@@ -130,11 +130,11 @@ CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
     ),
     (
         "scunif_input", ("scunif",),
-        "printif(scunif())", "",
+        "printif(scunif())", "alpha\n",
     ),
     (
         "ifinput_input", ("ifinput",),
-        "printif(ifinput())", "",
+        "printif(ifinput())", "世界\n",
     ),
     (
         "for_loop", ("for", "printif"),
@@ -196,10 +196,16 @@ def _error(exc: BaseException) -> dict[str, Any]:
     return result
 
 
-def _run_program(path: Path, workdir: Path) -> dict[str, Any]:
+CASE_INPUT: dict[str, bytes] = {
+    "scunif_input": b"alpha\r\n",
+    "ifinput_input": "世界\n".encode("utf-8"),
+}
+
+
+def _run_program(path: Path, workdir: Path, input_data: bytes = b"") -> dict[str, Any]:
     try:
         proc = subprocess.run(
-            [str(path)], cwd=str(workdir), capture_output=True,
+            [str(path)], cwd=str(workdir), input=input_data, capture_output=True,
             timeout=12, check=False,
         )
     except Exception as exc:  # an audit must record, not hide, unexpected failures
@@ -214,7 +220,7 @@ def _run_program(path: Path, workdir: Path) -> dict[str, Any]:
 
 def _attempt_backend(
     backend: object, module: object, name: str, case_id: str, workdir: Path,
-    expected: str,
+    expected: str, input_data: bytes = b"",
 ) -> dict[str, Any]:
     # A fresh backend instance per case avoids state leaking across programs.
     compiler = Compiler(backend)  # type: ignore[arg-type]
@@ -225,7 +231,7 @@ def _attempt_backend(
         return {"state": "unsupported", "error": _error(exc)}
     except Exception as exc:
         return {"state": "build_failed", "error": _error(exc)}
-    run = _run_program(Path(built), workdir)
+    run = _run_program(Path(built), workdir, input_data)
     if run.get("state") == "ran":
         run["matches_expected"] = (
             run["exit_code"] == 0 and run["stdout"] == expected and run["stderr"] == ""
@@ -251,6 +257,8 @@ def audit(workdir: Path) -> dict[str, Any]:
             "source": source,
             "expected_stdout": expected,
         }
+        if case_id in CASE_INPUT:
+            record["stdin_utf8"] = CASE_INPUT[case_id].decode("utf-8")
         try:
             module = front.frontend(source, f"<audit:{case_id}>")
         except Exception as exc:
@@ -263,9 +271,11 @@ def audit(workdir: Path) -> dict[str, Any]:
         record["backends"] = {
             "native-x64": _attempt_backend(
                 NativeBackend(), module, "native", case_id, workdir, expected,
+                CASE_INPUT.get(case_id, b""),
             ),
             "cpp": _attempt_backend(
                 CppBackend(), module, "cpp", case_id, workdir, expected,
+                CASE_INPUT.get(case_id, b""),
             ),
         }
         for name in symbols:

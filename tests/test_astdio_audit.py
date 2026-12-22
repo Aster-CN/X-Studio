@@ -41,7 +41,8 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(report["manifest_check"], {"passed": True, "mismatches": []})
         self.assertEqual(
             report["observed"]["native_verified"],
-            ["printif", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint"],
+            ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
+             "else", "while", "int", "loint"],
         )
         self.assertEqual(
             report["observed"]["cpp_backend_only"],
@@ -50,7 +51,7 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(report["observed"]["frontend_only"], [])
         self.assertEqual(
             report["observed"]["not_implemented"],
-            ["scunif", "ifinput", "andifs", "for", "list", "afts", "ifos", "rootos", "rtos"],
+            ["andifs", "for", "list", "afts", "ifos", "rootos", "rtos"],
         )
         self.assertEqual(
             report["observed"]["extra_definitions"],
@@ -88,12 +89,17 @@ class AstdioAuditTests(unittest.TestCase):
                 module = Compiler().frontend(entry.example, f"<dictionary:{entry.key}>")
                 output = self.tmp / f"dictionary-{entry.key}.exe"
                 built = Compiler(NativeBackend()).build_ir(module, output)
+                feeds = {"scunif": b"Aster\r\n", "ifinput": "世界\n".encode("utf-8")}
+                expected = {"scunif": b"hello Aster\n", "ifinput": "世界\n".encode("utf-8")}
                 proc = subprocess.run(
-                    [str(built)], cwd=str(self.tmp), capture_output=True,
+                    [str(built)], cwd=str(self.tmp), input=feeds.get(entry.key, b""),
+                    capture_output=True,
                     timeout=12, check=False,
                 )
                 self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
                 self.assertEqual(proc.stderr, b"", entry.key)
+                if entry.key in expected:
+                    self.assertEqual(proc.stdout, expected[entry.key], entry.key)
                 checked += 1
         self.assertGreaterEqual(checked, 10)
 

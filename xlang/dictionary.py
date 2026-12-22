@@ -488,6 +488,52 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
+        "scunif", "scunif · 读取一行标准输入", "输入输出", READY,
+        "默认原生已实测 · 等价 ifinput · 无参 · 返回 str",
+        "scunif() 从标准输入读取一行并返回 str，与 ifinput() 等价，二者都不接受实参。"
+        "行尾 LF 不进入结果，CRLF 的一个尾随 CR 会被去除；输入结束且尚未读到字节时返回空串。"
+        "默认 native-x64 用自有机器码调用 Win32 ReadFile；显式 cpp 诊断后端用宿主 iostream 对照。",
+        syntax=(
+            'name = scunif()          ← 读取一行，去掉行尾换行',
+            'printif("hello " + name)',
+            'scunif(1)                 ← 错：不接受实参',
+        ),
+        example=r"""
+            #xiflook<>
+            name = scunif()
+            printif("hello " + name)
+        """,
+        notes=(
+            "与 ifinput() 是同一个输入动作的两个名字，不在结果中保留行尾 LF 或 CRLF。",
+            "当前原生首片每次最多接受 65534 个数据字节；超长会报 XNAT02 并以 4 停止，不返回截断文本。",
+            "当前按原始字节读入，不做本地化转换、规范化或 UTF-8 合法性验证；调用者应提供有效 UTF-8。",
+            "输入在控制台示例中可能等待用户键入；前台运行按 Enter 提交一行。这是初始输入切片，不是完整 scanf 格式系统。",
+        ),
+    ),
+    _entry(
+        "ifinput", "ifinput · 读取一行标准输入（别名）", "输入输出", READY,
+        "默认原生已实测 · 等价 scunif · 无参 · 返回 str",
+        "ifinput() 从标准输入读取一行并返回 str，与 scunif() 等价，二者都不接受实参。"
+        "行尾 LF 不进入结果，CRLF 的一个尾随 CR 会被去除；输入结束且尚未读到字节时返回空串。"
+        "默认原生与显式 cpp 诊断后端均已用真实管道输入实测。",
+        syntax=(
+            'answer = ifinput()        ← 读取一行，去掉行尾换行',
+            'printif(answer)',
+            'ifinput(1)                ← 错：不接受实参',
+        ),
+        example=r"""
+            #xiflook<>
+            answer = ifinput()
+            printif(answer)
+        """,
+        notes=(
+            "与 scunif() 完全同义；选择其中一个名字即可，不需要同时调用两者。",
+            "每次调用读取下一行；EOF 且无新字节时返回空串，不能用返回值区分空行和 EOF。",
+            "当前原生首片每行上限为 65534 个数据字节，超长报 XNAT02 并以 4 停止。",
+            "当前按原始字节读入，不做本地化转换或 UTF-8 合法性验证；这是初始输入切片，不是完整格式输入系统。",
+        ),
+    ),
+    _entry(
         "planned", "已定义但本版尚未实现 · 速览", "边界", REFERENCE,
         "定义稿有登记 ≠ 默认原生可用 ≠ 完整原始库",
         "Aster 正在逐项给出 X 的完整定义。默认原生 native-x64 已实测：int、loint、str、"
@@ -495,16 +541,16 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "float、floats、dabou 只有显式 cpp 诊断后端实测通过，"
         "X Studio 默认原生会报 XNAT9001；因此不能算作原始库已经完整实装。",
         syntax=(
-            "默认原生已实测：int · loint · str · dif · printif · if/elif/else · ifs/else · while",
+            "默认原生已实测：int · loint · str · dif · printif · scunif/ifinput · if/elif/else · ifs/else · while",
             "仅显式 cpp 诊断后端：float · floats · dabou",
-            "未实现：for · 逻辑运算 · list · scunif / ifinput",
+            "未实现：for · 逻辑运算 · list",
             "未实现：andifs · ifos / rootos / rtos · afts · true / false · ^//",
         ),
         notes=(
             "loint 已接通默认原生与 X Studio；浮点仍只在前端/显式 cpp 诊断后端存在；"
             "「定义已登记」不等于「默认原生可用」，更不等于原始库完整。",
             "无头模式的基础编译已接通（无 C/X 头即无头）；ifos 等无头专属语法仍未实现。",
-            "for、list、输入函数、完整原始库与 X 自举都尚未完成；当前只是初始基本子集。",
+            "scunif / ifinput 已接通默认原生与显式 cpp；for、list、完整原始库与 X 自举尚未完成，当前只是初始基本子集。",
             "uibox 是 DSH 原型内建，不是定稿标准库；astdio.xh 仍是实验性初始基本库描述符。",
             "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
             "实际可用性审计见 tools/audit_astdio.py：前端接受、默认原生实跑与显式 cpp 对照分开记录。",
@@ -513,17 +559,18 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "astdio.xh", "astdio.xh · 基本库描述符（实验性）", "基本库文件", READY,
-        "仅描述符被装载 · 默认原生实测10项 · 不等于完整原始库",
+        "仅描述符被装载 · 默认原生实测12项 · 不等于完整原始库",
         "X-0.1.3 实验性装载 astdio.xh：空 X 头默认包含它，编译器读取仓库内描述符并校验显式库名。"
         "该文件不是可执行库。经 tools/audit_astdio.py 在默认原生 native-x64 实跑，"
-        "当前可确认的导出为 printif、str、dif、if、ifs、elif、else、while、int、loint 共10项；"
+        "当前可确认的导出为 printif、scunif、ifinput、str、dif、if、ifs、elif、else、while、int、loint 共12项；"
         "float、floats、dabou 只在显式 cpp 诊断后端通过，不能列入默认原生导出；"
-        "另外9项仅登记，未实现。原始标准库尚不完整，不能因文件可加载就称已实装完整原始库。",
+        "另外7项仅登记，未实现。原始标准库尚不完整，不能因文件可加载就称已实装完整原始库。",
         syntax=(
             "astdio.xh  ← 第一手列出的基本库文件",
-            "默认原生已实测10项：printif · str · dif · if · ifs · elif · else · while · int · loint",
+            "默认原生已实测12项：printif · scunif · ifinput · str · dif · if · ifs · elif · else · while · int · loint",
             "仅显式 cpp 诊断后端：float（原 fulaot）· floats · dabou",
-            "第一手提及、尚未实现：scunif / ifinput（输入）· andifs（补充函数）",
+            "已实现：scunif / ifinput（无参读一行，二者同义）",
+            "第一手提及、尚未实现：andifs（补充函数）",
             "尚未实现：for（循环）· list · afts（数据结构与打包）",
             "尚未实现：ifos · rootos（简写 rtos）",
             "while 原 wlier；str 原 ste",
@@ -533,7 +580,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "`wlier→while`、`fulaot→float`、`ste→str` 经 Aster 审定；其余 X 风名字保留，不能自动按 C/Python 同名推断语义。",
             "`andifs` 由原始定义声明为无头不可用；`ifos` 的后续归属仍待明确。其余通用性以最新总则及后续第一手为准。",
             "本文件是元数据描述符而非原生库或完整标准库。loint 已接通默认原生；float/floats/dabou 仍需显式 cpp 诊断后端；"
-            "X Studio 的默认 native-x64 对浮点会拒绝并报 XNAT9001。scunif/ifinput/for/list 等仍未实现。"
+            "X Studio 的默认 native-x64 对浮点会拒绝并报 XNAT9001。scunif/ifinput 已接通默认原生与显式 cpp；for/list 等仍未实现。"
             "其他 X 库必须明确填入名称，未知库报 XV1013；C 头 #include 报 XV1010。",
             "可重跑审计：D:\\Dev\\Python\\python.exe -B -X utf8 tools/audit_astdio.py；"
             "只有前端接受、后端生成并运行且输出匹配、stderr 为空，才记为该后端实测通过。",
