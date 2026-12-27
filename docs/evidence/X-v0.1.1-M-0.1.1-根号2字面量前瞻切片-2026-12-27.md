@@ -26,4 +26,4 @@
 
 - 文档前快照 `.tmp/sqrt2-pre-doc-xdisk.json`（2026-12-27T20:09:24+08:00）：X used **1,111,096,918 B**、D free **188,273,872,896 B**、headroom **80,899,690,496 B**；ok/floor_ok/baseline_ok=true、over_baseline=false。
 - 文档落盘后 `.tmp/sqrt2-postdoc-xdisk.json`（2026-12-27T20:14:52+08:00）：X used **1,107,180,691 B**、D free **188,277,301,248 B**、headroom **80,903,118,848 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。仍远在 X 50GB 基线与 D 盘 100GiB 底线内。
-- 提交与推送回执详见补充与账本；早期版本、可执行程序、没有数字证书的显著告知保留。
+- **提交/推送回执（2026-12-27 20:15–20:16）：** 实现/测试/审计/文档提交 **`3bef6a13d4875eb069de42dbb68b3417305db9fe`** 已推 GitHub `origin` 与 Gitee `gitee` 的 `main`，两处 `git ls-remote` 均返回同一 SHA；旧标签未动、无新标签、WIP未纳入。推送后 `.tmp/sqrt2-postpush-xdisk.json`（2026-12-27T20:16:10+08:00）：X used **1,107,501,504 B**、D free **188,276,948,992 B**、headroom **80,902,766,592 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]；仍在50GB基线与100GiB底线内。回执以 docs 提交同步；无独立可信账单读数，不虚报金额/余额。早期版本、可执行程序、没有数字证书的显著告知保留。

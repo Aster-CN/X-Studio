@@ -105,6 +105,18 @@
     "post_doc_checked_at": "2026-12-27T20:14:52+08:00",
     "post_doc_x_used_bytes": 1107180691,
     "post_doc_d_free_bytes": 188277301248,
-    "post_doc_headroom_bytes": 80903118848
+    "post_doc_headroom_bytes": 80903118848,
+    "post_push_snapshot": ".tmp/sqrt2-postpush-xdisk.json",
+    "post_push_checked_at": "2026-12-27T20:16:10+08:00",
+    "post_push_x_used_bytes": 1107501504,
+    "post_push_d_free_bytes": 188276948992,
+    "post_push_headroom_bytes": 80902766592
+  },
+  "release_receipt": {
+    "commit": "3bef6a13d4875eb069de42dbb68b3417305db9fe",
+    "pushed_to": ["origin/main", "gitee/main"],
+    "ls_remote_match": true,
+    "new_tags": [],
+    "portable_package_refreshed": false
   }
 }
