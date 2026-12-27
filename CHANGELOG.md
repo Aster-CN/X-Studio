@@ -1,6 +1,10 @@
-# X 编程语言 · 变更录
+﻿# X 编程语言 · 变更录
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
+
+## 默认原生 list 初始异构前瞻切片（ADR-0050，2026-12-27，不改变 X v0.1.1 Beta）
+
+**2026-12-27 · 默认原生 list 初始异构前瞻切片（ADR-0050；原始库仍不完整）：** 默认 native-x64 直接生成 x64/PE，实测支持 []/异构字面量、非负与负索引、索引赋值、append、len、嵌套 .lst、别名共享观察、printif/str 显示；越界运行期错误 XNAT05 exit4。**边界：无切片、无所有权回收/释放、无环检测、无更多容器方法；自引用环可能泄漏，未做恶意输入安全审计。** astdio.xh 仍 partial：native 实测17项（新增 list），显式 cpp 16项不含 list 且明确拒绝；剩余 andifs/afts/ifos/rootos/rtos 5项，仍非完整原始库/完整 X-0.1.5，不称全部换血/G4/自举。软件/正式语法/兼容/IR 版本与旧标签不动，**本轮未重打包，旧 dist 快照不含 list**；xseed0.3.0 WIP 保留在本地 wip/paused-basic-library-20261222，不推不发布。新 tests/test_native_list.py 9条；最终 main 全量 Ran 434 tests in 297.177s / OK (skipped=1)（433通过+1既有skip、0失败；.tmp/native-list-main-full.log SHA-256 21abb9261f4d0ac02037ba1510b960eed28f68a62a7e4543234f533112ccc8a5）。真实 examples/x_v015_list_slice.x exit0、stderr空、六行输出；PE12800B SHA-256 d2b42b092de044feae65c9dff4fccf3c88e1ef5216c36abfef43f328d6204c29。审计 astdiod 实测 manifest一致/native_verified17/cpp_backend_only[]/not_implemented5；见 ADR-0050 与 docs/evidence/X-v0.1.1-M-0.1.1-原生list前瞻切片-2026-12-27.md。默认native生成/运行不借GCC/g++/CPython，种子/GUI仍借CPython/Tk；C/Python回退边界不变。**早期版本、可执行程序、没有数字证书的告知保留。**
 
 ## `for i in 最大值`、`break`、`continue` 前瞻循环切片 · 2026-12-22（ADR-0049；不改变 X v0.1.1 Beta）
 

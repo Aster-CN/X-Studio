@@ -732,6 +732,7 @@ class XStudio(tk.Tk):
               ("if / ifs", "elif / else · 条件分支"),
               ("while", "有界循环"),
               ("for", "0..max · 闭区间循环"),
+              ("list", "异构列表 · 索引 / append"),
               ("printif", "UTF-8 控制台输出"),
               ("uibox", "原生窗口（原型内建）"),
         ):

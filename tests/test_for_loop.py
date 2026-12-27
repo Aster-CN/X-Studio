@@ -232,12 +232,13 @@ class ForLoopTests(unittest.TestCase):
             self.assertIn(word, ml.completion_candidates(ml.X, word[:-1]))
         astdio = xd.find_entry("astdio.xh")
         assert astdio is not None
-        self.assertIn("默认原生实测16项", astdio.tagline)
+        self.assertIn("默认原生实测17项", astdio.tagline)
         self.assertIn("for", astdio.summary)
         self.assertNotIn("for（循环）· list", "\n".join(astdio.syntax))
         planned = xd.find_entry("planned")
         assert planned is not None
-        self.assertIn("未实现：逻辑运算 · list", "\n".join(planned.syntax))
+        self.assertIn("未实现：逻辑运算、切片、所有权释放、循环自引用保护及完整容器生态", "\n".join(planned.syntax))
+        self.assertIn("X-0.1.5 前瞻切片已实测：list 字面量、索引/赋值、append、str/list 显示", "\n".join(planned.syntax))
 
 
 if __name__ == "__main__":

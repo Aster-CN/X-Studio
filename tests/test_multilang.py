@@ -71,7 +71,7 @@ class GenerationAndLibraryTests(unittest.TestCase):
         self.assertEqual(
             lib.exports,
             ("printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
-             "else", "while", "int", "loint", "float", "floats", "dabou", "for"),
+             "else", "while", "int", "loint", "float", "floats", "dabou", "for", "list"),
         )
         self.assertEqual(
             lib.cpp_backend_exports,
@@ -80,9 +80,9 @@ class GenerationAndLibraryTests(unittest.TestCase):
         )
         self.assertEqual(
             lib.declared_only,
-            ("andifs", "list", "afts", "ifos", "rootos", "rtos"),
+            ("andifs", "afts", "ifos", "rootos", "rtos"),
         )
-        self.assertEqual(set(lib.exports), set(lib.cpp_backend_exports))
+        self.assertEqual(set(lib.exports) - set(lib.cpp_backend_exports), {"list"})
         self.assertTrue(set(lib.exports).isdisjoint(lib.declared_only))
         self.assertNotIn("uibox", lib.exports)
         self.assertNotIn("uibox", lib.cpp_backend_exports)
@@ -94,7 +94,7 @@ class GenerationAndLibraryTests(unittest.TestCase):
         self.assertIn("基本库描述符（实验性）", entry.title)
         self.assertIn("不等于完整原始库", entry.tagline)
         self.assertIn("仅描述符被装载", entry.tagline)
-        self.assertIn("默认原生实测16项", entry.tagline)
+        self.assertIn("默认原生实测17项", entry.tagline)
         notes = "\n".join(entry.notes)
         self.assertIn("native-x64", notes)
         self.assertIn("浮点直接生成 x64/SSE 机器码", notes)

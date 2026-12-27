@@ -56,11 +56,38 @@ class BinaryOp:
 
 
 @dataclass(frozen=True, slots=True)
+class ListLiteral:
+    """Minimal mixed-value list literal: ``[]`` or ``[a, b, ...]``."""
+
+    items: tuple["Expr", ...]
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class MemberAccess:
+    """Restricted member syntax; ``expr.lst`` is the list alias marker."""
+
+    target: "Expr"
+    name: str
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class IndexAccess:
+    target: "Expr"
+    index: "Expr"
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
 class RestTail:
     span: SourceSpan
 
 
-Expr: TypeAlias = IntLiteral | FloatLiteral | StrLiteral | VarRef | Call | UnaryNeg | BinaryOp | RestTail
+Expr: TypeAlias = (
+    IntLiteral | FloatLiteral | StrLiteral | VarRef | Call | UnaryNeg | BinaryOp
+    | ListLiteral | MemberAccess | IndexAccess | RestTail
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +105,25 @@ class Compare:
 class Assignment:
     name: str
     expression: Expr
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class AppendStmt:
+    """Minimal ``lst.append(value)`` statement."""
+
+    target: Expr
+    argument: Expr
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class IndexAssignment:
+    """Minimal ``lst[index] = value`` statement."""
+
+    target: Expr
+    index: Expr
+    value: Expr
     span: SourceSpan
 
 
@@ -141,7 +187,7 @@ class ReturnStmt:
 
 
 Stmt: TypeAlias = (
-    Assignment | PrintStmt | UiStmt | IfStmt | WhileStmt | ForStmt
+    Assignment | AppendStmt | IndexAssignment | PrintStmt | UiStmt | IfStmt | WhileStmt | ForStmt
     | BreakStmt | ContinueStmt | ReturnStmt
 )
 

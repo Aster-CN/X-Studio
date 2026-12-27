@@ -124,3 +124,5 @@
 
 - 第一署名（理论开发者 / 项目发起人）：**Aster-ded（Aster）**；第二署名（代码开发支持）：**DSH Agent**。两个身份不合并、不互相替代，不冒充 Aster 做个人提交或决定。
 - AsterAI 的既有 AGENTS 规则（工作区优先实机需申请、红区、额度记账等）只约束 AsterAI 工作；本仓库不复制其预算体系，但对用户 token/费用仍如实说明，不擅自做付费云端调用。
+
+50. **默认原生 list 初始异构前瞻切片（2026-12-27，Aster m17072/m20726，ADR-0050）。** 默认 native-x64 已实测 list 字面量/非负与负索引/索引赋值/append/len/嵌套 .lst/别名共享/printif/str 显示，越界 XNAT05 exit4；无切片/所有权回收释放/环检测，环可能泄漏。astdio.xh 仍 partial：native实测17项（新增list），cpp实测16项不含list（明确拒绝，不静默回退），declared_only剩 andifs/afts/ifos/rootos/rtos 5项；len(str)为额外通用能力不入表。最终main全量 Ran 434 tests in 297.177s / OK (skipped=1)（433过+1既有skip、0失败；.tmp/native-list-main-full.log SHA-256 21abb9261f4d0ac02037ba1510b960eed28f68a62a7e4543234f533112ccc8a5），审计manifest一致/native_verified17。软件/正式语法/兼容/IR版本与旧标签/旧包不动，本轮未重打包，旧dist不含list。xseed0.3.0 WIP保留本地wip/paused-basic-library-20261222（bdfff72及历史WIP），不得推/误报发布。默认native生成/运行不借GCC/g++/CPython，种子/GUI仍借CPython/Tk；仍非完整原始库/完整X-0.1.5/G4/自举，早期版本、可执行程序、没有数字证书告知保留。

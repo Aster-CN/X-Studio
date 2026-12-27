@@ -29,12 +29,15 @@ class XType(str, Enum):
     DABOU = "dabou"
     STR = "str"
     BOOL = "bool"
+    LIST = "list"
+    ANY = "any"
 
 
 NUMERIC_TYPES = frozenset({XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DABOU})
 INTEGER_TYPES = frozenset({XType.INT, XType.LOINT})
 FLOAT_TYPES = frozenset({XType.FLOAT, XType.FLOATS, XType.DABOU})
-VALUE_TYPES = NUMERIC_TYPES | {XType.STR}
+VALUE_TYPES = NUMERIC_TYPES | {XType.STR, XType.LIST}
+PRINTABLE_TYPES = VALUE_TYPES | {XType.ANY}
 
 
 class IRExpr:
@@ -162,6 +165,58 @@ class IRStrLen(IRExpr):
 
 
 @dataclass(frozen=True)
+class IRListLiteral(IRExpr):
+    """Ordered mixed-value list; allocation/display belong to the backend."""
+
+    items: tuple[IRExpr, ...]
+    ty: XType = field(default=XType.LIST, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.list_literal", "type": "list",
+                "items": [item.to_obj() for item in self.items]}
+
+
+@dataclass(frozen=True)
+class IRListLen(IRExpr):
+    value: IRExpr
+    ty: XType = field(default=XType.INT, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.list_len", "type": "int", "value": self.value.to_obj()}
+
+
+@dataclass(frozen=True)
+class IRListIndex(IRExpr):
+    """Dynamic element read returns an internal tagged value, not a surface type."""
+
+    value: IRExpr
+    index: IRExpr
+    ty: XType = field(default=XType.ANY, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.list_index", "type": "any",
+                "value": self.value.to_obj(), "index": self.index.to_obj()}
+
+
+@dataclass(frozen=True)
+class IRListToStr(IRExpr):
+    value: IRExpr
+    ty: XType = field(default=XType.STR, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.list_to_str", "type": "str", "value": self.value.to_obj()}
+
+
+@dataclass(frozen=True)
+class IRAnyToStr(IRExpr):
+    value: IRExpr
+    ty: XType = field(default=XType.STR, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.any_to_str", "type": "str", "value": self.value.to_obj()}
+
+
+@dataclass(frozen=True)
 class IRCompare(IRExpr):
     op: str
     left: IRExpr
@@ -191,6 +246,27 @@ class IRAssign(IRStmt):
             "kind": "ir.assign", "type": self.ty.value, "name": self.name,
             "expression": self.expression.to_obj(),
         }
+
+
+@dataclass(frozen=True)
+class IRListAppend(IRStmt):
+    target: IRExpr
+    value: IRExpr
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.list_append", "target": self.target.to_obj(),
+                "value": self.value.to_obj()}
+
+
+@dataclass(frozen=True)
+class IRListSet(IRStmt):
+    target: IRExpr
+    index: IRExpr
+    value: IRExpr
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.list_set", "target": self.target.to_obj(),
+                "index": self.index.to_obj(), "value": self.value.to_obj()}
 
 
 @dataclass(frozen=True)

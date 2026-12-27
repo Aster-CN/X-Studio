@@ -12,6 +12,7 @@ import math
 from xcf.diagnostics import SourceSpan, error
 
 from .ast import (
+    AppendStmt,
     Assignment,
     BinaryOp,
     BreakStmt,
@@ -23,6 +24,10 @@ from .ast import (
     ForStmt,
     IfStmt,
     IntLiteral,
+    IndexAccess,
+    IndexAssignment,
+    ListLiteral,
+    MemberAccess,
     PrintStmt,
     Program,
     RestTail,
@@ -46,6 +51,7 @@ from .ir import (
     LOINT_MIN,
     NUMERIC_TYPES,
     VALUE_TYPES,
+    PRINTABLE_TYPES,
     IRAssign,
     IRBinary,
     IRBreak,
@@ -59,6 +65,13 @@ from .ir import (
     IRIf,
     IRIntConst,
     IRIntToStr,
+    IRListAppend,
+    IRListIndex,
+    IRListLen,
+    IRListLiteral,
+    IRListSet,
+    IRListToStr,
+    IRAnyToStr,
     IRNumberToStr,
     IRPrint,
     IRReturn,
@@ -378,6 +391,35 @@ class SemanticAnalyzer:
                     expr.span,
                 )
             return IRVar(expr.name, ty)
+        if isinstance(expr, ListLiteral):
+            items: list[IRExpr] = []
+            for item in expr.items:
+                checked = self._expr(item)
+                if checked.ty not in PRINTABLE_TYPES:
+                    self._fail("XV3219", "list 元素限于当前值类型（数值、str、list）", item.span)
+                if checked.ty is XType.LIST and not (
+                    isinstance(item, MemberAccess) and item.name == "lst"
+                ):
+                    self._fail(
+                        "XV3219",
+                        "列表字面量内嵌套 list 时必须显式写 .lst（如 a.lst）；裸 list 不自动嵌套",
+                        item.span,
+                    )
+                items.append(checked)
+            return IRListLiteral(tuple(items))
+        if isinstance(expr, MemberAccess):
+            target = self._expr(expr.target)
+            if expr.name != "lst" or target.ty is not XType.LIST:
+                self._fail("XV3219", "最小 list 仅支持 .lst 别名；.append 只能作为独立语句", expr.span)
+            return target
+        if isinstance(expr, IndexAccess):
+            target = self._expr(expr.target)
+            index = self._expr(expr.index)
+            if target.ty is not XType.LIST:
+                self._fail("XV3219", "索引目标必须是 list", expr.span)
+            if index.ty is not XType.INT:
+                self._fail("XV3219", "list 索引必须是 int 表达式", expr.index.span)
+            return IRListIndex(target, index)
         if isinstance(expr, UnaryNeg):
             operand = self._expr(expr.operand)
             if operand.ty not in NUMERIC_TYPES:
@@ -419,15 +461,21 @@ class SemanticAnalyzer:
                     return IRIntToStr(arg)
                 if arg.ty in FLOAT_TYPES:
                     return IRNumberToStr(arg)
+                if arg.ty is XType.LIST:
+                    return IRListToStr(arg)
+                if arg.ty is XType.ANY:
+                    return IRAnyToStr(arg)
                 self._fail("XV3211", "str(...) 的参数必须是数值；本版不接受 str 转 str", expr.span)
             if expr.name == "len":
                 if len(expr.args) != 1:
                     self._fail("XV3217", "len(...) 需要且只需要一个 str 参数", expr.span)
                 arg = self._expr(expr.args[0])
+                if arg.ty is XType.LIST:
+                    return IRListLen(arg)
                 if arg.ty is not XType.STR:
                     self._fail(
                         "XV3218",
-                        "len(...) 当前仅支持 str，按 Unicode 码点数计数；list 尚未实现",
+                        "len(...) 支持 str（Unicode 码点数）和 list（元素数）；其它类型尚未实现",
                         expr.span,
                     )
                 return IRStrLen(arg)
@@ -536,6 +584,8 @@ class SemanticAnalyzer:
     def _compare(self, compare: Compare) -> IRCompare:
         left = self._expr(compare.left)
         right = self._expr(compare.right)
+        if left.ty in {XType.LIST, XType.ANY} or right.ty in {XType.LIST, XType.ANY}:
+            self._fail("XV3223", "list 与动态元素值当前不参与比较", compare.span)
         numeric_pair = left.ty in NUMERIC_TYPES and right.ty in NUMERIC_TYPES
         if left.ty is not right.ty and not numeric_pair:
             self._fail(
@@ -579,6 +629,25 @@ class SemanticAnalyzer:
     def _stmt(self, stmt: Stmt) -> IRStmt:
         if isinstance(stmt, Assignment):
             return self._assign(stmt.name, self._expr(stmt.expression), stmt.span)
+        if isinstance(stmt, AppendStmt):
+            target = self._expr(stmt.target)
+            argument = self._expr(stmt.argument)
+            if target.ty is not XType.LIST:
+                self._fail("XV3219", "append 的目标必须是 list", stmt.span)
+            if argument.ty not in PRINTABLE_TYPES:
+                self._fail("XV3219", "append 的参数必须是当前值类型", stmt.argument.span)
+            return IRListAppend(target, argument)
+        if isinstance(stmt, IndexAssignment):
+            target = self._expr(stmt.target)
+            index = self._expr(stmt.index)
+            value = self._expr(stmt.value)
+            if target.ty is not XType.LIST:
+                self._fail("XV3219", "索引赋值的目标必须是 list", stmt.span)
+            if index.ty is not XType.INT:
+                self._fail("XV3219", "list 索引必须是 int 表达式", stmt.index.span)
+            if value.ty not in PRINTABLE_TYPES:
+                self._fail("XV3219", "索引赋值的值必须是当前值类型", stmt.value.span)
+            return IRListSet(target, index, value)
         if isinstance(stmt, PrintStmt):
             if self._returning is not None:
                 self._fail(
@@ -587,8 +656,8 @@ class SemanticAnalyzer:
                     stmt.span,
                 )
             value = self._expr(stmt.value)
-            if value.ty not in VALUE_TYPES:
-                self._fail("XV3310", "printif 只输出数值或 str", stmt.span)
+            if value.ty not in PRINTABLE_TYPES:
+                self._fail("XV3340", "printif 只输出数值、str、list 或其动态元素", stmt.span)
             return IRPrint(value)
         if isinstance(stmt, UiStmt):
             if self._returning is not None:

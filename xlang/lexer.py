@@ -12,6 +12,7 @@ from .modes import normalize_source, scan_layout
 from .tokens import LexedLine, Token
 
 _PUNCT = {
+    "[": "LBRACKET", "]": "RBRACKET", ".": "DOT",
     "(": "LPAREN", "（": "LPAREN",
     ")": "RPAREN", "）": "RPAREN",
     ":": "COLON", "：": "COLON",

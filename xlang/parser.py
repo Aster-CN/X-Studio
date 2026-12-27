@@ -7,6 +7,7 @@ are ordinary line comments.
 from __future__ import annotations
 
 from .ast import (
+    AppendStmt,
     Assignment,
     BinaryOp,
     BreakStmt,
@@ -18,6 +19,10 @@ from .ast import (
     ForStmt,
     IfStmt,
     IntLiteral,
+    IndexAccess,
+    IndexAssignment,
+    ListLiteral,
+    MemberAccess,
     PrintStmt,
     Program,
     RestTail,
@@ -169,7 +174,7 @@ class Parser:
             return UnaryNeg(operand, token.span), j
         return self._parse_primary(tokens, i)
 
-    def _parse_primary(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
+    def _parse_primary_atom(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
         token = tokens[i] if i < len(tokens) else tokens[-1]
         if token.kind == "INT":
             return IntLiteral(self._int_literal_value(token), token.span), i + 1
@@ -204,6 +209,44 @@ class Parser:
             "这里需要 int/str 字面量、变量、函数调用或括号表达式",
             token.span,
         )
+
+    def _parse_primary(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
+        """Parse literals/calls, list literals and the minimal postfix forms."""
+        token = tokens[i] if i < len(tokens) else tokens[-1]
+        if token.kind == "LBRACKET":
+            items: list[Expr] = []
+            j = i + 1
+            if j < len(tokens) and tokens[j].kind == "RBRACKET":
+                j += 1
+            else:
+                while True:
+                    item, j = self._parse_expr(tokens, j)
+                    items.append(item)
+                    if j < len(tokens) and tokens[j].kind == "COMMA":
+                        j += 1
+                        continue
+                    break
+                self._expect(tokens, j, "RBRACKET", "list 字面量缺少右方括号 ]")
+                j += 1
+            expr: Expr = ListLiteral(tuple(items), token.span)
+        else:
+            expr, j = self._parse_primary_atom(tokens, i)
+        while j < len(tokens):
+            if tokens[j].kind == "DOT":
+                name = tokens[j + 1] if j + 1 < len(tokens) else tokens[-1]
+                if name.kind != "IDENT":
+                    raise error("XV2013", ". 后需要成员名（最小 list 仅支持 .lst/.append）", name.span)
+                expr = MemberAccess(expr, name.value, name.span)
+                j += 2
+                continue
+            if tokens[j].kind == "LBRACKET":
+                index, k = self._parse_expr(tokens, j + 1)
+                self._expect(tokens, k, "RBRACKET", "索引缺少右方括号 ]")
+                expr = IndexAccess(expr, index, tokens[j].span)
+                j = k + 1
+                continue
+            break
+        return expr, j
 
     def _parse_condition(self, tokens: tuple[Token, ...], i: int) -> tuple[Compare, int]:
         left, i = self._parse_expr(tokens, i)
@@ -369,6 +412,21 @@ class Parser:
             expression, j = self._parse_expr(tokens, 1)
             self._expect(tokens, j, "EOF", "ruturn 行末有多余记号")
             return ReturnStmt(expression, first.span), line_index + 1
+        if len(tokens) > 1 and tokens[1].kind in {"LBRACKET", "DOT"}:
+            candidate, j = self._parse_primary(tokens, 0)
+            if isinstance(candidate, MemberAccess) and candidate.name == "append" \
+                    and j < len(tokens) and tokens[j].kind == "LPAREN":
+                if j + 1 < len(tokens) and tokens[j + 1].kind == "RPAREN":
+                    raise error("XV2013", "append(...) 需要且只需要一个参数", candidate.span)
+                argument, k = self._parse_expr(tokens, j + 1)
+                self._expect(tokens, k, "RPAREN", "append(...) 缺少右圆括号 )")
+                self._expect(tokens, k + 1, "EOF", "append(...) 行末有多余记号")
+                return AppendStmt(candidate.target, argument, first.span), line_index + 1
+            if isinstance(candidate, IndexAccess) and j < len(tokens) \
+                    and tokens[j].kind == "ASSIGN":
+                value, k = self._parse_expr(tokens, j + 1)
+                self._expect(tokens, k, "EOF", "索引赋值语句行末有多余记号")
+                return IndexAssignment(candidate.target, candidate.index, value, first.span), line_index + 1
         if len(tokens) > 1 and tokens[1].kind == "ASSIGN":
             expression, j = self._parse_expr(tokens, 2)
             self._expect(tokens, j, "EOF", "赋值语句行末有多余记号")

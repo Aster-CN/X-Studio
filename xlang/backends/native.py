@@ -32,8 +32,10 @@ from ..ir import (
     INT_MIN, INT_MAX, IRModule, IRSumFunction, IRFunction, IRExpr, IRStmt,
     IRIntConst, IRFloatConst, IRStrConst, IRVar, IRUnaryNeg, IRBinary,
     IRCall, IRConvert, IRIntToStr, IRNumberToStr, IRStrLen, IRCompare, IRAssign,
+    IRListLiteral, IRListLen, IRListIndex, IRListToStr, IRAnyToStr,
+    IRListAppend, IRListSet,
     IRPrint, IRShowMessage, IRIf, IRWhile, IRFor, IRBreak, IRContinue,
-    IRReturn, XType, FLOAT_TYPES,
+    IRReturn, XType, FLOAT_TYPES, PRINTABLE_TYPES,
 )
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -150,7 +152,7 @@ class NativeBackend(Backend):
 
     def _type_ok(self, ty: XType) -> bool:
         return ty in (XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS,
-                      XType.DABOU, XType.STR, XType.BOOL)
+                      XType.DABOU, XType.STR, XType.BOOL, XType.LIST, XType.ANY)
 
     def _assert_type(self, ty: XType, what: str) -> None:
         if not self._type_ok(ty):
@@ -196,6 +198,8 @@ class NativeBackend(Backend):
             "rt.err.loint.conv": "runtime error XRT04: loint overflow in conversion\n",
             "rt.err.input_io": "runtime error XNAT03: standard input read failed\n",
             "rt.err.input_utf8": "runtime error XNAT04: invalid UTF-8 on standard input\n",
+            "rt.err.list.index": "runtime error XNAT05: list index out of range\n",
+            "rt.err.list.tag": "runtime error XNAT06: unknown list element tag\n",
         }
         for kind in ("float", "floats", "dabou"):
             for suffix, operation in (("add", "+"), ("sub", "-"), ("mul", "*"),
@@ -1423,6 +1427,359 @@ class NativeBackend(Backend):
         a.leave()
         a.ret()
 
+        # -- native List runtime -----------------------------------------
+        # A List value is a pointer to {len, capacity, data}.  Elements are
+        # 16-byte tagged pairs; the payload of a str is its immutable header
+        # address and the payload of a list is another descriptor address.
+        # All allocations are immutable-address arena chunks.  Growth copies
+        # the element array and leaves the descriptor address stable.
+        self._add_string("rt.list.open", "[")
+        self._add_string("rt.list.close", "]")
+        self._add_string("rt.list.comma", ", ")
+
+        a.label("rt_list_new")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(32)
+        a.mov_ri32(RCX, 24)
+        a.call("rt_alloc")
+        a.leave()
+        a.ret()
+
+        a.label("rt_list_append")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(80)
+        a.mov_mr(RBP, -8, RCX)          # descriptor
+        a.mov_mr(RBP, -16, RDX)         # incoming pair
+        a.mov_rm(RAX, RCX, 0)
+        a.mov_rm(RDX, RCX, 8)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("b", "rt_la.store")
+        # Grow: new cap = max(4, cap*2).
+        a.test_rr(RDX, RDX)
+        a.jcc("ne", "rt_la.double")
+        a.mov_ri32(RDX, 4)
+        a.jmp("rt_la.havecap")
+        a.label("rt_la.double")
+        a.add_rr(RDX, RDX)
+        a.label("rt_la.havecap")
+        a.mov_mr(RBP, -24, RDX)
+        a.mov_rr(RCX, RDX)
+        a.shl_imm(RCX, 4)
+        a.call("rt_alloc")
+        a.mov_mr(RBP, -32, RAX)
+        # Copy the current elements to the fresh, zeroed array.
+        a.xor_rr(R8, R8)
+        a.label("rt_la.copy_check")
+        a.mov_rm(R9, RBP, -8)
+        a.mov_rm(R9, R9, 0)
+        a.cmp_rr(R8, R9)
+        a.jcc("ae", "rt_la.copy_done")
+        a.mov_rr(R10, R8)
+        a.shl_imm(R10, 4)
+        a.mov_rm(R11, RBP, -8)
+        a.mov_rm(R11, R11, 16)
+        a.add_rr(R11, R10)
+        a.mov_rm(RAX, R11, 0)
+        a.mov_rm(RDX, R11, 8)
+        a.mov_rm(R11, RBP, -32)
+        a.add_rr(R11, R10)
+        a.mov_mr(R11, 0, RAX)
+        a.mov_mr(R11, 8, RDX)
+        a.inc_r(R8)
+        a.jmp("rt_la.copy_check")
+        a.label("rt_la.copy_done")
+        a.mov_rm(RAX, RBP, -8)
+        a.mov_rm(RDX, RBP, -32)
+        a.mov_mr(RAX, 16, RDX)
+        a.mov_rm(RDX, RBP, -24)
+        a.mov_mr(RAX, 8, RDX)
+        a.label("rt_la.store")
+        a.mov_rm(R9, RBP, -8)
+        a.mov_rm(R10, R9, 0)
+        a.mov_rr(R11, R10)
+        a.shl_imm(R11, 4)
+        a.mov_rm(RDX, R9, 16)
+        a.add_rr(RDX, R11)
+        a.mov_rm(R11, RBP, -16)
+        a.mov_rm(RAX, R11, 0)
+        a.mov_mr(RDX, 0, RAX)
+        a.mov_rm(RAX, R11, 8)
+        a.mov_mr(RDX, 8, RAX)
+        a.inc_r(R10)
+        a.mov_mr(R9, 0, R10)
+        a.mov_rr(RAX, R9)
+        a.leave()
+        a.ret()
+
+        a.label("rt_list_get")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(48)
+        a.mov_mr(RBP, -8, RCX)
+        a.mov_mr(RBP, -16, RDX)
+        a.mov_rm(RAX, RCX, 0)
+        a.test_rr(RDX, RDX)
+        a.jcc("ns", "rt_lg.nonneg")
+        a.add_rr(RDX, RAX)
+        a.label("rt_lg.nonneg")
+        a.test_rr(RDX, RDX)
+        a.jcc("s", "rt_lg.bad")
+        a.cmp_rr(RDX, RAX)
+        a.jcc("ae", "rt_lg.bad")
+        a.mov_rr(R10, RDX)
+        a.shl_imm(R10, 4)
+        a.mov_rm(R11, RCX, 16)
+        a.add_rr(R11, R10)
+        a.mov_mr(RBP, -24, R11)
+        a.mov_ri32(RCX, 16)
+        a.call("rt_alloc")
+        a.mov_rm(R11, RBP, -24)
+        a.mov_rm(RDX, R11, 0)
+        a.mov_mr(RAX, 0, RDX)
+        a.mov_rm(RDX, R11, 8)
+        a.mov_mr(RAX, 8, RDX)
+        a.leave()
+        a.ret()
+        a.label("rt_lg.bad")
+        a.leave()
+        a.lea_rip(RCX, "rt.err.list.index")
+        a.jmp("rt_die")
+
+        # RCX = descriptor, RDX = signed index, R8 = address of replacement pair.
+        a.label("rt_list_set")
+        a.mov_rm(RAX, RCX, 0)
+        a.test_rr(RDX, RDX)
+        a.jcc("ns", "rt_ls.nonneg")
+        a.add_rr(RDX, RAX)
+        a.label("rt_ls.nonneg")
+        a.test_rr(RDX, RDX)
+        a.jcc("s", "rt_ls.bad")
+        a.cmp_rr(RDX, RAX)
+        a.jcc("ae", "rt_ls.bad")
+        a.mov_rr(R10, RDX)
+        a.shl_imm(R10, 4)
+        a.mov_rm(R11, RCX, 16)
+        a.add_rr(R11, R10)
+        a.mov_rm(RAX, R8, 0)
+        a.mov_mr(R11, 0, RAX)
+        a.mov_rm(RAX, R8, 8)
+        a.mov_mr(R11, 8, RAX)
+        a.ret()
+        a.label("rt_ls.bad")
+        a.lea_rip(RCX, "rt.err.list.index")
+        a.jmp("rt_die")
+
+        # Quote one immutable str for display inside a list.  The result is a
+        # fresh header whose contents escape quote, backslash and LF/CR/TAB.
+        a.label("rt_str_quote")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(64)
+        a.mov_mr(RBP, -8, RCX)
+        a.mov_rm(RAX, RCX, 0)
+        a.mov_mr(RBP, -16, RAX)
+        a.mov_rr(RCX, RAX)
+        a.add_rr(RCX, RCX)
+        a.mov_ri32(RDX, 10)
+        a.add_rr(RCX, RDX)
+        a.call("rt_alloc")
+        a.mov_mr(RBP, -24, RAX)
+        a.lea(R9, RAX, 8)
+        a.mov_ri32(RAX, 34)
+        a.mov_mr8(R9, 0, RAX)
+        a.inc_r(R9)
+        a.mov_rm(R8, RBP, -8)
+        a.lea(R8, R8, 8)
+        a.mov_rm(R10, RBP, -16)
+        a.add_rr(R10, R8)
+        a.label("rt_sq.loop")
+        a.cmp_rr(R8, R10)
+        a.jcc("ae", "rt_sq.done")
+        a.movzx_r32_rm8(RAX, R8, 0)
+        a.mov_ri32(RDX, 34)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_sq.dquote")
+        a.mov_ri32(RDX, 92)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_sq.slash")
+        a.mov_ri32(RDX, 10)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_sq.nl")
+        a.mov_ri32(RDX, 13)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_sq.cr")
+        a.mov_ri32(RDX, 9)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_sq.tab")
+        a.mov_mr8(R9, 0, RAX)
+        a.inc_r(R9)
+        a.jmp("rt_sq.next")
+        a.label("rt_sq.dquote")
+        a.mov_ri32(RDX, 34)
+        a.jmp("rt_sq.escape")
+        a.label("rt_sq.slash")
+        a.mov_ri32(RDX, 92)
+        a.jmp("rt_sq.escape")
+        a.label("rt_sq.nl")
+        a.mov_ri32(RDX, 110)
+        a.jmp("rt_sq.escape")
+        a.label("rt_sq.cr")
+        a.mov_ri32(RDX, 114)
+        a.jmp("rt_sq.escape")
+        a.label("rt_sq.tab")
+        a.mov_ri32(RDX, 116)
+        a.label("rt_sq.escape")
+        a.mov_ri32(RAX, 92)
+        a.mov_mr8(R9, 0, RAX)
+        a.mov_mr8(R9, 1, RDX)
+        a.lea(R9, R9, 2)
+        a.label("rt_sq.next")
+        a.inc_r(R8)
+        a.jmp("rt_sq.loop")
+        a.label("rt_sq.done")
+        a.mov_ri32(RAX, 34)
+        a.mov_mr8(R9, 0, RAX)
+        a.inc_r(R9)
+        a.xor_rr(RAX, RAX)
+        a.mov_mr8(R9, 0, RAX)
+        a.mov_rm(R11, RBP, -24)
+        a.lea(R11, R11, 8)
+        a.mov_rr(RAX, R9)
+        a.sub_rr(RAX, R11)
+        a.mov_rm(RDX, RBP, -24)
+        a.mov_mr(RDX, 0, RAX)
+        a.mov_rr(RAX, RDX)
+        a.leave()
+        a.ret()
+
+        # Dynamic value (any element tag) to owned immutable str header.
+        # printif(dynamic str) follows direct printif(str): contents only.
+        a.label("rt_any_printable")
+        a.mov_rm(R10, RCX, 0)
+        a.mov_rm(R11, RCX, 8)
+        a.mov_ri32(RDX, 5)
+        a.cmp_rr(R10, RDX)
+        a.jcc("e", "rt_anyp.str")
+        a.jmp("rt_any_to_str")
+        a.label("rt_anyp.str")
+        a.mov_rr(RAX, R11)
+        a.ret()
+
+        a.label("rt_any_to_str")
+        a.mov_rm(R10, RCX, 0)
+        a.mov_rm(R11, RCX, 8)
+        a.test_rr(R10, R10)
+        a.jcc("e", "rt_any.int")
+        a.mov_ri32(RDX, 1)
+        a.cmp_rr(R10, RDX)
+        a.jcc("e", "rt_any.loint")
+        a.mov_ri32(RDX, 2)
+        a.cmp_rr(R10, RDX)
+        a.jcc("e", "rt_any.float")
+        a.mov_ri32(RDX, 3)
+        a.cmp_rr(R10, RDX)
+        a.jcc("e", "rt_any.float")
+        a.mov_ri32(RDX, 4)
+        a.cmp_rr(R10, RDX)
+        a.jcc("e", "rt_any.float")
+        a.mov_ri32(RDX, 5)
+        a.cmp_rr(R10, RDX)
+        a.jcc("e", "rt_any.str")
+        a.mov_ri32(RDX, 6)
+        a.cmp_rr(R10, RDX)
+        a.jcc("e", "rt_any.list")
+        a.lea_rip(RCX, "rt.err.list.tag")
+        a.jmp("rt_die")
+        a.label("rt_any.int")
+        a.mov_rr(RCX, R11)
+        a.jmp("rt_int_to_str")
+        a.label("rt_any.loint")
+        a.mov_rr(RCX, R11)
+        a.jmp("rt_loint_to_str")
+        a.label("rt_any.float")
+        a.mov_rr(RAX, R11)
+        a.mov_ri32(RDX, 2)
+        a.cmp_rr(R10, RDX)
+        a.jcc("ne", "rt_any.f64")
+        self._sse_movd_xmm_gpr(0, RAX)
+        self._sse_convert("cvtss2sd", 0, 0)
+        self._sse_movq_gpr_xmm(RAX, 0)
+        a.label("rt_any.f64")
+        a.mov_rr(RCX, RAX)
+        a.jmp("rt_float_to_str")
+        a.label("rt_any.str")
+        a.mov_rr(RCX, R11)
+        a.jmp("rt_str_quote")
+        a.label("rt_any.list")
+        a.mov_rr(RCX, R11)
+        a.jmp("rt_list_to_str")
+
+        # Display [element, ...].  String elements are quoted; nested lists
+        # recurse.  Element order is dense insertion order; no hash involved.
+        a.label("rt_list_to_str")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(80)
+        a.mov_mr(RBP, -8, RCX)
+        a.lea_rip(RAX, "rt.list.open")
+        a.mov_mr(RBP, -16, RAX)        # current output header
+        a.xor_rr(RAX, RAX)
+        a.mov_mr(RBP, -24, RAX)        # index
+        a.label("rt_lt.loop")
+        a.mov_rm(RCX, RBP, -8)
+        a.mov_rm(RAX, RCX, 0)
+        a.mov_rm(RDX, RBP, -24)
+        a.cmp_rr(RDX, RAX)
+        a.jcc("ae", "rt_lt.done")
+        a.test_rr(RDX, RDX)
+        a.jcc("e", "rt_lt.no_comma")
+        a.mov_rm(RCX, RBP, -16)
+        a.lea_rip(RDX, "rt.list.comma")
+        a.call("rt_str_concat")
+        a.mov_mr(RBP, -16, RAX)
+        a.label("rt_lt.no_comma")
+        a.mov_rm(RCX, RBP, -8)
+        a.mov_rm(R11, RCX, 16)
+        a.mov_rm(RDX, RBP, -24)
+        a.mov_rr(RAX, RDX)
+        a.shl_imm(RAX, 4)
+        a.add_rr(R11, RAX)
+        a.mov_mr(RBP, -32, R11)        # element pair address
+        a.mov_rm(R10, R11, 0)
+        a.mov_ri32(RDX, 5)
+        a.cmp_rr(R10, RDX)
+        a.jcc("e", "rt_lt.str")
+        a.mov_ri32(RDX, 6)
+        a.cmp_rr(R10, RDX)
+        a.jcc("e", "rt_lt.list")
+        a.mov_rr(RCX, R11)
+        a.call("rt_any_to_str")
+        a.jmp("rt_lt.got")
+        a.label("rt_lt.str")
+        a.mov_rm(RCX, R11, 8)
+        a.call("rt_str_quote")
+        a.jmp("rt_lt.got")
+        a.label("rt_lt.list")
+        a.mov_rm(RCX, R11, 8)
+        a.call("rt_list_to_str")
+        a.label("rt_lt.got")
+        a.mov_rr(RDX, RAX)
+        a.mov_rm(RCX, RBP, -16)
+        a.call("rt_str_concat")
+        a.mov_mr(RBP, -16, RAX)
+        a.mov_rm(RAX, RBP, -24)
+        a.inc_r(RAX)
+        a.mov_mr(RBP, -24, RAX)
+        a.jmp("rt_lt.loop")
+        a.label("rt_lt.done")
+        a.mov_rm(RCX, RBP, -16)
+        a.lea_rip(RDX, "rt.list.close")
+        a.call("rt_str_concat")
+        a.leave()
+        a.ret()
+
     # -- native SSE2 helpers -----------------------------------------
     # Only XMM0/XMM1 are used, as volatile scratch registers inside one IR
     # operation.  Floating values in X slots and RAX are raw IEEE bit patterns.
@@ -1569,6 +1926,33 @@ class NativeBackend(Backend):
             self._unsupported(f"{expr.ty.value} 作为浮点比较操作数")
 
     # -- expressions --------------------------------------------------
+    def _emit_box(self, expr: IRExpr) -> None:
+        """Evaluate one element value into a tagged 16-byte heap pair."""
+        a = self.a
+        assert a is not None
+        if expr.ty is XType.ANY:
+            # A dynamic element is already a tagged, freshly-owned box.
+            self._emit_expr(expr)
+            return
+        slot = self._push()
+        a.mov_ri32(RCX, 16)
+        a.call("rt_alloc")
+        a.mov_mr(RBP, self._scratch(slot), RAX)
+        self._emit_expr(expr)
+        a.mov_rr(R11, RAX)
+        a.mov_rm(RCX, RBP, self._scratch(slot))
+        tag = {
+            XType.INT: 0, XType.BOOL: 0, XType.LOINT: 1,
+            XType.FLOAT: 2, XType.FLOATS: 3, XType.DABOU: 4,
+            XType.STR: 5, XType.LIST: 6,
+        }.get(expr.ty)
+        if tag is None:
+            self._unsupported(f"list 元素类型 {expr.ty.value}")
+        a.mov_mi32(RCX, 0, tag)
+        a.mov_mr(RCX, 8, R11)
+        a.mov_rm(RAX, RBP, self._scratch(slot))
+        self._pop()
+
     def _emit_expr(self, expr: IRExpr) -> None:
         a = self.a
         assert a is not None
@@ -1716,6 +2100,50 @@ class NativeBackend(Backend):
             self._emit_expr(expr.value)
             a.mov_rr(RCX, RAX)
             a.call("rt_str_len")
+            return
+        if isinstance(expr, IRListLiteral):
+            slot = self._push()
+            a.call("rt_list_new")
+            a.mov_mr(RBP, self._scratch(slot), RAX)
+            for item in expr.items:
+                self._emit_box(item)
+                a.mov_rr(RDX, RAX)
+                a.mov_rm(RCX, RBP, self._scratch(slot))
+                a.call("rt_list_append")
+            a.mov_rm(RAX, RBP, self._scratch(slot))
+            self._pop()
+            return
+        if isinstance(expr, IRListLen):
+            if expr.value.ty is not XType.LIST:
+                self._unsupported(f"len({expr.value.ty.value})")
+            self._emit_expr(expr.value)
+            a.mov_rm(RAX, RAX, 0)
+            return
+        if isinstance(expr, IRListIndex):
+            if expr.value.ty is not XType.LIST or expr.index.ty is not XType.INT:
+                self._unsupported("list 索引类型")
+            self._emit_expr(expr.value)
+            slot = self._push()
+            a.mov_mr(RBP, self._scratch(slot), RAX)
+            self._emit_expr(expr.index)
+            a.mov_rr(RDX, RAX)
+            a.mov_rm(RCX, RBP, self._scratch(slot))
+            self._pop()
+            a.call("rt_list_get")
+            return
+        if isinstance(expr, IRListToStr):
+            if expr.value.ty is not XType.LIST:
+                self._unsupported("str(list) 参数")
+            self._emit_expr(expr.value)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_list_to_str")
+            return
+        if isinstance(expr, IRAnyToStr):
+            if expr.value.ty is not XType.ANY:
+                self._unsupported("str(any) 参数")
+            self._emit_expr(expr.value)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_any_to_str")
             return
         if isinstance(expr, IRConvert):
             self._assert_type(expr.ty, "显式转换")
@@ -1954,6 +2382,31 @@ class NativeBackend(Backend):
                         a.jcc("g", end)
                         break
             return
+        if isinstance(stmt, IRListAppend):
+            self._emit_expr(stmt.target)
+            slot = self._push()
+            a.mov_mr(RBP, self._scratch(slot), RAX)
+            self._emit_box(stmt.value)
+            a.mov_rr(RDX, RAX)
+            a.mov_rm(RCX, RBP, self._scratch(slot))
+            self._pop()
+            a.call("rt_list_append")
+            return
+        if isinstance(stmt, IRListSet):
+            self._emit_expr(stmt.target)
+            target_slot = self._push()
+            a.mov_mr(RBP, self._scratch(target_slot), RAX)
+            self._emit_expr(stmt.index)
+            index_slot = self._push()
+            a.mov_mr(RBP, self._scratch(index_slot), RAX)
+            self._emit_box(stmt.value)
+            a.mov_rr(R8, RAX)
+            a.mov_rm(RDX, RBP, self._scratch(index_slot))
+            a.mov_rm(RCX, RBP, self._scratch(target_slot))
+            self._pop()
+            self._pop()
+            a.call("rt_list_set")
+            return
         if isinstance(stmt, IRPrint):
             if stmt.value.ty is XType.STR:
                 self._emit_expr(stmt.value)
@@ -1970,6 +2423,14 @@ class NativeBackend(Backend):
                 self._fp_to_double_bits(stmt.value.ty)
                 a.mov_rr(RCX, RAX)
                 a.call("rt_float_to_str")
+            elif stmt.value.ty is XType.LIST:
+                self._emit_expr(stmt.value)
+                a.mov_rr(RCX, RAX)
+                a.call("rt_list_to_str")
+            elif stmt.value.ty is XType.ANY:
+                self._emit_expr(stmt.value)
+                a.mov_rr(RCX, RAX)
+                a.call("rt_any_printable")
             else:
                 self._unsupported(f"printif 的 {stmt.value.ty.value} 输出")
             a.mov_rr(RCX, RAX)

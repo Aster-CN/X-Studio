@@ -313,9 +313,15 @@ def audit(workdir: Path) -> dict[str, Any]:
     }
 
     expected_native = names_with("native_verified", ASTDIO_SYMBOLS)
+    # ``statuses`` gives a single preferred verdict per symbol (native wins).
+    # Availability on the explicit cpp backend must instead be measured from
+    # that backend's own runs: a native slice such as list may be absent there.
     expected_cpp = [
         name for name in ASTDIO_SYMBOLS
-        if statuses[name] in {"native_verified", "cpp_backend_only"}
+        if any(
+            r.get("backends", {}).get("cpp", {}).get("state") == "passed"
+            for r in by_symbol[name]
+        )
     ]
     expected_declared = names_with("not_implemented", ASTDIO_SYMBOLS)
     claimed = {

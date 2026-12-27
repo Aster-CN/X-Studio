@@ -171,7 +171,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "裸大整数不自动升级为 loint；显式转换结果仍受目标类型范围检查。",
             "加减乘以及函数求和等每一步遇到溢出：运行时报错并停止，不返回越界值。",
             "多个正整数相加时每一步都要在范围内；例如 4294967296 + 1 会运行期溢出。",
-            "默认原生当前已接通 int、loint、float、floats、dabou；仍有 list/andifs 等未实现项，不能称完整原始库。",
+            "默认原生当前已接通 int、loint、float、floats、dabou，并另接通 list 容器；andifs 等仍有未实现项，不能称完整原始库。",
         ),
     ),
     _entry(
@@ -230,15 +230,18 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
-        "len", "len · 文本码点数", "内建函数", READY,
-        "len(str) · Unicode 码点数 · 默认原生已实测",
-        "len(str) 返回文本的 Unicode 码点数，也就是 Unicode 标量值个数。"
+        "len", "len · 文本码点数与列表长度", "内建函数", READY,
+        "len(str) 码点数 · len(list) 元素数 · 默认原生已实测",
+        "len(str) 返回文本的 Unicode 码点数，也就是 Unicode 标量值个数；"
+        "len(list) 返回列表当前元素个数（int，范围为 0..len）。"
         "它不数 UTF-8 字节、UTF-16 码元、字素簇或显示宽度；"
         "空串为 0，中文、emoji 和带重音字符各按码点数计。",
         syntax=(
             "len(str表达式) -> int",
+            "len(list表达式) -> int",
             r'len("你好")          ← 2，不是 6 个 UTF-8 字节',
             r'len("😀")            ← 1，不是 4 个字节或 2 个 UTF-16 码元',
+            "len([1, \"a\"])        ← 2，按当前元素个数",
         ),
         example=r"""
             #xiflook<>
@@ -247,10 +250,45 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif(len("e\u0301"))
         """,
         notes=(
-            "默认原生与显式 cpp 后端均已实测；字符串由拼接、str(数值) 或输入产生时也按实际码点数计。",
-            "只接受一个 str 参数；len()、len(a, b) 报 XV3217，非 str 参数报 XV3218。",
-            "list 和 len(list) 仍尚未实现；不能把当前 len(str) 切片说成完整 len。",
+            "len(str) 默认原生与显式 cpp 均已实测；len(list) 默认原生已实测，显式 cpp 对照尚未接通列表。",
+            "只接受一个 str 或 list 参数；len()、len(a, b) 报 XV3217，其他类型报 XV3218。",
+            "len(list) 与列表本身目前都只是前瞻切片；没有切片、所有权释放或完整容器方法，不能称完整 len 或完整原始库。",
             "按 Unicode 码点数计数，不做规范化、不合并组合字符，也不按字素簇计数。",
+        ),
+    ),
+    _entry(
+        "list", "list · 异构列表", "类型", READY,
+        "默认原生前瞻切片 · 字面量 · 索引 · append · 打印",
+        "list 表示有序的异构动态列表。字面量写作 [值, …]，空列表为 []；"
+        "元素可以混合 int、loint、float、floats、dabou、str 与其他 list。"
+        "列表字面量中嵌套已有列表必须写 a.lst，裸 a 只用于普通表达式位置。"
+        "元素读取的静态类型是动态值 ANY，可显示、复制或再装入容器，不能直接参与算术。",
+        syntax=(
+            "a = [1, \"two\", 2.5]",
+            "printif(a)              ← [1, \"two\", 2.50]",
+            "printif(len(a))          ← 3",
+            "printif(a[0]) · printif(a[-1])",
+            "a[1] = \"TWO\"",
+            "a.append(9)              ← 原地追加，无返回值",
+            "outer = [a.lst, \"end\"]   ← 嵌套列表须用 .lst",
+        ),
+        example=r'''
+            a = [1, "two", 2.5]
+            printif(a)
+            printif(len(a))
+            a.append(9)
+            a[-1] = 3
+            b = a.lst
+            outer = [b.lst]
+            printif(outer)
+            printif(str(a))
+        ''',
+        notes=(
+            "默认 native-x64 已实测；显式 cpp 诊断后端尚未接通 list。",
+            "当前实现：字面量、动态显示（字符串带双引号并转义）、按索引读取与赋值（负索引从末尾计）、append、len、str(list) 和 .lst 嵌套标记。",
+            "索引越界在运行期报 XNAT05 并以 4 停止；[1] 的越界索引包括 ±2 等。静态非 int 索引报 XV3219。",
+            "列表是共享的动态对象，赋值或 .lst 传递别名；append 扩容后旧别名看到新长度。没有引用计数释放，当前 arena 不回收。",
+            "这是 X-0.1.5 前瞻的初始切片，不是完整 list：未实现切片、其它容器方法、索引区间检查之外的完整边界、循环自引用保护与完整内存压力验证。",
         ),
     ),
     _entry(
@@ -443,24 +481,27 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "printif", "printif · 控制台输出", "输入输出", READY,
-        "默认原生已实测 int / loint / float / floats / dabou / str · 自动换行 LF · 立即刷新",
+        "默认原生已实测数值、str 与 list · 自动换行 LF · 立即刷新",
         "printif(表达式) 把值写到控制台并追加一个换行 LF（0x0A），随后刷新输出。"
-        "默认原生已实测 int、loint、float、floats、dabou 与 str；浮点按两位小数输出，负数带前导负号。"
+        "默认原生已实测 int、loint、float、floats、dabou、str 与 list；浮点按两位小数输出，负数带前导负号。"
+        "list 按 [元素, …] 显示；其中的 str 带双引号并转义。"
         "Beta 的控制台程序使用 printif；同一程序不能再调用 uibox。",
         syntax=(
-            "printif(int、loint、float、floats、dabou 或 str 表达式)   ← 默认原生已实测",
+            "printif(数值、str、list 表达式)   ← 默认原生已实测",
             "printif(\"hello\")",
             "printif(1 + 2)",
             "printif(float(3.5))   ← 默认原生输出 3.50",
+            "printif([1, \"two\", 2.5])   ← 默认原生输出 [1, \"two\", 2.50]",
         ),
         example=r"""
             #xiflook<>
             printif("X v0.1.1 Beta")
             printif(1 + 2 * 3)
             printif("sum=" + str(4 + 5))
+            printif([1, "two", 2.5])
         """,
         notes=(
-            "只能传一个实参。默认原生当前接受已接通的 int、loint、float、floats、dabou 或 str。",
+            "只能传一个实参。默认原生当前接受已接通的 int、loint、float、floats、dabou、str 或 list；列表元素读取的静态类型是动态值 ANY，可直接显示，但不参与直接算术。",
             "默认原生 int 与 loint 输出最短十进制；float/floats/dabou 固定两位小数，精确舍入与显式 cpp 对照一致。",
             "每条 printif 固定追加 LF；Windows 上也按 LF 输出，不转换 CRLF。",
             "自动刷新意味着报错前已经输出的行不会因崩溃而全部丢失。",
@@ -468,12 +509,17 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
-        "str-call", "str(数值) · 数值转文本", "内建", READY,
-        "默认原生已实测 str(int/loint/float/floats/dabou) · 浮点固定两位小数",
+        "str-call", "str(数值或列表) · 转文本", "内建", READY,
+        "默认原生已实测 str(int/loint/float/floats/dabou/list) · 浮点固定两位小数",
         "str(表达式) 把数值转成文本。默认原生已实测 str(int/loint)：返回最短有符号十进制；"
-        "float/floats/dabou 的转换默认原生也已实测，输出固定两位小数。结果可和其他 str 用 + 拼接后交给 printif 或 uibox。",
+        "float/floats/dabou 的转换默认原生也已实测，输出固定两位小数。"
+        "str(list) 得到与 printif(list) 相同的文本，不额外加一层引号；"
+        "动态读取的字符串元素（静态类型 ANY）经 str(…) 转换后还会带引号并转义。"
+        "结果可和其他 str 用 + 拼接后交给 printif 或 uibox。",
         syntax=(
             "str(数值表达式)   ← 默认原生已实测 int/loint/float/floats/dabou",
+            "str(list表达式)   ← 默认原生已实测，例如 [1, \"a\"] 输出 [1, \"a\"]",
+            "str(动态元素表达式) ← 字符串元素会显示带引号的转义形式",
             "printif(\"answer=\" + str(1 + 2))",
             "str(dabou(2.5))   ← 默认原生输出 2.50",
         ),
@@ -484,7 +530,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif("neg=" + str(-16))
         """,
         notes=(
-            "只接受恰好一个已接通的内置数值表达式；str(\"a\")、str() 或多实参均会产生类型诊断，str 转 str 也不接受。",
+            "只接受恰好一个已接通的数值、list 或动态元素表达式；直接 str(\"a\")、str() 或多实参仍产生类型诊断。",
             "默认原生 int/loint 结果没有多余符号、前导零或空格，负数带一个 -。"
             "浮点结果固定两位小数；-0.004 到 -0.0 输出 0.00，按精确值在半个百分单位处向下舍入。",
             "str 同时是类型名；变量/函数不能覆盖它。",
@@ -594,21 +640,23 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "planned", "已定义但本版尚未实现 · 速览", "边界", REFERENCE,
         "定义稿有登记 ≠ 默认原生可用 ≠ 完整原始库",
         "Aster 正在逐项给出 X 的完整定义。默认原生 native-x64 已实测：int、loint、float、floats、dabou、str、"
-        "dif、printif、scunif/ifinput、if…elif…else、ifs…ifs…else、while、for 等初始子集。"
-        "仍缺 andifs、list、afts 等；不能只因部分函数接通就称原始库已经完整实装。",
+        "dif、printif、scunif/ifinput、if…elif…else、ifs…ifs…else、while、for、len、list 等初始子集。"
+        "仍缺 andifs、afts 等；不能只因部分函数接通就称原始库已经完整实装。",
         syntax=(
         "默认原生已实测：int · loint · float · floats · dabou · str · dif · printif · scunif/ifinput · if/elif/else · ifs/else · while · for",
-            "X-0.1.5 前瞻切片已实测：len(str) 按 Unicode 码点数返回 int",
+            "X-0.1.5 前瞻切片已实测：len(str) 按 Unicode 码点数返回 int；len(list) 返回元素个数",
             "X-0.1.5 前瞻切片已实测：for 闭区间循环、break、continue",
-            "未实现：逻辑运算 · list",
+            "X-0.1.5 前瞻切片已实测：list 字面量、索引/赋值、append、str/list 显示",
+            "未实现：逻辑运算、切片、所有权释放、循环自引用保护及完整容器生态",
             "未实现：andifs · ifos / rootos / rtos · afts · true / false · ^//",
         ),
         notes=(
             "loint 与 float/floats/dabou 均已接通默认原生与 X Studio；浮点同型算术、比较、转换、格式化及运行期越界已实测；"
             "「定义已登记」不等于「默认原生可用」，更不等于原始库完整。",
             "无头模式的基础编译已接通（无 C/X 头即无头）；ifos 等无头专属语法仍未实现。",
-            "scunif / ifinput、for 已接通默认原生与显式 cpp；list、完整原始库与 X 自举尚未完成，当前只是初始基本子集。",
-            "len(str) 已接通默认原生与显式 cpp；len(list) 与 list 尚未实现，不能称完整 len 或 X-0.1.5 已完成。",
+            "scunif / ifinput、for、len(str) 已接通默认原生与显式 cpp；list 与 len(list) 只接通默认原生，显式 cpp 仍未支持 list。",
+            "list 的嵌套字面量必须写清单别名 a.lst；元素读取是动态值，可显示/复制/再装入容器，但不能直接当 int 做算术。",
+            "list 目前是初始切片；自引用环/大量内存压力/完整回收语义尚未实现或实测，不能称完整原始库或 X-0.1.5 已完成。",
             "uibox 是 DSH 原型内建，不是定稿标准库；astdio.xh 仍是实验性初始基本库描述符。",
             "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
             "实际可用性审计见 tools/audit_astdio.py：前端接受、默认原生实跑与显式 cpp 对照分开记录。",
@@ -617,20 +665,22 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "astdio.xh", "astdio.xh · 基本库描述符（实验性）", "基本库文件", READY,
-        "仅描述符被装载 · 默认原生实测16项 · 不等于完整原始库",
+        "仅描述符被装载 · 默认原生实测17项 · 不等于完整原始库",
         "X-0.1.3 实验性装载 astdio.xh：空 X 头默认包含它，编译器读取仓库内描述符并校验显式库名。"
         "该文件不是可执行库。经 tools/audit_astdio.py 在默认原生 native-x64 实跑，"
-        "当前可确认的导出为 printif、scunif、ifinput、str、dif、if、ifs、elif、else、while、int、loint、float、floats、dabou、for 共16项；"
+        "当前可确认的默认原生导出为 printif、scunif、ifinput、str、dif、if、ifs、elif、else、while、int、loint、float、floats、dabou、for、list 共17项；"
         "其中浮点三类型现由默认原生 native-x64 直接支持，不是仅显式 cpp 诊断后端可用；"
-        "另外6项仅登记，未实现。原始标准库尚不完整，不能因文件可加载就称已实装完整原始库。",
+        "其中 list 为 X-0.1.5 前瞻初始切片，尚未接入显式 cpp 对照。"
+        "另外5项仅登记，未实现。原始标准库尚不完整，不能因文件可加载就称已实装完整原始库。",
         syntax=(
             "astdio.xh  ← 第一手列出的基本库文件",
-            "默认原生已实测16项：printif · scunif · ifinput · str · dif · if · ifs · elif · else · while · int · loint · float · floats · dabou · for",
+            "默认原生已实测17项：printif · scunif · ifinput · str · dif · if · ifs · elif · else · while · int · loint · float · floats · dabou · for · list",
             "浮点：float（原 fulaot）· floats · dabou，闭区间 ±2^32；与显式 cpp 对照的边界舍入一致",
             "已实现：scunif / ifinput（无参读一行，二者同义）",
             "第一手提及、尚未实现：andifs（补充函数）",
             "已实现：for 闭区间循环 + break/continue（X-0.1.5 前瞻切片）",
-            "尚未实现：list · afts（数据结构与打包）",
+            "已实现：list 字面量、索引读取/赋值、append、len(list)、printif/str(list)（默认原生前瞻切片）",
+            "尚未实现：afts（数据结构与打包）；list 的切片、释放与完整容器方法尚未实现",
             "尚未实现：ifos · rootos（简写 rtos）",
             "while 原 wlier；str 原 ste",
         ),
@@ -639,7 +689,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "`wlier→while`、`fulaot→float`、`ste→str` 经 Aster 审定；其余 X 风名字保留，不能自动按 C/Python 同名推断语义。",
             "`andifs` 由原始定义声明为无头不可用；`ifos` 的后续归属仍待明确。其余通用性以最新总则及后续第一手为准。",
             "本文件是元数据描述符而非原生库或完整标准库。默认 native-x64 已接通 loint 与 float/floats/dabou，浮点直接生成 x64/SSE 机器码；"
-            "scunif/ifinput、for 已接通默认原生与显式 cpp；andifs/list/afts/ifos/rootos/rtos 仍未实现，不能称完整原始库。"
+            "scunif/ifinput、for 已接通默认原生与显式 cpp；list 已接通默认原生但不支持显式 cpp；"
+            "andifs/afts/ifos/rootos/rtos 仍未实现，不能称完整原始库。"
             "其他 X 库必须明确填入名称，未知库报 XV1013；C 头 #include 报 XV1010。",
             "可重跑审计：D:\\Dev\\Python\\python.exe -B -X utf8 tools/audit_astdio.py；"
             "只有前端接受、后端生成并运行且输出匹配、stderr 为空，才记为该后端实测通过。",

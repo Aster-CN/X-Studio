@@ -42,13 +42,13 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(
             report["observed"]["native_verified"],
             ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
-             "else", "while", "int", "loint", "float", "floats", "dabou", "for"],
+             "else", "while", "int", "loint", "float", "floats", "dabou", "for", "list"],
         )
         self.assertEqual(report["observed"]["cpp_backend_only"], [])
         self.assertEqual(report["observed"]["frontend_only"], [])
         self.assertEqual(
             report["observed"]["not_implemented"],
-            ["andifs", "list", "afts", "ifos", "rootos", "rtos"],
+            ["andifs", "afts", "ifos", "rootos", "rtos"],
         )
         self.assertEqual(
             report["observed"]["extra_definitions"],
@@ -78,6 +78,14 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(case["frontend"]["state"], "accepted")
         self.assertEqual(case["backends"]["native-x64"]["state"], "passed")
         self.assertEqual(case["backends"]["cpp"]["state"], "passed")
+
+    def test_list_is_verified_on_default_native_but_cpp_stays_unsupported(self) -> None:
+        cases = {case["id"]: case for case in self.report["cases"]}
+        case = cases["list_literal"]
+        self.assertEqual(case["frontend"]["state"], "accepted")
+        self.assertEqual(case["backends"]["native-x64"]["state"], "passed")
+        self.assertEqual(case["backends"]["native-x64"]["stdout"], '[1, "a"]\n')
+        self.assertEqual(case["backends"]["cpp"]["state"], "unsupported")
 
     def test_every_ready_console_example_actually_runs_on_native(self) -> None:
         checked = 0
