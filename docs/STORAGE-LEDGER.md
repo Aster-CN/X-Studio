@@ -377,3 +377,8 @@
 - 写前 .tmp/list-pre-doc-xdisk.json（2026-12-27T18:51:36+08:00）：X used 1,092,060,033B、D free 188,292,616,192B、headroom 80,918,433,792B；ok/floor/baseline=true、over_baseline=false。文档后 .tmp/list-postdoc-xdisk.json（19:02:58）：X used 1,092,405,483B、D free 188,292,182,016B、headroom 80,917,999,616B；ok/floor/baseline=true。均在50GB基线、100GiB底线内；无可信独立账单读数，不虚报实际花费/余额。
 
 - **提交/推送回执（2026-12-27）：** 提交 3290553210a65dd6ef76c7f23167d27c1837403b 已推 GitHub origin 与 Gitee gitee main，两端 ls-remote 同 SHA；推送后 .tmp/list-postpush-xdisk.json（2026-12-27T19:48:33+08:00）X used **1092695276 B**、D free **188291866624 B**、headroom **80917684224 B**，ok/floor/baseline 均 true。
+
+## 2026-12-27 · `^//` 固定根号2字面量前瞻切片（ADR-0051）
+- 写入范围：仅 `D:\office\X` 的 `xlang/lexer.py`、`parser.py`、`dictionary.py`、`tests/test_sqrt2_literal.py`、`tests/test_astdio_audit.py`、`examples/x_v015_sqrt2.x`、审计 JSON、ADR/证据/README/CHANGELOG/历史册/本账；无新下载/安装/第三方包/付费API/后台常驻，不改AsterAI或系统盘；软件/正式语法/兼容/IR版本、旧标签和旧 `dist` 均不动，本轮未重打包；`xseed0.3.0` WIP保留且未暂存。
+- 写前快照 `.tmp/sqrt2-pre-doc-xdisk.json`（2026-12-27T20:09:24+08:00）：X used **1,111,096,918 B**、D free **188,273,872,896 B**、headroom **80,899,690,496 B**；quota50,000,000,000、floor107,374,182,400；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。
+- 验证：新增7条专项，最终全量 `Ran 441 tests in 176.213s / OK (skipped=1)`（440过+1既有skip，0失败/错误；`.tmp/sqrt2-full.log` SHA-256 `c1ce66975ecdb9b4b28e5b99ef7976bfb7a08d2dc8cbe0a5619f92cb85827129`）。默认 native 真实示例 PE 12,288B SHA-256 `c7b648de313b414c8d6fdb0699c4ef0f2419759ac464d271d5591dd5219aac80`，执行 exit0、stderr空、五行输出；显式 cpp stdout一致。审计 manifest一致/native_verified17/额外 `^//=native_verified`，不增加 `astdio.xh` 导出，仍非完整原始库。无可信独立账单读数，不虚报实际花费/余额。提交/推送及最终存储快照回执另补。

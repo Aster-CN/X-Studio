@@ -1,4 +1,4 @@
-﻿# X 编程语言（X Studio）
+# X 编程语言（X Studio）
 
 Aster 开源计划第二项目的工作区：`D:\office\X`。
 
@@ -8,6 +8,8 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 ## 重要告知：早期版本 · 可执行程序 · 没有数字证书
 
 **X 语言与 X Studio 目前是早期版本，是可执行程序，我们没有数字证书。**
+
+**2026-12-27 · `^//` 固定根号 2 字面量（ADR-0051；额外通用定义，不改库导出数）：** 默认 `native-x64` 与显式 `cpp` 均支持无参数 `^//`：默认取 `float`/binary32，`floats(^//)` / `dabou(^//)` 保留 binary64；可赋值、参与同型算术/比较并显式转换。`printif(^//)` 输出 `1.41`；本版把 `int(float(^//) * float(1000000000.0))` 记为 `1414213504`，而 binary64 的 `int(floats(^//) * floats(1000000000.0))` 为 `1414213562`。它不是通用开方或按位运算符；`^ //`、`^//2`、`^//(2)` 仍拒绝。`astdio.xh` 导出 **native 实测仍 17 项**（`^//` 为额外通用定义，不是库导出）；剩余 `andifs/afts/ifos/rootos/rtos` 仍未实装，不能宣布完整原始库或全面三语言独立化。新增 `tests/test_sqrt2_literal.py` 7条、示例 `examples/x_v015_sqrt2.x`；全量测试与审计以随轮证据为准。软件/正式语法/兼容/IR 版本、旧标签与旧 `dist` 便携包不动；本轮未重打包。详见 [ADR-0051](docs/decisions/0051-固定根号2字面量前瞻切片.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-根号2字面量前瞻切片-2026-12-27.md)。**早期版本、可执行程序、没有数字证书的告知保留。**
 
 **2026-12-27 · 默认原生 list 初始异构前瞻切片（ADR-0050；原始库仍不完整）：** 默认 native-x64 直接生成 x64/PE，实测支持 []/异构字面量、非负与负索引、索引赋值、append、len、嵌套 .lst、别名共享观察、printif/str 显示；越界运行期错误 XNAT05 exit4。**边界：无切片、无所有权回收/释放、无环检测、无更多容器方法；自引用环可能泄漏，未做恶意输入安全审计。** astdio.xh 仍 partial：native 实测17项（新增 list），显式 cpp 16项不含 list 且明确拒绝；剩余 andifs/afts/ifos/rootos/rtos 5项，仍非完整原始库/完整 X-0.1.5，不称全部换血/G4/自举。软件/正式语法/兼容/IR 版本与旧标签不动，**本轮未重打包，旧 dist 快照不含 list**；xseed0.3.0 WIP 保留在本地 wip/paused-basic-library-20261222，不推不发布。新 tests/test_native_list.py 9条；最终 main 全量 Ran 434 tests in 297.177s / OK (skipped=1)（433通过+1既有skip、0失败；.tmp/native-list-main-full.log SHA-256 21abb9261f4d0ac02037ba1510b960eed28f68a62a7e4543234f533112ccc8a5）。真实 examples/x_v015_list_slice.x exit0、stderr空、六行输出；PE12800B SHA-256 d2b42b092de044feae65c9dff4fccf3c88e1ef5216c36abfef43f328d6204c29。审计 astdiod 实测 manifest一致/native_verified17/cpp_backend_only[]/not_implemented5；见 ADR-0050 与 docs/evidence/X-v0.1.1-M-0.1.1-原生list前瞻切片-2026-12-27.md。默认native生成/运行不借GCC/g++/CPython，种子/GUI仍借CPython/Tk；C/Python回退边界不变。**早期版本、可执行程序、没有数字证书的告知保留。**
 
@@ -89,7 +91,7 @@ Aster 开源计划第二项目的工作区：`D:\office\X`。
 - 条件：`if 条件:`、`elif 条件:`、`else:` 属于 `if` 链；X 风多分支为 `ifs 条件:`、再次 `ifs 条件:`、`else:`（即 `ifs……ifs……else`），并支持 `if/else`、`if`、`ifs/else`；把 `elif` 接到 `ifs` 链报 `XV2021`。无括号条件与等价括号条件均可。`dif` 两种形式：旧的 `dif 名称(int/int……)：` / `名称=a+b+……` 固定求和体保留；增强值返回体为 `dif 名称(参数表)：`（可带 `-> 类型`）+ 缩进体，参数为 1–32 个 Python 风 `name: type`（类型含 `int`/`loint`/`float`/`floats`/`dabou`/`str`），支持局部变量、条件、`while`、调用已定义函数/直接递归；每条路径须 `ruturn`，返回类型遵循调用签名并进行边界检查；函数体内仍暂禁 `printif`/`uibox`。
 - `printif` 追加 LF 并刷新；`ruturn` 是 X 的显式返回拼写，不是 C 的 `return`。
 - DSH 临时原型内建 `uibox(标题,正文)` → Win32 `MessageBoxW`；**不是审定标准库函数**，不写入正式库定义冒充实现。
-- **默认后端的实际边界（更新到 2026-12-22）：** 默认 `xlang build`/Studio 的 X 路径消费自有前端/`xcf-ir/0.2`，由自有 `NativeBackend` 直接生成 x64/PE，不再生成 C++ 或调用 g++/GCC/MSVC/ld/as/CPython。已实测 native 支持 `astdio.xh` 16项（含 `loint`、`float/floats/dabou`、`scunif/ifinput`、`for`/`break`/`continue`）及额外 `len(str)`、`uibox`；仍有 `andifs/list/afts/ifos/rootos/rtos` 与 `true/false/&&/^//` 等未实现，不支持项显式拒绝，不静默回退。`cpp` 只是显式诊断/对照后端。编译器种子 CPython、GUI 的 Tk、C/Python 子集外借用回退仍是借用边界；没有完全去宿主、代码证书或 G4 自举完成声明。`astdio.xh` 仍为 `partial`，描述符装载不等于完整标准库。本轮 `dist` 便携包未刷新，仍是 ADR-0048 快照。
+- **默认后端的实际边界（更新到 2026-12-27）：** 默认 `xlang build`/Studio 的 X 路径消费自有前端/`xcf-ir/0.2`，由自有 `NativeBackend` 直接生成 x64/PE，不再生成 C++ 或调用 g++/GCC/MSVC/ld/as/CPython。已实测 native 支持 `astdio.xh` 17项（含 `loint`、`float/floats/dabou`、`scunif/ifinput`、`for`/`break`/`continue`、`list`）及额外 `len(str)`、`^//`、`uibox`；仍有 `andifs/afts/ifos/rootos/rtos` 与 `true/false/&&` 等未实现，不支持项显式拒绝，不静默回退。`cpp` 只是显式诊断/对照后端。编译器种子 CPython、GUI 的 Tk、C/Python 子集外借用回退仍是借用边界；没有完全去宿主、代码证书或 G4 自举完成声明。`astdio.xh` 仍为 `partial`，描述符装载不等于完整标准库。本轮 `dist` 便携包未刷新，仍是 ADR-0048 快照。
 
 ### X Studio
 

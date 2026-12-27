@@ -6,6 +6,8 @@ are ordinary line comments.
 """
 from __future__ import annotations
 
+import math
+
 from .ast import (
     AppendStmt,
     Assignment,
@@ -44,6 +46,7 @@ from .basiclib import resolve_libraries
 from .tokens import LexedLine, Token
 
 _COMPARE_KINDS = frozenset({"EQ", "NE", "LT", "LE", "GT", "GE"})
+_SQRT2_VALUE = math.sqrt(2.0)
 _KEYWORDS = frozenset({
     "dif", "printif", "int", "if", "ifs", "elif", "else", "for", "while",
     "break", "continue",
@@ -139,6 +142,11 @@ class Parser:
             return IntLiteral(self._int_literal_value(token), token.span), i + 1
         if token.kind == "FLOAT":
             return FloatLiteral(float(token.value), token.span), i + 1
+        if token.kind == "SQRT2":
+            # Keep the binary64 sqrt(2) here: binary32 narrowing is done by
+            # the default float type/backend, while explicit floats(^//) and
+            # dabou(^//) preserve this binary64 precision (Aster §89).
+            return FloatLiteral(_SQRT2_VALUE, token.span), i + 1
         if token.kind == "MINUS":
             number = tokens[i + 1] if i + 1 < len(tokens) else tokens[-1]
             if number.kind != "INT":
@@ -180,6 +188,8 @@ class Parser:
             return IntLiteral(self._int_literal_value(token), token.span), i + 1
         if token.kind == "FLOAT":
             return FloatLiteral(float(token.value), token.span), i + 1
+        if token.kind == "SQRT2":
+            return FloatLiteral(_SQRT2_VALUE, token.span), i + 1
         if token.kind == "STR":
             return StrLiteral(token.value, token.span), i + 1
         if token.kind == "LPAREN":

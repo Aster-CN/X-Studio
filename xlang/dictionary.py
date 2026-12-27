@@ -314,7 +314,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "operators", "运算、优先级与比较", "表达式", READY,
-        "算术 + - * / % · 比较 == != < <= > >=",
+        "算术 + - * / % · 比较 == != < <= > >= · 固定字面量 ^//",
         "Beta 已接入 int/loint 及 float/floats/dabou 同型算术、str 拼接和条件比较。乘、除、取模先于加、减；"
         "一元负号与括号改变计算顺序。",
         syntax=(
@@ -335,6 +335,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "算术只用于同型 int、loint、float、floats 或 dabou；+ 也可用于两个 str（拼接）。",
             "整数除数为零或取模除数为零、浮点除数为 ±0、浮点结果超出闭区间 ±2^32 都会运行期报错并停止。",
             "比较结果用于 if/ifs、elif 与 while 条件；str 只允许 == 与 !=。",
+            "^// 是无参数固定字面量 √2（不是通用开方或按位运算符）：默认取 float/binary32，写 floats(^//) 或 dabou(^//) 可保留 binary64 精度。",
             "Beta 未接入的逻辑运算、 &&、||、! 等不在这里；不要按 C/Python 习惯猜语义。",
         ),
     ),
@@ -648,7 +649,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "X-0.1.5 前瞻切片已实测：for 闭区间循环、break、continue",
             "X-0.1.5 前瞻切片已实测：list 字面量、索引/赋值、append、str/list 显示",
             "未实现：逻辑运算、切片、所有权释放、循环自引用保护及完整容器生态",
-            "未实现：andifs · ifos / rootos / rtos · afts · true / false · ^//",
+            "未实现：andifs · ifos / rootos / rtos · afts · true / false",
         ),
         notes=(
             "loint 与 float/floats/dabou 均已接通默认原生与 X Studio；浮点同型算术、比较、转换、格式化及运行期越界已实测；"
@@ -660,6 +661,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "uibox 是 DSH 原型内建，不是定稿标准库；astdio.xh 仍是实验性初始基本库描述符。",
             "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
             "实际可用性审计见 tools/audit_astdio.py：前端接受、默认原生实跑与显式 cpp 对照分开记录。",
+            "^// 已接通默认原生与显式 cpp，是额外的固定 float 字面量，不是 astdio.xh 导出项。",
             "完整定义以仓库的《X 标准库与函数定义 v0.2-draft》《X-定义填空录 v0.1》为准；本字典是编译器的实用速查。",
         ),
     ),

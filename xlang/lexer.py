@@ -103,6 +103,10 @@ class Lexer:
                 tokens.append(Token("GE", ">=", span)); i += 2; continue
             if raw.startswith("->", i):
                 tokens.append(Token("ARROW", "->", span)); i += 2; continue
+            # Aster §88–§89 (2026-12-22): ^// is one fixed numeric literal,
+            # not a general square-root operator or a unary form of //.
+            if raw.startswith("^//", i):
+                tokens.append(Token("SQRT2", "^//", span)); i += 3; continue
             if ch in _PUNCT:
                 tokens.append(Token(_PUNCT[ch], ch, span)); i += 1; continue
             if ch in "\"'":

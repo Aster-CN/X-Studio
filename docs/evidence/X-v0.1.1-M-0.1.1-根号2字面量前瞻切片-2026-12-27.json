@@ -1,0 +1,110 @@
+{
+  "schema": "x-evidence/1",
+  "id": "X-v0.1.1-M-0.1.1-sqrt2-slice-2026-12-27",
+  "date": "2026-12-27",
+  "title": "^// 固定根号2字面量前瞻切片",
+  "adr": "docs/decisions/0051-固定根号2字面量前瞻切片.md",
+  "report": "docs/evidence/X-v0.1.1-M-0.1.1-根号2字面量前瞻切片-2026-12-27.md",
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "claim": "默认 native-x64 与显式 cpp 支持无参数固定字面量 ^//；默认 binary32 float，显式 floats/dabou 取 binary64。^// 是额外通用定义，不是 astdio.xh 导出。",
+  "status": "implemented-and-verified-default-native-and-cpp; not-complete-basic-library; package-not-rebuilt",
+  "change": {
+    "frontend": ["xlang/lexer.py", "xlang/parser.py"],
+    "ui_dictionary": ["xlang/dictionary.py"],
+    "tests": ["tests/test_sqrt2_literal.py", "tests/test_astdio_audit.py", "tests/test_dictionary.py"],
+    "examples": ["examples/x_v015_sqrt2.x"],
+    "docs": ["README.md", "docs/decisions/0051-固定根号2字面量前瞻切片.md"]
+  },
+  "semantics": {
+    "token": "SQRT2",
+    "literal": "^//",
+    "default_type": "float/binary32",
+    "wide_forms": ["floats(^//)", "dabou(^//)"],
+    "fixed_value": "positive square root of two; no arguments",
+    "not": ["general sqrt operator", "logical operator", "bitwise xor"],
+    "rejected": ["^ //", "^//2", "^//(2)"]
+  },
+  "tests": {
+    "new_sqrt2_tests": {"ran": 7, "passed": 7},
+    "targeted": {"ran": 25, "passed": 25, "duration_seconds": 29.087, "log": ".tmp/sqrt2-targeted.log", "log_bytes": 9316, "log_sha256": "0fe23e36103b2006216f3d46f6f044c09705446868ece261eb16b8b0df1dda69"},
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "cwd": "D:\\office\\X",
+      "ran": 441,
+      "passed": 440,
+      "skipped_existing_permission": 1,
+      "failures": 0,
+      "errors": 0,
+      "duration_seconds": 176.213,
+      "result": "OK (skipped=1)",
+      "log": ".tmp/sqrt2-full.log",
+      "log_bytes": 127484,
+      "log_sha256": "c1ce66975ecdb9b4b28e5b99ef7976bfb7a08d2dc8cbe0a5619f92cb85827129"
+    }
+  },
+  "native_cli": {
+    "source": "examples/x_v015_sqrt2.x",
+    "build_exit": 0,
+    "backend": "native-x64",
+    "pe_bytes": 12288,
+    "pe_sha256": "c7b648de313b414c8d6fdb0699c4ef0f2419759ac464d271d5591dd5219aac80",
+    "run_exit": 0,
+    "stderr_bytes": 0,
+    "stdout_lines": ["1.41", "2.41", "1414213562.37", "1414213504", "1414213562"],
+    "stdout_sha256": "405b66e456ae5a084bbabb4ab9d78c26d532265173aec76965851e60e1487558"
+  },
+  "cpp_comparison": {
+    "build_exit": 0,
+    "backend": "cpp",
+    "artifact_bytes": 499236,
+    "artifact_sha256": "f6d142e05463b41aabdaf55d6a4d9ea2ca13ace9e1f8d4c7953edfa3c06fdd3c",
+    "run_exit": 0,
+    "stderr_bytes": 0,
+    "stdout_matches_native": true,
+    "stdout_sha256": "405b66e456ae5a084bbabb4ab9d78c26d532265173aec76965851e60e1487558"
+  },
+  "astdio_audit": {
+    "exit": 0,
+    "json_copy": "docs/evidence/astdio-audit-sqrt2-2026-12-27.json",
+    "json_bytes": 19156,
+    "json_sha256": "808a8dbe2151f780f53244c190df0aa24d547583872f91a8f6e9be48c0acb01a",
+    "manifest_passed": true,
+    "mismatches": [],
+    "native_verified_count": 17,
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": ["andifs", "afts", "ifos", "rootos", "rtos"],
+    "extra_definitions": {"true": "not_implemented", "false": "not_implemented", "&&": "not_implemented", "^//": "native_verified"},
+    "root2_literal_native_stdout": "1.41\n",
+    "root2_literal_cpp_stdout": "1.41\n"
+  },
+  "boundaries": [
+    "not complete astdio/basic original library or complete X-0.1.5",
+    "not a new astdio.xh export; native_verified remains 17 and cpp backend does not support list",
+    "not full IEEE contract beyond observed binary32/binary64 behavior",
+    "not a portable-package refresh, not G4, not self-hosting, not fully free of borrowed CPython/Tk seed or GUI",
+    "xseed 0.3.0 WIP retained only locally and not published"
+  ],
+  "storage": {
+    "pre_doc_snapshot": ".tmp/sqrt2-pre-doc-xdisk.json",
+    "pre_doc_checked_at": "2026-12-27T20:09:24+08:00",
+    "x_used_bytes": 1111096918,
+    "d_free_bytes": 188273872896,
+    "headroom_bytes": 80899690496,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "post_doc_snapshot": ".tmp/sqrt2-postdoc-xdisk.json",
+    "post_doc_checked_at": "2026-12-27T20:14:52+08:00",
+    "post_doc_x_used_bytes": 1107180691,
+    "post_doc_d_free_bytes": 188277301248,
+    "post_doc_headroom_bytes": 80903118848
+  }
+}

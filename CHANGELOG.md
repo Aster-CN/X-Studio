@@ -1,6 +1,16 @@
-﻿# X 编程语言 · 变更录
+# X 编程语言 · 变更录
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
+
+## 固定根号 2 字面量 `^//` · 2026-12-27（ADR-0051；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- 默认自有 `native-x64` 与显式 `cpp` 对照后端新增无参数固定字面量 `^//`（√2）：默认取 `float`/binary32，`floats(^//)` / `dabou(^//)` 取 binary64；可赋值、参与同型算术/比较并显式转换。`printif(^//)` 输出 `1.41`。它不是通用开方或按位运算符；`^ //`、`^//2`、`^//(2)` 不接受。
+- 本版实测 binary32 / binary64 位宽差异：`int(float(^//)*float(1000000000.0))=1414213504`，`int(floats(^//)*floats(1000000000.0))=1414213562`。这不扩大为已冻结的完整 IEEE 合同；只按现有有界浮点路径使用。
+- 新 `tests/test_sqrt2_literal.py` 7条；`tests/test_astdio_audit.py`、`xlang/dictionary.py` 与 README 同步。全量 **`Ran 441 tests in 176.213s / OK (skipped=1)`**（440通过+1既有符号链接权限skip；日志 `.tmp/sqrt2-full.log` SHA-256 `c1ce66975ecdb9b4b28e5b99ef7976bfb7a08d2dc8cbe0a5619f92cb85827129`）。真实 `examples/x_v015_sqrt2.x` 默认 native/显式 cpp 输出一致，native PE 12,288 B SHA-256 `c7b648de313b414c8d6fdb0699c4ef0f2419759ac464d271d5591dd5219aac80`，exit0/stderr空。
+- **`^//` 是额外通用定义，不是 `astdio.xh` 新导出**：native_verified 仍17、cpp_backend_only空，declared_only/not_implemented 仍 `andifs/afts/ifos/rootos/rtos` 5项。仍非完整原始库、完整 X-0.1.5、统一ABI、G4或自举；默认 native 生成/运行不借GCC/g++/CPython，种子/GUI仍借CPython/Tk，C/Python回退边界不变。
+- 软件/正式语法/兼容/IR 版本 `X v0.1.1 Beta` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2` 与旧标签不动；**本轮未重打包**，旧 `dist` 不含 `^//`；`xseed0.3.0` WIP保留未暂存。见 [ADR-0051](docs/decisions/0051-固定根号2字面量前瞻切片.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-根号2字面量前瞻切片-2026-12-27.md)。
 
 ## 默认原生 list 初始异构前瞻切片（ADR-0050，2026-12-27，不改变 X v0.1.1 Beta）
 
