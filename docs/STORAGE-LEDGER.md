@@ -375,3 +375,5 @@
 ## 2026-12-27 · 默认原生 list 初始异构前瞻切片（ADR-0050）
 - 仅写 D:\office\X 的 xlang、字典/GUI、astdio.xh、测试/示例/审计、ADR/证据及文档；无新下载/安装/第三方包/付费云，不改 AsterAI 或系统盘；旧包/标签不动，xseed0.3.0 WIP保留本地WIP分支未推。
 - 写前 .tmp/list-pre-doc-xdisk.json（2026-12-27T18:51:36+08:00）：X used 1,092,060,033B、D free 188,292,616,192B、headroom 80,918,433,792B；ok/floor/baseline=true、over_baseline=false。文档后 .tmp/list-postdoc-xdisk.json（19:02:58）：X used 1,092,405,483B、D free 188,292,182,016B、headroom 80,917,999,616B；ok/floor/baseline=true。均在50GB基线、100GiB底线内；无可信独立账单读数，不虚报实际花费/余额。
+
+- **提交/推送回执（2026-12-27）：** 提交 3290553210a65dd6ef76c7f23167d27c1837403b 已推 GitHub origin 与 Gitee gitee main，两端 ls-remote 同 SHA；推送后 .tmp/list-postpush-xdisk.json（2026-12-27T19:48:33+08:00）X used **1092695276 B**、D free **188291866624 B**、headroom **80917684224 B**，ok/floor/baseline 均 true。

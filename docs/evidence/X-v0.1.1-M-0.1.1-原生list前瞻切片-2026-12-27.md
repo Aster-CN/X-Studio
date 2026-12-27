@@ -23,3 +23,7 @@
 - 写前 `.tmp/list-pre-doc-xdisk.json`（2026-12-27T18:51:36+08:00）：X used 1,092,060,033 B、D free 188,292,616,192 B、headroom 80,918,433,792 B；ok/floor/baseline 均 true、over_baseline=false。
 - 文档后 `.tmp/list-postdoc-xdisk.json`（2026-12-27T19:02:58+08:00）：X used 1,092,405,483 B、D free 188,292,182,016 B、headroom 80,917,999,616 B；ok/floor/baseline 均 true。仅写 `D:\office\X`，无新依赖/下载/付费云；`xseed0.3.0` 未提交阶段成果仍保留在 WIP 分支 `wip/paused-basic-library-20261222`（提交含 `bdfff72`；`1d99773`/`fb157dc` 历史 WIP），未推远端、未误报发布。
 - 当前未重打包便携包；`dist` 仍是旧快照，不含本切片。对外早期版本、可执行程序、没有数字证书告知继续显著保留。
+
+## 提交与推送回执
+- 2026-12-27：实现、测试、清单、证据与文档提交 **3290553210a65dd6ef76c7f23167d27c1837403b**（feat(native): add initial heterogeneous list slice）已推 GitHub origin 与 Gitee gitee 的 main；git ls-remote 两端均同 SHA，旧标签未动，WIP 分支/提交仍只在本地、未推送。
+- 推送后 .tmp/list-postpush-xdisk.json（2026-12-27T19:48:33+08:00）：X used **1092695276 B**、D free **188291866624 B**、headroom **80917684224 B**；ok/floor_ok/baseline_ok=true，仍在50GB基线、100GiB底线内。
