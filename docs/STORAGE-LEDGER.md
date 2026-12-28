@@ -412,3 +412,10 @@
 - 功能提交 **`06f7c2ab4bee3aa6c92e03a3095ce97fb91bad2a`** `feat(native): add strict JSON syntax validation`（20 文件，+2178/−7）已推 GitHub 与 Gitee `main`；推送后两端 `ls-remote` 均同完整 SHA、与本地 HEAD 一致。旧 `v0.1.0-beta`/`v0.1.1-beta` 未动，无新标签、无重打包；`xseed0.3.0` WIP 留独立 `wip/paused-basic-library-20261222` 分支，不混 main。随后 docs 回执以单独提交同步同一 main。
 - 通道留档：Gitee 默认 ssh 的 `sh.exe` signal pipe Win32 error 5，wrapper+GIT_SSH 成功；GitHub HTTPS/schannel `SEC_E_NO_CREDENTIALS`，既有授权的本机凭据+OpenSSL 临时子进程配置成功，未打印/落盘/改 remote 或系统工具链。无新下载/安装/第三方包/付费云/后台驻留；只写 `D:\office\X`。
 - 推送后 `.tmp/json-postpush-xdisk.json`（`2026-12-28T16:17:25+08:00`）：X used **1,187,813,206 B**、D free **162,838,298,624 B**、headroom **55,464,116,224 B**；quota=50,000,000,000 B、floor=107,374,182,400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。D free 的外层波动不归入本次写入；仓内增量约451KB（含Git对象与文档），仍在两线内。无独立可信 token 账单读数，不虚报金额/余额。
+
+## 2026-12-28 · 原生通用 JSON 验证器递归深度守卫与口径更正（ADR-0056）
+
+- 写入范围：仅 `D:\office\X` 的 `xlang/backends/native.py`、`xlang/dictionary.py`、`tests/test_native_json.py`、`tests/test_dictionary.py`、`tools/json_valid_differential.py`（新）、`docs/evidence/json-valid-differential-2026-12-28.log`、`docs/evidence/json-depth-boundary-2026-12-28.log`、`docs/evidence/astdio-audit-json-hardening-2026-12-28.json`（新）、ADR-0056、新证据MD/JSON、README/CHANGELOG/策略/历史/AGENTS及本账；无新下载/安装/第三方包/付费云/后台常驻，不改AsterAI/系统盘；`xseed0.3.0`四文件WIP保留独立分支不混main；未重打包、正式版本/语言/兼容/IR与旧标签不动。
+- 写文档前 `.tmp/json-hardening-predoc-xdisk.json`（`2026-12-28T16:38:56+08:00`）：X used **1,207,021,883 B**、D free **155,792,244,736 B**、headroom **48,418,062,336 B**，quota=50,000,000,000 B、floor=107,374,182,400 B，ok/floor_ok/baseline_ok=true、over_baseline/experiment=false。
+- 写文档后 `.tmp/json-hardening-postdoc-xdisk.json`（`2026-12-28T16:42:48+08:00`）：X used **1,207,047,817 B**、D free **155,792,134,144 B**、headroom **48,417,951,744 B**，ok/floor/baseline均true、over_baseline/experiment=false；增量是仓内代码/测试/文档/Git对象，无外部下载或安装。无独立可信本轮token账单读数，不虚报金额/余额；不把外层D盘波动当本项目占用。
+- 证据与边界：定向25条通过；全量472中471通过、1既有skip、0失败；差random3128条0不一致、深度边界7条安全、示例PE14,336B纯native exit0。只加固语法验证器资源界限并更正代理配对文案，仍非完整JSON库/完整原始库/G4/Studio独立化。推送后回执另补于证据JSON/历史册。

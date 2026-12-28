@@ -343,7 +343,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     _entry(
         "json.valid", "json.valid · 严格 JSON 语法验证", "通用 JSON", READY,
         "额外内建（不计入 astdio.xh 导出）· str -> bool · 默认原生 x64",
-        "json.valid(text) 只判断一个 str 是否完整符合 RFC 8259 JSON 文本语法，"
+        "json.valid(text) 在递归深度上限内判断一个 str 是否符合 RFC 8259 JSON 文本语法，"
         "返回 bool。它是通用 JSON 能力的原生首片，不是 X 风化接口，也不是 astdio.xh 的导出函数；"
         "它不解析成对象树、不提供字段取值、序列化、文件读写或网络请求。",
         syntax=(
@@ -361,8 +361,9 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ''',
         notes=(
             "默认原生 native-x64 直接实现严格递归下降语法验证；显式 cpp 诊断后端暂未接通 json.valid。",
-            "接受完整 JSON 文本，只允许外围 RFC 空白（空格、tab、LF、CR）；拒绝尾逗号、注释、单引号、NaN/Infinity、前导零、非法转义、未配对代理项及裸控制字符。",
-            "字符串中的 \\uXXXX 只验证十六进制语法与高/低代理配对，不解码为运行时字符串；数字仅做语法验证，不转换为 X 数值。",
+            "接受实现深度上限内的 RFC JSON 文本，只允许外围 RFC 空白（空格、tab、LF、CR）；拒绝尾逗号、注释、单引号、NaN/Infinity、前导零、非法转义及裸控制字符。",
+            "字符串中的 \\uXXXX 只验证四位十六进制转义语法，不解码、也不检查高/低代理是否配对；例如 \\uD800 与 \\uDC00 单独转义均可得到 True。原始输入 str 仍须是严格 UTF-8。",
+            "递归深度上限为 1024：每个值按所在容器深度检查，深度达到 1024 的值返回 False（因此含标量的 1023 层数组为 True、1024 层为 False；1024 层空数组为 True）。这是有意的资源边界，不承诺无限嵌套；超限不会导致原生栈溢出。",
             "json.valid 是额外的原生通用 JSON 入口，不占 astdio.xh 的 17 项导出；它不是完整标准库，更不表示完整 JSON 已导入或三语言协作独立化完成。",
         ),
     ),

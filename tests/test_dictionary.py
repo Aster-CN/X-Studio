@@ -152,7 +152,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertEqual(entry.category, "通用 JSON")
         self.assertEqual(entry.initial, "J")
         compact = entry.title + "\n" + entry.summary + "\n" + "\n".join(entry.syntax + entry.notes)
-        for word in ("RFC 8259", "bool", "不占 astdio.xh", "17 项", "不解码"):
+        for word in ("RFC 8259", "bool", "不占 astdio.xh", "17 项", "不解码", "不检查", "1024"):
             self.assertIn(word, compact)
         self.assertEqual(entry.example_file, "")
         self.assertIn("json.valid(good)", entry.example)

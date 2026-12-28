@@ -2,7 +2,16 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
-## 原生通用 JSON 首片 `json.valid(str) -> bool` · 2026-12-28（ADR-0055；不改变 X v0.1.1 Beta）
+## 原生通用 JSON `json.valid` 深度守卫与口径更正 · 2026-12-28（ADR-0056；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- **修复真实栈溢出：** `xlang/backends/native.py` 将数组/对象递归验证深度限制为 `JSON_MAX_DEPTH=1024`；旧实现 20000/60000/150000 层嵌套以 Windows `0xC00000FD` 栈溢出终止，现在 15000 层也安全返回 `False`、退出码0。边界以容器层数计：1023层包标量True、1024层包标量False；1024层空数组True、1025层False。
+- **更正过度声明：** `\uXXXX` 只检查四位十六进制语法，既不检查也不解码UTF-16代理配对；单独 `\uD800`、`\uDC00` 语法上可为True。输入仍是合法UTF-8 `str`；这不代表安全/互操作意义上的Unicode解释。README、CHANGELOG、开发策略、历史册、AGENTS、ADR-0055修订注记及证据、原生字典同步更正；旧ADR-0055/证据仅保留为历史快照并显著标注被ADR-0056修订。
+- **验证：** 随机合法+变异差分 **3128 条、0 不一致、stderr_bytes=0**（Python stdlib `json` 仅作测试oracle，生成/运行仍为自有native PE）；边界日志7条；`tests.test_native_json` 10条、`test_dictionary` 15条定向25条通过；全量 **`Ran 472 tests in 189.956s / OK (skipped=1)`**＝471通过+1既有skip、0失败。示例重编PE 14,336 B、SHA-256 `C8BB8BF116EEF430006CF8DB61CC3735DA44DA6728D3850966E50EB507DA2A7D`，exit0/stdout `True\nFalse\nTrue\n`/stderr空。审计 `docs/evidence/astdio-audit-json-hardening-2026-12-28.json`：36用例、manifest一致、native_verified17、cpp_backend_only空、未实现5、额外 `json.valid=native_verified`。内部REPL换行不等于X源码原始NUL字节；CR/LF/CRLF可按RFC空白等价。
+- **范围与身份不变：** 只修JSON语法验证器的资源边界并更正文案；没有实现解析树、字段/值访问、数字转换/范围检查、序列化、X风化或Unicode解码，未做全面恶意输入安全审计。不是完整JSON库、`astdio.xh`导出、原始库完整或G4/自举完成。`X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`与旧标签不动；旧dist未重打包；xseed0.3.0 WIP仍在独立分支未发布。
+
+## 原生通用 JSON 首片 `json.valid(str) -> bool` · 2026-12-28（ADR-0055；首片历史记录，见 ADR-0056 的深度守卫与口径更正）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
 

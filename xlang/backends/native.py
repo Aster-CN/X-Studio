@@ -53,6 +53,7 @@ ARENA_SIZE = 32 * 1024 * 1024
 ARENA_POS = 0
 ARENA_BUF = 16
 ARENA_END = ARENA_BUF + ARENA_SIZE
+JSON_MAX_DEPTH = 1024
 WORD = 8
 SCRATCH = 2048
 REGS = ("rcx", "rdx", "r8", "r9")
@@ -1698,6 +1699,7 @@ class NativeBackend(Backend):
         a.call("rt_json_ws")
         a.mov_rr(RCX, RAX)
         a.mov_rm(RDX, RBP, -8)
+        a.mov_ri32(R8, 0)                  # root depth = 0
         a.call("rt_json_value")
         a.test_rr(RAX, RAX)
         a.jcc("e", "rt_json_valid.bad")
@@ -1717,6 +1719,9 @@ class NativeBackend(Backend):
 
         a.label("rt_json_value")
         a.cmp_rr(RCX, RDX)
+        a.jcc("ae", "rt_json_value.invalid")
+        a.mov_ri32(RAX, JSON_MAX_DEPTH)
+        a.cmp_rr(R8, RAX)
         a.jcc("ae", "rt_json_value.invalid")
         a.movzx_r32_rm8(RAX, RCX, 0)
         a.mov_ri32(R9, 123)                # {
@@ -1937,6 +1942,7 @@ class NativeBackend(Backend):
         a.mov_rr(RBP, RSP)
         a.sub_rsp(48)
         a.mov_mr(RBP, -8, RDX)             # end
+        a.mov_mr(RBP, -24, R8)             # container depth
         a.lea(R8, RCX, 1)
         a.mov_rr(RCX, R8)
         a.call("rt_json_ws")
@@ -1949,6 +1955,8 @@ class NativeBackend(Backend):
         a.cmp_rr(R9, R10)
         a.jcc("e", "rt_json_array.close_now")
         a.label("rt_json_array.value")
+        a.mov_rm(R8, RBP, -24)
+        a.inc_r(R8)                        # child depth = parent + 1
         a.mov_rr(RCX, RAX)
         a.mov_rm(RDX, RBP, -8)
         a.call("rt_json_value")
@@ -1989,6 +1997,7 @@ class NativeBackend(Backend):
         a.mov_rr(RBP, RSP)
         a.sub_rsp(48)
         a.mov_mr(RBP, -8, RDX)
+        a.mov_mr(RBP, -24, R8)             # container depth
         a.lea(R8, RCX, 1)
         a.mov_rr(RCX, R8)
         a.call("rt_json_ws")
@@ -2020,6 +2029,8 @@ class NativeBackend(Backend):
         a.mov_rr(RCX, RAX)
         a.mov_rm(RDX, RBP, -8)
         a.call("rt_json_ws")
+        a.mov_rm(R8, RBP, -24)
+        a.inc_r(R8)                        # child depth = parent + 1
         a.mov_rr(RCX, RAX)
         a.mov_rm(RDX, RBP, -8)
         a.call("rt_json_value")

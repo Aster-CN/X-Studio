@@ -16,7 +16,7 @@ import uuid
 
 from xcf.diagnostics import DiagnosticError
 from xlang.backends.cpp import CppBackend
-from xlang.backends.native import NativeBackend
+from xlang.backends.native import JSON_MAX_DEPTH, NativeBackend
 from xlang.driver import Compiler
 
 
@@ -96,6 +96,7 @@ class NativeJsonValidTests(unittest.TestCase):
         valid = [
             '""', '"x"', '"中文😀"', '"a\\"b\\\\c\\/d"', '"\\b\\f\\n\\r\\t"',
             '"\\u0000\\u12aB\\uFfFf"', '"<>&\'"',
+            '"\\uD800"', '"\\uDC00"', '"\\uD800\\uDC00"',
         ]
         for value in valid:
             with self.subTest(value=value):
@@ -146,6 +147,44 @@ class NativeJsonValidTests(unittest.TestCase):
         got = self.run_input(value.encode())
         self.assertEqual(got.returncode, 0, got.stderr.decode("utf-8", "replace"))
         self.assertEqual(got.stdout, b"True\n")
+
+    def test_deep_nesting_is_bounded_and_never_overflows_the_stack(self) -> None:
+        # Every value is checked at its container depth (root containers are
+        # depth zero).  A scalar inside 1023 arrays is accepted; a value at
+        # depth 1024 is rejected as resource-limited rather than recursively
+        # growing the native stack without a bound.
+        limit = JSON_MAX_DEPTH
+        for depth, expected in (
+            (limit - 1, b"True\n"),
+            (limit, b"False\n"),
+            (15_000, b"False\n"),
+        ):
+            with self.subTest(kind="array+scalar", depth=depth):
+                value = "[" * depth + "0" + "]" * depth
+                got = self.run_input(value.encode())
+                self.assertEqual(got.returncode, 0, got.stderr.decode("utf-8", "replace"))
+                self.assertEqual(got.stdout, expected)
+                self.assertEqual(got.stderr, b"")
+        for depth, expected in (
+            (limit, b"True\n"),
+            (limit + 1, b"False\n"),
+        ):
+            with self.subTest(kind="empty-arrays", depth=depth):
+                value = "[" * depth + "]" * depth
+                got = self.run_input(value.encode())
+                self.assertEqual(got.returncode, 0, got.stderr.decode("utf-8", "replace"))
+                self.assertEqual(got.stdout, expected)
+                self.assertEqual(got.stderr, b"")
+        for depth, expected in (
+            (limit - 1, b"True\n"),
+            (limit, b"False\n"),
+        ):
+            with self.subTest(kind="object+number", depth=depth):
+                value = '{"a":' * depth + "1" + "}" * depth
+                got = self.run_input(value.encode())
+                self.assertEqual(got.returncode, 0, got.stderr.decode("utf-8", "replace"))
+                self.assertEqual(got.stdout, expected)
+                self.assertEqual(got.stderr, b"")
 
     def test_type_and_arity_diagnostics(self) -> None:
         for source, code in (

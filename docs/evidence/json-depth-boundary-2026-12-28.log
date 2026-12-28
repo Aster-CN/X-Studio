@@ -1,0 +1,7 @@
+﻿array+0 depth=1023: exit=0 stdout='True' stderr_bytes=0
+array+0 depth=1024: exit=0 stdout='False' stderr_bytes=0
+array+0 depth=15000: exit=0 stdout='False' stderr_bytes=0
+empty-arrays depth=1024: exit=0 stdout='True' stderr_bytes=0
+empty-arrays depth=1025: exit=0 stdout='False' stderr_bytes=0
+object+1 depth=1023: exit=0 stdout='True' stderr_bytes=0
+object+1 depth=1024: exit=0 stdout='False' stderr_bytes=0
