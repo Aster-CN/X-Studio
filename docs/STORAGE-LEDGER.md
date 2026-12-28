@@ -401,3 +401,9 @@
 
 - `git push gitee main` 成功 `9d62424..c19459d`，GitHub HTTPS push 成功 `9d62424..c19459d HEAD -> main`；两端 `ls-remote refs/heads/main` 均为 `c19459da0bd741040bcee3ce2500560c9a3d0ee9`。旧标签未动、无新标签/新包；`git status --short` 为空；xseed0.3.0 已保存在单独 `wip/paused-basic-library-20261222` 分支，未并入 main、未发布。默认 ssh/GIT_SSH_COMMAND失败、wrapper+GIT_SSH下Gitee成功/GitHub发布密钥被拒后既有授权凭据HTTPS成功，均已写证据回执；未改远端配置/系统工具链，未泄露凭据。
 - 推送后 `tools/xdisk.py --need 0 --json` → `.tmp/logical-postpush-xdisk.json`（`2026-12-28T15:25:01+08:00`）：X used **1,167,470,891 B**、D free **179,088,789,504 B**、headroom **71,714,607,104 B**，quota=50,000,000,000 B、floor=107,374,182,400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。仅仓内源代码/测试/文档/Git对象增量，无下载/安装/第三方包/付费云/后台常驻，不改 AsterAI。随后仅 docs 回执同步 main；无独立可信账单读数，不虚报金额/余额。
+
+## 2026-12-28 · 原生通用 JSON 首片 `json.valid(str) -> bool`（ADR-0055）
+
+- 写入范围：仅 `D:\office\X` 的 `xlang/parser.py`、`sema.py`、`backends/native.py`、`dictionary.py`、`tools/audit_astdio.py`、`lib/astdio.xh`、`tests/test_native_json.py`（新）、`tests/test_astdio_audit.py`、`tests/test_dictionary.py`、`examples/x_v015_json_valid.x`（新）、审计 JSON、ADR-0055、证据 MD+JSON、README/CHANGELOG/策略/历史/AGENTS/本账。无新下载、安装、第三方包、付费云、后台常驻；不改 AsterAI、系统盘；`xseed0.3.0`四文件WIP保留独立wip分支不混入main、不发布；未重打包、软件/正式语法/兼容/IR版本与旧标签不动。
+- 写文档前 `.tmp/json-prestorage.json`（`2026-12-28T16:06:58+08:00`）：X used **1,187,361,904 B**、D free **179,067,854,848 B**、headroom **71,693,672,448 B**；quota=50,000,000,000 B、floor=107,374,182,400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。
+- 已实测：默认native示例PE14,336B实跑exit0/stderr空/输出三行；全量471条中470通过、1既有skip、0失败；审计36用例/manifest一致。文档后与推送后快照及回执另附。无独立可信本轮token账单读数，不虚报金额/余额。基础原始库仍不完整，JSON只是语法验证首片。

@@ -55,7 +55,7 @@ class AstdioAuditTests(unittest.TestCase):
             {"true": "native_verified", "false": "native_verified",
              "&&": "native_verified", "||": "native_verified", "!": "native_verified",
              "and": "native_verified", "or": "native_verified", "not": "native_verified",
-             "^//": "native_verified"},
+             "^//": "native_verified", "json.valid": "native_verified"},
         )
         self.assertEqual(report["library"]["kind"], "experimental-basic-library-descriptor")
         self.assertEqual(report["library"]["status"], "partial")
@@ -88,6 +88,23 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(case["backends"]["native-x64"]["state"], "passed")
         self.assertEqual(case["backends"]["native-x64"]["stdout"], '[1, "a"]\n')
         self.assertEqual(case["backends"]["cpp"]["state"], "unsupported")
+
+    def test_json_valid_is_extra_native_builtin_not_astdio_export(self) -> None:
+        cases = {case["id"]: case for case in self.report["cases"]}
+        good = cases["json_valid_nested"]
+        bad = cases["json_invalid_trailing_comma"]
+        self.assertEqual(good["frontend"]["state"], "accepted")
+        self.assertEqual(good["backends"]["native-x64"]["state"], "passed")
+        self.assertEqual(good["backends"]["native-x64"]["stdout"], "True\n")
+        self.assertEqual(good["backends"]["cpp"]["state"], "unsupported")
+        self.assertEqual(bad["backends"]["native-x64"]["state"], "passed")
+        self.assertEqual(bad["backends"]["native-x64"]["stdout"], "False\n")
+        self.assertEqual(self.report["observed"]["native_verified"], [
+            "printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
+            "else", "while", "int", "loint", "float", "floats", "dabou", "for", "list",
+        ])
+        self.assertEqual(self.report["observed"]["extra_definitions"]["json.valid"],
+                         "native_verified")
 
     def test_every_ready_console_example_actually_runs_on_native(self) -> None:
         checked = 0

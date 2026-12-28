@@ -2,6 +2,16 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 原生通用 JSON 首片 `json.valid(str) -> bool` · 2026-12-28（ADR-0055；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- 新增额外通用内建 `json.valid(str) -> bool`。默认自有 `native-x64` 直接编码并生成原生 x86-64/PE 的严格 RFC 8259 JSON **语法验证**；生成/运行不调用 CPython/GCC/g++。只有合法 JSON 文本输出 `True`，非法语法返回 `False`；实参数量/类型不符静态拒绝。
+- 这是语法验证首片：**没有解析树、字段/值访问、数字转换或范围检查、序列化、X 风格模型；未做恶意输入安全审计，深嵌套有固定边界。**它不是完整 JSON 库，也不是 `astdio.xh` 函数导出。显式 `cpp` 对照后端对此额外内建明确 unsupported，默认 native 成功不回退宿主。
+- `xlang/parser.py`、`sema.py`、`backends/native.py` 接通；`xlang/dictionary.py` 增加 READY `json.valid`（当前 26 条，作为实测额外内建的说明，不是库完整度计数），GUI 字典读取该新条目；本轮没有新增 JSON 专用语法高亮或补全词。审计与库描述符只把它记 `extra_definitions`，native 实测导出仍 17 项，`not_implemented` 仍 `andifs/afts/ifos/rootos/rtos`。
+- 新 `tests/test_native_json.py` 9 条、示例 `examples/x_v015_json_valid.x`；全量 **`Ran 471 tests in 189.891s / OK (skipped=1)`**（470 通过 + 1 既有 skip、0 失败/错误；日志 `.tmp/json-full.log` SHA-256 `39BD1D2D3EC1886A74874C93BF4B44B9AA4730F757C497D4A389D1DFB52F1B46`）。默认 native 示例 PE 14,336 B，SHA-256 `cf47ed3ffc86a642c7de7535517ae114fbd015a43f6c850ad4c475dfa1d4be09`，exit0/stderr 空、stdout `True\nFalse\nTrue\n`。
+- 审计 `docs/evidence/astdio-audit-json-2026-12-28.json`：36 用例、manifest 一致、native_verified17、cpp_backend_only空、未实现5项、extra_definitions含 `json.valid=native_verified`。仍非完整原始库/JSON库、G4或自举。软件/正式语法/兼容/IR 版本 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2` 与旧标签不动；本轮未重打包，旧 `dist` 不含本切片。`xseed0.3.0` WIP 留在独立 `wip/paused-basic-library-20261222` 分支不混入 main。见 [ADR-0055](docs/decisions/0055-原生通用JSON首片语法验证.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-原生JSON首片语法验证-2026-12-28.md)。
+
 ## 逻辑运算 `&& || !` / `and or not` 与短路求值 · 2026-12-28（ADR-0054；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

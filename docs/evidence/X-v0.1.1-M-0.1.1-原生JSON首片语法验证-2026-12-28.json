@@ -1,0 +1,182 @@
+{
+  "schema": "x-slice-evidence/1",
+  "date": "2026-12-28",
+  "timezone": "Asia/Shanghai",
+  "slice": "native-json-valid-rfc8259-first-slice",
+  "decision": "ADR-0055",
+  "status": "implemented_verified_docs_prepared",
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "confirmed_scope": {
+    "builtin": "json.valid(str) -> bool",
+    "kind": "extra_general_builtin_not_astdio_export",
+    "validation": "RFC 8259 syntax only",
+    "native_backend": "native-x64 directly emits x86-64/PE validator without CPython/GCC/g++ generation or runtime",
+    "not_provided": [
+      "parse tree",
+      "field or value access",
+      "numeric conversion or range checking",
+      "serialization",
+      "X-flavoured JSON object model",
+      "cpp backend implementation",
+      "adversarial security audit"
+    ]
+  },
+  "implementation": {
+    "modified": [
+      "xlang/parser.py",
+      "xlang/sema.py",
+      "xlang/backends/native.py",
+      "xlang/dictionary.py",
+      "tools/audit_astdio.py",
+      "lib/astdio.xh",
+      "tests/test_astdio_audit.py",
+      "tests/test_dictionary.py"
+    ],
+    "new": [
+      "tests/test_native_json.py",
+      "examples/x_v015_json_valid.x",
+      "docs/decisions/0055-原生通用JSON首片语法验证.md"
+    ],
+    "library_descriptor": {
+      "status": "partial",
+      "native_verified_exports": 17,
+      "cpp_exports": 16,
+      "cpp_only": [],
+      "not_implemented": [
+        "andifs",
+        "afts",
+        "ifos",
+        "rootos",
+        "rtos"
+      ],
+      "json_valid_is_export": false,
+      "json_valid_extra_definition_state": "native_verified"
+    }
+  },
+  "tests": {
+    "new_file": "tests/test_native_json.py",
+    "new_cases": 9,
+    "targeted": {
+      "native_json": "9 passed",
+      "dictionary": "9 passed after count/search assertion fix",
+      "audit": "passed after expectations updated for json.valid as extra definition"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "elapsed_seconds": 189.891,
+      "ran": 471,
+      "passed": 470,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "result": "OK (skipped=1)",
+      "log": ".tmp/json-full.log",
+      "log_sha256": "39BD1D2D3EC1886A74874C93BF4B44B9AA4730F757C497D4A389D1DFB52F1B46"
+    }
+  },
+  "example": {
+    "source": "examples/x_v015_json_valid.x",
+    "source_sha256": "f72968ff34f27fbadd8640ef437abc18b83ac75557209ee98e63bff85fd03043",
+    "output": ".tmp/json-valid-example.exe",
+    "backend": "native-x64",
+    "pe_bytes": 14336,
+    "pe_sha256": "cf47ed3ffc86a642c7de7535517ae114fbd015a43f6c850ad4c475dfa1d4be09",
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "True\nFalse\nTrue\n"
+  },
+  "audit": {
+    "json": "docs/evidence/astdio-audit-json-2026-12-28.json",
+    "sha256": "6a81f21b33de0d9c97adc4c8e9e0acf5ca280c11cc8cfae65158845ca7944a92",
+    "cases": 36,
+    "manifest_check_passed": true,
+    "native_verified": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "dabou",
+      "for",
+      "list"
+    ],
+    "cpp_backend_only": [],
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "extra_definitions": {
+      "json.valid": "native_verified"
+    }
+  },
+  "failures_recorded": [
+    "First targeted run failed on dictionary READY count still asserting 25 instead of 26.",
+    "A draft dictionary test used a wrong expected search token, fixed to search for json.valid.",
+    "An initial xdisk attempt used an extra positional output path; xdisk prints JSON to stdout, so snapshot was redirected with --json > file.",
+    "Audit and cpp reference deliberately report unsupported for json.valid; native is the verified implementation for this slice."
+  ],
+  "storage_pre_doc": {
+    "file": ".tmp/json-prestorage.json",
+    "checked_at": "2026-12-28T16:06:58+08:00",
+    "used_bytes": 1187361904,
+    "free_bytes": 179067854848,
+    "headroom_bytes": 71693672448,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "limitations": [
+    "JSON is a syntax-validation first slice only, not a complete JSON library.",
+    "No parse tree, value access, numeric conversion/range check, serialization or X-flavoured model.",
+    "No malicious-input security audit; fixed stack/depth bounds.",
+    "astdio.xh remains partial; andifs/afts/ifos/rootos/rtos still declared-only.",
+    "Compiler seed/GUI still borrow CPython/Tk; default native generation/runtime does not borrow GCC/CPython.",
+    "No repack; old dist does not include this slice; versions and old tags unchanged.",
+    "xseed 0.3.0 WIP remains on separate wip branch and is not part of this main change."
+  ],
+  "release": {
+    "commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "pushed": false
+  },
+  "storage_post_doc": {
+    "checked_at": "2026-12-28T16:11:21+08:00",
+    "used_bytes": 1187390039,
+    "free_bytes": 179067785216,
+    "headroom_bytes": 71693602816,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": [],
+    "file": ".tmp/json-postdoc-xdisk.json"
+  }
+}

@@ -282,6 +282,33 @@ class Parser:
             self._expect(tokens, j, "RPAREN", "括号表达式缺少右括号")
             return inner, j + 1
         if token.kind == "IDENT":
+            # General JSON enters through the conventional ``json`` namespace.
+            # Keep the first slice deliberately small: only a fully-qualified
+            # ``json.valid(...)`` call is accepted here; other dotted forms
+            # continue through the existing list member-access postfix.
+            if (
+                token.value == "json"
+                and i + 3 < len(tokens)
+                and tokens[i + 1].kind == "DOT"
+                and tokens[i + 2].kind == "IDENT"
+                and tokens[i + 3].kind == "LPAREN"
+            ):
+                member = tokens[i + 2]
+                j = i + 4
+                args: list[Expr] = []
+                if j < len(tokens) and tokens[j].kind == "RPAREN":
+                    j += 1
+                else:
+                    while True:
+                        arg, j = self._parse_expr(tokens, j)
+                        args.append(arg)
+                        if j < len(tokens) and tokens[j].kind == "COMMA":
+                            j += 1
+                            continue
+                        break
+                    self._expect(tokens, j, "RPAREN", f"json.{member.value}(...) 缺少右括号")
+                    j += 1
+                return Call("json." + member.value, tuple(args), token.span), j
             if i + 1 < len(tokens) and tokens[i + 1].kind == "LPAREN":
                 j = i + 2
                 args: list[Expr] = []

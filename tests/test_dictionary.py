@@ -65,7 +65,7 @@ class DictionaryDataTests(unittest.TestCase):
 
     def test_dictionary_distinguishes_available_from_documented_only(self) -> None:
         ready = {entry.key for entry in xd.search_entries("") if entry.status == xd.READY}
-        for key in {"start", "int", "loint", "str", "len", "list", "variables", "ifs", "while", "for", "logical", "dif", "uibox", "commands"}:
+        for key in {"start", "int", "loint", "str", "len", "list", "variables", "ifs", "while", "for", "logical", "json.valid", "dif", "uibox", "commands"}:
             self.assertIn(key, ready)
         planned = xd.find_entry("planned")
         self.assertIsNotNone(planned)
@@ -80,7 +80,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertIn("定义已登记 · 本版尚未实现", plain)
 
     def test_astdio_is_experimentally_ready_while_kernel_libraries_stay_reference(self) -> None:
-        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 25)
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 26)
         for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             self.assertIsNotNone(entry, key)
@@ -126,6 +126,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertIn("logical", {e.key for e in xd.search_entries("&&")})
         planned = xd.find_entry("planned")
         assert planned is not None
+
         planned_text = planned.summary + "\n" + "\n".join(planned.notes)
         self.assertIn("逻辑运算", planned_text)
         self.assertNotIn("未实现：逻辑运算", planned_text)
@@ -142,6 +143,20 @@ class DictionaryDataTests(unittest.TestCase):
         assert asdrt is not None
         self.assertIn("drdit", "\n".join(asdrt.syntax))
         self.assertIn("本版不可导入", asdrt.tagline)
+
+    def test_json_valid_is_documented_as_extra_native_json_first_slice(self) -> None:
+        entry = xd.find_entry("json.valid")
+        self.assertIsNotNone(entry)
+        assert entry is not None
+        self.assertEqual(entry.status, xd.READY)
+        self.assertEqual(entry.category, "通用 JSON")
+        self.assertEqual(entry.initial, "J")
+        compact = entry.title + "\n" + entry.summary + "\n" + "\n".join(entry.syntax + entry.notes)
+        for word in ("RFC 8259", "bool", "不占 astdio.xh", "17 项", "不解码"):
+            self.assertIn(word, compact)
+        self.assertEqual(entry.example_file, "")
+        self.assertIn("json.valid(good)", entry.example)
+        self.assertIn("json.valid", {e.key for e in xd.search_entries("json.valid")})
 
     def test_examples_cover_named_file_and_no_file_and_filenames_are_searchable(self) -> None:
         ready = [entry for entry in xd.DICTIONARY_ENTRIES if entry.status == xd.READY and entry.example]

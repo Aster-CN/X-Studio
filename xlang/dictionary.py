@@ -341,6 +341,32 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
+        "json.valid", "json.valid · 严格 JSON 语法验证", "通用 JSON", READY,
+        "额外内建（不计入 astdio.xh 导出）· str -> bool · 默认原生 x64",
+        "json.valid(text) 只判断一个 str 是否完整符合 RFC 8259 JSON 文本语法，"
+        "返回 bool。它是通用 JSON 能力的原生首片，不是 X 风化接口，也不是 astdio.xh 的导出函数；"
+        "它不解析成对象树、不提供字段取值、序列化、文件读写或网络请求。",
+        syntax=(
+            'json.valid("{\\"a\\":[1,true,null]}")   ← True',
+            'json.valid("[1,2,]")                    ← False',
+            'json.valid("{1:2}")                     ← False，对象键必须是字符串',
+            'json.valid("\\"\\u4f60\\u597d\\"")        ← True，解码为“你好”',
+        ),
+        example=r'''
+            good = "{\"name\":\"Aster\",\"items\":[1,2,true,null]}"
+            bad = "{\"name\":\"Aster\",}"
+            printif(json.valid(good))
+            printif(json.valid(bad))
+            printif(json.valid("  \"escaped\\n\\u4f60\\u597d\"  "))
+        ''',
+        notes=(
+            "默认原生 native-x64 直接实现严格递归下降语法验证；显式 cpp 诊断后端暂未接通 json.valid。",
+            "接受完整 JSON 文本，只允许外围 RFC 空白（空格、tab、LF、CR）；拒绝尾逗号、注释、单引号、NaN/Infinity、前导零、非法转义、未配对代理项及裸控制字符。",
+            "字符串中的 \\uXXXX 只验证十六进制语法与高/低代理配对，不解码为运行时字符串；数字仅做语法验证，不转换为 X 数值。",
+            "json.valid 是额外的原生通用 JSON 入口，不占 astdio.xh 的 17 项导出；它不是完整标准库，更不表示完整 JSON 已导入或三语言协作独立化完成。",
+        ),
+    ),
+    _entry(
         "logical", "逻辑运算 · && || ! / and or not", "表达式", READY,
         "bool 操作数 · 短路求值 · 有头 C 风 / 无头 Python 风",
         "逻辑运算只接受 bool 操作数，结果也是 bool。有头模式使用 &&、||、!；"

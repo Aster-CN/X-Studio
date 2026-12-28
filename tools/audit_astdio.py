@@ -59,7 +59,9 @@ ASTDIO_SYMBOLS = (
 # New definitions that are not part of the original astdio.xh export page.
 # They are probed to keep the broader "implemented or only defined?" report
 # honest, but they do not participate in astdio manifest equality.
-EXTRA_DEFINITIONS = ("true", "false", "&&", "||", "!", "and", "or", "not", "^//")
+EXTRA_DEFINITIONS = (
+    "true", "false", "&&", "||", "!", "and", "or", "not", "^//", "json.valid",
+)
 
 # name, symbols, source, expected stdout for a passing backend
 CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
@@ -216,6 +218,16 @@ CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
         'printif(str("a\\"b\\\\c\\n"))\nprintif(str("x\\ty"))\n'
         's = "a\\"b"\nprintif(str(s))',
         '"a\\"b\\\\c\\n"\n"x\\ty"\n"a\\"b"\n',
+    ),
+    (
+        "json_valid_nested", ("json.valid", "printif"),
+        'printif(json.valid("{\\"a\\":[1,true,null],\\"b\\":\\"\\u4f60\\u597d\\"}"))',
+        "True\n",
+    ),
+    (
+        "json_invalid_trailing_comma", ("json.valid", "printif"),
+        'printif(json.valid("{\\"a\\":1,}"))',
+        "False\n",
     ),
 )
 
