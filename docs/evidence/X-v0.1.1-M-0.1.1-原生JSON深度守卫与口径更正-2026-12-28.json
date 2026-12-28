@@ -1,0 +1,205 @@
+{
+  "schema": "x-slice-evidence/1",
+  "date": "2026-12-28",
+  "timezone": "Asia/Shanghai",
+  "slice": "native-json-valid-depth-guard-and-wording-correction",
+  "decision": "ADR-0056",
+  "status": "implemented_verified_pushed",
+  "versions": {
+    "software": "X v0.1.1 Beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "confirmed_scope": {
+    "basis": [
+      "Aster m17072 base-library truthfulness",
+      "Aster m21760 general JSON route (ADR-0053)"
+    ],
+    "change": "Repair unbounded recursion in native JSON syntax validator and withdraw incorrect surrogate-pairing documentation claim.",
+    "not_changed": "Syntax-validation-only API json.valid(str)->bool; no new grammar, exports, version, tag or package."
+  },
+  "implementation": {
+    "modified": [
+      "xlang/backends/native.py",
+      "xlang/dictionary.py",
+      "README.md",
+      "CHANGELOG.md",
+      "docs/00-开发策略.md",
+      "docs/history/历史册.md",
+      "AGENTS.md",
+      "docs/decisions/0055-原生通用JSON首片语法验证.md",
+      "docs/evidence/X-v0.1.1-M-0.1.1-原生JSON首片语法验证-2026-12-28.md"
+    ],
+    "new": [
+      "docs/decisions/0056-原生JSON验证递归深度守卫与语法口径更正.md",
+      "docs/evidence/X-v0.1.1-M-0.1.1-原生JSON深度守卫与口径更正-2026-12-28.md",
+      "docs/evidence/json-valid-differential-2026-12-28.log",
+      "docs/evidence/json-depth-boundary-2026-12-28.log",
+      "docs/evidence/astdio-audit-json-hardening-2026-12-28.json",
+      "tools/json_valid_differential.py"
+    ],
+    "native_guard": {
+      "constant": "JSON_MAX_DEPTH",
+      "value": 1024,
+      "location": "xlang/backends/native.py",
+      "mechanism": "rt_json_valid initializes R8=0; rt_json_value compares R8>=1024 before value; array/object save parent depth in local slot and increment for each child; parent preserved across children."
+    },
+    "unicode_rule": "\\uXXXX checks exactly four hex digits; no decoding, no surrogate-pair rejection/validation.",
+    "stdlib_oracle_only": "Python stdlib json in tools/json_valid_differential.py is test oracle only."
+  },
+  "tests": {
+    "new_file": "tests/test_native_json.py",
+    "new_cases": 10,
+    "dictionary_file": "tests/test_dictionary.py",
+    "dictionary_cases": 15,
+    "targeted": "25 tests OK (native_json10 + dictionary15)",
+    "full": {
+      "ran": 472,
+      "passed": 471,
+      "skipped_existing": 1,
+      "failed": 0,
+      "errors": 0,
+      "result": "OK (skipped=1)",
+      "seconds_plain_rerun": 189.956,
+      "plain_log": ".tmp/json-hardening-full-plain.log",
+      "plain_log_sha256": "78B7BAADE989CE5D9EFA2449045351F63804A664D628B895ACA9875E311E6D09",
+      "pipeline_log": ".tmp/json-hardening-full.log",
+      "pipeline_log_sha256": "79495F315F16F3FD87F92DAE8C59E2AA890C111BBAA57CB923AA3DDECF7C06CB",
+      "pipeline_note": "PowerShell Tee pipeline reported exit1 due native stderr records; pure unittest rerun reported EXIT=0."
+    }
+  },
+  "differential": {
+    "tool": "tools/json_valid_differential.py",
+    "cases": 3128,
+    "outputs": 3128,
+    "stderr_bytes": 0,
+    "mismatches": 0,
+    "log": "docs/evidence/json-valid-differential-2026-12-28.log",
+    "log_sha256": "823A7E5CA9D0A24DE6A0F208E4BC613203FBD4403445555ED33E323B430D8598",
+    "oracle": "Python stdlib json.loads with parse_constant rejecting NaN/Infinity; oracle is test-only, not in compiler/runtime path."
+  },
+  "depth_boundary": {
+    "log": "docs/evidence/json-depth-boundary-2026-12-28.log",
+    "log_sha256": "34D50487107402F405455AC8BB0FF88A1DFA5A7DFBB053F073426632625FC69C",
+    "entries": 7,
+    "exit_codes": "all 0",
+    "stderr_bytes": 0,
+    "boundaries": [
+      "1023 nested arrays + scalar -> True",
+      "1024 nested arrays + scalar -> False",
+      "1024 nested empty arrays -> True",
+      "1025 nested empty arrays -> False",
+      "1023 nested objects + number -> True",
+      "1024 nested objects + number -> False",
+      "15000 nested arrays -> False without crash"
+    ]
+  },
+  "example": {
+    "source": "examples/x_v015_json_valid.x",
+    "output": ".tmp/json-valid-hardening-example.exe",
+    "backend": "native-x64",
+    "pe_bytes": 14336,
+    "pe_sha256": "C8BB8BF116EEF430006CF8DB61CC3735DA44DA6728D3850966E50EB507DA2A7D",
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "True\nFalse\nTrue\n",
+    "note": "Old first-slice example hash cf47… and old full test count 471 are historical and superseded."
+  },
+  "audit": {
+    "json": "docs/evidence/astdio-audit-json-hardening-2026-12-28.json",
+    "sha256": "4D8483FE54A37A9BC715FDEF69116ED285A54DD5A45A496BD4974AF75EFF2E75",
+    "cases": 36,
+    "manifest_check_passed": true,
+    "native_verified": 17,
+    "cpp_backend_only": 0,
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "extra_definitions": {
+      "json.valid": "native_verified"
+    }
+  },
+  "failures_recorded": [
+    "Old native validator: 100/500/1000/5000 nested arrays True; 20000/60000/150000 exited 3221225725 (0xC00000FD STATUS_STACK_OVERFLOW) with empty stdout/stderr.",
+    "Old docs/dictionary incorrectly claimed surrogate-pair checking; actual ABNF hex syntax check accepts isolated high/low surrogate escapes.",
+    "Differential script initial loop bound produced N+1 outputs; fixed for-bound to N-1 gives 3128/3128.",
+    "PowerShell Tee pipeline exit1 was not unittest failure; pure Python rerun exit0.",
+    "Old first-slice artifacts/471 tests are superseded for current snapshot; historical docs retained with ADR-0056 revision note."
+  ],
+  "doc_corrections": {
+    "ADR-0055": "Historical text retained, top revision note points to ADR-0056; old hashes not rewritten.",
+    "old_first_slice_evidence": "Historical snapshot retained with top revision note; current evidence is this file sibling JSON.",
+    "README": "Top JSON entry updated; CHANGELOG new top section; development strategy/history/AGENTS updated; dictionary notes revised."
+  },
+  "storage_pre_doc": {
+    "file": ".tmp/json-hardening-predoc-xdisk.json",
+    "checked_at": "2026-12-28T16:38:56+08:00",
+    "used_bytes": 1207021883,
+    "free_bytes": 155792244736,
+    "headroom_bytes": 48418062336,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "storage_post_doc": {
+    "file": ".tmp/json-hardening-postdoc-xdisk.json",
+    "checked_at": "2026-12-28T16:42:48+08:00",
+    "used_bytes": 1207047817,
+    "free_bytes": 155792134144,
+    "headroom_bytes": 48417951744,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "limitations": [
+    "Syntax validation only within depth limit; no parse tree, field/value access, numeric conversion/range checks, serialization, X-flavored model or Unicode decoding semantics.",
+    "No comprehensive malicious-input security audit.",
+    "Not complete JSON library, not astdio.xh export, not complete original library/G4/Studio independence/self-hosting.",
+    "No repackage; old dist lacks this source slice. Old tags/versions unchanged. xseed0.3.0 WIP stays on separate branch and is not published."
+  ],
+  "release": {
+    "status": "pushed",
+    "commit": "6392e988b2085a5940c27482536d13a92b8ee9f7",
+    "github_main": "6392e988b2085a5940c27482536d13a92b8ee9f7",
+    "gitee_main": "6392e988b2085a5940c27482536d13a92b8ee9f7",
+    "pushed": true,
+    "github_url": "https://github.com/Aster-CN/X-Studio",
+    "gitee_url": "https://gitee.com/Aster-home/X-Studio",
+    "old_tags_moved": false,
+    "repacked": false,
+    "push_notes": [
+      "Gitee used existing local SSH wrapper after direct sh signal-pipe failure.",
+      "GitHub HTTPS with schannel/credential manager prompt failed; existing authorized local token plus GIT_CONFIG extraheader and OpenSSL backend succeeded without printing token or changing remotes.",
+      "git ls-remote on both remotes matched local HEAD for main."
+    ]
+  },
+  "storage_post_push": {
+    "file": ".tmp/json-hardening-postpush-xdisk.json",
+    "checked_at": "2026-12-28T16:49:51+08:00",
+    "used_bytes": 1207468809,
+    "free_bytes": 155791589376,
+    "headroom_bytes": 48417406976,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  }
+}

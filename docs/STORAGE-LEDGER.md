@@ -419,3 +419,8 @@
 - 写文档前 `.tmp/json-hardening-predoc-xdisk.json`（`2026-12-28T16:38:56+08:00`）：X used **1,207,021,883 B**、D free **155,792,244,736 B**、headroom **48,418,062,336 B**，quota=50,000,000,000 B、floor=107,374,182,400 B，ok/floor_ok/baseline_ok=true、over_baseline/experiment=false。
 - 写文档后 `.tmp/json-hardening-postdoc-xdisk.json`（`2026-12-28T16:42:48+08:00`）：X used **1,207,047,817 B**、D free **155,792,134,144 B**、headroom **48,417,951,744 B**，ok/floor/baseline均true、over_baseline/experiment=false；增量是仓内代码/测试/文档/Git对象，无外部下载或安装。无独立可信本轮token账单读数，不虚报金额/余额；不把外层D盘波动当本项目占用。
 - 证据与边界：定向25条通过；全量472中471通过、1既有skip、0失败；差random3128条0不一致、深度边界7条安全、示例PE14,336B纯native exit0。只加固语法验证器资源界限并更正代理配对文案，仍非完整JSON库/完整原始库/G4/Studio独立化。推送后回执另补于证据JSON/历史册。
+
+### 2026-12-28 16:50 JSON 深度守卫与口径更正提交/推送回执（ADR-0056）
+
+- 功能提交 **`6392e988b2085a5940c27482536d13a92b8ee9f7`** 已推 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` `main`；推送后两端 `ls-remote refs/heads/main` 与本地 HEAD 均为 `6392e988b2085a5940c27482536d13a92b8ee9f7`。旧标签未动，无新标签/无重打包。Gitee 用既有 SSH wrapper，GitHub 用既有授权本地令牌的 OpenSSL HTTPS 临时配置；未打印/落盘/改 remote或系统工具链。
+- 推送后 `.tmp/json-hardening-postpush-xdisk.json`（`2026-12-28T16:49:51+08:00`）：X used **1,207,468,809 B**、D free **155,791,589,376 B**、headroom **48,417,406,976 B**，quota=50,000,000,000 B、floor=107,374,182,400 B，ok/floor_ok/baseline_ok=true、over_baseline/experiment=false。增量仅仓内源码/测试/文档/Git对象；无新下载/安装/第三方包/付费云/后台常驻，不改AsterAI。无独立可信本轮token账单，不虚报金额/余额。随后仅docs回执同步main。
