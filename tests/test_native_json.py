@@ -206,5 +206,107 @@ class NativeJsonValidTests(unittest.TestCase):
             Compiler(CppBackend()).build_ir(module, self.tmp / "cpp-json.exe")
 
 
+def _x_literal(text: str) -> str:
+    """Encode a Python value as an X str literal accepted by the lexer."""
+    pieces = ['"']
+    for ch in text:
+        code = ord(ch)
+        if ch == '"':
+            pieces.append('\\"')
+        elif ch == "\\":
+            pieces.append("\\\\")
+        elif code < 0x20 or code in (0x7F, 0x2028, 0x2029):
+            pieces.append(f"\\u{code:04x}")
+        else:
+            pieces.append(ch)
+    pieces.append('"')
+    return "".join(pieces)
+
+
+class NativeJsonStringifyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = ROOT / ".testtmp" / ("native-json-stringify-" + uuid.uuid4().hex[:8])
+        cls.tmp.mkdir(parents=True, exist_ok=False)
+        cls.controls = (
+            "".join(chr(i) for i in range(0x20))
+            + ' "\\/\x7fA中😀\u2028\u2029'
+        )
+        cls.expected_encoded = json.dumps(cls.controls, ensure_ascii=False)
+        source = (
+            f"controls = {_x_literal(cls.controls)}\n"
+            "encoded = json.stringify(controls)\n"
+            "printif(encoded)\n"
+            "printif(json.valid(encoded))\n"
+            "printif(len(encoded))\n"
+            'printif(json.stringify(""))\n'
+            'printif(json.valid(json.stringify("")))\n'
+        )
+        cls.exe = cls.tmp / "stringifier.exe"
+        with mock.patch("subprocess.Popen", side_effect=AssertionError("Popen")), \
+             mock.patch("subprocess.run", side_effect=AssertionError("run")), \
+             mock.patch("os.system", side_effect=AssertionError("system")):
+            module = Compiler().frontend(source, "<json-stringify>")
+            Compiler(NativeBackend()).build_ir(module, cls.exe)
+        cls.input_exe = cls.tmp / "input-stringifier.exe"
+        input_source = (
+            "s = scunif()\n"
+            "encoded = json.stringify(s)\n"
+            "printif(encoded)\n"
+            "printif(json.valid(encoded))\n"
+        )
+        module = Compiler().frontend(input_source, "<json-input-stringify>")
+        Compiler(NativeBackend()).build_ir(module, cls.input_exe)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_native_escaping_covers_controls_quotes_slashes_and_unicode(self) -> None:
+        result = subprocess.run([str(self.exe)], capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertEqual(result.stderr, b"")
+        expected = (
+            self.expected_encoded + "\nTrue\n"
+            + str(len(self.expected_encoded)) + '\n""\nTrue\n'
+        ).encode("utf-8")
+        self.assertEqual(result.stdout, expected)
+        # Raw U+2028/U+2029 are legal inside a JSON string and must pass
+        # through unchanged.  str.splitlines() would wrongly split on those
+        # characters, while the program's own record separator is only LF.
+        decoded = result.stdout.decode("utf-8").split("\n")
+        self.assertEqual(json.loads(decoded[0]), self.controls)
+        self.assertEqual(decoded[3], '""')
+
+    def test_large_input_stringifies_within_the_owned_arena(self) -> None:
+        text = 'ab"\\\t中😀' * 50_000
+        result = subprocess.run(
+            [str(self.input_exe)], input=text.encode("utf-8") + b"\n",
+            capture_output=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(
+            result.stdout, (json.dumps(text, ensure_ascii=False) + "\nTrue\n").encode("utf-8")
+        )
+
+    def test_type_arity_and_backend_boundary(self) -> None:
+        for source, code in (
+            ("printif(json.stringify(1))\n", "XV3215"),
+            ("printif(json.stringify())\n", "XV3210"),
+            ('printif(json.stringify("a", "b"))\n', "XV3210"),
+        ):
+            with self.subTest(source=source), self.assertRaises(DiagnosticError) as caught:
+                Compiler().frontend(source, "<json-stringify-semantic>")
+            self.assertEqual(caught.exception.code, code)
+        module = Compiler().frontend('printif(json.stringify("a"))\n')
+        ir = json.loads(module.to_json())["statements"][0]["value"]
+        self.assertEqual(ir["kind"], "ir.call")
+        self.assertEqual(ir["name"], "json.stringify")
+        self.assertEqual(ir["type"], "str")
+        with self.assertRaises(Exception):
+            Compiler(CppBackend()).build_ir(module, self.tmp / "cpp-json-stringify.exe")
+
+
 if __name__ == "__main__":
     unittest.main()

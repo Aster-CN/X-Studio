@@ -1,0 +1,174 @@
+{
+  "schema": "x-slice-evidence/1",
+  "date": "2026-12-28",
+  "timezone": "Asia/Shanghai",
+  "slice": "native-json-stringify-string-escaping",
+  "decision": "ADR-0057",
+  "status": "implemented_verified_pending_push",
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "confirmed_scope": {
+    "basis": "ADR-0053 general JSON after base-library work; ADR-0055/0056 json.valid syntax validation; Aster ongoing goal to fill real basics and advance X/C/Python cooperation",
+    "change": "Add extra general builtin json.stringify(str)->str as one-quoted JSON string serializer.",
+    "library_exports_unchanged": 17,
+    "declared_only_unchanged": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "not_a_complete_json_library": true
+  },
+  "implementation": {
+    "modified": [
+      "xlang/backends/native.py",
+      "xlang/sema.py",
+      "xlang/dictionary.py",
+      "lib/astdio.xh",
+      "tools/audit_astdio.py",
+      "tests/test_native_json.py",
+      "tests/test_dictionary.py",
+      "tests/test_astdio_audit.py"
+    ],
+    "new": [
+      "docs/decisions/0057-原生JSON字符串序列化与转义边界.md",
+      "docs/evidence/X-v0.1.1-M-0.1.1-原生JSON字符串序列化-2026-12-28.md",
+      "docs/evidence/X-v0.1.1-M-0.1.1-原生JSON字符串序列化-2026-12-28.json",
+      "examples/x_v015_json_stringify.x"
+    ],
+    "runtime": "rt_json_stringify: exact two-pass length; enclose quotes; quote/backslash short escapes; U+0008/9/A/C/D short escapes; other C0 -> lowercase \\u00xx; slash literal; non-ASCII UTF-8 copied unchanged; NUL length based; header actual length; NUL terminator outside length; 32MiB arena XNAT01 on limit",
+    "signature": "json.stringify(str) -> str (extra general builtin, not astdio export)",
+    "diagnostics": "XV3210 wrong arity; XV3215 non-str; explicit cpp backend rejects",
+    "native_call_policy": "generation and run never call CPython/GCC/g++ or host json; no CRT dependency",
+    "test_oracle": "Python stdlib json.dumps(ensure_ascii=False)/json.loads only oracle, never generation/runtime"
+  },
+  "tests": {
+    "new_cases": 3,
+    "native_json_file_count": 13,
+    "dictionary_file_count": 27,
+    "targeted_files": [
+      "tests.test_native_json",
+      "tests.test_dictionary",
+      "tests.test_astdio_audit"
+    ],
+    "targeted": {
+      "ran": 35,
+      "result": "OK",
+      "exit_code": 0,
+      "log": ".tmp/json-stringify-targeted.log",
+      "log_sha256": "9D5EF31A485BB4350FB4CD4BC9762193CCCF9972A4ABC3571ECB0438F2D89AE7"
+    },
+    "full": {
+      "ran": 476,
+      "passed": 475,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "elapsed_seconds": 169.25,
+      "result": "OK (skipped=1)",
+      "exit_code": 0,
+      "command": "python -B -X utf8 -m unittest discover -s tests -v",
+      "log": ".tmp/json-stringify-full.log",
+      "log_sha256": "D7D4C8B46ED373EACDA7C24DA2B6FD705F4B2786F6E916B14332C3C82B6C9B5D"
+    },
+    "coverage": [
+      "static all C0 controls plus quote/backslash/slash/U+007F/CJK/emoji/U+2028/U+2029 exact bytes against json.dumps + loads roundtrip + empty string",
+      "stdin dynamic large line through scunif and native two-pass allocation/escaping",
+      "arity/type diagnostics and IR return type str; cpp explicit rejection",
+      "subprocess/oracle isolation: Python only test oracle"
+    ],
+    "skipped_note": "1 pre-existing symlink privilege test skip"
+  },
+  "failures_recorded": [
+    "First rt_json_stringify used register-add for literals 2/6, producing wrong lengths; replaced with lea displacement and reran.",
+    "New dictionary compact check initially omitted entry.tagline and failed; included tagline and reran.",
+    "Python str.splitlines split raw U+2028 in test output; switched to split(\"\\n\") and exact byte comparison."
+  ],
+  "example": {
+    "source": "examples/x_v015_json_stringify.x",
+    "backend": "native-x64",
+    "pe_bytes": 14848,
+    "pe_sha256": "0E995C7D0C3EF188200A757CFCDCABCB9A988CCCC08B9D006D5EA1FBBBE7C08D",
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "stdout_sha256": "0a4967347f11e5a944a2b54a9e20f8121b69ea6941588378e66ddacde7353d26",
+    "stdout": "quoted JSON string of Aster<TAB>\"X\"<LF>中文, then True, then \"\"",
+    "note": "built via python -B -X utf8 -m xlang build; generated PE is in .tmp and not committed"
+  },
+  "audit": {
+    "json": "docs/evidence/astdio-audit-json-stringify-2026-12-28.json",
+    "sha256": "F46D3262FAC6F71D187416CC7CF9E89749E13E2E665A4D6BBA72096C6AF34AC5",
+    "cases": 38,
+    "manifest_check_passed": true,
+    "native_verified": 17,
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "extra_definitions": [
+      "json.valid: native_verified",
+      "json.stringify: native_verified"
+    ],
+    "new_case_ids": [
+      "json_stringify_escapes",
+      "json_stringify_roundtrip"
+    ]
+  },
+  "storage_pre_doc": {
+    "file": ".tmp/json-stringify-predoc-xdisk.json",
+    "checked_at": "2026-12-28T17:10:59+08:00",
+    "used_bytes": 1236370561,
+    "free_bytes": 155761713152,
+    "headroom_bytes": 48387530752,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "storage_post_doc": {
+    "file": ".tmp/json-stringify-postdoc-xdisk.json",
+    "checked_at": "2026-12-28T17:15:02+08:00",
+    "used_bytes": 1227171542,
+    "free_bytes": 155770081280,
+    "headroom_bytes": 48395898880,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "limitations": [
+    "Single string serialization only; no object/array/number/bool/null encoding; no parse tree, field/value access, numeric conversion/range checks, deserialization or formatting. Nothing X-flavoured added.",
+    "No comprehensive malicious-input security audit; finite 32MiB arena; no interoperability guarantee for all consumers beyond produced valid JSON string text.",
+    "Not a complete JSON library, not complete astdio original library, not G4, not fully independent X Studio, not self-hosting.",
+    "Default native X generation/run is self-contained codegen without host compilers; compiler seed/GUI still use CPython/Tk and C/Python compatibility fallback remains borrowed.",
+    "No repack; old dist does not include this slice. xseed0.3.0 WIP stays in separate wip/paused-basic-library-20261222 branch."
+  ],
+  "disclosure": "Early version; X Studio and generated programs are executable Windows PE files; we have no digital certificate.",
+  "release": {
+    "status": "pending_commit_and_push",
+    "commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "pushed": false,
+    "old_tags_moved": false,
+    "repacked": false
+  }
+}

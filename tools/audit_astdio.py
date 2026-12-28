@@ -61,6 +61,7 @@ ASTDIO_SYMBOLS = (
 # honest, but they do not participate in astdio manifest equality.
 EXTRA_DEFINITIONS = (
     "true", "false", "&&", "||", "!", "and", "or", "not", "^//", "json.valid",
+    "json.stringify",
 )
 
 # name, symbols, source, expected stdout for a passing backend
@@ -228,6 +229,16 @@ CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
         "json_invalid_trailing_comma", ("json.valid", "printif"),
         'printif(json.valid("{\\"a\\":1,}"))',
         "False\n",
+    ),
+    (
+        "json_stringify_escapes", ("json.stringify", "printif"),
+        'printif(json.stringify("a\\"b\\n中"))',
+        '"a\\"b\\n中"\n',
+    ),
+    (
+        "json_stringify_roundtrip", ("json.stringify", "json.valid", "printif"),
+        'printif(json.valid(json.stringify("x\\t\\u0000中")))',
+        "True\n",
     ),
 )
 

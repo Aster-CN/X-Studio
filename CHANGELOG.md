@@ -2,6 +2,16 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 原生通用 JSON 字符串序列化 `json.stringify(str) -> str` · 2026-12-28（ADR-0057；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- **新增额外通用内建：** 默认自有 `native-x64` 直接编码 `json.stringify(str) -> str`，返回带双引号的合法 JSON 字符串字面量；生成/运行不调用 CPython/GCC/g++、不读宿主 JSON、不依赖 CRT；它是额外通用定义，不是 `astdio.xh` 第18项导出，`partial` 状态与未实现五项登记不变。
+- **转义口径与资源：** `"`、`\`、`\b`、`\t`、`\n`、`\f`、`\r` 使用短转义，其余 U+0000..001F 写小写 `\u00xx`；`/` 不转义，非 ASCII UTF-8 字节原样保留，不强制 ASCII。两遍扫描先精确求长度再请求 `header+payload+NUL`；NUL 按字符串长度转义而非终止，返回有效字节长度；产物内 arena 仍有限，超限 `XNAT01`、不截断。内建未新增语法/词法/解析树或通用值编码，显式 cpp 后端明确拒绝。
+- **测试与示例：** `tests/test_native_json.py` 由10增至13（静态全控制字符+/+quote/反斜杠/`/`/U+007F/中文/emoji/U+2028/U+2029 与 Python `json.dumps(ensure_ascii=False)` 精确比对并回读；stdin 大行动态原生两遍路径；实参/类型 XV3210/XV3215 与 IR 类型）；`test_dictionary` 当前27条，`tools/audit_astdio.py` 增加转义/round-trip两例；`examples/x_v015_json_stringify.x` 实测原生 PE 14,848 B、SHA-256 `0E995C7D0C3EF188200A757CFCDCABCB9A988CCCC08B9D006D5EA1FBBBE7C08D`、exit0/stderr空。Python stdlib json 仅测试 oracle，不进生成/运行。
+- **验收：** targeted35通过；全量 **`Ran 476 tests in 169.250s / OK (skipped=1)`**＝475通过+1既有skip+0失败/错误，日志 `.tmp/json-stringify-full.log` SHA-256 `D7D4C8B46ED373EACDA7C24DA2B6FD705F4B2786F6E916B14332C3C82B6C9B5D`；审计 `docs/evidence/astdio-audit-json-stringify-2026-12-28.json` SHA-256 `F46D3262FAC6F71D187416CC7CF9E89749E13E2E665A4D6BBA72096C6AF34AC5`：38用例、manifest一致、native_verified17、cpp_backend_only[]、not_implemented5、extra `json.valid`/`json.stringify`均native_verified。
+- **边界与版本：** 仍只做单个字符串序列化，不是完整 JSON 库：没有对象/数组/数字/bool/null 编码、解析树、字段/值访问、数字转换/范围检查、格式化、X 风化或 Unicode 解码语义；没有全面恶意输入安全审计。`X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2` 与旧标签不动；旧 dist 未重打、xseed0.3.0 WIP 留独立分支不发布；只写 `D:\office\X`，无新下载/安装/第三方包/付费云。见 [ADR-0057](docs/decisions/0057-原生JSON字符串序列化与转义边界.md) 与本轮证据。
+
 ## 原生通用 JSON `json.valid` 深度守卫与口径更正 · 2026-12-28（ADR-0056；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

@@ -470,19 +470,22 @@ class SemanticAnalyzer:
                 return IRBinary(expr.op, left, right, left.ty)
             self._fail("XV3205", f"尚不支持运算符 {expr.op}", expr.span)
         if isinstance(expr, Call):
-            if expr.name == "json.valid":
+            if expr.name in {"json.valid", "json.stringify"}:
                 if len(expr.args) != 1:
                     self._fail(
-                        "XV3210", "json.valid(...) 需要且只需要一个 str 参数", expr.span
+                        "XV3210", f"{expr.name}(...) 需要且只需要一个 str 参数", expr.span
                     )
                 arg = self._expr(expr.args[0])
                 if arg.ty is not XType.STR:
                     self._fail(
                         "XV3215",
-                        f"json.valid(...) 的实参应为 str，实际为 {arg.ty.value}",
+                        f"{expr.name}(...) 的实参应为 str，实际为 {arg.ty.value}",
                         expr.args[0].span,
                     )
-                return IRCall("json.valid", (arg,), XType.BOOL)
+                return IRCall(
+                    expr.name, (arg,),
+                    XType.BOOL if expr.name == "json.valid" else XType.STR,
+                )
             if expr.name in {"scunif", "ifinput"}:
                 if expr.args:
                     self._fail(

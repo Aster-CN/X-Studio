@@ -65,7 +65,7 @@ class DictionaryDataTests(unittest.TestCase):
 
     def test_dictionary_distinguishes_available_from_documented_only(self) -> None:
         ready = {entry.key for entry in xd.search_entries("") if entry.status == xd.READY}
-        for key in {"start", "int", "loint", "str", "len", "list", "variables", "ifs", "while", "for", "logical", "json.valid", "dif", "uibox", "commands"}:
+        for key in {"start", "int", "loint", "str", "len", "list", "variables", "ifs", "while", "for", "logical", "json.valid", "json.stringify", "dif", "uibox", "commands"}:
             self.assertIn(key, ready)
         planned = xd.find_entry("planned")
         self.assertIsNotNone(planned)
@@ -80,7 +80,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertIn("定义已登记 · 本版尚未实现", plain)
 
     def test_astdio_is_experimentally_ready_while_kernel_libraries_stay_reference(self) -> None:
-        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 26)
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 27)
         for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             self.assertIsNotNone(entry, key)
@@ -116,7 +116,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertEqual(entry.status, xd.READY)
         self.assertEqual(entry.category, "表达式")
         self.assertEqual(entry.initial, "L")
-        compact = entry.title + "\n" + entry.summary + "\n" + "\n".join(entry.syntax + entry.notes)
+        compact = entry.title + "\n" + entry.tagline + "\n" + entry.summary + "\n" + "\n".join(entry.syntax + entry.notes)
         for word in ("&&", "||", "!", "and", "or", "not", "短路", "XV2030"):
             self.assertIn(word, compact)
         self.assertIn("", entry.example_file)
@@ -157,6 +157,21 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertEqual(entry.example_file, "")
         self.assertIn("json.valid(good)", entry.example)
         self.assertIn("json.valid", {e.key for e in xd.search_entries("json.valid")})
+
+    def test_json_stringify_is_documented_as_native_string_serializer_not_full_encoder(self) -> None:
+        entry = xd.find_entry("json.stringify")
+        self.assertIsNotNone(entry)
+        assert entry is not None
+        self.assertEqual(entry.status, xd.READY)
+        self.assertEqual(entry.category, "通用 JSON")
+        self.assertEqual(entry.initial, "J")
+        compact = entry.title + "\n" + entry.tagline + "\n" + entry.summary + "\n" + "\n".join(entry.syntax + entry.notes)
+        for word in ("RFC 8259", "str -> str", "不占 astdio.xh", "17 项", "不调用 Python",
+                     "不强制 ASCII", "pretty-print", "不表示完整标准库"):
+            self.assertIn(word, compact)
+        self.assertEqual(entry.example_file, "")
+        self.assertIn("json.stringify(original)", entry.example)
+        self.assertEqual(xd.search_entries("json.stringify")[0].key, "json.stringify")
 
     def test_examples_cover_named_file_and_no_file_and_filenames_are_searchable(self) -> None:
         ready = [entry for entry in xd.DICTIONARY_ENTRIES if entry.status == xd.READY and entry.example]

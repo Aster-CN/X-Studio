@@ -1662,6 +1662,166 @@ class NativeBackend(Backend):
         # general-JSON slice validates RFC 8259 grammar directly in x86-64
         # machine code.  It does not call Python/C libraries and does not build
         # an X-flavoured JSON object model yet.
+        #
+        # `json.stringify(str) -> str` is the companion string-serialization
+        # slice below: it returns one quoted JSON string, with RFC 8259
+        # escaping for quote, backslash and every C0 control byte.  Other
+        # UTF-8 bytes (including non-ASCII text) are copied unchanged.
+        self._add_string("rt.json.hexdigits", "0123456789abcdef")
+        a.label("rt_json_stringify")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(64)
+        a.mov_mr(RBP, -8, RCX)             # source string header
+        a.mov_rm(R8, RCX, 0)               # source byte length
+        a.mov_mr(RBP, -16, R8)
+        a.lea(R9, RCX, 8)                  # source cursor
+        a.mov_rr(R10, R9)
+        a.add_rr(R10, R8)                  # source end
+        a.mov_ri32(R11, 2)                 # opening + closing quote
+        # First pass: compute the exact payload size.  Quote/backslash and the
+        # seven short escapes need two bytes; other C0 bytes need \u00xx (6).
+        a.label("rt_json_stringify.size_loop")
+        a.cmp_rr(R9, R10)
+        a.jcc("ae", "rt_json_stringify.size_done")
+        a.movzx_r32_rm8(RAX, R9, 0)
+        for code in (34, 92, 8, 9, 10, 12, 13):
+            a.mov_ri32(RDX, code)
+            a.cmp_rr(RAX, RDX)
+            a.jcc("e", "rt_json_stringify.size_two")
+        a.mov_ri32(RDX, 32)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("b", "rt_json_stringify.size_six")
+        a.inc_r(R11)
+        a.jmp("rt_json_stringify.size_next")
+        a.label("rt_json_stringify.size_two")
+        a.lea(R11, R11, 2)
+        a.jmp("rt_json_stringify.size_next")
+        a.label("rt_json_stringify.size_six")
+        a.lea(R11, R11, 6)
+        a.label("rt_json_stringify.size_next")
+        a.inc_r(R9)
+        a.jmp("rt_json_stringify.size_loop")
+        a.label("rt_json_stringify.size_done")
+        a.mov_mr(RBP, -24, R11)            # exact payload byte count
+        a.mov_ri32(RDX, ARENA_SIZE - 16)   # leave header/NUL and 8-byte rounding
+        a.cmp_rr(R11, RDX)
+        a.jcc("a", "rt_json_stringify.oom")
+        a.lea(RCX, R11, 9)                 # header + payload + trailing NUL
+        a.call("rt_alloc")
+        a.mov_mr(RBP, -32, RAX)            # result header
+        a.lea(R8, RAX, 8)                  # destination cursor
+        a.mov_ri32(RAX, 34)
+        a.mov_mr8(R8, 0, RAX)
+        a.inc_r(R8)
+        # Second pass: write exact RFC 8259 string contents.
+        a.mov_rm(RCX, RBP, -8)
+        a.lea(R9, RCX, 8)
+        a.mov_rm(R10, RBP, -16)
+        a.add_rr(R10, R9)
+        a.label("rt_json_stringify.copy_loop")
+        a.cmp_rr(R9, R10)
+        a.jcc("ae", "rt_json_stringify.done")
+        a.movzx_r32_rm8(RAX, R9, 0)
+        for code in (34, 92):
+            a.mov_ri32(RDX, code)
+            a.cmp_rr(RAX, RDX)
+            a.jcc("e", "rt_json_stringify.esc_same")
+        a.mov_ri32(RDX, 8)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_json_stringify.esc_b")
+        a.mov_ri32(RDX, 12)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_json_stringify.esc_f")
+        a.mov_ri32(RDX, 10)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_json_stringify.esc_n")
+        a.mov_ri32(RDX, 13)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_json_stringify.esc_r")
+        a.mov_ri32(RDX, 9)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_json_stringify.esc_t")
+        a.mov_ri32(RDX, 32)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("b", "rt_json_stringify.esc_u")
+        a.mov_mr8(R8, 0, RAX)
+        a.inc_r(R8)
+        a.jmp("rt_json_stringify.copy_next")
+        a.label("rt_json_stringify.esc_same")
+        a.mov_ri32(RDX, 92)
+        a.mov_mr8(R8, 0, RDX)
+        a.mov_mr8(R8, 1, RAX)
+        a.lea(R8, R8, 2)
+        a.jmp("rt_json_stringify.copy_next")
+        a.label("rt_json_stringify.esc_b")
+        a.mov_ri32(RDX, 98)                # b
+        a.jmp("rt_json_stringify.esc_short")
+        a.label("rt_json_stringify.esc_f")
+        a.mov_ri32(RDX, 102)               # f
+        a.jmp("rt_json_stringify.esc_short")
+        a.label("rt_json_stringify.esc_n")
+        a.mov_ri32(RDX, 110)               # n
+        a.jmp("rt_json_stringify.esc_short")
+        a.label("rt_json_stringify.esc_r")
+        a.mov_ri32(RDX, 114)               # r
+        a.jmp("rt_json_stringify.esc_short")
+        a.label("rt_json_stringify.esc_t")
+        a.mov_ri32(RDX, 116)               # t
+        a.label("rt_json_stringify.esc_short")
+        a.mov_ri32(RAX, 92)
+        a.mov_mr8(R8, 0, RAX)
+        a.mov_mr8(R8, 1, RDX)
+        a.lea(R8, R8, 2)
+        a.jmp("rt_json_stringify.copy_next")
+        a.label("rt_json_stringify.esc_u")
+        a.mov_ri32(RDX, 92)
+        a.mov_mr8(R8, 0, RDX)
+        a.mov_ri32(RDX, 117)               # u
+        a.mov_mr8(R8, 1, RDX)
+        a.mov_ri32(RDX, 48)                # two leading zero hex digits
+        a.mov_mr8(R8, 2, RDX)
+        a.mov_mr8(R8, 3, RDX)
+        a.mov_rr(RDX, RAX)
+        a.shr_imm(RDX, 4)
+        a.mov_ri32(R11, 15)
+        a.and_rr(RDX, R11)
+        a.lea_rip(RCX, "rt.json.hexdigits")
+        a.lea(RCX, RCX, 8)
+        a.add_rr(RCX, RDX)
+        a.movzx_r32_rm8(RAX, RCX, 0)
+        a.mov_mr8(R8, 4, RAX)
+        a.movzx_r32_rm8(RAX, R9, 0)
+        a.mov_rr(RDX, RAX)
+        a.mov_ri32(R11, 15)
+        a.and_rr(RDX, R11)
+        a.lea_rip(RCX, "rt.json.hexdigits")
+        a.lea(RCX, RCX, 8)
+        a.add_rr(RCX, RDX)
+        a.movzx_r32_rm8(RAX, RCX, 0)
+        a.mov_mr8(R8, 5, RAX)
+        a.lea(R8, R8, 6)
+        a.label("rt_json_stringify.copy_next")
+        a.inc_r(R9)
+        a.jmp("rt_json_stringify.copy_loop")
+        a.label("rt_json_stringify.done")
+        a.mov_ri32(RAX, 34)
+        a.mov_mr8(R8, 0, RAX)
+        a.inc_r(R8)
+        a.xor_rr(RAX, RAX)
+        a.mov_mr8(R8, 0, RAX)            # terminating NUL is outside the length
+        a.mov_rm(RDX, RBP, -32)
+        a.lea(RCX, RDX, 8)
+        a.mov_rr(RAX, R8)
+        a.sub_rr(RAX, RCX)
+        a.mov_mr(RDX, 0, RAX)             # header stores raw UTF-8 byte length
+        a.mov_rr(RAX, RDX)
+        a.leave()
+        a.ret()
+        a.label("rt_json_stringify.oom")
+        a.lea_rip(RCX, "rt.err.oom")
+        a.call("rt_die")                  # aligned entry; this call never returns
+
         a.label("rt_json_ws")
         a.mov_rr(RAX, RCX)
         a.label("rt_json_ws.loop")
@@ -2799,6 +2959,13 @@ class NativeBackend(Backend):
             self._emit_expr(expr.args[0])
             a.mov_rr(RCX, RAX)
             a.call("rt_json_valid")
+            return
+        if expr.name == "json.stringify":
+            if len(expr.args) != 1 or expr.args[0].ty is not XType.STR or expr.ty is not XType.STR:
+                self._unsupported("json.stringify 的签名")
+            self._emit_expr(expr.args[0])
+            a.mov_rr(RCX, RAX)
+            a.call("rt_json_stringify")
             return
         fn = self.functions.get(expr.name)
         if fn is None:

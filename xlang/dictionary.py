@@ -345,12 +345,12 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "额外内建（不计入 astdio.xh 导出）· str -> bool · 默认原生 x64",
         "json.valid(text) 在递归深度上限内判断一个 str 是否符合 RFC 8259 JSON 文本语法，"
         "返回 bool。它是通用 JSON 能力的原生首片，不是 X 风化接口，也不是 astdio.xh 的导出函数；"
-        "它不解析成对象树、不提供字段取值、序列化、文件读写或网络请求。",
+        "它本身不解析成对象树、不提供字段取值、文件读写或网络请求；字符串序列化另见 json.stringify。",
         syntax=(
             'json.valid("{\\"a\\":[1,true,null]}")   ← True',
             'json.valid("[1,2,]")                    ← False',
             'json.valid("{1:2}")                     ← False，对象键必须是字符串',
-            'json.valid("\\"\\u4f60\\u597d\\"")        ← True，解码为“你好”',
+            'json.valid("\\"\\u4f60\\u597d\\"")        ← True，只验证转义语法，不解码',
         ),
         example=r'''
             good = "{\"name\":\"Aster\",\"items\":[1,2,true,null]}"
@@ -365,6 +365,32 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "字符串中的 \\uXXXX 只验证四位十六进制转义语法，不解码、也不检查高/低代理是否配对；例如 \\uD800 与 \\uDC00 单独转义均可得到 True。原始输入 str 仍须是严格 UTF-8。",
             "递归深度上限为 1024：每个值按所在容器深度检查，深度达到 1024 的值返回 False（因此含标量的 1023 层数组为 True、1024 层为 False；1024 层空数组为 True）。这是有意的资源边界，不承诺无限嵌套；超限不会导致原生栈溢出。",
             "json.valid 是额外的原生通用 JSON 入口，不占 astdio.xh 的 17 项导出；它不是完整标准库，更不表示完整 JSON 已导入或三语言协作独立化完成。",
+        ),
+    ),
+    _entry(
+        "json.stringify", "json.stringify · JSON 字符串字面量序列化", "通用 JSON", READY,
+        "额外内建（不计入 astdio.xh 导出）· str -> str · 默认原生 x64",
+        "json.stringify(text) 把 X str 编码为一个带外围双引号的 RFC 8259 JSON 字符串字面量，"
+        "返回新的 str。它是通用 JSON 的字符串序列化首片，不是 X 风化接口，也不是 astdio.xh 的导出函数；"
+        "只序列化 str，不把 int/list 等值自动转成 JSON，不解析文本、对象树或文件。",
+        syntax=(
+            'json.stringify("Aster")             ← 得到带双引号的 "Aster"',
+            'json.stringify("a\\"b\\n中")         ← 引号、反斜杠、控制字节被转义',
+            'json.valid(json.stringify("x\\t中")) ← True，输出可回送语法验证',
+        ),
+        example=r'''
+            original = "Aster\t\"X\"\n中文"
+            encoded = json.stringify(original)
+            printif(encoded)
+            printif(json.valid(encoded))
+            printif(json.stringify(""))
+        ''',
+        notes=(
+            "默认原生 native-x64 以自有 x64 机器码扫描两遍并写入产物 arena；不调用 Python、GCC、C 库或宿主 JSON 库。显式 cpp 诊断后端暂未接通 json.stringify。",
+            "接口只接受一个 str 并返回 str。输出总由双引号包围；双引号与反斜杠写作 \\\" 与 \\\\，退格/换页/换行/回车/制表写作 \\b \\f \\n \\r \\t，其余 U+0000–U+001F 写作小写 \\u00xx；斜杠 / 不转义。",
+            "严格合法的 UTF-8 非 ASCII 字符按原字节复制，不强制 ASCII；U+007F、U+2028、U+2029 也保持原字符。输入 str 不被修改，结果总是新的 str；这是字符串字面量序列化，不是把任意 X 值转成 JSON 的通用编码器。",
+            "输出较大时由固定原生 arena 实际容量限制；无法分配时按 XNAT01 输出错误并以 4 停止。没有 pretty-print、解析树、字段访问、对象/数组/list 序列化或 JSON 文件 I/O。",
+            "json.stringify 与 json.valid 都是额外原生通用 JSON 入口，不占 astdio.xh 的 17 项导出；它们不是完整 JSON 导入，更不表示完整标准库或三语言协作独立化完成。",
         ),
     ),
     _entry(

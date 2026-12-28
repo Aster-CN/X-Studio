@@ -55,7 +55,8 @@ class AstdioAuditTests(unittest.TestCase):
             {"true": "native_verified", "false": "native_verified",
              "&&": "native_verified", "||": "native_verified", "!": "native_verified",
              "and": "native_verified", "or": "native_verified", "not": "native_verified",
-             "^//": "native_verified", "json.valid": "native_verified"},
+             "^//": "native_verified", "json.valid": "native_verified",
+             "json.stringify": "native_verified"},
         )
         self.assertEqual(report["library"]["kind"], "experimental-basic-library-descriptor")
         self.assertEqual(report["library"]["status"], "partial")
@@ -104,6 +105,17 @@ class AstdioAuditTests(unittest.TestCase):
             "else", "while", "int", "loint", "float", "floats", "dabou", "for", "list",
         ])
         self.assertEqual(self.report["observed"]["extra_definitions"]["json.valid"],
+                         "native_verified")
+        for name, expected in (
+            ("json_stringify_escapes", '"a\\"b\\n中"\n'),
+            ("json_stringify_roundtrip", "True\n"),
+        ):
+            case = cases[name]
+            self.assertEqual(case["frontend"]["state"], "accepted")
+            self.assertEqual(case["backends"]["native-x64"]["state"], "passed")
+            self.assertEqual(case["backends"]["native-x64"]["stdout"], expected)
+            self.assertEqual(case["backends"]["cpp"]["state"], "unsupported")
+        self.assertEqual(self.report["observed"]["extra_definitions"]["json.stringify"],
                          "native_verified")
 
     def test_every_ready_console_example_actually_runs_on_native(self) -> None:
