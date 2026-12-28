@@ -173,7 +173,9 @@
     },
     "new_tag": null,
     "repackaged": false,
-    "notes": "Gitee push成功: 9d62424..c19459d main -> main；GitHub HTTPS push成功: 9d62424..c19459d HEAD -> main；ls-remote两端main均等于本地HEAD。默认ssh/GIT_SSH_COMMAND失败留档；GIT_SSH经既有repo-local wrapper的Gitee成功；GitHub SSH发布密钥被拒后仅使用既有凭据经HTTPS成功，凭据内容不记录。"
+    "notes": "Gitee push成功: 9d62424..c19459d main -> main；GitHub HTTPS push成功: 9d62424..c19459d HEAD -> main；ls-remote两端main均等于本地HEAD。默认ssh/GIT_SSH_COMMAND失败留档；GIT_SSH经既有repo-local wrapper的Gitee成功；GitHub SSH发布密钥被拒后仅使用既有凭据经HTTPS成功，凭据内容不记录。 docs回执提交 fadaea8f1832b23b254a4a1125d1e83029f61495 已推两端；最终远端main以main_after_docs_receipt为准。",
+    "docs_receipt_commit": "fadaea8f1832b23b254a4a1125d1e83029f61495",
+    "main_after_docs_receipt": "fadaea8f1832b23b254a4a1125d1e83029f61495"
   },
   "storage_post_doc": {
     "file": ".tmp/logical-post-doc-xdisk.json",
