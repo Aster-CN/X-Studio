@@ -106,6 +106,31 @@ class IRUnaryNeg(IRExpr):
 
 
 @dataclass(frozen=True)
+class IRUnaryNot(IRExpr):
+    operand: IRExpr
+    ty: XType = field(default=XType.BOOL, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.not", "type": "bool", "operand": self.operand.to_obj()}
+
+
+@dataclass(frozen=True)
+class IRLogical(IRExpr):
+    """Boolean operation with left-to-right short-circuit semantics."""
+
+    op: str
+    left: IRExpr
+    right: IRExpr
+    ty: XType = field(default=XType.BOOL, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {
+            "kind": "ir.logical", "type": "bool", "op": self.op,
+            "left": self.left.to_obj(), "right": self.right.to_obj(),
+        }
+
+
+@dataclass(frozen=True)
 class IRBinary(IRExpr):
     op: str
     left: IRExpr

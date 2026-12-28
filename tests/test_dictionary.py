@@ -65,7 +65,7 @@ class DictionaryDataTests(unittest.TestCase):
 
     def test_dictionary_distinguishes_available_from_documented_only(self) -> None:
         ready = {entry.key for entry in xd.search_entries("") if entry.status == xd.READY}
-        for key in {"start", "int", "loint", "str", "len", "list", "variables", "ifs", "while", "for", "dif", "uibox", "commands"}:
+        for key in {"start", "int", "loint", "str", "len", "list", "variables", "ifs", "while", "for", "logical", "dif", "uibox", "commands"}:
             self.assertIn(key, ready)
         planned = xd.find_entry("planned")
         self.assertIsNotNone(planned)
@@ -80,7 +80,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertIn("定义已登记 · 本版尚未实现", plain)
 
     def test_astdio_is_experimentally_ready_while_kernel_libraries_stay_reference(self) -> None:
-        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 24)
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 25)
         for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             self.assertIsNotNone(entry, key)
@@ -108,6 +108,31 @@ class DictionaryDataTests(unittest.TestCase):
         notes = "\n".join(astdio.notes)
         self.assertIn("浮点直接生成 x64/SSE 机器码", notes)
         self.assertIn("tools/audit_astdio.py", notes)
+
+    def test_logical_operators_are_documented_as_available_language_syntax(self) -> None:
+        entry = xd.find_entry("logical")
+        self.assertIsNotNone(entry)
+        assert entry is not None
+        self.assertEqual(entry.status, xd.READY)
+        self.assertEqual(entry.category, "表达式")
+        self.assertEqual(entry.initial, "L")
+        compact = entry.title + "\n" + entry.summary + "\n" + "\n".join(entry.syntax + entry.notes)
+        for word in ("&&", "||", "!", "and", "or", "not", "短路", "XV2030"):
+            self.assertIn(word, compact)
+        self.assertIn("", entry.example_file)
+        for mode_text in ("#xiflook<>", "a < b && !(a == b)", "a == b || b > 0"):
+            self.assertIn(mode_text, entry.example)
+        self.assertIn("logical", {e.key for e in xd.search_entries("逻辑运算")})
+        self.assertIn("logical", {e.key for e in xd.search_entries("&&")})
+        planned = xd.find_entry("planned")
+        assert planned is not None
+        planned_text = planned.summary + "\n" + "\n".join(planned.notes)
+        self.assertIn("逻辑运算", planned_text)
+        self.assertNotIn("未实现：逻辑运算", planned_text)
+        operators = xd.find_entry("operators")
+        assert operators is not None
+        self.assertNotIn("未接入的逻辑运算", operators.notes[-1])
+        self.assertIn("logical", operators.notes[-1])
         for key in ("asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             assert entry is not None

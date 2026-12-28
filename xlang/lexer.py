@@ -95,8 +95,14 @@ class Lexer:
                 tokens.append(Token("ELLIPSIS", "...", span)); i += 3; continue
             if raw.startswith("==", i):
                 tokens.append(Token("EQ", "==", span)); i += 2; continue
+            if raw.startswith("&&", i):
+                tokens.append(Token("ANDAND", "&&", span)); i += 2; continue
+            if raw.startswith("||", i):
+                tokens.append(Token("OROR", "||", span)); i += 2; continue
             if raw.startswith("!=", i):
                 tokens.append(Token("NE", "!=", span)); i += 2; continue
+            if ch == "!":
+                tokens.append(Token("BANG", "!", span)); i += 1; continue
             if raw.startswith("<=", i):
                 tokens.append(Token("LE", "<=", span)); i += 2; continue
             if raw.startswith(">=", i):

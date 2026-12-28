@@ -1,0 +1,184 @@
+{
+  "schema": "x-slice-evidence/1",
+  "date": "2026-12-28",
+  "timezone": "Asia/Shanghai",
+  "slice": "logical-operators-and-short-circuit",
+  "decision": "ADR-0054",
+  "status": "implemented_verified_documented_pending_commit",
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "confirmed_semantics": {
+    "headed": [
+      "&&",
+      "||",
+      "!"
+    ],
+    "headless": [
+      "and",
+      "or",
+      "not"
+    ],
+    "operand_result_type": "bool",
+    "short_circuit": "left_to_right",
+    "headed_precedence": "! > comparisons/arithmetic > && > ||",
+    "headless_precedence": "comparison > not > and > or",
+    "wrong_mode_spelling": "XV2030",
+    "non_bool_unary": "XV3207",
+    "non_bool_binary": "XV3208"
+  },
+  "implementation": {
+    "compiler": [
+      "xlang/ast.py",
+      "xlang/lexer.py",
+      "xlang/parser.py",
+      "xlang/ir.py",
+      "xlang/sema.py",
+      "xlang/backends/native.py",
+      "xlang/backends/cpp.py"
+    ],
+    "ui_dictionary": [
+      "xlang/dictionary.py",
+      "xlang/gui.py",
+      "xlang/multilang.py"
+    ],
+    "descriptor": "lib/astdio.xh",
+    "new_tests": "tests/test_logical_ops.py",
+    "new_example": "examples/x_v015_logical_ops.x",
+    "audit_tool": "tools/audit_astdio.py"
+  },
+  "tests": {
+    "focused": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_audit_regressions.AuditCompilerTests.test_pretty_ifs_chain_uses_ifs_not_elif tests.test_for_loop.ForLoopTests.test_dictionary_and_completion_publish_only_the_implemented_loop_slice tests.test_dictionary tests.test_logical_ops tests.test_multilang -v",
+      "ran": 42,
+      "result": "OK",
+      "log": ".tmp/logical-retest.log"
+    },
+    "new_logical_operator_tests": 11,
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "ran": 460,
+      "passed": 459,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 1,
+      "skip_reason": "existing Windows symbolic-link permission test",
+      "seconds": 183.382,
+      "result": "OK (skipped=1)",
+      "log": ".tmp/logical-full.log",
+      "log_sha256": "b84922401899f6622d3a3d3344af267433b3bf2d386b413f2dd83037a28284e9",
+      "background_job": "pwsh-7e591d7875394776",
+      "exit_code": 0
+    }
+  },
+  "example_run": {
+    "source": "examples/x_v015_logical_ops.x",
+    "backend": "native-x64",
+    "artifact": ".tmp/logical-ops.exe",
+    "artifact_bytes": 12288,
+    "artifact_sha256": "f753066bd66b3ba03ddfb338e57b387dc6093e5b11000ff2f35b0801f7be262a",
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "True\nTrue\nFalse\nTrue\n"
+  },
+  "audit": {
+    "file": "docs/evidence/astdio-audit-logical-2026-12-28.json",
+    "bytes": 26486,
+    "sha256": "bdc925c7c2d722567e58ab3e8fdca38ab51dbf47c882495fbd8ad74a7cde774c",
+    "cases": 34,
+    "manifest_check_passed": true,
+    "mismatches": [],
+    "native_verified": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "dabou",
+      "for",
+      "list"
+    ],
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "extra_definitions": {
+      "true": "native_verified",
+      "false": "native_verified",
+      "&&": "native_verified",
+      "||": "native_verified",
+      "!": "native_verified",
+      "and": "native_verified",
+      "or": "native_verified",
+      "not": "native_verified",
+      "^//": "native_verified"
+    }
+  },
+  "failures_recorded": [
+    "initial focused run imported dictionary with an extra closing parenthesis in logical entry; corrected before final 42-test pass",
+    "initial full run had 2 failures: pretty comparison gained parentheses; fixed condition_text for Compare only; stale for-loop planned text; updated to implemented logical operators",
+    "old failure logs/evidence kept as history and not treated as final result"
+  ],
+  "storage_pre_doc": {
+    "file": ".tmp/logical-pre-doc-xdisk.json",
+    "checked_at": "2026-12-28T14:44:07+08:00",
+    "d_free_bytes": 179073888256,
+    "x_used_bytes": 1183428067,
+    "headroom_bytes": 71699705856,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false
+  },
+  "limitations": [
+    "astdio.xh remains partial; logical operators are extra language definitions not astdio function exports",
+    "andifs, afts, ifos, rootos, rtos remain declared-only and unimplemented",
+    "no JSON implementation yet; only later route registered in ADR-0053 after basic library succeeds",
+    "no package rebuild; old dist lacks this slice and old tags unchanged",
+    "xseed0.3.0 uncommitted WIP retained unstaged and not published",
+    "compiler seed/GUI still borrow CPython/Tk; cpp diagnostic backend borrows g++; C/Python fallback boundaries unchanged",
+    "no independent trusted token billing reading; no unmeasured amount asserted",
+    "no malicious-input security audit; not complete library/G4/self-hosting claim"
+  ],
+  "release": {
+    "commit": null,
+    "pushed": false,
+    "receipt": "to be recorded after commit and push"
+  },
+  "storage_post_doc": {
+    "file": ".tmp/logical-post-doc-xdisk.json",
+    "checked_at": "2026-12-28T14:49:21+08:00",
+    "d_free_bytes": 179090300928,
+    "x_used_bytes": 1166991294,
+    "headroom_bytes": 71716118528,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "reasons": [],
+    "warnings": []
+  }
+}

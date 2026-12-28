@@ -732,6 +732,7 @@ class XStudio(tk.Tk):
               ("if / ifs", "elif / else · 条件分支"),
               ("while", "有界循环"),
               ("for", "0..max · 闭区间循环"),
+              ("逻辑", "&& || ! / and or not · 短路"),
               ("list", "异构列表 · 索引 / append"),
               ("printif", "UTF-8 控制台输出"),
               ("uibox", "原生窗口（原型内建）"),
@@ -1570,10 +1571,10 @@ class XStudio(tk.Tk):
             # lines.  X strings are single-line, so exclude newlines here;
             # comment spans are raised above strings afterwards.
             ("string", r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\''),
-            ("keyword", r"\b(?:dif|ifs|if|elif|else|while|for|break|continue|ruturn|len|true|True|false|False)\b"),
+            ("keyword", r"\b(?:dif|ifs|if|elif|else|while|for|break|continue|ruturn|len|true|True|false|False|and|or|not)\b"),
             ("builtin", r"\b(?:printif|uibox|int|str)\b"),
             ("number", r"\b\d+\b"),
-            ("operator", r"==|!=|<=|>=|[+\-*/%=<>]"),
+            ("operator", r"&&|\|\||==|!=|<=|>=|[+\-*/%=<>!]"),
         )
         for tag, pattern in patterns:
             for match in re.finditer(pattern, content):

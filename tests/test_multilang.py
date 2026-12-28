@@ -112,6 +112,9 @@ class GenerationAndLibraryTests(unittest.TestCase):
 class CompletionAndHighlightTests(unittest.TestCase):
     def test_language_specific_completion_prefixes_and_document_words(self) -> None:
         self.assertIn("printif", ml.completion_candidates(ml.X, "pri", "printif symbol"))
+        self.assertIn("and", ml.completion_candidates(ml.X, "an"))
+        self.assertIn("or", ml.completion_candidates(ml.X, "o"))
+        self.assertIn("not", ml.completion_candidates(ml.X, "no"))
         self.assertIn("printf", ml.completion_candidates(ml.C, "pri", "printf symbol"))
         self.assertIn("print", ml.completion_candidates(ml.PYTHON, "pri", "print symbol"))
         self.assertNotIn("printif", ml.completion_candidates(ml.C, "pri"))
@@ -135,6 +138,36 @@ class CompletionAndHighlightTests(unittest.TestCase):
         self.assertEqual(tags["# note"], "comment")
         self.assertEqual(tags["def"], "keyword")
         self.assertEqual(tags['"def"'], "string")
+
+    def test_x_editor_highlights_logical_symbols_and_word_keywords(self) -> None:
+        source = "#xiflook<>\nflag = true && !false\nword = true and not false\n"
+        app = None
+        try:
+            try:
+                app = xg.XStudio()
+                app.withdraw()
+            except tk.TclError as exc:
+                self.skipTest(f"Tk unavailable: {exc}")
+            app._load_text(source, "logical.x", None)
+            app.update()
+            app._highlight_all()
+
+            def tagged(tag: str) -> list[str]:
+                ranges = app.text.tag_ranges(tag)
+                return [
+                    app.text.get(ranges[i], ranges[i + 1])
+                    for i in range(0, len(ranges), 2)
+                ]
+
+            self.assertIn("&&", tagged("operator"))
+            self.assertIn("!", tagged("operator"))
+            self.assertIn("and", tagged("keyword"))
+            self.assertIn("not", tagged("keyword"))
+        finally:
+            if app is not None:
+                app.destroy()
+            app = None
+            gc.collect()
 
     def test_host_languages_map_to_extensions_templates_and_badges(self) -> None:
         self.assertEqual(ml.extension(ml.C), ".c")

@@ -59,7 +59,7 @@ ASTDIO_SYMBOLS = (
 # New definitions that are not part of the original astdio.xh export page.
 # They are probed to keep the broader "implemented or only defined?" report
 # honest, but they do not participate in astdio manifest equality.
-EXTRA_DEFINITIONS = ("true", "false", "&&", "^//")
+EXTRA_DEFINITIONS = ("true", "false", "&&", "||", "!", "and", "or", "not", "^//")
 
 # name, symbols, source, expected stdout for a passing backend
 CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
@@ -174,7 +174,28 @@ CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
     ),
     (
         "logical_and_operator", ("&&", "printif"),
-        "printif((1 < 2) && (2 < 3))", "true\n",
+        "#xiflook<>\nprintif((1 < 2) && (2 < 3))", "True\n",
+    ),
+    (
+        "logical_or_operator", ("||", "printif"),
+        "#xiflook<>\nprintif(true || ((1 / 0) == 0))",
+        "True\n",
+    ),
+    (
+        "logical_not_operator", ("!", "printif"),
+        "#xiflook<>\nprintif(!(1 < 2) || false)", "False\n",
+    ),
+    (
+        "logical_and_word", ("and", "printif"),
+        "printif((1 < 2) and (2 < 3))", "True\n",
+    ),
+    (
+        "logical_or_word", ("or", "printif"),
+        "printif(false or (1 < 2))", "True\n",
+    ),
+    (
+        "logical_not_word", ("not", "printif"),
+        "printif(not 1 < 2 or false)", "False\n",
     ),
     (
         "root2_literal", ("^//", "printif"),
@@ -361,7 +382,7 @@ def audit(workdir: Path) -> dict[str, Any]:
 
     return {
         "schema": AUDIT_SCHEMA,
-        "audit_date": "2026-12-22",
+        "audit_date": "2026-12-28",
         "versions": {
             "software": __version__,
             "language": X_LANGUAGE_VERSION,

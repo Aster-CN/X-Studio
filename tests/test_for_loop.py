@@ -237,7 +237,8 @@ class ForLoopTests(unittest.TestCase):
         self.assertNotIn("for（循环）· list", "\n".join(astdio.syntax))
         planned = xd.find_entry("planned")
         assert planned is not None
-        self.assertIn("未实现：逻辑运算、切片、所有权释放、循环自引用保护及完整容器生态", "\n".join(planned.syntax))
+        self.assertIn("已实现：逻辑运算（有头 && || !；无头 and or not），bool 操作数、短路求值", "\n".join(planned.syntax))
+        self.assertIn("未实现：切片、所有权释放、循环自引用保护及完整容器生态", "\n".join(planned.syntax))
         self.assertIn("X-0.1.5 前瞻切片已实测：list 字面量、索引/赋值、append、str/list 显示", "\n".join(planned.syntax))
 
 

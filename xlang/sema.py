@@ -28,6 +28,7 @@ from .ast import (
     IndexAccess,
     IndexAssignment,
     ListLiteral,
+    LogicalOp,
     MemberAccess,
     PrintStmt,
     Program,
@@ -39,6 +40,7 @@ from .ast import (
     SumFunction,
     UiStmt,
     UnaryNeg,
+    UnaryNot,
     VarRef,
     WhileStmt,
 )
@@ -68,6 +70,7 @@ from .ir import (
     IRIf,
     IRIntConst,
     IRIntToStr,
+    IRLogical,
     IRListAppend,
     IRListIndex,
     IRListLen,
@@ -86,6 +89,7 @@ from .ir import (
     IRSumFunction,
     IRFunction,
     IRUnaryNeg,
+    IRUnaryNot,
     IRVar,
     IRWhile,
     XType,
@@ -97,6 +101,7 @@ _RESERVED = frozenset({
     "wlier", "ste", "str", "list", "scunif", "ifinput", "andifs", "loint",
     "fulaot", "fulaots", "falot", "float", "floats", "dabou", "afts",
     "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox", "len",
+    "and", "or", "not",
 })
 _CONVERTERS = {
     "int": XType.INT,
@@ -433,6 +438,21 @@ class SemanticAnalyzer:
             if operand.ty not in NUMERIC_TYPES:
                 self._fail("XV3202", "一元负号只作用于数值表达式", expr.span)
             return IRUnaryNeg(operand, operand.ty)
+        if isinstance(expr, UnaryNot):
+            operand = self._expr(expr.operand)
+            if operand.ty is not XType.BOOL:
+                self._fail("XV3207", "逻辑非 ! / not 只作用于 bool 表达式", expr.span)
+            return IRUnaryNot(operand)
+        if isinstance(expr, LogicalOp):
+            left = self._expr(expr.left)
+            right = self._expr(expr.right)
+            if left.ty is not XType.BOOL or right.ty is not XType.BOOL:
+                self._fail(
+                    "XV3208",
+                    f"逻辑运算 {expr.op} 的两边必须都是 bool 表达式",
+                    expr.span,
+                )
+            return IRLogical(expr.op, left, right)
         if isinstance(expr, BinaryOp):
             left = self._expr(expr.left)
             right = self._expr(expr.right)
@@ -593,7 +613,12 @@ class SemanticAnalyzer:
             self._fail("XV3216", "…… 只能在旧 dif 参数头和求和体内；不能放在一般表达式", expr.span)
         self._fail("XV3200", "未知表达式节点", expr.span)
 
-    def _compare(self, compare: Compare | BoolLiteral | VarRef) -> IRExpr:
+    def _compare(self, compare: IRExpr | Compare | BoolLiteral | VarRef | LogicalOp | UnaryNot) -> IRExpr:
+        if isinstance(compare, (LogicalOp, UnaryNot)):
+            value = self._expr(compare)
+            if value.ty is not XType.BOOL:
+                self._fail("XV3224", "单独的 ifs/while 条件必须是 bool 值", compare.span)
+            return value
         if isinstance(compare, BoolLiteral):
             return self._expr(compare)
         if isinstance(compare, VarRef):

@@ -337,7 +337,41 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "比较结果是 bool，可用于 if/ifs、elif、while 条件，也可存入 bool 变量、用 printif 或 str 显示；str 只允许 == 与 !=。",
             "布尔字面量支持 true、True、false、False 四种拼写；混写为 TRUE、TrUe 等会报 XV3206。直接 printif(true) 保留源码拼写，变量与计算所得 bool 规范显示为 True/False。",
             "^// 是无参数固定字面量 √2（不是通用开方或按位运算符）：默认取 float/binary32，写 floats(^//) 或 dabou(^//) 可保留 binary64 精度。",
-            "Beta 未接入的逻辑运算、 &&、||、! 等不在这里；不要按 C/Python 习惯猜语义。",
+            "逻辑运算（logical；有头 && || !，无头 and or not）另见“逻辑运算”条目；两套拼写按模式隔离。",
+        ),
+    ),
+    _entry(
+        "logical", "逻辑运算 · && || ! / and or not", "表达式", READY,
+        "bool 操作数 · 短路求值 · 有头 C 风 / 无头 Python 风",
+        "逻辑运算只接受 bool 操作数，结果也是 bool。有头模式使用 &&、||、!；"
+        "无头模式使用 and、or、not。两种拼写不能在同一程序混用，误用会报 XV2030。"
+        "&& 与 and 只在左值为 True 时求值右侧，|| 与 or 只在左值为 False 时求值右侧。",
+        syntax=(
+            "## 有头模式：C 风",
+            "a && b     ## 逻辑与，左真才求右",
+            "a || b     ## 逻辑或，左假才求右",
+            "!a         ## 逻辑非（一元，高于比较）",
+            "## 无头模式：Python 风",
+            "a and b",
+            "a or b",
+            "not a      ## 低于比较：not a == b 等价于 not (a == b)",
+        ),
+        example=r"""
+            #xiflook<>
+            a = 3
+            b = 4
+            printif(a < b && !(a == b))
+            printif(a == b || b > 0)
+        """,
+        notes=(
+            "优先级：有头 ! 高于比较与算术一元（!a == b 解析为 (!a) == b）；&& 高于 ||。"
+            "无头 not 低于比较（not a == b 解析为 not (a == b)）；and 高于 or。",
+            "两侧操作数都必须是 bool，即使短路不会执行右侧，右侧的类型也会静态检查；"
+            "短路跳过的右支不会求值、不会引发运行期错误，也不会多消耗 scunif/ifinput 的输入。",
+            "默认原生 native-x64 与显式 cpp 均已实测 bool 结果、短路、嵌套与两套模式的优先级；"
+            "不存在按位 &、| 或把数字自动当真假的隐式转换。",
+            "这是语言级表达式与关键字，不是 astdio.xh 导出函数；"
+            "审计工具在 extra_definitions 中记录它们，不计入 astdio 的 17 项导出。",
         ),
     ),
     _entry(
@@ -377,7 +411,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
                 printif("other")
         """,
         notes=(
-            "条件需得到 bool：可用 ==、!=、<、<=、> 或 >= 的比较、true/True/false/False 字面量或 bool 变量；不接受直接写 ifs 1 或 and/or 逻辑组合。",
+            "条件需得到 bool：可用 ==、!=、<、<=、> 或 >= 的比较、true/True/false/False 字面量、bool 变量或逻辑运算（见 logical 条目）；不接受直接写 ifs 1。",
             "if…elif…elif…else 可继续追加 elif；ifs 链用 ifs…ifs…else。ifs 后直接写 elif 会报 XV2021。",
             "else 必须对应同一缩进层的 if 或 ifs；不同链之间靠缩进与关键字区分。",
             "默认原生已实测 int、loint、float、floats、dabou 的比较（含数值类型间混合比较）、str 的 == 和 !=，以及比较结果赋给变量后作为 if/while 条件。",
@@ -404,7 +438,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif(total)
         """,
         notes=(
-            "条件与 ifs 相同：接受比较表达式、true/True/false/False 字面量或 bool 变量；不接受逻辑连接。",
+            "条件与 ifs 相同：接受比较表达式、true/True/false/False 字面量、bool 变量及逻辑运算（有头 && || !，无头 and or not）。",
             "循环体内更新 int 时同样按 [-2^32, +2^32] 检查；不要把循环计数推到范围之外。",
             "while 属于当前可用功能；闭区间 for 循环和 break/continue 也已接通默认原生与显式 cpp。",
         ),
@@ -647,14 +681,15 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "planned", "已定义但本版尚未实现 · 速览", "边界", REFERENCE,
         "定义稿有登记 ≠ 默认原生可用 ≠ 完整原始库",
         "Aster 正在逐项给出 X 的完整定义。默认原生 native-x64 已实测：int、loint、float、floats、dabou、str、"
-        "dif、printif、scunif/ifinput、if…elif…else、ifs…ifs…else、while、for、len、list 等初始子集。"
+        "dif、printif、scunif/ifinput、if…elif…else、ifs…ifs…else、while、for、len、list、逻辑运算等初始子集。"
         "仍缺 andifs、afts 等；不能只因部分函数接通就称原始库已经完整实装。",
         syntax=(
         "默认原生已实测：int · loint · float · floats · dabou · str · dif · printif · scunif/ifinput · if/elif/else · ifs/else · while · for",
             "X-0.1.5 前瞻切片已实测：len(str) 按 Unicode 码点数返回 int；len(list) 返回元素个数",
             "X-0.1.5 前瞻切片已实测：for 闭区间循环、break、continue",
             "X-0.1.5 前瞻切片已实测：list 字面量、索引/赋值、append、str/list 显示",
-            "未实现：逻辑运算、切片、所有权释放、循环自引用保护及完整容器生态",
+            "已实现：逻辑运算（有头 && || !；无头 and or not），bool 操作数、短路求值",
+            "未实现：切片、所有权释放、循环自引用保护及完整容器生态",
             "已实现：布尔字面量 true/True/false/False、比较结果存为 bool、bool 条件/显示、str(bool)、str(str)（默认原生与显式 cpp）",
             "未实现：andifs · ifos / rootos / rtos · afts",
         ),
@@ -669,6 +704,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
             "实际可用性审计见 tools/audit_astdio.py：前端接受、默认原生实跑与显式 cpp 对照分开记录。",
             "^// 已接通默认原生与显式 cpp，是额外的固定 float 字面量，不是 astdio.xh 导出项。",
+            "逻辑运算 && || ! 与 and or not 也已接通两种后端，但它们是语言级运算符/关键字，按 extra_definitions 审计，不占 astdio 的 17 项导出。",
             "完整定义以仓库的《X 标准库与函数定义 v0.2-draft》《X-定义填空录 v0.1》为准；本字典是编译器的实用速查。",
         ),
     ),

@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 逻辑运算 `&& || !` / `and or not` 与短路求值 · 2026-12-28（ADR-0054；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- 默认自有 `native-x64` 与显式 `cpp` 诊断后端均支持已确认的 bool 逻辑运算。有头用 `&&`/`||`/`!`，无头用 `and`/`or`/`not`，模式隔离；混用或错模式报 `XV2030`。有头 `!` 为高优先级一元、`&&` 高于 `||`；无头 `not` 低于比较、`and` 高于 `or`。操作数/结果均 bool，非 bool 一元/二元报 `XV3207`/`XV3208`；左到右短路，右支未执行时不触发副作用/除零/输入消费，但仍静态检查类型。
+- `xlang/ast.py` 增 `UnaryNot`/`LogicalOp`，`lexer/parser/sema/ir` 与默认 native、显式 cpp 双后端接通；字典、GUI 高亮/速览与补全词同步。新 `tests/test_logical_ops.py` 11 条、示例 `examples/x_v015_logical_ops.x`；全量 **`Ran 460 tests in 183.382s / OK (skipped=1)`**（459 通过、1 既有 skip、0 失败/错误）。真实 native 示例 exit0/stderr 空，输出 `True`、`True`、`False`、`True`；PE 12,288 B SHA-256 `f753066bd66b3ba03ddfb338e57b387dc6093e5b11000ff2f35b0801f7be262a`。
+- **额外语言定义，不是 astdio 函数新导出：** 审计 34 用例、manifest 一致、native_verified 17、未实现 `andifs/afts/ifos/rootos/rtos`；逻辑符号只记 `extra_definitions`。仍非完整原始库、完整 X-0.1.5、统一 ABI、G4 或自举；默认 native 受支持 X 生成/运行不借 GCC/g++/CPython，种子/GUI 仍借 CPython/Tk，C/Python 回退边界不变。
+- 软件/正式语法/兼容/IR 版本 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2` 与旧标签不动；**本轮未重打包**，旧 `dist` 不含此切片；`xseed0.3.0` WIP 保留未暂存。通用 JSON 仍只是基础库成功后的后续路线，尚未实现。见 [ADR-0054](docs/decisions/0054-逻辑运算与短路求值前瞻切片.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-逻辑运算与短路求值前瞻切片-2026-12-28.md)。
+
 ## `bool` 字面量、计算显示与 `str(str)` 转义 · 2026-12-27（ADR-0052；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

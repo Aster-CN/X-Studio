@@ -30,7 +30,8 @@ from .native_asm import (
 )
 from ..ir import (
     INT_MIN, INT_MAX, IRModule, IRSumFunction, IRFunction, IRExpr, IRStmt,
-    IRIntConst, IRFloatConst, IRStrConst, IRBoolConst, IRVar, IRUnaryNeg, IRBinary,
+    IRIntConst, IRFloatConst, IRStrConst, IRBoolConst, IRVar, IRUnaryNeg,
+    IRUnaryNot, IRLogical, IRBinary,
     IRCall, IRConvert, IRIntToStr, IRNumberToStr, IRBoolToStr, IRStrQuote,
     IRStrLen, IRCompare, IRAssign,
     IRListLiteral, IRListLen, IRListIndex, IRListToStr, IRAnyToStr,
@@ -2006,6 +2007,36 @@ class NativeBackend(Backend):
             self._emit_expr(expr.operand)
             a.mov_rr(RCX, RAX)
             a.call("rt_neg_int" if expr.ty is XType.INT else "rt_loint_neg")
+            return
+        if isinstance(expr, IRUnaryNot):
+            self._assert_type(expr.ty, "逻辑非")
+            if expr.operand.ty is not XType.BOOL:
+                self._unsupported("非 bool 的逻辑非")
+            self._emit_expr(expr.operand)
+            a.test_rr(RAX, RAX)
+            a.setcc_al("e")
+            a.movzx_eax_al()
+            return
+        if isinstance(expr, IRLogical):
+            self._assert_type(expr.ty, "逻辑运算")
+            if expr.op not in {"&&", "||"} or expr.left.ty is not XType.BOOL \
+                    or expr.right.ty is not XType.BOOL:
+                self._unsupported("逻辑运算的操作数或符号")
+            # Short-circuit: the right-hand expression is emitted only in
+            # the path where the left value does not already decide.
+            short = self._fresh("logic.short")
+            done = self._fresh("logic.done")
+            self._emit_expr(expr.left)
+            a.test_rr(RAX, RAX)
+            a.jcc("e" if expr.op == "&&" else "ne", short)
+            self._emit_expr(expr.right)
+            a.test_rr(RAX, RAX)
+            a.setcc_al("ne")
+            a.movzx_eax_al()
+            a.jmp(done)
+            a.label(short)
+            a.mov_ri(RAX, 0 if expr.op == "&&" else 1)
+            a.label(done)
             return
         if isinstance(expr, IRBinary):
             self._assert_type(expr.ty, "二元表达式")

@@ -25,6 +25,7 @@ from .ast import (
     IndexAccess,
     IndexAssignment,
     ListLiteral,
+    LogicalOp,
     MemberAccess,
     PrintStmt,
     Program,
@@ -36,6 +37,7 @@ from .ast import (
     SumFunction,
     UiStmt,
     UnaryNeg,
+    UnaryNot,
     VarRef,
     WhileStmt,
 )
@@ -54,6 +56,7 @@ _KEYWORDS = frozenset({
     "wlier", "ste", "str", "list", "scunif", "ifinput", "andifs", "loint",
     "fulaot", "fulaots", "falot", "float", "floats", "dabou", "afts",
     "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox", "len",
+    "and", "or", "not",
 })
 
 
@@ -158,6 +161,72 @@ class Parser:
     # ---- expressions -------------------------------------------------------
 
     def _parse_expr(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
+        return self._parse_or(tokens, i)
+
+    def _logical_spelling(self, token: Token) -> None:
+        """Reject the other mode's spelling before asking the semantic layer."""
+        if token.kind in {"ANDAND", "OROR", "BANG"} and self.mode != "headed":
+            raise error(
+                "XV2030",
+                "无头模式使用 and/or/not 作为逻辑运算符，不使用 C 风符号 &&/||/!",
+                token.span,
+            )
+        if token.kind == "IDENT" and token.value in {"and", "or", "not"} \
+                and self.mode != "headless":
+            raise error(
+                "XV2030",
+                "有头模式使用 &&/||/! 作为逻辑运算符，不使用 Python 风 and/or/not",
+                token.span,
+            )
+
+    def _parse_or(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
+        left, i = self._parse_and(tokens, i)
+        while i < len(tokens):
+            token = tokens[i]
+            if token.kind != "OROR" and not (
+                token.kind == "IDENT" and token.value == "or"
+            ):
+                break
+            self._logical_spelling(token)
+            right, i = self._parse_and(tokens, i + 1)
+            left = LogicalOp("||", left, right, left.span)
+        return left, i
+
+    def _parse_and(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
+        # Python's ``not`` binds looser than comparison, while C's ``!``
+        # binds tighter than comparison.  Aster confirmed the two mode
+        # spellings keep those respective precedences (2026-12-28).
+        left, i = (
+            self._parse_not(tokens, i)
+            if self.mode == "headless"
+            else self._parse_comparison(tokens, i)
+        )
+        while i < len(tokens):
+            token = tokens[i]
+            if token.kind != "ANDAND" and not (
+                token.kind == "IDENT" and token.value == "and"
+            ):
+                break
+            self._logical_spelling(token)
+            right, i = (
+                self._parse_not(tokens, i + 1)
+                if self.mode == "headless"
+                else self._parse_comparison(tokens, i + 1)
+            )
+            left = LogicalOp("&&", left, right, left.span)
+        return left, i
+
+    def _parse_not(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
+        token = tokens[i] if i < len(tokens) else tokens[-1]
+        if token.kind == "BANG" or (
+            token.kind == "IDENT" and token.value == "not"
+        ):
+            self._logical_spelling(token)
+            operand, j = self._parse_not(tokens, i + 1)
+            return UnaryNot(operand, token.span), j
+        return self._parse_comparison(tokens, i)
+
+    def _parse_comparison(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
         left, i = self._parse_additive(tokens, i)
         token = tokens[i] if i < len(tokens) else tokens[-1]
         if token.kind in _COMPARE_KINDS:
@@ -186,6 +255,14 @@ class Parser:
         if token.kind == "MINUS":
             operand, j = self._parse_unary(tokens, i + 1)
             return UnaryNeg(operand, token.span), j
+        if token.kind == "BANG":
+            self._logical_spelling(token)
+            operand, j = self._parse_unary(tokens, i + 1)
+            return UnaryNot(operand, token.span), j
+        if token.kind == "IDENT" and token.value in {"and", "or", "not"}:
+            # Headed mode must report the mode-specific spelling mistake
+            # rather than treating the Python word as an ordinary variable.
+            self._logical_spelling(token)
         return self._parse_primary(tokens, i)
 
     def _parse_primary_atom(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
@@ -268,7 +345,7 @@ class Parser:
 
     def _parse_condition(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
         condition, i = self._parse_expr(tokens, i)
-        if isinstance(condition, (Compare, BoolLiteral, VarRef)):
+        if isinstance(condition, (Compare, BoolLiteral, VarRef, LogicalOp, UnaryNot)):
             return condition, i
         token = tokens[i] if i < len(tokens) else tokens[-1]
         raise error(

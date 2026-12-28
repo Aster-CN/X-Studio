@@ -57,7 +57,25 @@ class UnaryNeg:
 
 
 @dataclass(frozen=True, slots=True)
+class UnaryNot:
+    """Logical negation (``!`` in headed mode, ``not`` in headless)."""
+
+    operand: "Expr"
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
 class BinaryOp:
+    op: str
+    left: "Expr"
+    right: "Expr"
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class LogicalOp:
+    """Short-circuit boolean operation: ``&&`` or ``||`` (canonical form)."""
+
     op: str
     left: "Expr"
     right: "Expr"
@@ -95,7 +113,7 @@ class RestTail:
 
 Expr: TypeAlias = (
     IntLiteral | FloatLiteral | StrLiteral | BoolLiteral | VarRef | Call | UnaryNeg | BinaryOp
-    | ListLiteral | MemberAccess | IndexAccess | RestTail
+    | LogicalOp | UnaryNot | ListLiteral | MemberAccess | IndexAccess | RestTail
 )
 
 
@@ -151,7 +169,7 @@ class UiStmt:
 
 @dataclass(frozen=True, slots=True)
 class IfStmt:
-    branches: tuple[tuple[Compare, tuple["Stmt", ...]], ...]
+    branches: tuple[tuple[object, tuple["Stmt", ...]], ...]
     else_body: tuple["Stmt", ...]
     span: SourceSpan
     dialect: str = "ifs"
@@ -159,7 +177,7 @@ class IfStmt:
 
 @dataclass(frozen=True, slots=True)
 class WhileStmt:
-    condition: Compare
+    condition: object
     body: tuple["Stmt", ...]
     span: SourceSpan
 
@@ -258,14 +276,22 @@ def pretty(node: object) -> str:
             return e.name + "(" + ",".join(expr_text(a) for a in e.args) + ")"
         if isinstance(e, UnaryNeg):
             return "(-" + expr_text(e.operand) + ")"
+        if isinstance(e, UnaryNot):
+            return "(!" + expr_text(e.operand) + ")"
+        if isinstance(e, LogicalOp):
+            return "(" + expr_text(e.left) + e.op + expr_text(e.right) + ")"
+        if isinstance(e, Compare):
+            return "(" + expr_text(e.left) + e.op + expr_text(e.right) + ")"
         if isinstance(e, BinaryOp):
             return "(" + expr_text(e.left) + e.op + expr_text(e.right) + ")"
         if isinstance(e, RestTail):
             return "……"
         return repr(e)
 
-    def condition_text(c: Compare) -> str:
-        return expr_text(c.left) + c.op + expr_text(c.right)
+    def condition_text(c: object) -> str:
+        if isinstance(c, Compare):
+            return expr_text(c.left) + c.op + expr_text(c.right)
+        return expr_text(c)
 
     def stmt_lines(s: Stmt, indent: int) -> list[str]:
         pad = " " * indent

@@ -34,6 +34,7 @@ from ..ir import (
     IRFloatConst,
     IRIntConst,
     IRIntToStr,
+    IRLogical,
     IRModule,
     IRNumberToStr,
     IRPrint,
@@ -46,6 +47,7 @@ from ..ir import (
     IRSumFunction,
     IRFunction,
     IRUnaryNeg,
+    IRUnaryNot,
     IRVar,
     IRWhile,
     XType,
@@ -437,6 +439,24 @@ class _Emitter:
                 kind = "float" if expr.ty is XType.FLOAT else expr.ty.value
                 call = f"xrt_fneg<{_cpp_type(expr.ty)}>({value}, \"{kind}\")"
             self.line(f"const {_cpp_type(expr.ty)} {temp} = {call};")
+            return temp
+        if isinstance(expr, IRUnaryNot):
+            value = self.expr(expr.operand)
+            return f"(!({value}))"
+        if isinstance(expr, IRLogical):
+            if expr.op not in {"&&", "||"}:
+                raise BackendError(f"cpp backend does not implement logical op {expr.op}", code="XLANG9001")
+            # Emit the right operand inside a branch so it is not evaluated
+            # at all when the left operand already decides the result.
+            left = self.expr(expr.left)
+            temp = self.temp()
+            self.line(f"bool {temp} = ({left});")
+            self.line(f"if ({temp}) {{" if expr.op == "&&" else f"if (!{temp}) {{")
+            self.indent += 1
+            right = self.expr(expr.right)
+            self.line(f"{temp} = ({right});")
+            self.indent -= 1
+            self.line("}")
             return temp
         if isinstance(expr, IRIntToStr):
             value = self.expr(expr.value)
