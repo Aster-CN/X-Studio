@@ -34,6 +34,10 @@
     "cpp_backend_only": [],
     "not_implemented": ["andifs", "afts", "ifos", "rootos", "rtos"]
   },
+  "commit": "e4cb72264f58cdb1f12f96515ca1ffa07ee6a388",
+  "pushed_to": ["origin/main", "gitee/main"],
   "pre_doc_xdisk": ".tmp/bool-str-pre-doc-xdisk.json",
+  "postdoc_xdisk": {"file": ".tmp/bool-str-postdoc-xdisk.json", "checked_at": "2026-12-28T09:39:35+08:00", "used_bytes": 1124293800, "free_bytes": 179133829120},
+  "postpush_xdisk": {"file": ".tmp/bool-str-postpush-xdisk.json", "checked_at": "2026-12-28T09:41:55+08:00", "used_bytes": 1124769871, "free_bytes": 179133292544},
   "boundaries": ["astdio.xh remains partial", "logical && not implemented", "no repackage this slice", "xseed 0.3.0 WIP preserved"]
 }

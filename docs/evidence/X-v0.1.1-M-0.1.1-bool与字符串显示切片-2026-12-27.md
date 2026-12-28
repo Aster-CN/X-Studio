@@ -22,5 +22,7 @@
 - 旧拒绝测试（`str("a")` 报错、合法 bool 字面量当反例）已按新确认口径更新；非法字面量拼写用混写验证，整数条件错误用 `while 1`。
 - 初版探针混写 `TrUe/FALSE` 被拒符合定义。未修机器码实证不支持的问题；不扩未定控制字符转义。软件/正式语法/兼容/IR 版本、旧标签与旧 `dist` 未改，本轮未重打包；`xseed 0.3.0` WIP 保留未暂存。
 - 存储：写文档前快照 `.tmp/bool-str-pre-doc-xdisk.json`（2026-12-27T20:50:48+08:00）：X used 1,124,134,914 B、D free 188,260,229,120 B、headroom 80,886,046,720 B，floor/baseline OK。文档后与推送后读数见账本/回执。
+- 文档后快照 `.tmp/bool-str-postdoc-xdisk.json`（2026-12-28T09:39:35+08:00）：X used 1,124,293,800 B、D free 179,133,829,120 B；推送后 `.tmp/bool-str-postpush-xdisk.json`（2026-12-28T09:41:55+08:00）：X used 1,124,769,871 B、D free 179,133,292,544 B，floor/baseline OK。
+- 提交/推送：`e4cb72264f58cdb1f12f96515ca1ffa07ee6a388` 已推 GitHub `origin` 与 Gitee `gitee` 的 `main`，两端 `ls-remote` 同 SHA；旧标签/包不动。
 
 见 [ADR-0052](../decisions/0052-bool字面量与字符串显示切片.md)、[审计 JSON](astdio-audit-bool-str-2026-12-27.json)。
