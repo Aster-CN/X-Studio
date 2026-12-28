@@ -334,7 +334,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         notes=(
             "算术只用于同型 int、loint、float、floats 或 dabou；+ 也可用于两个 str（拼接）。",
             "整数除数为零或取模除数为零、浮点除数为 ±0、浮点结果超出闭区间 ±2^32 都会运行期报错并停止。",
-            "比较结果用于 if/ifs、elif 与 while 条件；str 只允许 == 与 !=。",
+            "比较结果是 bool，可用于 if/ifs、elif、while 条件，也可存入 bool 变量、用 printif 或 str 显示；str 只允许 == 与 !=。",
+            "布尔字面量支持 true、True、false、False 四种拼写；混写为 TRUE、TrUe 等会报 XV3206。直接 printif(true) 保留源码拼写，变量与计算所得 bool 规范显示为 True/False。",
             "^// 是无参数固定字面量 √2（不是通用开方或按位运算符）：默认取 float/binary32，写 floats(^//) 或 dabou(^//) 可保留 binary64 精度。",
             "Beta 未接入的逻辑运算、 &&、||、! 等不在这里；不要按 C/Python 习惯猜语义。",
         ),
@@ -343,7 +344,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "ifs", "if / ifs · 条件分支", "流程控制", READY,
         "if…elif…else · ifs…ifs…else · 分支用缩进",
         "X-0.1.3 的两条条件链：if 开头用 elif 连续判断；ifs 开头时，后续分支仍写 ifs。"
-        "两者都可以用 else 收尾或省略 else。条件只接受一个比较表达式（必要时用括号分组）。",
+        "两者都可以用 else 收尾或省略 else。条件接受一个 bool 值：比较表达式、true/True/false/False 字面量或 bool 变量（比较可加括号分组）。",
         syntax=(
             "if 条件:",
             "    语句",
@@ -376,10 +377,10 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
                 printif("other")
         """,
         notes=(
-            "条件需使用 ==、!=、<、<=、> 或 >=；不接受直接写 ifs 1 或 and/or 逻辑组合。",
+            "条件需得到 bool：可用 ==、!=、<、<=、> 或 >= 的比较、true/True/false/False 字面量或 bool 变量；不接受直接写 ifs 1 或 and/or 逻辑组合。",
             "if…elif…elif…else 可继续追加 elif；ifs 链用 ifs…ifs…else。ifs 后直接写 elif 会报 XV2021。",
             "else 必须对应同一缩进层的 if 或 ifs；不同链之间靠缩进与关键字区分。",
-            "默认原生已实测 int、loint、float、floats、dabou 的比较（含数值类型间混合比较），以及 str 的 == 和 !=。",
+            "默认原生已实测 int、loint、float、floats、dabou 的比较（含数值类型间混合比较）、str 的 == 和 !=，以及比较结果赋给变量后作为 if/while 条件。",
             "分支内语句比 if/ifs 多缩进一级；缩进不一致会产生编译诊断。",
         ),
     ),
@@ -403,7 +404,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif(total)
         """,
         notes=(
-            "条件与 ifs 相同：用一个比较表达式，不接受逻辑连接或布尔字面量。",
+            "条件与 ifs 相同：接受比较表达式、true/True/false/False 字面量或 bool 变量；不接受逻辑连接。",
             "循环体内更新 int 时同样按 [-2^32, +2^32] 检查；不要把循环计数推到范围之外。",
             "while 属于当前可用功能；闭区间 for 循环和 break/continue 也已接通默认原生与显式 cpp。",
         ),
@@ -482,13 +483,14 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "printif", "printif · 控制台输出", "输入输出", READY,
-        "默认原生已实测数值、str 与 list · 自动换行 LF · 立即刷新",
+        "默认原生已实测数值、str、bool 与 list · 自动换行 LF · 立即刷新",
         "printif(表达式) 把值写到控制台并追加一个换行 LF（0x0A），随后刷新输出。"
-        "默认原生已实测 int、loint、float、floats、dabou、str 与 list；浮点按两位小数输出，负数带前导负号。"
+        "默认原生已实测 int、loint、float、floats、dabou、str、bool 与 list；浮点按两位小数输出，负数带前导负号。"
+        "bool 直接字面量按源码拼写输出，变量/比较结果统一输出 True 或 False；str(str) 动态显示带双引号并转义。"
         "list 按 [元素, …] 显示；其中的 str 带双引号并转义。"
         "Beta 的控制台程序使用 printif；同一程序不能再调用 uibox。",
         syntax=(
-            "printif(数值、str、list 表达式)   ← 默认原生已实测",
+            "printif(数值、str、bool、list 表达式)   ← 默认原生已实测",
             "printif(\"hello\")",
             "printif(1 + 2)",
             "printif(float(3.5))   ← 默认原生输出 3.50",
@@ -502,7 +504,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif([1, "two", 2.5])
         """,
         notes=(
-            "只能传一个实参。默认原生当前接受已接通的 int、loint、float、floats、dabou、str 或 list；列表元素读取的静态类型是动态值 ANY，可直接显示，但不参与直接算术。",
+            "只能传一个实参。默认原生当前接受已接通的 int、loint、float、floats、dabou、str、bool 或 list；列表元素读取的静态类型是动态值 ANY，可直接显示，但不参与直接算术。",
             "默认原生 int 与 loint 输出最短十进制；float/floats/dabou 固定两位小数，精确舍入与显式 cpp 对照一致。",
             "每条 printif 固定追加 LF；Windows 上也按 LF 输出，不转换 CRLF。",
             "自动刷新意味着报错前已经输出的行不会因崩溃而全部丢失。",
@@ -510,15 +512,18 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
-        "str-call", "str(数值或列表) · 转文本", "内建", READY,
-        "默认原生已实测 str(int/loint/float/floats/dabou/list) · 浮点固定两位小数",
+        "str-call", "str(数值、文本、布尔或列表) · 转文本", "内建", READY,
+        "默认原生已实测 str(int/loint/float/floats/dabou/str/bool/list) · 浮点固定两位小数",
         "str(表达式) 把数值转成文本。默认原生已实测 str(int/loint)：返回最短有符号十进制；"
         "float/floats/dabou 的转换默认原生也已实测，输出固定两位小数。"
         "str(list) 得到与 printif(list) 相同的文本，不额外加一层引号；"
+        "str(str) 得到带外层双引号并转义反斜线、双引号、LF、CR、TAB 的文本；"
+        "str(bool) 直接字面量保留源码拼写，变量或比较所得 bool 统一为 \"True\" 或 \"False\"。"
         "动态读取的字符串元素（静态类型 ANY）经 str(…) 转换后还会带引号并转义。"
         "结果可和其他 str 用 + 拼接后交给 printif 或 uibox。",
         syntax=(
             "str(数值表达式)   ← 默认原生已实测 int/loint/float/floats/dabou",
+            "str(布尔或文本表达式) ← 默认原生已实测，如 str(1 < 2) 输出 \"True\"、str(\"a\") 输出 \"a\"",
             "str(list表达式)   ← 默认原生已实测，例如 [1, \"a\"] 输出 [1, \"a\"]",
             "str(动态元素表达式) ← 字符串元素会显示带引号的转义形式",
             "printif(\"answer=\" + str(1 + 2))",
@@ -531,7 +536,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif("neg=" + str(-16))
         """,
         notes=(
-            "只接受恰好一个已接通的数值、list 或动态元素表达式；直接 str(\"a\")、str() 或多实参仍产生类型诊断。",
+            "只接受恰好一个已接通的数值、str、bool、list 或动态元素表达式；str() 或多实参仍产生类型诊断。",
+            "动态读取的输入字符串交给 str(…) 时按字符串转义显示，而不是返回原字符串。",
             "默认原生 int/loint 结果没有多余符号、前导零或空格，负数带一个 -。"
             "浮点结果固定两位小数；-0.004 到 -0.0 输出 0.00，按精确值在半个百分单位处向下舍入。",
             "str 同时是类型名；变量/函数不能覆盖它。",
@@ -649,7 +655,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "X-0.1.5 前瞻切片已实测：for 闭区间循环、break、continue",
             "X-0.1.5 前瞻切片已实测：list 字面量、索引/赋值、append、str/list 显示",
             "未实现：逻辑运算、切片、所有权释放、循环自引用保护及完整容器生态",
-            "未实现：andifs · ifos / rootos / rtos · afts · true / false",
+            "已实现：布尔字面量 true/True/false/False、比较结果存为 bool、bool 条件/显示、str(bool)、str(str)（默认原生与显式 cpp）",
+            "未实现：andifs · ifos / rootos / rtos · afts",
         ),
         notes=(
             "loint 与 float/floats/dabou 均已接通默认原生与 X Studio；浮点同型算术、比较、转换、格式化及运行期越界已实测；"

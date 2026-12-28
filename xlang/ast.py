@@ -29,6 +29,15 @@ class StrLiteral:
 
 
 @dataclass(frozen=True, slots=True)
+class BoolLiteral:
+    """``true``/``false`` in any ASCII letter case; spelling is retained."""
+
+    value: bool
+    spelling: str
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
 class VarRef:
     name: str
     span: SourceSpan
@@ -85,7 +94,7 @@ class RestTail:
 
 
 Expr: TypeAlias = (
-    IntLiteral | FloatLiteral | StrLiteral | VarRef | Call | UnaryNeg | BinaryOp
+    IntLiteral | FloatLiteral | StrLiteral | BoolLiteral | VarRef | Call | UnaryNeg | BinaryOp
     | ListLiteral | MemberAccess | IndexAccess | RestTail
 )
 

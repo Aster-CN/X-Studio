@@ -73,3 +73,4 @@
 
 - **收到 Aster m17072（审计口径）：** “检查astdio.xh已实装的附属关键字与函数，确保基础完整原始库属实，接下来即可三语言合作独立X语言和X Studio”。已以 ADR-0042 实测审计：默认 native 仅 9 个名称证实、4 个仅 cpp、9 个未实装；描述符不是完整库，因此**尚未达到“基础完整原始库属实”或立即全面三语言独立化的条件**。已纠正 lib/astdio.xh、xlang/basiclib.py、xlang/dictionary.py 与旧测试声明；未新增库实现、未改版本/标签。后续优先补默认 native 已定义缺口，不把定义登记当作实现。
 - **后记（ADR-0045）：** ADR-0043/0044后默认native实测现为12项`printif/scunif/ifinput/str/dif/if/ifs/elif/else/while/int/loint`；仅cpp `float/floats/dabou`；未实装`andifs/for/list/afts/ifos/rootos/rtos`。输入函数已移除旧65534行长上限、严格UTF-8、I/O错误分类并实测1,000,000字节行长；残余为产物固定32MiB arena总限。仍不属实完整原始库，不启动全面独立化完成声明；后续继续补剩余默认native真实缺口。
+- **后续路线（Aster m21760，2026-12-28；ADR-0053）：** “预备好，接下来再保证基本库成功后，直接导入通用json，早期先不做X风化”。已登记为**前置完成后的下一阶段路线**：先确保基础原始库成功，再直接导入通用 JSON；早期不做 X 风化。当前尚未实现 JSON，也不因该路线跳过剩余基础库缺口或提前冻结未定定义；具体 JSON 接口/来源/依赖与原生边界以后另立 ADR。

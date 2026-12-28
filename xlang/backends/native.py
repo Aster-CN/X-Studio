@@ -30,8 +30,9 @@ from .native_asm import (
 )
 from ..ir import (
     INT_MIN, INT_MAX, IRModule, IRSumFunction, IRFunction, IRExpr, IRStmt,
-    IRIntConst, IRFloatConst, IRStrConst, IRVar, IRUnaryNeg, IRBinary,
-    IRCall, IRConvert, IRIntToStr, IRNumberToStr, IRStrLen, IRCompare, IRAssign,
+    IRIntConst, IRFloatConst, IRStrConst, IRBoolConst, IRVar, IRUnaryNeg, IRBinary,
+    IRCall, IRConvert, IRIntToStr, IRNumberToStr, IRBoolToStr, IRStrQuote,
+    IRStrLen, IRCompare, IRAssign,
     IRListLiteral, IRListLen, IRListIndex, IRListToStr, IRAnyToStr,
     IRListAppend, IRListSet,
     IRPrint, IRShowMessage, IRIf, IRWhile, IRFor, IRBreak, IRContinue,
@@ -1967,6 +1968,9 @@ class NativeBackend(Backend):
         if isinstance(expr, IRStrConst):
             a.lea_rip(RAX, self._literal(expr.value))
             return
+        if isinstance(expr, IRBoolConst):
+            a.mov_ri(RAX, 1 if expr.value else 0)
+            return
         if isinstance(expr, IRFloatConst):
             value = float(expr.value)
             if expr.ty is XType.FLOAT:
@@ -2093,6 +2097,33 @@ class NativeBackend(Backend):
             self._fp_to_double_bits(expr.value.ty)
             a.mov_rr(RCX, RAX)
             a.call("rt_float_to_str")
+            return
+        if isinstance(expr, IRBoolToStr):
+            if expr.value.ty is not XType.BOOL:
+                self._unsupported("非 bool 的布尔转文本")
+            if isinstance(expr.value, IRBoolConst):
+                text = ('"True"' if expr.value.value else '"False"') \
+                    if expr.value.spelling in ("True", "False") \
+                    else f'"{expr.value.spelling}"'
+                a.lea_rip(RAX, self._literal(text))
+                return
+            when_false = self._fresh("bool.str.false")
+            done = self._fresh("bool.str.done")
+            self._emit_expr(expr.value)
+            a.test_rr(RAX, RAX)
+            a.jcc("e", when_false)
+            a.lea_rip(RAX, self._literal('"True"'))
+            a.jmp(done)
+            a.label(when_false)
+            a.lea_rip(RAX, self._literal('"False"'))
+            a.label(done)
+            return
+        if isinstance(expr, IRStrQuote):
+            if expr.value.ty is not XType.STR:
+                self._unsupported("非 str 的字符串转文本")
+            self._emit_expr(expr.value)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_str_quote")
             return
         if isinstance(expr, IRStrLen):
             if expr.value.ty is not XType.STR:
@@ -2238,9 +2269,13 @@ class NativeBackend(Backend):
             return
         self._unsupported(f"表达式节点 {type(expr).__name__}")
 
-    def _emit_compare(self, expr: IRCompare) -> None:
+    def _emit_compare(self, expr: IRExpr) -> None:
         a = self.a
         assert a is not None
+        if not isinstance(expr, IRCompare):
+            # X-0.1.5 bool variables/literals are already canonical 0/1.
+            self._emit_expr(expr)
+            return
         if expr.left.ty is XType.STR or expr.right.ty is XType.STR:
             if expr.left.ty is not XType.STR or expr.right.ty is not XType.STR or expr.op not in ("==", "!="):
                 self._unsupported("字符串比较")
@@ -2423,6 +2458,20 @@ class NativeBackend(Backend):
                 self._fp_to_double_bits(stmt.value.ty)
                 a.mov_rr(RCX, RAX)
                 a.call("rt_float_to_str")
+            elif stmt.value.ty is XType.BOOL:
+                if isinstance(stmt.value, IRBoolConst):
+                    a.lea_rip(RAX, self._literal(stmt.value.spelling))
+                else:
+                    when_false = self._fresh("bool.print.false")
+                    done = self._fresh("bool.print.done")
+                    self._emit_expr(stmt.value)
+                    a.test_rr(RAX, RAX)
+                    a.jcc("e", when_false)
+                    a.lea_rip(RAX, self._literal("True"))
+                    a.jmp(done)
+                    a.label(when_false)
+                    a.lea_rip(RAX, self._literal("False"))
+                    a.label(done)
             elif stmt.value.ty is XType.LIST:
                 self._emit_expr(stmt.value)
                 a.mov_rr(RCX, RAX)

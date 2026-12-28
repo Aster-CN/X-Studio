@@ -21,6 +21,8 @@ from ..ir import (
     INT_MIN,
     IRAssign,
     IRBinary,
+    IRBoolConst,
+    IRBoolToStr,
     IRBreak,
     IRCall,
     IRCompare,
@@ -40,6 +42,7 @@ from ..ir import (
     IRStmt,
     IRStrConst,
     IRStrLen,
+    IRStrQuote,
     IRSumFunction,
     IRFunction,
     IRUnaryNeg,
@@ -84,6 +87,21 @@ def _runtime() -> list[str]:
         "        if ((byte & 0xC0u) != 0x80u) ++count;",
         "    }",
         "    return count;",
+        "}",
+        "",
+        "std::string xrt_quote_str(const std::string& value) {",
+        "    std::string out;",
+        "    out.push_back('\\\"');",
+        "    for (unsigned char byte : value) {",
+        "        if (byte == '\\\\') out += \"\\\\\\\\\";",
+        "        else if (byte == '\\\"') out += \"\\\\\\\"\";",
+        "        else if (byte == '\\n') out += \"\\\\n\";",
+        "        else if (byte == '\\r') out += \"\\\\r\";",
+        "        else if (byte == '\\t') out += \"\\\\t\";",
+        "        else out.push_back(static_cast<char>(byte));",
+        "    }",
+        "    out.push_back('\\\"');",
+        "    return out;",
         "}",
         "",
         f"constexpr std::int64_t xrt_int_min = {INT_MIN};",
@@ -356,6 +374,8 @@ def _cpp_type(ty: XType) -> str:
         return "double"
     if ty is XType.STR:
         return "std::string"
+    if ty is XType.BOOL:
+        return "bool"
     raise BackendError(f"cpp backend cannot represent type {ty}", code="XLANG9004")
 
 
@@ -368,6 +388,8 @@ def _zero_value(ty: XType) -> str:
         return "0.0"
     if ty is XType.STR:
         return ""
+    if ty is XType.BOOL:
+        return "false"
     raise BackendError(f"cpp backend cannot allocate variable of type {ty}", code="XLANG9004")
 
 
@@ -400,6 +422,8 @@ class _Emitter:
         if isinstance(expr, IRStrConst):
             literal = _cpp_string_literal(expr.value)
             return f"std::string({literal}, sizeof({literal}) - 1)"
+        if isinstance(expr, IRBoolConst):
+            return "true" if expr.value else "false"
         if isinstance(expr, IRVar):
             return expr.name if self.plain_vars else _var(expr.name)
         if isinstance(expr, IRUnaryNeg):
@@ -426,6 +450,21 @@ class _Emitter:
             value = self.expr(expr.value)
             temp = self.temp()
             self.line(f"const std::string {temp} = xrt_float_to_str(static_cast<long double>({value}));")
+            return temp
+        if isinstance(expr, IRBoolToStr):
+            if isinstance(expr.value, IRBoolConst):
+                text = ('"True"' if expr.value.value else '"False"') \
+                    if expr.value.spelling in ("True", "False") else f'"{expr.value.spelling}"'
+                literal = _cpp_string_literal(text)
+                return f"std::string({literal}, sizeof({literal}) - 1)"
+            value = self.expr(expr.value)
+            temp = self.temp()
+            self.line(f"const std::string {temp} = ({value}) ? std::string(\"\\\"True\\\"\") : std::string(\"\\\"False\\\"\");")
+            return temp
+        if isinstance(expr, IRStrQuote):
+            value = self.expr(expr.value)
+            temp = self.temp()
+            self.line(f"const std::string {temp} = xrt_quote_str({value});")
             return temp
         if isinstance(expr, IRStrLen):
             value = self.expr(expr.value)
@@ -508,6 +547,11 @@ class _Emitter:
                 self.line(f"xrt_printif_loint({value});")
             elif stmt.value.ty in {XType.FLOAT, XType.FLOATS, XType.DABOU}:
                 self.line(f"xrt_printif_str(xrt_float_to_str(static_cast<long double>({value})));")
+            elif stmt.value.ty is XType.BOOL:
+                if isinstance(stmt.value, IRBoolConst):
+                    self.line(f"xrt_printif_str(std::string({_cpp_string_literal(stmt.value.spelling)}));")
+                else:
+                    self.line(f"xrt_printif_str(std::string(({value}) ? \"True\" : \"False\"));")
             else:
                 self.line(f"xrt_printif_str({value});")
             return

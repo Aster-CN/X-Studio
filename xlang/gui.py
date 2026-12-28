@@ -1570,7 +1570,7 @@ class XStudio(tk.Tk):
             # lines.  X strings are single-line, so exclude newlines here;
             # comment spans are raised above strings afterwards.
             ("string", r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\''),
-            ("keyword", r"\b(?:dif|ifs|if|elif|else|while|for|break|continue|ruturn|len)\b"),
+            ("keyword", r"\b(?:dif|ifs|if|elif|else|while|for|break|continue|ruturn|len|true|True|false|False)\b"),
             ("builtin", r"\b(?:printif|uibox|int|str)\b"),
             ("number", r"\b\d+\b"),
             ("operator", r"==|!=|<=|>=|[+\-*/%=<>]"),

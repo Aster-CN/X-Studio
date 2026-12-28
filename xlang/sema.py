@@ -15,6 +15,7 @@ from .ast import (
     AppendStmt,
     Assignment,
     BinaryOp,
+    BoolLiteral,
     BreakStmt,
     Call,
     Compare,
@@ -54,6 +55,8 @@ from .ir import (
     PRINTABLE_TYPES,
     IRAssign,
     IRBinary,
+    IRBoolConst,
+    IRBoolToStr,
     IRBreak,
     IRCall,
     IRCompare,
@@ -79,6 +82,7 @@ from .ir import (
     IRStmt,
     IRStrConst,
     IRStrLen,
+    IRStrQuote,
     IRSumFunction,
     IRFunction,
     IRUnaryNeg,
@@ -362,7 +366,7 @@ class SemanticAnalyzer:
                 # cannot fall through to the loop exit.  This is a small
                 # conservative rule, not a general constant-expression engine.
                 c = stmt.condition
-                if c.op in {"==", "<=", ">="} and c.left == c.right \
+                if isinstance(c, IRCompare) and c.op in {"==", "<=", ">="} and c.left == c.right \
                         and cls._always_returns(stmt.body) \
                         and not has_loop_break(stmt.body):
                     return True
@@ -377,11 +381,15 @@ class SemanticAnalyzer:
             return self._float_literal(expr)
         if isinstance(expr, StrLiteral):
             return IRStrConst(expr.value)
+        if isinstance(expr, BoolLiteral):
+            return IRBoolConst(expr.value, expr.spelling)
+        if isinstance(expr, Compare):
+            return self._compare(expr)
         if isinstance(expr, VarRef):
             if expr.name.lower() in _BOOL_LITERAL_NAMES:
                 self._fail(
                     "XV3206",
-                    f"布尔字面量 {expr.name!r} 已登记但本版尚未接通；不能把 true/false 当作变量",
+                    f"布尔字面量 {expr.name!r} 拼写未获确认；本版只接受 true、True、false、False 四种拼写，不能把它当作变量",
                     expr.span,
                 )
             ty = self._lookup(expr.name)
@@ -461,11 +469,15 @@ class SemanticAnalyzer:
                     return IRIntToStr(arg)
                 if arg.ty in FLOAT_TYPES:
                     return IRNumberToStr(arg)
+                if arg.ty is XType.BOOL:
+                    return IRBoolToStr(arg)
+                if arg.ty is XType.STR:
+                    return IRStrQuote(arg)
                 if arg.ty is XType.LIST:
                     return IRListToStr(arg)
                 if arg.ty is XType.ANY:
                     return IRAnyToStr(arg)
-                self._fail("XV3211", "str(...) 的参数必须是数值；本版不接受 str 转 str", expr.span)
+                self._fail("XV3211", "str(...) 的参数必须是数值、bool、str 或 list", expr.span)
             if expr.name == "len":
                 if len(expr.args) != 1:
                     self._fail("XV3217", "len(...) 需要且只需要一个 str 参数", expr.span)
@@ -581,7 +593,14 @@ class SemanticAnalyzer:
             self._fail("XV3216", "…… 只能在旧 dif 参数头和求和体内；不能放在一般表达式", expr.span)
         self._fail("XV3200", "未知表达式节点", expr.span)
 
-    def _compare(self, compare: Compare) -> IRCompare:
+    def _compare(self, compare: Compare | BoolLiteral | VarRef) -> IRExpr:
+        if isinstance(compare, BoolLiteral):
+            return self._expr(compare)
+        if isinstance(compare, VarRef):
+            value = self._expr(compare)
+            if value.ty is not XType.BOOL:
+                self._fail("XV3224", "单独的 ifs/while 条件必须是 bool 值", compare.span)
+            return value
         left = self._expr(compare.left)
         right = self._expr(compare.right)
         if left.ty in {XType.LIST, XType.ANY} or right.ty in {XType.LIST, XType.ANY}:
@@ -656,8 +675,8 @@ class SemanticAnalyzer:
                     stmt.span,
                 )
             value = self._expr(stmt.value)
-            if value.ty not in PRINTABLE_TYPES:
-                self._fail("XV3340", "printif 只输出数值、str、list 或其动态元素", stmt.span)
+            if value.ty not in PRINTABLE_TYPES and value.ty is not XType.BOOL:
+                self._fail("XV3340", "printif 只输出数值、bool、str、list 或其动态元素", stmt.span)
             return IRPrint(value)
         if isinstance(stmt, UiStmt):
             if self._returning is not None:

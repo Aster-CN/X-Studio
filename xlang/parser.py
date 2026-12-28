@@ -12,6 +12,7 @@ from .ast import (
     AppendStmt,
     Assignment,
     BinaryOp,
+    BoolLiteral,
     BreakStmt,
     Call,
     Compare,
@@ -157,7 +158,12 @@ class Parser:
     # ---- expressions -------------------------------------------------------
 
     def _parse_expr(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
-        return self._parse_additive(tokens, i)
+        left, i = self._parse_additive(tokens, i)
+        token = tokens[i] if i < len(tokens) else tokens[-1]
+        if token.kind in _COMPARE_KINDS:
+            right, i = self._parse_additive(tokens, i + 1)
+            return Compare(token.value, left, right, left.span), i
+        return left, i
 
     def _parse_additive(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
         left, i = self._parse_multiplicative(tokens, i)
@@ -184,6 +190,8 @@ class Parser:
 
     def _parse_primary_atom(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
         token = tokens[i] if i < len(tokens) else tokens[-1]
+        if token.kind == "IDENT" and token.value in {"true", "True", "false", "False"}:
+            return BoolLiteral(token.value in {"true", "True"}, token.value, token.span), i + 1
         if token.kind == "INT":
             return IntLiteral(self._int_literal_value(token), token.span), i + 1
         if token.kind == "FLOAT":
@@ -258,15 +266,14 @@ class Parser:
             break
         return expr, j
 
-    def _parse_condition(self, tokens: tuple[Token, ...], i: int) -> tuple[Compare, int]:
-        left, i = self._parse_expr(tokens, i)
+    def _parse_condition(self, tokens: tuple[Token, ...], i: int) -> tuple[Expr, int]:
+        condition, i = self._parse_expr(tokens, i)
+        if isinstance(condition, (Compare, BoolLiteral, VarRef)):
+            return condition, i
         token = tokens[i] if i < len(tokens) else tokens[-1]
-        if token.kind not in _COMPARE_KINDS:
-            raise error(
-                "XV2020", "ifs/while 的条件需要一个比较运算符（== != < <= > >=）", token.span
-            )
-        right, i = self._parse_expr(tokens, i + 1)
-        return Compare(token.value, left, right, left.span), i
+        raise error(
+            "XV2020", "ifs/while 的条件需要 bool 值或比较表达式（== != < <= > >=）", token.span
+        )
 
     def _parse_printif(self, tokens: tuple[Token, ...]) -> PrintStmt:
         first = tokens[0]

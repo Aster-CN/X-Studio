@@ -180,6 +180,22 @@ CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
         "root2_literal", ("^//", "printif"),
         "printif(^//)", "1.41\n",
     ),
+    (
+        "bool_literal_display", ("true", "false", "str", "printif"),
+        "printif(True)\nprintif(false)\nprintif(str(true))\nprintif(str(False))",
+        "True\nfalse\n\"true\"\n\"False\"\n",
+    ),
+    (
+        "bool_computed_display", ("true", "false", "str", "printif"),
+        "flag = 1 < 2\nprintif(flag)\nprintif(str(flag))\nprintif(2 >= 3)",
+        "True\n\"True\"\nFalse\n",
+    ),
+    (
+        "str_of_string_escapes", ("str", "printif"),
+        'printif(str("a\\"b\\\\c\\n"))\nprintif(str("x\\ty"))\n'
+        's = "a\\"b"\nprintif(str(s))',
+        '"a\\"b\\\\c\\n"\n"x\\ty"\n"a\\"b"\n',
+    ),
 )
 
 

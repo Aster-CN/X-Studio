@@ -190,13 +190,13 @@ class AuditCompilerTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "XNC2201")
         self.assertFalse(compatible(PYTHON, source, "deep.py"))
 
-    def test_bool_words_are_reserved_and_not_silently_variables(self) -> None:
+    def test_bool_words_are_reserved_and_unapproved_spellings_are_rejected(self) -> None:
         for source in ("True = 1\n", "dif false(int) -> int:\n    ruturn 0\n"):
             with self.subTest(source=source):
                 with self.assertRaises(DiagnosticError) as caught:
                     self.native.frontend(source, "bool.x")
                 self.assertEqual(caught.exception.code, "XV3102")
-        for word in ("true", "False", "TRUE"):
+        for word in ("TRUE", "FALSE", "TrUe", "fAlse"):
             with self.subTest(word=word):
                 with self.assertRaises(DiagnosticError) as caught:
                     self.native.frontend(f"printif({word})\n", "bool.x")

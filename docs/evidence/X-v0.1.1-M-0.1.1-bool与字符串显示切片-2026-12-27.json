@@ -1,0 +1,39 @@
+{
+  "slice": "bool_and_string_display",
+  "date": "2026-12-27",
+  "adr": "ADR-0052",
+  "software_version": "X v0.1.1 Beta",
+  "grammar_generation": "X-0.1.3",
+  "compatibility_generation": "M-0.1.1",
+  "ir_format": "xcf-ir/0.2",
+  "tests": {
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+    "ran": 447,
+    "passed": 446,
+    "skipped_existing": 1,
+    "failed": 0,
+    "errors": 0,
+    "log": ".tmp/bool-str-full-final.log",
+    "log_sha256": "c853b12c5d52b7357f355b0d99519eb73343a4f35319dccf3a28d416c9670977"
+  },
+  "real_example": {
+    "source": "examples/x_v015_bool_str_display.x",
+    "source_sha256": "30e9b14b3b8f38e4305b8892aa8662a63ad458e0a8af7896b9f8e8c5d91d97e9",
+    "pe_bytes": 12288,
+    "pe_sha256": "4f90264deb2356e851641261fa0e3ec4bb83d3a4c8cb8e439de04064cf2dae1c",
+    "exit_code": 0,
+    "stderr": "",
+    "stdout_lines": ["true", "True", "false", "False", "True", "\"True\"", "False", "\"a\\\"b\\\\c\\n\"", "\"x\\ty\""]
+  },
+  "audit": {
+    "file": "docs/evidence/astdio-audit-bool-str-2026-12-27.json",
+    "sha256": "c6dd60cd39525618ca041da895728cad944dc027557db0fb12d140a8abb394ef",
+    "cases": 29,
+    "manifest_passed": true,
+    "native_verified": 17,
+    "cpp_backend_only": [],
+    "not_implemented": ["andifs", "afts", "ifos", "rootos", "rtos"]
+  },
+  "pre_doc_xdisk": ".tmp/bool-str-pre-doc-xdisk.json",
+  "boundaries": ["astdio.xh remains partial", "logical && not implemented", "no repackage this slice", "xseed 0.3.0 WIP preserved"]
+}

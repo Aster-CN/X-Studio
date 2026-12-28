@@ -2,6 +2,14 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## `bool` 字面量、计算显示与 `str(str)` 转义 · 2026-12-27（ADR-0052；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- 默认自有 `native-x64` 与显式 `cpp` 诊断后端支持四种已确认布尔字面量拼写，比较结果可赋值给 `bool` 并可驱动 `if/ifs/while`。`printif` 直接布尔字面量保拼写、动态值输出 `True`/`False`；`str(bool)` 带双引号；`str(str)` 返回带双引号并转义 `\\`、`\"`、LF、CR、TAB 的显示文本。混写拼写仍 `XV3206`；逻辑 `&&` 仍未实现。
+- 新 `tests/test_bool_and_str_display.py` 6 条、示例 `examples/x_v015_bool_str_display.x`；全量 **`Ran 447 tests in 194.122s / OK (skipped=1)`**（446通过+1既有skip；日志 `.tmp/bool-str-full-final.log` SHA-256 `c853b12c5d52b7357f355b0d99519eb73343a4f35319dccf3a28d416c9670977`），真实 native 示例 exit0/stderr空。审计 JSON 29用例 manifest一致、native_verified17、未实现5项；与本轮 bool/显示增强是额外通用能力、未改 `astdio.xh` 导出。
+- **边界与路线：** 仍需补齐 `andifs/afts/ifos/rootos/rtos`，不能宣布基础原始库完整或立即全面三语言独立化。软件/正式语法/兼容/IR 版本、旧标签和旧 `dist` 不动；本轮未重打包，`xseed0.3.0` WIP保留未暂存。Aster m21760 已定下一步：**确认基础库成功后直接导入通用 JSON，早期不做 X 风化**；当前尚未实现 JSON。详见 [ADR-0052](docs/decisions/0052-bool字面量与字符串显示切片.md)、[ADR-0053](docs/decisions/0053-基础库后直接导入通用JSON早期不做X风化.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-bool与字符串显示切片-2026-12-27.md)。
+
 ## 固定根号 2 字面量 `^//` · 2026-12-27（ADR-0051；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

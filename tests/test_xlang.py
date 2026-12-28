@@ -240,7 +240,6 @@ class FrontendTests(unittest.TestCase):
             ('printif(1+"a")\n', "XV3203"),
             ('printif(-"a")\n', "XV3202"),
             ('printif("a"-"b")\n', "XV3204"),
-            ('printif(str("a"))\n', "XV3211"),
             ('printif(str())\n', "XV3210"),
             ('printif(str(1,2))\n', "XV3210"),
             ('x=1\nx="a"\n', "XV3302"),
@@ -320,7 +319,7 @@ class FrontendTests(unittest.TestCase):
 
     def test_indentation_and_control_statement_diagnostics(self) -> None:
         for text, code in [
-            ("while True:\n    printif(1)\n", "XV2020"),
+            ("while 1:\n    printif(1)\n", "XV2020"),
             ("ifs 1==1:\nprintif(1)\n", "XV2024"),
             ("ifs 1==1:\n    printif(1)\n        printif(2)\n", "XV2005"),
             ("elif 1==1:\n    printif(1)\n", "XV2021"),

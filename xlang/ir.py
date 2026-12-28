@@ -75,6 +75,19 @@ class IRStrConst(IRExpr):
 
 
 @dataclass(frozen=True)
+class IRBoolConst(IRExpr):
+    """Boolean value plus source spelling (used only for direct display)."""
+
+    value: bool
+    spelling: str
+    ty: XType = field(default=XType.BOOL, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.bool_const", "type": "bool",
+                "value": self.value, "spelling": self.spelling}
+
+
+@dataclass(frozen=True)
 class IRVar(IRExpr):
     name: str
     ty: XType
@@ -151,6 +164,28 @@ class IRNumberToStr(IRExpr):
 
     def to_obj(self) -> dict[str, object]:
         return {"kind": "ir.number_to_str", "type": "str", "value": self.value.to_obj()}
+
+
+@dataclass(frozen=True)
+class IRBoolToStr(IRExpr):
+    """Quoted boolean text: literal case retained, computed is True/False."""
+
+    value: IRExpr
+    ty: XType = field(default=XType.STR, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.bool_to_str", "type": "str", "value": self.value.to_obj()}
+
+
+@dataclass(frozen=True)
+class IRStrQuote(IRExpr):
+    """Visible double-quoted, escape-normalized view of a str (§85)."""
+
+    value: IRExpr
+    ty: XType = field(default=XType.STR, init=False)
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.str_quote", "type": "str", "value": self.value.to_obj()}
 
 
 @dataclass(frozen=True)
@@ -291,7 +326,7 @@ class IRShowMessage(IRStmt):
 
 @dataclass(frozen=True)
 class IRIf(IRStmt):
-    branches: tuple[tuple[IRCompare, tuple["IRStmt", ...]], ...]
+    branches: tuple[tuple[IRExpr, tuple["IRStmt", ...]], ...]
     else_body: tuple["IRStmt", ...]
 
     def to_obj(self) -> dict[str, object]:
@@ -307,7 +342,7 @@ class IRIf(IRStmt):
 
 @dataclass(frozen=True)
 class IRWhile(IRStmt):
-    condition: IRCompare
+    condition: IRExpr
     body: tuple["IRStmt", ...]
 
     def to_obj(self) -> dict[str, object]:
