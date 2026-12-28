@@ -58,3 +58,11 @@ stderr= ''
 
 **这是早期版本，是可执行程序，我们没有数字证书**；不承诺生产/关键/高安全适用，不要求关闭安全防护。`astdio.xh` 仍是 `partial` 实验描述符，不是完整原生标准库；逻辑运算补上的是语言级 bool 短路表达式，不能冒充 `andifs` 等仍登记的语句/关系函数。`native-x64` 生成/运行受支持子集不依赖宿主编译器或语言运行库，但编译种子/GUI 仍借用 CPython/Tk，显式 `cpp` 仍借 g++ 对照，C/Python 原生兼容仍是限域首片并保留明示的借用回退；不称完全独立化/全部换血/G4/自举完成。未重打包，旧 `dist` 不含本切片。`xseed0.3.0` 四份未提交 WIP 保留未暂存、不发布。后续仍按 ADR-0053：基础原始库确认成功后才直接导入通用 JSON，早期不做 X 风化；当前尚未实现 JSON，也未宣布基础原始库已经完整。
 
+## 7. 发布回执（2026-12-28）
+
+- 实现、测试、示例、审计与文档提交：`c19459da0bd741040bcee3ce2500560c9a3d0ee9`（`feat(logic): add bool logical operators with short circuit`）。主分支 `main`；旧标签不动、无新标签；软件/正式语法/兼容/IR 版本不变；未重打包，旧 `dist` 不含本切片。
+- 已推 Gitee `gitee`：`9d62424..c19459d  main -> main`；已推 GitHub HTTPS：`9d62424..c19459d  HEAD -> main`。推送后 `git ls-remote`：GitHub `https://github.com/Aster-CN/X-Studio.git refs/heads/main` 与 Gitee `refs/heads/main` 均为 `c19459da0bd741040bcee3ce2500560c9a3d0ee9`，等于本地 `HEAD`。
+- 旧标签核验：`v0.1.0-beta` peel 后 `bffa87cccad367939f233cbca9ddc54b4ac45766`、`v0.1.1-beta` peel 后 `b8616d83ea6a77994795ffa1157fe3d915c7b1df`，两端不变。
+- 推送过程失败留档：①默认 PATH 的 Git ssh 出现 `fatal error - couldn't create signal pipe, Win32 error 5`；②以 `GIT_SSH_COMMAND` 指向既有 `.tmp/git-ssh-wrapper.cmd` 时由 `sh.exe` 报同类 signal pipe 错误；③以 `GIT_SSH` 指向 wrapper、在获准读取既有发布密钥后，Gitee 成功、GitHub 返回 `Permission denied (publickey)`。随后仅只读使用既有 GitHub 凭据（不记录其内容）经 HTTPS 推送成功，未更改远端配置、未新建凭据。发布路径是使用本仓库既有授权材料，不是改写系统工具链。
+- 推送后 `tools/xdisk.py --need 0 --json` → `.tmp/logical-postpush-xdisk.json`，`checked_at=2026-12-28T15:25:01+08:00`：X used **1,167,470,891 B**、D free **179,088,789,504 B**、headroom **71,714,607,104 B**；quota=50,000,000,000 B、floor=107,374,182,400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。仍高于100GiB底线且低于50GB基线。
+- `git status --short` 为空；`xseed0.3.0` 阶段工作已保存在独立 `wip/paused-basic-library-20261222` 分支（未并入 main、未发布），本次提交不包含；旧包与旧标签保留。此为 feature commit 推送回执；其后另以 docs 提交同步本回执，最终 main 以 docs 提交为准。

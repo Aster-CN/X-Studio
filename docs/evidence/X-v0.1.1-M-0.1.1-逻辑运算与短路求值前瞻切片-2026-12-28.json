@@ -4,7 +4,7 @@
   "timezone": "Asia/Shanghai",
   "slice": "logical-operators-and-short-circuit",
   "decision": "ADR-0054",
-  "status": "implemented_verified_documented_pending_commit",
+  "status": "implemented_verified_pushed",
   "versions": {
     "software": "0.1.1-beta",
     "release_label": "X v0.1.1 Beta",
@@ -162,9 +162,18 @@
     "no malicious-input security audit; not complete library/G4/self-hosting claim"
   ],
   "release": {
-    "commit": null,
-    "pushed": false,
-    "receipt": "to be recorded after commit and push"
+    "commit": "c19459da0bd741040bcee3ce2500560c9a3d0ee9",
+    "pushed": true,
+    "receipt": "docs/evidence/X-v0.1.1-M-0.1.1-逻辑运算与短路求值前瞻切片-2026-12-28.md §7; docs/history/历史册.md; docs/STORAGE-LEDGER.md",
+    "github_main": "c19459da0bd741040bcee3ce2500560c9a3d0ee9",
+    "gitee_main": "c19459da0bd741040bcee3ce2500560c9a3d0ee9",
+    "old_tags_unchanged": {
+      "v0.1.0-beta": "bffa87cccad367939f233cbca9ddc54b4ac45766",
+      "v0.1.1-beta": "b8616d83ea6a77994795ffa1157fe3d915c7b1df"
+    },
+    "new_tag": null,
+    "repackaged": false,
+    "notes": "Gitee push成功: 9d62424..c19459d main -> main；GitHub HTTPS push成功: 9d62424..c19459d HEAD -> main；ls-remote两端main均等于本地HEAD。默认ssh/GIT_SSH_COMMAND失败留档；GIT_SSH经既有repo-local wrapper的Gitee成功；GitHub SSH发布密钥被拒后仅使用既有凭据经HTTPS成功，凭据内容不记录。"
   },
   "storage_post_doc": {
     "file": ".tmp/logical-post-doc-xdisk.json",
@@ -172,6 +181,21 @@
     "d_free_bytes": 179090300928,
     "x_used_bytes": 1166991294,
     "headroom_bytes": 71716118528,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "reasons": [],
+    "warnings": []
+  },
+  "storage_post_push": {
+    "file": ".tmp/logical-postpush-xdisk.json",
+    "checked_at": "2026-12-28T15:25:01+08:00",
+    "d_free_bytes": 179088789504,
+    "x_used_bytes": 1167470891,
+    "headroom_bytes": 71714607104,
     "quota_bytes": 50000000000,
     "floor_bytes": 107374182400,
     "ok": true,
