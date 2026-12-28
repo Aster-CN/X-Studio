@@ -4,7 +4,7 @@
   "timezone": "Asia/Shanghai",
   "slice": "native-json-stringify-string-escaping",
   "decision": "ADR-0057",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed_main",
   "versions": {
     "software": "0.1.1-beta",
     "release_label": "X v0.1.1 Beta",
@@ -163,12 +163,29 @@
   ],
   "disclosure": "Early version; X Studio and generated programs are executable Windows PE files; we have no digital certificate.",
   "release": {
-    "status": "pending_commit_and_push",
-    "commit": null,
-    "github_main": null,
-    "gitee_main": null,
-    "pushed": false,
+    "status": "pushed_main_verified",
+    "commit": "502f0a90afc3069e0cd1b8e25a3c33b05c46ac79",
+    "github_main": "502f0a90afc3069e0cd1b8e25a3c33b05c46ac79",
+    "gitee_main": "502f0a90afc3069e0cd1b8e25a3c33b05c46ac79",
+    "pushed": true,
     "old_tags_moved": false,
-    "repacked": false
+    "repacked": false,
+    "tag": "none_new",
+    "note": "main advanced only; old v0.1.0-beta/v0.1.1-beta tags unchanged; docs receipt follows as separate commit"
+  },
+  "storage_postpush": {
+    "checked_at": "2026-12-28T17:23:41+08:00",
+    "used_bytes": 1227832901,
+    "free_bytes": 155769745408,
+    "headroom_bytes": 48395563008,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": []
   }
 }

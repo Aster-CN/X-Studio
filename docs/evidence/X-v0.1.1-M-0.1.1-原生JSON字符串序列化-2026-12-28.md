@@ -55,3 +55,9 @@ Python `json` 只作测试 oracle，不进入被测 native 程序的生成/执�
 - `X v0.1.1 Beta` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2` 与旧标签均不动；未重打包，旧 `dist` 不含本轮及以后源码。xseed0.3.0 等未提交 WIP 保留在独立 `wip/paused-basic-library-20261222` 分支，不并入 main、不发布。
 - 仍非完整 JSON 库/完整原始库/G4/Studio 完全独立化/自举：缺对象/数组/数字/bool/null 编码、解析树、字段/值访问、数字转换/范围检查、格式化、X 风化或 Unicode 解码语义；没有全面恶意输入安全审计；raw UTF-8 原样保留是协议设计而非对任意消费端互操作的安全保证。
 - 早期版本、可执行程序、没有数字证书的显著告知保留。发布回执（GitHub/Gitee main SHA）在本证据 JSON 及历史账本收尾记录中补记。
+
+## 发布回执（2026-12-28 17:23，ADR-0057）
+
+- 功能提交 **`502f0a90afc3069e0cd1b8e25a3c33b05c46ac79`** 已推 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 `main`；随后两端 `ls-remote refs/heads/main` 均回该 SHA，与本地一致。仅推进 main；旧标签 `v0.1.0-beta`、`v0.1.1-beta` 未移动，未建新标签/未重打便携包。
+- GitHub 使用既有 `D:\office\_keys\github_token.txt` 所载本轮已有授权的本地令牌，仅内存中生成 HTTPS 请求头并显式 `http.sslBackend=openssl`；未打印/复制令牌入仓、未改 remote 或系统 Git 配置。Gitee 用既有 `.tmp/git-ssh-wrapper.cmd` 与已授权密钥。
+- 推送后 `.tmp/json-stringify-postpush-xdisk.json`（`2026-12-28T17:23:41+08:00`）：X used **1,227,832,901 B**、D free **155,769,745,408 B**、headroom **48,395,563,008 B**；quota=50,000,000,000 B、floor=107,374,182,400 B，ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。增量仅仓内源码/测试/文档/Git对象，无新下载/安装/第三方包/付费云/后台常驻，不改AsterAI/系统盘；无独立可信token账单，不虚报金额/余额。证据JSON已写入功能SHA/两远端SHA/推送后快照；随后仅docs回执同步main。
