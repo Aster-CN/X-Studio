@@ -51,3 +51,10 @@ True
 ## 文档后快照
 
 - .tmp/json-postdoc-xdisk.json（2026-12-28T16:11:21+08:00）：X used **1,187,390,039 B**、D free **179,067,785,216 B**、headroom **71,693,602,816 B**；quota=50000000000 B、floor=107374182400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。文档写入仅增加约24–27KB仓内占用，仍在50GB基线与100GiB底线内。
+
+## 发布回执（2026-12-28）
+
+- 功能提交 **`06f7c2ab4bee3aa6c92e03a3095ce97fb91bad2a`** `feat(native): add strict JSON syntax validation` 已推送至 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 `main`；推送后 `git ls-remote` 两端均为该完整 SHA，与本地 HEAD 一致。docs 回执另以独立提交同步同一 `main`，不移动旧标签、不打新标签、不重打包。
+- 发布通道留档：Gitee 直连 Git ssh 遇 `sh.exe` signal pipe `Win32 error 5`，改用仓内既有 `.tmp/git-ssh-wrapper.cmd` 与 `GIT_SSH` 成功；GitHub HTTPS 在 schannel 下报 `SEC_E_NO_CREDENTIALS`，改用本机既有 OpenSSL 后端和既有授权凭据（只在子进程临时使用，不打印/落盘/改 remote 或配置）成功后已用 `ls-remote` 复核。这是发布通道排障，不改变功能/测试结论。
+- 推送后 `.tmp/json-postpush-xdisk.json`（`2026-12-28T16:17:25+08:00`）：X used **1,187,813,206 B**、D free **162,838,298,624 B**、headroom **55,464,116,224 B**；quota=50,000,000,000 B、floor=107,374,182,400 B；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`、reasons/warnings=[]。D 盘读数有外层波动，但远高于 100GiB 底线，X 仍在 50GB 基线内。
+- 未产生新的下载/安装/第三方包/后台常驻/付费云调用；无独立可信本轮 token 账单读数，不虚报实际金额或余额。旧 `v0.1.0-beta`/`v0.1.1-beta` 未移动；`xseed0.3.0` 四文件 WIP 留在独立 `wip/paused-basic-library-20261222` 分支，不混入本次发布。基础原始库仍未补齐五项，不能称完整原始库或完成全部独立化。

@@ -4,7 +4,7 @@
   "timezone": "Asia/Shanghai",
   "slice": "native-json-valid-rfc8259-first-slice",
   "decision": "ADR-0055",
-  "status": "implemented_verified_docs_prepared",
+  "status": "implemented_verified_pushed",
   "versions": {
     "software": "0.1.1-beta",
     "release_label": "X v0.1.1 Beta",
@@ -158,10 +158,18 @@
     "xseed 0.3.0 WIP remains on separate wip branch and is not part of this main change."
   ],
   "release": {
-    "commit": null,
-    "github_main": null,
-    "gitee_main": null,
-    "pushed": false
+    "commit": "06f7c2ab4bee3aa6c92e03a3095ce97fb91bad2a",
+    "github_main": "06f7c2ab4bee3aa6c92e03a3095ce97fb91bad2a",
+    "gitee_main": "06f7c2ab4bee3aa6c92e03a3095ce97fb91bad2a",
+    "pushed": true,
+    "github_url": "https://github.com/Aster-CN/X-Studio",
+    "gitee_url": "https://gitee.com/Aster-home/X-Studio",
+    "old_tags_moved": false,
+    "repacked": false,
+    "push_notes": [
+      "Gitee direct ssh hit sh signal pipe; existing authorized GIT_SSH wrapper succeeded.",
+      "GitHub HTTPS with schannel failed; existing authorized OpenSSL backend plus existing GitHub token succeeded without printing token or changing remotes/toolchain."
+    ]
   },
   "storage_post_doc": {
     "checked_at": "2026-12-28T16:11:21+08:00",
@@ -178,5 +186,21 @@
     "reasons": [],
     "warnings": [],
     "file": ".tmp/json-postdoc-xdisk.json"
+  },
+  "storage_post_push": {
+    "checked_at": "2026-12-28T16:17:25+08:00",
+    "used_bytes": 1187813206,
+    "free_bytes": 162838298624,
+    "headroom_bytes": 55464116224,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": [],
+    "file": ".tmp/json-postpush-xdisk.json"
   }
 }
