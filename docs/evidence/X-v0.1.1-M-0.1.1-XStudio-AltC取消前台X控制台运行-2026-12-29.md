@@ -92,4 +92,5 @@
 
 ## 提交与双端推送回执
 
-待功能提交与 GitHub/Gitee 推送后追加。
+- 功能/测试/证据提交 **`d2cf1d911d4011d7e3d93ea6dd5867e743f3a866`**（`feat(xstudio): cancel foreground native X console runs with Alt+C`，14 文件、585 行新增/6 删除；树 `fa7775ec428ed297608528cf276f059ef9ed9af8`）已推 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 `main`。Gitee 经既有 SSH 包装器普通快进；GitHub 本机 SSH 未用作成功证据，改由既有授权 Git Data API 上传与本地完全相同的 blob/tree/commit，校验树/提交 SHA 一致后 `force=false` 快进。推送后 GitHub API 复读 ref 与 Gitee `ls-remote` 及本地 HEAD 均为该 SHA，旧标签未移动。
+- 推送后 `.tmp/altc-postpush-xdisk.json`（2026-12-29T15:11:05+08:00）：X used **1,292,124,809 B**、D free **155,585,671,168 B**、headroom **48,211,488,768 B**；quota 50,000,000,000／floor 107,374,182,400；ok/floor_ok/baseline_ok=true、experiment/over_baseline=false、reasons/warnings=[]。此回执文档另提交并双推同步；仍不改版本、旧标签、旧 dist 与 xseed 0.3.0 WIP，未重打包。

@@ -3,7 +3,7 @@
   "title": "X Studio Alt+C 取消前台 X 控制台运行",
   "date": "2026-12-29",
   "decision": "ADR-0061",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "versions": {
     "software": "0.1.1-beta",
     "release_label": "X v0.1.1 Beta",
@@ -139,7 +139,30 @@
       "reasons": [],
       "warnings": []
     },
-    "post_doc_used_delta_bytes": 3714
+    "post_doc_used_delta_bytes": 3714,
+    "post_push_snapshot": ".tmp/altc-postpush-xdisk.json",
+    "post_push": {
+      "checked_at": "2026-12-29T15:11:05+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155585671168,
+      "need_bytes": 0,
+      "projected_free_bytes": 155585671168,
+      "headroom_bytes": 48211488768,
+      "projected_headroom_bytes": 48211488768,
+      "used_bytes": 1292124809,
+      "projected_used_bytes": 1292124809,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
+    }
   },
   "boundaries": [
     "only Alt+C cancellation of current foreground X console run in X Studio",
@@ -150,11 +173,20 @@
     "xseed 0.3.0 WIP remains on its unmerged branch; old tags and dist are untouched"
   ],
   "release": {
-    "commit": null,
-    "github_main": null,
-    "gitee_main": null,
-    "pushed": false,
-    "receipt": "pending"
+    "commit": "d2cf1d911d4011d7e3d93ea6dd5867e743f3a866",
+    "tree": "fa7775ec428ed297608528cf276f059ef9ed9af8",
+    "short": "d2cf1d9",
+    "subject": "feat(xstudio): cancel foreground native X console runs with Alt+C",
+    "files_changed": 14,
+    "github_main": "d2cf1d911d4011d7e3d93ea6dd5867e743f3a866",
+    "gitee_main": "d2cf1d911d4011d7e3d93ea6dd5867e743f3a866",
+    "pushed": true,
+    "force": false,
+    "transports": [
+      "Gitee: existing SSH wrapper",
+      "GitHub: authorized Git Data API exact blobs/tree/commit then fast-forward ref"
+    ],
+    "receipt": "feature commit and both remote main verified at this SHA; receipt docs follow in a separate commit"
   },
   "notice": "early version; executables; no digital certificate"
 }
