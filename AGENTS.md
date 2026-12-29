@@ -166,3 +166,8 @@
 ## 三（续）. 规则62
 
 **两操作数链接语句 `&` / `=&=`（2026-12-29，Aster 第一手《定义填空录》§31b，ADR-0062）。** 默认 native-x64 与显式 cpp 均支持两种等价拼写的独立顶层二操作数语句：按既有 printif 可打印格式依次输出左右值，中间全角逗号 `，`，本版行末补 LF；bool 字面量保留拼写。只实现已确认最小片，结果存储、实参/返回、括号嵌套、第三操作数、优先级/结合性/链式契约仍未冻结，相关写法报 `XV2031`，返回型 `dif` 体内按副作用限制 `XV3403`；`&` 不是按位与/逻辑 `&&`。保留 `astdio.xh` 17 导出与五项未实现，不称完整原始库/G4。版本/标签/旧 dist/xseed 0.3.0 WIP 不动；定向、全量、审计、存储查证据 `docs/evidence/X-v0.1.1-M-0.1.1-两操作数链接语句-2026-12-29.md/.json`。
+
+
+## 三（续）. 规则63
+
+**Compiler 公共入口默认原生后端对齐（2026-12-29，ADR-0063）。** `xlang.driver.Compiler()` 无 `backend=` 时现延迟创建自有 `NativeBackend()`，与CLI/X Studio默认一致；`Compiler(CppBackend())` 仍为诊断/历史显式路径，不删后端、不静默回退。旧C++文本/checked回归显式注入CppBackend，新 `test_compiler_without_backend_uses_native_default` 实际编译运行native PE。初跑10失败与后续1文本失败均已留档修正；定向8/8、全量507中506过+1既有skip、0失败/错误，log SHA-256 `4f8d9b5fa64561641778bd292f353e56645ebc661c5c6d4c547fbddaac779394`。仅修入口不一致，不改语法/IR/导出/机器码；版本、旧标签/旧dist、xseed0.3 WIP不动。仍非完整原始库/全后端一致/G4/Studio完全独立/自举，早期版本/可执行程序/没有数字证书告知保留。证据 `docs/evidence/X-v0.1.1-M-0.1.1-Compiler默认原生入口对齐-2026-12-29.md/.json`。

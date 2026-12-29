@@ -1,0 +1,99 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "compiler-default-native-backend",
+  "date": "2026-12-29",
+  "decision": "ADR-0063",
+  "status": "implemented_verified_pending_push",
+  "authors": {
+    "theory": "Aster-ded (Aster)",
+    "code": "DSH Agent"
+  },
+  "versions": {
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "scope": {
+    "changed_production": [
+      "xlang/driver.py"
+    ],
+    "changed_tests": [
+      "tests/test_native_backend.py",
+      "tests/test_xlang.py",
+      "tests/test_xlang_dif.py",
+      "tests/test_xlang_v013.py"
+    ],
+    "api_default": "NativeBackend",
+    "explicit_cpp_preserved": true,
+    "language_or_ir_change": false
+  },
+  "tests": {
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_native_backend -v",
+      "ran": 8,
+      "passed": 8,
+      "result": "OK",
+      "seconds": 1.185,
+      "log": ".tmp/default-native-targeted.log",
+      "log_sha256": "ce97bec461686a66252f645050f4ed75f23e747f27cc037dee1e27dfb6eaba45"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "ran": 507,
+      "passed": 506,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "result": "OK (skipped=1)",
+      "seconds": 358.696,
+      "log": ".tmp/default-native-full.log",
+      "log_bytes": 149226,
+      "log_sha256": "4f8d9b5fa64561641778bd292f353e56645ebc661c5c6d4c547fbddaac779394"
+    },
+    "direct_contract": {
+      "type": "NativeBackend",
+      "info_name": "native-x64"
+    },
+    "failure_history": [
+      "79 tests: 10 legacy failures under native default; explicit CppBackend tagging applied",
+      "one remaining C++ text assert on native bytes; explicit CppBackend.emit selected"
+    ]
+  },
+  "storage_pre_docs": {
+    "used_bytes": 1318623190,
+    "free_bytes": 155558916096,
+    "headroom_bytes": 48184733696,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "warnings": []
+  },
+  "boundaries": [
+    "only Compiler default backend selection changed; no grammar/IR/ABI/library export change",
+    "explicit CppBackend retained for diagnostics/history; no parity claim for explicit cpp cyclic arithmetic",
+    "C/Python explicit compatibility fallback, compiler seed and X Studio/Tk still borrow hosts",
+    "not complete original standard library/G4/fully independent Studio/self-hosting",
+    "early version, executable program and no code-signing certificate notices remain"
+  ],
+  "release": {
+    "state": "pending_commit_push",
+    "old_tags_untouched": true,
+    "dist_repacked": false
+  },
+  "storage_post_docs": {
+    "used_bytes": 1315220420,
+    "free_bytes": 155562266624,
+    "headroom_bytes": 48188084224,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "warnings": [],
+    "note": "used decreased after test temporary artifact cleanup; not a documentation net reduction"
+  }
+}

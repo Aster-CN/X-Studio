@@ -22,6 +22,7 @@ from xcf.diagnostics import BackendError, DiagnosticError
 from xlang import (M_COMPATIBILITY_GENERATION, RELEASE_CHANNEL,
                    X_GRAMMAR_GENERATION, __version__)
 from xlang.backends.base import BackendInfo, EmitOnlyBackend
+from xlang.backends.cpp import CppBackend
 from xlang.driver import Compiler
 from xlang.modes import (
     HEADED,
@@ -174,9 +175,12 @@ class FrontendTests(unittest.TestCase):
         )
         self.assertEqual(module.mode, HEADLESS)
         self.assertEqual(len(module.statements), 3)
-        self.assertIn("## not a comment # nor this", self.compiler.emit(module))
-        self.assertIn("visible", self.compiler.emit(module))
-        self.assertNotIn("unseen", self.compiler.emit(module))
+        # String literals survive into the explicit C++ mapping.  Native
+        # emit() is machine code, so use the legacy backend for text checks.
+        emitted = Compiler(CppBackend()).emit(module)
+        self.assertIn("## not a comment # nor this", emitted)
+        self.assertIn("visible", emitted)
+        self.assertNotIn("unseen", emitted)
 
     def test_x011_single_hash_is_strict_and_block_comments_do_not_nest(self) -> None:
         for text in [
@@ -333,7 +337,9 @@ class FrontendTests(unittest.TestCase):
     def test_uibox_type_rules_and_no_console_mixing(self) -> None:
         gui = self.ir('uibox("title", "body" + str(1))\n')
         self.assertTrue(gui.uses_gui)
-        cpp = self.compiler.emit(gui)
+        # This legacy assertion describes the explicit C++ mapping.  The
+        # default Compiler() now selects the native x64 backend.
+        cpp = Compiler(CppBackend()).emit(gui)
         self.assertIn("wWinMain", cpp)
         self.assertIn("MessageBoxW", cpp)
         self.assertNotIn("int main()", cpp)
@@ -343,7 +349,9 @@ class FrontendTests(unittest.TestCase):
         )
 
     def test_checked_arithmetic_is_emitted_and_original_ir_is_serializable(self) -> None:
-        cpp = self.compiler.emit(self.ir("x=1\ny=(x+2)*3\nwhile y>2:\n    y=y-1\nprintif(y)\n"))
+        # Legacy explicit-C++ expectation: checked xrt helpers are not the
+        # now-default native cyclic arithmetic contract.
+        cpp = Compiler(CppBackend()).emit(self.ir("x=1\ny=(x+2)*3\nwhile y>2:\n    y=y-1\nprintif(y)\n"))
         for helper in ("xrt_add", "xrt_sub", "xrt_mul", "while (true)"):
             self.assertIn(helper, cpp)
         obj = json.loads(self.ir('s="a"+str(1)\nprintif(s)\n').to_json())
@@ -380,7 +388,8 @@ class NativeXTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tmp = ROOT / ".testtmp" / ("xlang-" + uuid.uuid4().hex[:10])
         cls.tmp.mkdir(parents=True, exist_ok=False)
-        cls.compiler = Compiler()
+        # Compatibility preservation suite for the pre-native checked backend.
+        cls.compiler = Compiler(CppBackend())
         cls.exe = {}
 
         programs = {

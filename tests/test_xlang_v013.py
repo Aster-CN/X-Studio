@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 
 from xcf.diagnostics import DiagnosticError
 from xlang import M_COMPATIBILITY_GENERATION, X_GRAMMAR_GENERATION
+from xlang.backends.cpp import CppBackend
 from xlang.driver import Compiler
 
 
@@ -22,7 +23,9 @@ class X013Tests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.root = ROOT / ".testtmp" / ("x013-" + uuid.uuid4().hex)
         cls.root.mkdir(parents=True, exist_ok=True)
-        cls.compiler = Compiler()
+        # Explicit legacy C++ checked arithmetic expectations below predate
+        # admissibility of cyclic native arithmetic (ADR-0059).
+        cls.compiler = Compiler(CppBackend())
 
     @classmethod
     def tearDownClass(cls) -> None:

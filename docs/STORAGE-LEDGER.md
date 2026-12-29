@@ -918,3 +918,10 @@
 
 - 功能提交 `8861e9e4232dabf440acb4c4df7b293fc87fc087` 已同时推 GitHub/Gitee `main`，两端核对同 SHA；旧标签/旧dist/xseed WIP不动。
 - 推送后 xdisk（19:07:24）：used 1,314,415,995 B，free 155,563,147,264 B，headroom 48,188,964,864 B，quota 50,000,000,000 B，floor 107,374,182,400 B，ok/floor_ok/baseline_ok=true，warnings=[]。
+
+### Compiler 默认原生入口闭环（2026-12-29，ADR-0063）
+
+- 写入前 xdisk：used 1,318,623,190 B，free 155,558,916,096 B，headroom 48,184,733,696 B，quota 50,000,000,000 B，floor 107,374,182,400 B，ok/floor_ok/baseline_ok=true，warnings=[]。
+- 本轮只改 `xlang/driver.py` 一个默认后端分支和5个测试文件；全量日志149226B、定向日志，无新下载/安装/第三方包/云调用。版本 `X v0.1.1 Beta`／`X-0.1.3`／`M-0.1.1`／`xcf-ir/0.2`、旧标签/旧dist/xseed WIP不动，未重打包。
+- 全量507中506过+1既有skip、0失败；这是公共入口一致性修正，不是新材料/运行时库实现，不能据此声称原始库完整/G4/完全独立。
+- 文档写入后xdisk复核：used 1,315,220,420 B，free 155,562,266,624 B，headroom 48,188,084,224 B，quota 50,000,000,000 B，floor 107,374,182,400 B，ok/floor_ok/baseline_ok=true，warnings=[]。较写前下降来自测试临时产物清理，不表示文档净减。

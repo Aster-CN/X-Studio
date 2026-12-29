@@ -30,8 +30,8 @@ class Compiler:
 
     def __init__(self, backend: "Backend | None" = None) -> None:
         if backend is None:
-            from .backends.cpp import CppBackend
-            backend = CppBackend()
+            from .backends.native import NativeBackend
+            backend = NativeBackend()
         self.backend = backend
 
     def frontend(self, text: str, source: str = "<memory>") -> IRModule:

@@ -45,6 +45,15 @@ class NativeBackendTests(unittest.TestCase):
     def run_exe(self, exe: Path, timeout: float = 15) -> subprocess.CompletedProcess[bytes]:
         return subprocess.run([str(exe)], capture_output=True, timeout=timeout)
 
+    def test_compiler_without_backend_uses_native_default(self) -> None:
+        compiler = Compiler()
+        self.assertIsInstance(compiler.backend, NativeBackend)
+        exe = self.tmp / "default-compiler.exe"
+        compiler.build_text('printif("native-default")\n', "default-compiler.x", exe)
+        result = self.run_exe(exe)
+        self.assertEqual((result.returncode, result.stderr), (0, b""))
+        self.assertEqual(result.stdout, b"native-default\n")
+
     def test_console_control_flow_recursion_and_strings(self) -> None:
         exe = self.build(
             "core",

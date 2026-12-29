@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## Compiler 公共入口默认原生后端对齐 · 2026-12-29（ADR-0063；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- `xlang.driver.Compiler()` 省略 backend 时现选择自有 `NativeBackend()`；显式 `Compiler(CppBackend())` 仍可用于诊断/对照。
+- 修的是库入口与 CLI/X Studio 默认路径不一致；不改语言语法、IR、库导出、版本或旧标签。
+- 旧 C++ 文本/checked 回归显式注入 CppBackend，不删除断言；新回归实际编译运行默认 native PE。
+- 定向8/8；全量507中506过+1既有skip、0失败/错误。详见 [ADR-0063](decisions/0063-Compiler公共入口默认原生后端对齐.md)。
+
 ## 两操作数链接语句 `&` / `=&=` · 2026-12-29（ADR-0062；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

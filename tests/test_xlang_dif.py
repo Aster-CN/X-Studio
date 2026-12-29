@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
 
 from xcf.diagnostics import DiagnosticError
 from xlang import Compiler
+from xlang.backends.cpp import CppBackend
 from xlang.ir import IRCall, IRFunction, IRReturn, IRSumFunction
 
 
@@ -123,7 +124,9 @@ class DifNativeTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.tmp = ROOT / ".testtmp" / ("dif-" + uuid.uuid4().hex[:10])
         cls.tmp.mkdir(parents=True, exist_ok=False)
-        cls.compiler = Compiler()
+        # Keep exercising the legacy explicit C++ checked semantics here;
+        # Compiler() itself now defaults to the native x64 backend.
+        cls.compiler = Compiler(CppBackend())
         cls.exe: dict[str, Path] = {}
         programs = {
             "recsum": RECSUM + "printif(sumto(5))\n",
