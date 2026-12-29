@@ -896,3 +896,10 @@
 
 
 - **功能/证据提交与双端推送回执（2026-12-29T14:39:32+08:00）：** `596a755e504a1cbd05e75bc2d4f98190a3863aa5`（`feat(xlang): implement first-hand directional assignment and identity syntax`，18文件，树 `365c2270682bd8e5bf7e4e20e416f848a4caa3d7`）已推 GitHub/Gitee `main` 同 SHA、本地 HEAD 一致；旧标签/旧 dist/xseed0.3.0 WIP未动。Gitee用既有`GIT_SSH`包装器；GitHub本地SSH公钥被拒后，用既有授权Git Data API上传同样blob/tree/commit、校验SHA并`force=false`快进，API复读同SHA；未输出/修改凭据。推送后`.tmp/directional-postpush-xdisk.json`（2026-12-29T14:39:32+08:00）：X used **1,289,993,438 B**、D free **155,587,874,816 B**、headroom **48,213,692,416 B**、quota 50,000,000,000 B、floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。回执docs随后单独同步两端。
+
+### 2026-12-29 · X Studio Alt+C 取消前台 X 控制台运行（ADR-0061）
+
+- 只做 X Studio 已登记的交互补缺：新增 `RunCancelled`/`run_clean(cancel_event)`、X 控制台每运行独立事件、`<Alt-c>`/`<Alt-C>` 与主线程取消报告，字典/帮助同步。不改语言语法、IR、后端机器码、`astdio.xh` 导出或版本；未新增工具栏按钮、包、下载、系统工具链写入或云费用；仅写 `D:\office\X`。
+- 新 `tests/test_studio_cancel.py` 4条全过（2.266s）；全量 `Ran 498 tests in 227.977s / OK (skipped=1)`=497过+1既有skip+0失败/错误，exit0；日志 `.tmp/altc-full.log` SHA-256 `E04FD31938B04844C199951D552A050624B6985EEFD166D8FF241A3A9C0D0B6A`。真实界面取消无限原生 while，保留 `before-cancel-1/2`，截图资产249,276B hash `EA36615A132529E449A3E00214C16AC54B5228E8B444807FE24DCAAD3FD27398`。受支持 X 仍自有 native-x64 直出 PE，不借宿主生成/执行；种子/GUI借 CPython/Tk，c/py借用边界不变。
+- 写文档前 `.tmp/altc-predoc-xdisk.json`（2026-12-29T15:02:58+08:00）：X used **1,291,393,009 B**、D free **155,586,482,176 B**、headroom **48,212,299,776 B**；quota 50,000,000,000 B/floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。旧标签/旧dist/xseed0.3 WIP不动，未重打包；仍非完整原始库/G4/自举。
+- 写文档后 `.tmp/altc-postdoc-xdisk.json`（2026-12-29T15:07:40+08:00）：X used **1,291,396,723 B**；D free **155,586,424,832 B**；headroom **48,212,242,432 B**；quota 50,000,000,000 B/floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true、experiment/over_baseline=false、reasons/warnings=[]。较写前 used 增加 3,714 B（文档/截图/回执净增）；仍低于50GB基线，D可用高于100GiB。待功能提交与双端推送回执。

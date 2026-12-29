@@ -2,6 +2,16 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## X Studio `Alt+C` 取消前台 X 控制台运行 · 2026-12-29（ADR-0061；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- **已登记交互落地：** 按《定义填空录》§57–58，Aster 已确认 X Studio 前台运行 X 程序时可按 `Alt+C` 中止，包括纯 `while` 无限循环，保留源文件与已显示输出；独立 exe 不内置快捷键。本轮没有新增关键字、函数、库导出、后端操作或工具栏按钮。
+- **实现：** `xlang/proc.py` 的 `run_clean` 增加可选 `cancel_event`；触发时终止整个 Job Object、排空已刷新 stdout/stderr，再抛携带部分输出的 `RunCancelled`。`xlang/gui.py` 每次 X 控制台运行用独立事件，绑定 `Alt+C`/`Alt+c`；处理 `run_cancelled` 显示“运行已取消”、保留部分输出、耗时并回到空闲。`xlang/dictionary.py` 与欢迎说明同步。
+- **边界：** 只对 X Studio 中当前前台 X 控制台运行有效；不是语言级 `break`、独立 exe API、C/Python 借用宿主取消或 `uibox` 取消。终止方式不运行 finally/析构，不恢复未刷新缓冲、不保证外部副作用回滚、不是硬实时；12 秒超时仍保留。受支持 X 的生成/执行仍是自有 native-x64；种子/GUI仍借 CPython/Tk，不称完全独立化。
+- **验证：** 新增 `tests/test_studio_cancel.py` 4条，定向 `Ran 4 tests in 2.266s / OK`；最终全量 **`Ran 498 tests in 227.977s / OK (skipped=1)`** = 497通过＋1既有符号链接权限 skip、0失败/错误。真实界面运行原生无限循环，先输出 `before-cancel-1/2`，Alt+C 后约0.9秒取消并保留两行；截图与转录在证据包。
+- **版本与交付：** 仍 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`，旧标签/旧 dist/xseed0.3 WIP 不动，未重打包。详见 [ADR-0061](docs/decisions/0061-XStudio-AltC取消前台X控制台运行.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-XStudio-AltC取消前台X控制台运行-2026-12-29.md)。
+
 ## 第一手方向赋值与恒等比较语法 · 2026-12-29（ADR-0060；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

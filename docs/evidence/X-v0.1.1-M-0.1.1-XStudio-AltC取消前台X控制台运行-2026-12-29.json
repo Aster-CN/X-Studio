@@ -1,0 +1,160 @@
+{
+  "schema": "x-slice-evidence/1",
+  "title": "X Studio Alt+C 取消前台 X 控制台运行",
+  "date": "2026-12-29",
+  "decision": "ADR-0061",
+  "status": "implemented_verified_pending_push",
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir_format": "xcf-ir/0.2"
+  },
+  "scope": {
+    "kind": "X Studio UI interaction for an already registered behavior",
+    "new_language_syntax": false,
+    "astdio_exports_changed": false,
+    "native_backend_changed": false,
+    "toolbar_button_added": false,
+    "entry_points": [
+      "Alt+C",
+      "Alt+c",
+      "X Studio help",
+      "X language dictionary"
+    ],
+    "supported": [
+      "current foreground X console run in X Studio",
+      "native while true loop",
+      "preserve flushed partial stdout and stderr"
+    ],
+    "not_claimed": [
+      "standalone exe cancellation",
+      "language break",
+      "C/Python host cancellation",
+      "uibox cancellation",
+      "finally or destructor execution",
+      "hard realtime",
+      "full original library",
+      "G4",
+      "bootstrap",
+      "fully independent Studio"
+    ]
+  },
+  "implementation": {
+    "files": [
+      "xlang/proc.py",
+      "xlang/gui.py",
+      "xlang/dictionary.py",
+      "tests/test_studio_cancel.py",
+      "docs/decisions/0061-XStudio-AltC取消前台X控制台运行.md"
+    ],
+    "proc": "RunCancelled carries command/stdout/stderr; run_clean accepts optional threading.Event, terminates the Windows Job Object, drains already-flushed pipe output, then raises RunCancelled; untouched without event",
+    "gui": "per-run cancel event, Alt-c/Alt-C bindings, cancel action, run_cancelled handled on Tk main thread, partial output and elapsed shown, idle restores state",
+    "dictionary": "commands entry documents Alt+C and its boundary; entry count unchanged"
+  },
+  "tests": {
+    "new_file": "tests/test_studio_cancel.py",
+    "new_tests": 4,
+    "targeted": {
+      "ran": 4,
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0,
+      "errors": 0,
+      "seconds": 2.266,
+      "log": ".tmp/altc-targeted.log",
+      "log_sha256": "C4CDBD0DBEDB72639DEBA8156C98D7B3BCDB432A531EC2196CAC40CD18AA2F0E"
+    },
+    "full": {
+      "ran": 498,
+      "passed": 497,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "seconds": 227.977,
+      "result": "OK (skipped=1)",
+      "log": ".tmp/altc-full.log",
+      "log_encoding": "UTF-16LE",
+      "log_sha256": "E04FD31938B04844C199951D552A050624B6985EEFD166D8FF241A3A9C0D0B6A"
+    },
+    "coverage": [
+      "real child and grandchild are terminated and flushed output is kept",
+      "no-event success path is unchanged",
+      "real Tk Alt+C binding sets active event",
+      "real native while-true run is cancelled before 12 seconds with partial output and no timeout/done race"
+    ],
+    "initial_test_adjustment": "first real-loop test set the event before flushed integer output appeared; waited for compiled status plus 0.25 seconds, retaining only real flushed bytes"
+  },
+  "live_capture": {
+    "source": "#xiflook<>\ni = 0\nprintif(\"before-cancel-1\")\nprintif(\"before-cancel-2\")\nwhile true:\n    i = i + 1\n",
+    "triggered_by": "Alt-c-key",
+    "status": "已取消运行",
+    "elapsed_seconds": 0.899,
+    "preserved_stdout_lines": [
+      "before-cancel-1",
+      "before-cancel-2"
+    ],
+    "pe_bytes": 16384,
+    "transcript": ".tmp/altc-capture-result.json",
+    "transcript_sha256": "6155140D4759431735BE0ACA58298CDF6A90F1B603BB88776DA8BCA64B8C2E5C",
+    "screenshot": "docs/evidence/assets/XStudio-AltC取消运行-2026-12-29.png",
+    "screenshot_bytes": 249276,
+    "screenshot_sha256": "EA36615A132529E449A3E00214C16AC54B5228E8B444807FE24DCAAD3FD27398"
+  },
+  "storage": {
+    "pre_doc_snapshot": ".tmp/altc-predoc-xdisk.json",
+    "checked_at": "2026-12-29T15:02:58+08:00",
+    "used_bytes": 1291393009,
+    "free_bytes": 155586482176,
+    "headroom_bytes": 48212299776,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "post_doc_snapshot": ".tmp/altc-postdoc-xdisk.json",
+    "post_doc": {
+      "checked_at": "2026-12-29T15:07:40+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155586424832,
+      "need_bytes": 0,
+      "projected_free_bytes": 155586424832,
+      "headroom_bytes": 48212242432,
+      "projected_headroom_bytes": 48212242432,
+      "used_bytes": 1291396723,
+      "projected_used_bytes": 1291396723,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
+    },
+    "post_doc_used_delta_bytes": 3714
+  },
+  "boundaries": [
+    "only Alt+C cancellation of current foreground X console run in X Studio",
+    "terminate semantics; no finally/destructor rollback; only already flushed and captured output is preserved",
+    "generated standalone exe does not include this shortcut",
+    "no new language syntax, exported function, native backend opcode, dependency or paid cloud call",
+    "compiler seed and Tk GUI remain borrowed CPython/Tk; no claim of complete original library, fully independent Studio, G4 or bootstrap",
+    "xseed 0.3.0 WIP remains on its unmerged branch; old tags and dist are untouched"
+  ],
+  "release": {
+    "commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "pushed": false,
+    "receipt": "pending"
+  },
+  "notice": "early version; executables; no digital certificate"
+}

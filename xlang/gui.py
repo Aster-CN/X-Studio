@@ -32,7 +32,7 @@ from .basiclib import resolve_libraries
 from . import multilang as ml
 from .frozen_host import is_frozen_app
 from .modes import comment_spans, header_spans, inspect_source
-from .proc import run_clean
+from .proc import RunCancelled, run_clean
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -303,6 +303,7 @@ class XStudio(tk.Tk):
         self._active_job_id: int | None = None
         self._active_job_uid: int | None = None
         self._active_job_text = ""
+        self._run_cancel_event: threading.Event | None = None
         self._job_stale_noted = False
         self._dictionary_window: DictionaryWindow | None = None
         self._source_mode = inspect_source("")
@@ -1237,6 +1238,7 @@ class XStudio(tk.Tk):
         self._output_write("\nX-0.1.3：C 头 #include 不再能编译 X；#xiflook<> 留空默认 astdio.xh，其他 X 库必须填名。\n", "muted")
         self._output_write("Ctrl+Space 可手动补全；输入标识符前缀也会弹出候选。\n", "muted")
         self._output_write("Ctrl+F 可在当前编辑器中查找；Enter 下一处，Shift+Enter 上一处，Esc 关闭。\n", "muted")
+        self._output_write("Alt+C 可取消正在运行的 X 控制台程序：终止整棵进程树，并保留已显示输出。\n", "muted")
         self._output_write(f"\n提示：当前仅实现 {RELEASE_LABEL} 工程小切片；这不是完整 X。\n", "muted")
 
     # ----------------------------------------------------------- bindings
@@ -1251,6 +1253,8 @@ class XStudio(tk.Tk):
         self.bind_all("<Control-slash>", self._toggle_line_comment)
         self.bind_all("<Control-space>", lambda _e: (self._show_completions(True), "break")[1])
         self.bind_all("<Control-f>", lambda _e: self._shortcut(self._open_find))
+        self.bind_all("<Alt-c>", lambda _e: self._shortcut(self._action_cancel))
+        self.bind_all("<Alt-C>", lambda _e: self._shortcut(self._action_cancel))
         self.bind_all("<Control-t>", lambda _e: self._shortcut(self._action_new))
         self.bind_all("<Control-w>", lambda _e: self._shortcut(self._action_close_tab))
         self.bind_all("<Control-Tab>", lambda _e: self._switch_tab(1))
@@ -2263,6 +2267,15 @@ class XStudio(tk.Tk):
     def _action_ir(self) -> None:
         self._start_action("ir")
 
+    def _action_cancel(self) -> None:
+        event = self._run_cancel_event
+        if not self._busy or event is None:
+            return
+        if not event.is_set():
+            event.set()
+            self._set_status("working", "◌ 正在终止 X 控制台运行")
+            self._output_write("\n■ 已请求终止当前 X 控制台运行；正在回收进程树并保留已写输出。\n", "warn")
+
     def _start_action(self, action: str) -> None:
         if self._busy:
             return
@@ -2306,6 +2319,9 @@ class XStudio(tk.Tk):
                     detail="该源码位于原生兼容首片内，无需借用宿主生成。",
                 )
                 self._refresh_mode_label(text)
+        self._run_cancel_event = (
+            threading.Event() if language == ml.X and action == "run" else None
+        )
         self._set_busy(True)
         self._job_counter += 1
         job_id = self._job_counter
@@ -2357,7 +2373,7 @@ class XStudio(tk.Tk):
         else:
             thread = threading.Thread(
                 target=self._worker,
-                args=(job_id, action, text, source_label, str(base_dir)),
+                args=(job_id, action, text, source_label, str(base_dir), self._run_cancel_event),
                 daemon=True,
                 name=f"xstudio-{action}",
             )
@@ -2383,7 +2399,15 @@ class XStudio(tk.Tk):
         finally:
             self._emit_job(job_id, "idle", None)
 
-    def _worker(self, job_id: int, action: str, text: str, label: str, base_dir: str) -> None:
+    def _worker(
+        self,
+        job_id: int,
+        action: str,
+        text: str,
+        label: str,
+        base_dir: str,
+        cancel_event: threading.Event | None = None,
+    ) -> None:
         start = time.perf_counter()
         try:
             # X language builds use the project's own x86-64 encoder and
@@ -2427,6 +2451,7 @@ class XStudio(tk.Tk):
                             stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE,
                             timeout=12,
+                            cancel_event=cancel_event,
                         )
                         self._emit_job(
                             job_id, "run_done",
@@ -2439,6 +2464,11 @@ class XStudio(tk.Tk):
                         )
                     except subprocess.TimeoutExpired as exc:
                         self._emit_job(job_id, "run_timeout", (exc.stdout or b"", exc.stderr or b""))
+                    except RunCancelled as exc:
+                        self._emit_job(
+                            job_id, "run_cancelled",
+                            (exc.stdout or b"", exc.stderr or b"", time.perf_counter() - start),
+                        )
             else:
                 self._emit_job(job_id, "build_done", time.perf_counter() - start)
         except Exception as exc:
@@ -2470,6 +2500,7 @@ class XStudio(tk.Tk):
         if job_id is not None and job_id != self._active_job_id:
             return
         if kind == "idle":
+            self._run_cancel_event = None
             self._set_busy(False)
             return
         stale = False
@@ -2622,6 +2653,25 @@ class XStudio(tk.Tk):
             else:
                 self._output_write("（超时前未捕获到输出）\n", "muted")
             self._set_status("error", "✕ 运行超时")
+        elif kind == "run_cancelled":
+            stdout_bytes, stderr_bytes, elapsed = payload  # type: ignore[misc]
+            self._output_write("运行已取消（Alt+C），整棵子进程树已终止。\n", "warn")
+            stdout_text = _safe_output(bytes(stdout_bytes).decode("utf-8", errors="replace"))
+            stderr_text = _safe_output(bytes(stderr_bytes).decode("utf-8", errors="replace"))
+            if stdout_text or stderr_text:
+                self._output_write("已保留取消前的部分输出：\n", "warn")
+                if stdout_text:
+                    self._output_write(stdout_text, "stdout")
+                    if not stdout_text.endswith("\n"):
+                        self._output_write("\n", "stdout")
+                if stderr_text:
+                    self._output_write(stderr_text, "error")
+                    if not stderr_text.endswith("\n"):
+                        self._output_write("\n", "error")
+            else:
+                self._output_write("（取消前未捕获到输出）\n", "muted")
+            self._output_write(f"取消耗时 {elapsed:.2f} s\n", "muted")
+            self._set_status("ok", "■ 已取消运行")
         elif kind == "failure":
             if isinstance(payload, tuple) and len(payload) == 2 and isinstance(payload[0], BaseException):
                 exc, trace_text = payload

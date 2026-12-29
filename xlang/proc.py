@@ -108,18 +108,38 @@ class _JobObject:
         self.handle = None
 
 
+class RunCancelled(Exception):
+    """A foreground run was cancelled by its owner after tree cleanup.
+
+    The byte output is whatever the process already wrote before termination;
+    it is never silently discarded just because the run was interrupted.
+    """
+
+    def __init__(
+        self,
+        command: list[str],
+        stdout: bytes | None,
+        stderr: bytes | None,
+    ) -> None:
+        super().__init__("process run was cancelled")
+        self.command = command
+        self.stdout = stdout
+        self.stderr = stderr
+
+
 def run_clean(
     command: list[str],
     *,
     timeout: float,
+    cancel_event: threading.Event | None = None,
     **kwargs: Any,
 ) -> subprocess.CompletedProcess[bytes]:
     """Run a command with a deadline and clean up its descendants.
 
     Captures bytes stdout/stderr like subprocess.run(capture_output=True).
-    Raises subprocess.TimeoutExpired only after the process tree has been
-    terminated and its output pipes drained, so callers can safely report
-    that the job is over.
+    Raises subprocess.TimeoutExpired or RunCancelled only after the process
+    tree has been terminated and its output pipes drained, so callers can
+    safely report that the job is over.
     """
     if kwargs.pop("capture_output", False):
         kwargs["stdout"] = subprocess.PIPE
@@ -170,8 +190,13 @@ def run_clean(
     reader.start()
     deadline = time.monotonic() + max(0.0, float(timeout))
     timed_out = False
+    cancelled = False
     try:
         while reader.is_alive():
+            if cancel_event is not None and cancel_event.is_set():
+                cancelled = True
+                terminate()
+                break
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 timed_out = True
@@ -194,6 +219,8 @@ def run_clean(
         if "value" not in result:
             raise RuntimeError("process output reader did not finish after termination")
         stdout, stderr = result["value"]
+        if cancelled:
+            raise RunCancelled(command, stdout, stderr)
         if timed_out:
             raise subprocess.TimeoutExpired(
                 command, timeout, output=stdout, stderr=stderr,
