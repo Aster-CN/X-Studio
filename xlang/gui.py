@@ -195,18 +195,18 @@ uibox(title, message)
     ),
     Sample(
         "overflow",
-        "int 溢出 · 无头",
+        "int 闭环 · 无头",
         "!",
-        "bounded-overflow.x",
-        r'''## 无头示例：不使用 C/X 头。int 上限是 ±2^32，越界会明确报错
+        "bounded-wrap.x",
+        r'''## 无头示例：不使用 C/X 头。X-0.1.5 的 int 普通加法在 ±2^32 闭区间首尾环回
 total = 4294967295
-printif("before overflow: " + str(total))
+printif("before wrap: " + str(total))
 total = total + 1
 printif("at limit: " + str(total))
 total = total + 1
-printif("this line is never reached")
+printif("after wrap: " + str(total))
 ''',
-        "运行错误",
+        "控制台",
     ),
     Sample(
         "scratch",

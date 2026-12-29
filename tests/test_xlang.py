@@ -266,14 +266,14 @@ class FrontendTests(unittest.TestCase):
         wrong_head = self.failure("dif f（int……）：\n    f=a+……\n")
         self.assertEqual(wrong_head.code, "XV3104")
 
-    def test_sum_call_arity_is_two_to_sixteen(self) -> None:
+    def test_sum_call_requires_at_least_two_but_has_no_sixteen_cap(self) -> None:
         self.assertEqual(self.failure(SUM + "printif(sum(1))\n").code, "XV3214")
-        args = ",".join(["1"] * 17)
-        self.assertEqual(self.failure(SUM + f"printif(sum({args}))\n").code, "XV3214")
         self.assertEqual(self.failure(SUM + 'printif(sum(1,"a"))\n').code, "XV3215")
-        # 16 actual arguments are accepted by the parser/checker.
-        module = self.ir(SUM + f"printif(sum({','.join(['1']*16)}))\n")
-        self.assertEqual(len(module.functions), 1)
+        # Definition §72: at least two actual int arguments, no artificial cap.
+        for count in (16, 17, 64):
+            with self.subTest(count=count):
+                module = self.ir(SUM + f"printif(sum({','.join(['1']*count)}))\n")
+                self.assertEqual(len(module.functions), 1)
 
     def test_int_literal_range_is_checked_with_helpful_loint_hint(self) -> None:
         for text in ["x=4294967297\n", "x=-4294967297\n"]:

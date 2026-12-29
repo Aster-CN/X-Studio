@@ -1,0 +1,218 @@
+{
+  "schema": "x-slice-evidence/1",
+  "date": "2026-12-29",
+  "timezone": "Asia/Shanghai",
+  "slice": "native-cyclic-arithmetic-and-unbounded-variadic-sum",
+  "decision": "ADR-0059",
+  "status": "implemented_verified_pending_push",
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "confirmed_scope": {
+    "basis": "Aster m23990 先闭环第一代完整基础库；已登记 X-0.1.5 int/loint 普通+ - *与一元负号首尾闭环、变量超极限仍报错、旧式sum至少2实参且不设16上限。",
+    "change": "默认native-x64 int/loint普通+ - *与一元负号按闭区间[-L,L]模2L+1闭环；for在int上限保留终值停止；旧式sum逐项闭环且运行时读取任意多个栈实参。",
+    "not_changed": "字面量/超极限赋值/除零取模零/显式缩窄/浮点检查保持独立口径；不扩浮点或未实现原始函数。",
+    "library_exports_unchanged": true,
+    "declared_only_unchanged": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "not_complete_base_library": true
+  },
+  "implementation": {
+    "modified": [
+      "xlang/backends/native.py",
+      "xlang/sema.py",
+      "xlang/dictionary.py",
+      "xlang/gui.py",
+      "examples/x_v010_overflow.x",
+      "lib/astdio.xh",
+      "tests/test_native_backend.py",
+      "tests/test_native_loint.py",
+      "tests/test_native_compat.py",
+      "tests/test_xlang.py",
+      "tests/test_xstudio.py"
+    ],
+    "new": [
+      "tests/test_native_cyclic.py"
+    ],
+    "native_runtime": "自有x64整数序列；loint乘法64位无符号部分积残差+模规范；不调用宿主大整数库。",
+    "sum": "至少2实参，无16限制；前两实参初始化，之后逐项读栈参数并按普通闭环加；仅前4参数在寄存器中。",
+    "python_compat": "Python兼容子集int普通算术共用X闭环，4294967296+1 -> -4294967296而非Python大整数。",
+    "explicit_cpp": "仍旧checked算术，未完成本轮语义对照/parity；不改成为闭环的假声明。",
+    "native_call_policy": "默认native受支持X生成/运行不调用CPython/GCC/g++；种子/GUI仍借CPython/Tk。"
+  },
+  "tests": {
+    "new_cases": "tests/test_native_cyclic.py 4条：int/loint边界与随机oracle、for终值、16实参以上sum逐步闭环。",
+    "targeted_after_fix": {
+      "command": "python -B -X utf8 -m unittest tests.test_native_cyclic tests.test_native_backend tests.test_native_loint tests.test_xstudio.StudioSampleTests tests.test_dictionary -v",
+      "ran": 42,
+      "result": "OK",
+      "seconds": 11.781
+    },
+    "native_compat_after_expectation_fix": {
+      "command": "python -B -X utf8 -m unittest tests.test_native_compat -v",
+      "ran": 10,
+      "result": "OK",
+      "seconds": 1.567
+    },
+    "full": {
+      "ran": 488,
+      "passed": 487,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 308.339,
+      "result": "OK (skipped=1)",
+      "exit_code": 0,
+      "log": ".tmp/cyclic-full-final.log",
+      "log_encoding": "UTF-16LE with BOM (PowerShell redirected)",
+      "log_sha256": "62D8EC4EC2BF9D0DDB5FFB524C250EEE3D929E1C18A63ED8C068543CDA588479"
+    },
+    "first_full_run_failure": {
+      "ran": 488,
+      "failures": 1,
+      "failed": "tests.test_native_compat.NativeCompatibilityCompilerTests.test_python_int_overflow_uses_x_runtime_diagnostic_not_python_bignum",
+      "reason": "旧测试仍期待XRT溢出错误；本轮X-0.1.5闭环语义下应为wrap。更新名称/期望后复跑全量通过，不把首跑当全绿。"
+    },
+    "dictionary": {
+      "total": 28,
+      "ready": 25,
+      "reference": 3
+    }
+  },
+  "failures_recorded": [
+    "loint subtract lost borrow after xor R8,R8; fixed mov_ri32(R8,0).",
+    "128-bit loint mul residual 2^65 was misclassified; compare high word before subtracting modulus.",
+    "normalization of negative residual fixed to closed interval.",
+    "variadic sum ignored arguments after slot 15 and preallocated only 16 slots; replaced unroll with runtime stack walk and updated oracle expected.",
+    "old overflow expectations in native backend/loint tests updated to cyclic behavior; full first run exposed old Python-compat expectation, fixed then rerun full."
+  ],
+  "example": {
+    "source": "examples/x_v010_overflow.x",
+    "backend": "native-x64",
+    "pe_bytes": 16384,
+    "pe_sha256": "CC71407DB34A729AF4400AB9195CD36EE0870BBA266B62D2C35C707BBCA3D90B",
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "stdout_bytes": 69,
+    "stdout": "before wrap: 4294967295\nat limit: 4294967296\nafter wrap: -4294967296\n",
+    "stdout_sha256": "78E7189853A54ABA41300B87F92DF4357FC35E2337D375971303E3C838B262E2"
+  },
+  "differential": {
+    "int_cases": 2748,
+    "loint_cases": 2724,
+    "mismatches": 0,
+    "oracle": "Python modular arithmetic",
+    "harness": ".tmp/probe_cycle.py (test artifact, not runtime dependency)"
+  },
+  "audit": {
+    "json": "docs/evidence/astdio-audit-cyclic-2026-12-29.json",
+    "sha256": "DF54B21C649C311B709CC464C6F4680CB99B01CD67FDC611EBAD7FAE22DFCE0",
+    "cases": 39,
+    "native_passed": 34,
+    "manifest_check_passed": true,
+    "observed": {
+      "native_verified": [
+        "printif",
+        "scunif",
+        "ifinput",
+        "str",
+        "dif",
+        "if",
+        "ifs",
+        "elif",
+        "else",
+        "while",
+        "int",
+        "loint",
+        "float",
+        "floats",
+        "dabou",
+        "for",
+        "list"
+      ],
+      "cpp_backend_only": [],
+      "frontend_only": [],
+      "not_implemented": [
+        "andifs",
+        "afts",
+        "ifos",
+        "rootos",
+        "rtos"
+      ],
+      "extra_definitions": {
+        "true": "native_verified",
+        "false": "native_verified",
+        "&&": "native_verified",
+        "||": "native_verified",
+        "!": "native_verified",
+        "and": "native_verified",
+        "or": "native_verified",
+        "not": "native_verified",
+        "^//": "native_verified",
+        "json.valid": "native_verified",
+        "json.stringify": "native_verified",
+        "json.decode_string": "native_verified"
+      }
+    }
+  },
+  "storage_pre_doc": {
+    "file": ".tmp/cyclic-pre-final-xdisk.json",
+    "checked_at": "2026-12-29T13:38:46+08:00",
+    "used_bytes": 1249107408,
+    "free_bytes": 155629080576,
+    "headroom_bytes": 48254898176,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": []
+  },
+  "limitations": [
+    "仅实现native-x64闭环算术语义切片，不是完整第一代基础库、完整X-0.1.5、全部换血、G4或自举。",
+    "显式cpp仍为旧checked语义，未做parity。",
+    "for在int上限自动步进保留终值，是避免控制变量回绕的专门规则，不表示while/用户赋值停止。",
+    "无新依赖/下载/付费云/后台常驻；仅写D:\\office\\X；旧版本/标签/dist与xseed0.3.0 WIP分支保持不变。"
+  ],
+  "disclosure": "Early version; X Studio and generated programs are executable Windows PE files; we have no digital certificate. Compiler seed/GUI still borrow CPython/Tk; explicit C/Python fallback and cpp diagnostics do not make studio fully independent.",
+  "release": {
+    "status": "pending_commit_push",
+    "commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "pushed": false,
+    "old_tags_moved": false,
+    "repacked": false,
+    "tag": null,
+    "note": "先提交功能/证据并推送两端，再更新回执。"
+  },
+  "storage_post_doc": {
+    "checked_at": "2026-12-29T13:56:10+08:00",
+    "used_bytes": 1268652808,
+    "free_bytes": 155609444352,
+    "headroom_bytes": 48235261952,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": [],
+    "file": ".tmp/cyclic-postdoc-xdisk.json"
+  }
+}

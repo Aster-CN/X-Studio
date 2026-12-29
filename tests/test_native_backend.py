@@ -74,21 +74,22 @@ class NativeBackendTests(unittest.TestCase):
             "X native:15\nfib=55\n-1431655765\n",
         )
 
-    def test_overflow_is_checked_and_child_exit_code_is_four(self) -> None:
+    def test_cyclic_arithmetic_wraps_at_the_closed_boundary(self) -> None:
         exe = self.build(
-            "overflow",
+            "cyclic-wrap",
             'printif("before")\n'
             'x = 4294967296\n'
             'printif(x)\n'
             'x = x + 1\n'
-            'printif("unreachable")\n',
+            'printif(x)\n'
+            'printif("continued")\n',
         )
         result = self.run_exe(exe)
-        self.assertEqual(result.returncode, 4)
-        self.assertIn(b"before\n4294967296\n", result.stdout)
-        self.assertNotIn(b"unreachable", result.stdout)
-        self.assertIn(b"XRT01", result.stderr)
-        self.assertIn(b"loint", result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(
+            result.stdout, b"before\n4294967296\n-4294967296\ncontinued\n"
+        )
 
     def test_pe_headers_and_gui_subsystem_with_uibox(self) -> None:
         console = self.build("console", 'printif("ok")\n')

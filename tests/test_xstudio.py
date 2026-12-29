@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest import mock
 
 from xlang import gui as xg
+from xlang.backends.native import NativeBackend
 from xlang.driver import Compiler
 from xlang.modes import inspect_source
 
@@ -25,7 +26,9 @@ class StudioSampleTests(unittest.TestCase):
         cls.tmp = ROOT / ".testtmp" / ("xstudio-" + uuid.uuid4().hex[:10])
         cls.tmp.mkdir(parents=True, exist_ok=True)
         cls.built: dict[str, object] = {}
-        cls.compiler = Compiler()
+        # X Studio's actual compile/run path is the own native backend; do not
+        # accidentally exercise the explicit legacy cpp fixture here.
+        cls.compiler = Compiler(NativeBackend())
         for sample in xg.SAMPLES:
             cls.built[sample.key] = cls.compiler.build_text(
                 sample.code,
@@ -103,23 +106,22 @@ class StudioSampleTests(unittest.TestCase):
             "sum(1, 2, 3, 4) = 10\nsum(4294967294, 2, -1) = 4294967295\n",
         )
 
-    def test_overflow_sample_shows_the_formal_runtime_diagnostic(self) -> None:
+    def test_overflow_key_sample_now_demonstrates_cyclic_boundary(self) -> None:
         run = self._run("overflow")
-        self.assertEqual(run.returncode, 4)
+        self.assertEqual(run.returncode, 0, run.stderr)
         self.assertEqual(
             run.stdout,
-            b"before overflow: 4294967295\nat limit: 4294967296\n",
+            b"before wrap: 4294967295\nat limit: 4294967296\n"
+            b"after wrap: -4294967296\n",
         )
-        self.assertEqual(
-            run.stderr.decode("utf-8"),
-            "runtime error XRT01: int overflow in + "
-            "(4294967296 + 1 = 4294967297); use loint\n",
-        )
+        self.assertEqual(run.stderr, b"")
 
     def test_window_sample_builds_as_native_gui_subsystem(self) -> None:
         result = self.built["window"]
         self.assertTrue(result.uses_gui)
-        self.assertGreater(result.bytes, 100_000)
+        # Native x64 emits a compact PE directly; it is not the old static
+        # MinGW/C++ image whose size was above 100 KB.
+        self.assertGreater(result.bytes, 4_096)
         pe = result.output.read_bytes()
         pe_offset = int.from_bytes(pe[0x3C:0x40], "little")
         optional_header = pe_offset + 24

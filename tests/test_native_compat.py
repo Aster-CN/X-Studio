@@ -147,14 +147,17 @@ class NativeCompatibilityCompilerTests(unittest.TestCase):
                     nc.compile_module(ml.PYTHON, source, "boundary.py")
                 self.assertEqual(caught.exception.diagnostic.code, code)
 
-    def test_python_int_overflow_uses_x_runtime_diagnostic_not_python_bignum(self) -> None:
+    def test_python_int_arithmetic_uses_x_cyclic_int_not_python_bignum(self) -> None:
         source = "x = 4294967296\nprint(x + 1)\n"
         outcome = ml.run_native_action(
             ml.PYTHON, "run", source, "overflow.py", str(ROOT), self.tmp
         )
-        self.assertNotEqual(outcome.returncode, 0)
-        self.assertTrue(outcome.stderr.startswith(b"runtime error XRT"), outcome.stderr)
-        self.assertEqual(outcome.stdout, b"")
+        # The Python-compat slice lowers ordinary int arithmetic to the same
+        # X-0.1.5 closed cyclic int as headed/headless X; it must not silently
+        # acquire Python's arbitrary-precision result 4294967297.
+        self.assertEqual(outcome.returncode, 0)
+        self.assertEqual(outcome.stderr, b"")
+        self.assertEqual(outcome.stdout, b"-4294967296\n")
 
     def test_non_native_source_falls_back_to_borrowed_host_only_when_available(self) -> None:
         unsupported = (

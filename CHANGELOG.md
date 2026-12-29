@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 默认原生闭环算术与不定上限实参 `sum` · 2026-12-29（ADR-0059；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- **闭环算术：** 默认自有 `native-x64` 对 `int`（±2^32）和 `loint`（±2^64）普通 `+ - *` 与一元负号按模 `2L+1` 环回；字面量、超极限赋值、除零/取模零、显式缩窄与浮点范围检查不随之变成静默回绕。`loint` 乘法用自有 128 位模规范，不借宿主任意精度库。
+- **循环/求和：** `for` 在 `int` 上限正常步进保留终值停止；旧式 `dif` 求和体至少2实参、无16上限，每项按闭环加。17 实参探针早期漏末项的真实失败及修复留档。
+- **验证：** 新增 `tests/test_native_cyclic.py` 4条（边界/固定随机/for/大实参sum）；差分 int2,748、loint2,724 结果0不一致。定向42条、native_compat10条通过；最终全量 **`Ran 488 tests in 308.339s / OK (skipped=1)`**（487过+1既有skip+0失败/错误）。示例 PE16,384B、exit0/stderr空，stdout 三行：before wrap 4294967295 / at limit 4294967296 / after wrap -4294967296。审计39例、34 native通过、5仅登记，manifest一致、native_verified仍17。
+- **边界：** Python 原生兼容 int 普通算术共用 X 闭环而非 Python大整数。**显式 cpp 仍为旧 checked 语义，未做 parity；不是完整基础库、全后端一致、G4、自举或 Studio 完全独立。** 版本/标签/旧dist/xseed0.3 WIP边界不变，未重打包。
+
 ## 原生通用 JSON 字符串字面量解码 `json.decode_string(str) -> str` · 2026-12-29（ADR-0058；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

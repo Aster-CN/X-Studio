@@ -152,28 +152,40 @@ class NativeLointTests(unittest.TestCase):
             ["5050", "4294967298", "6765", "4294967296", "-4294967296"],
         )
 
-    def test_runtime_overflow_zero_division_and_narrowing_errors(self) -> None:
-        cases = {
+    def test_cyclic_boundaries_and_remaining_runtime_errors(self) -> None:
+        cyclic = {
             "add-max": (
                 "printif(loint(18446744073709551616) + loint(1))\n",
-                b"runtime error XRT04: loint overflow in +\n",
+                "-18446744073709551616",
             ),
             "add-min": (
                 "printif(loint(-18446744073709551616) + loint(-1))\n",
-                b"runtime error XRT04: loint overflow in +\n",
+                "18446744073709551616",
             ),
-            "sub": (
+            "sub-max": (
+                "printif(loint(18446744073709551616) - loint(-1))\n",
+                "-18446744073709551616",
+            ),
+            "sub-min": (
                 "printif(loint(-18446744073709551616) - loint(1))\n",
-                b"runtime error XRT04: loint overflow in -\n",
+                "18446744073709551616",
             ),
             "mul-max": (
                 "printif(loint(18446744073709551616) * loint(2))\n",
-                b"runtime error XRT04: loint overflow in *\n",
+                "-1",
             ),
             "mul-min": (
                 "printif(loint(-18446744073709551616) * loint(2))\n",
-                b"runtime error XRT04: loint overflow in *\n",
+                "1",
             ),
+        }
+        for name, (source, expected) in cyclic.items():
+            with self.subTest(name=name):
+                result = self.run_source("cyclic-" + name, source)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stderr, b"")
+                self.assertEqual(result.stdout.decode().strip(), expected)
+        errors = {
             "div-zero": (
                 "printif(loint(-18446744073709551616) / loint(0))\n",
                 b"runtime error XRT02: int loint division by zero\n",
@@ -191,21 +203,19 @@ class NativeLointTests(unittest.TestCase):
                 b"runtime error XRT04: int overflow in conversion\n",
             ),
         }
-        for name, (source, error) in cases.items():
+        for name, (source, error) in errors.items():
             with self.subTest(name=name):
                 result = self.run_source("error-" + name, source)
                 self.assertEqual(result.returncode, 4)
                 self.assertEqual(result.stderr, error)
         prefix = self.run_source(
-            "error-prefix",
+            "cyclic-prefix",
             'printif("before")\nprintif(loint(18446744073709551616) + loint(1))\n'
-            'printif("never")\n',
+            'printif("after")\n',
         )
-        self.assertEqual(prefix.returncode, 4)
-        self.assertEqual(prefix.stdout, b"before\n")
-        self.assertEqual(
-            prefix.stderr, b"runtime error XRT04: loint overflow in +\n"
-        )
+        self.assertEqual(prefix.returncode, 0, prefix.stderr)
+        self.assertEqual(prefix.stderr, b"")
+        self.assertEqual(prefix.stdout, b"before\n-18446744073709551616\nafter\n")
 
     def test_native_loint_build_uses_no_host_compiler_or_interpreter(self) -> None:
         source = (

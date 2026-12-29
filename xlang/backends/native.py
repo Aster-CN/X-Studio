@@ -639,47 +639,87 @@ class NativeBackend(Backend):
         a.label("rt_slen.done")
         a.ret()
 
-        # Bounds-preserving integer helpers (closed [-2**32, +2**32] for int).
-        for name, opcode, msg in (("rt_add_int", "add", "rt.err.add"),
-                                  ("rt_sub_int", "sub", "rt.err.sub"),
-                                  ("rt_mul_int", "mul", "rt.err.mul")):
-            fail = name.replace("_int", "_fail")
+        # X-0.1.5 cyclic int arithmetic.  The closed domain is
+        # [-L, +L], L = 2**32, so it is arithmetic modulo M = 2*L+1.
+        # +, -, * and unary minus always remain representable; only an
+        # assignment outside the domain remains an error (checked by the
+        # ordinary assignment conversion path).
+        int_modulus = 2 * INT_MAX + 1  # 2**33 + 1
+        for name, opcode in (("rt_add_int", "add"), ("rt_sub_int", "sub")):
+            high = name + ".high"
+            low = name + ".low"
+            done = name + ".done"
             a.label(name)
             a.mov_rr(RAX, RCX)
             if opcode == "add":
                 a.add_rr(RAX, RDX)
-                a.jcc("o", fail)
-            elif opcode == "sub":
-                a.sub_rr(RAX, RDX)
-                a.jcc("o", fail)
             else:
-                a.imul_rr(RAX, RDX)
-                a.jcc("o", fail)
+                a.sub_rr(RAX, RDX)
             a.mov_ri(R10, INT_MAX)
             a.cmp_rr(RAX, R10)
-            a.jcc("g", fail)
+            a.jcc("g", high)
             a.mov_ri(R10, INT_MIN)
             a.cmp_rr(RAX, R10)
-            a.jcc("l", fail)
+            a.jcc("l", low)
+            a.jmp(done)
+            a.label(high)
+            a.mov_ri(R10, int_modulus)
+            a.sub_rr(RAX, R10)
+            a.jmp(done)
+            a.label(low)
+            a.mov_ri(R10, int_modulus)
+            a.add_rr(RAX, R10)
+            a.label(done)
             a.ret()
-            a.label(fail)
-            a.lea_rip(RCX, msg)
-            a.jmp("rt_die")
 
+        # Multiplication uses the magnitude and the identity
+        # 2**33 == -1 (mod 2**33+1).  For an unsigned 128-bit product
+        # P = r + h*2**33 with r < 2**33, P mod M == r-h.  The unsigned
+        # correction is in [-(2**31), 2**33), so one add and one optional
+        # canonical-range subtraction suffice.
+        a.label("rt_mul_int")
+        a.mov_rr(R9, RCX)
+        a.xor_rr(R9, RDX)
+        a.sar_imm(R9, 63)              # R9 = -1 iff the product is negative
+        a.mov_rr(RAX, RCX)
+        a.test_rr(RAX, RAX)
+        a.jcc("ns", "rt_mul_int.amag")
+        a.neg_r(RAX)
+        a.label("rt_mul_int.amag")
+        a.mov_rr(R11, RDX)
+        a.test_rr(R11, R11)
+        a.jcc("ns", "rt_mul_int.bmag")
+        a.neg_r(R11)
+        a.label("rt_mul_int.bmag")
+        a.mul_r(R11)                   # RDX:RAX = |a|*|b|, both <= 2**32
+        a.mov_rr(R10, RAX)
+        a.shr_imm(R10, 33)             # low part of h
+        a.shl_imm(RDX, 31)             # product high word is at most 1
+        a.or_rr(R10, RDX)              # h = P >> 33
+        a.mov_ri(R8, (1 << 33) - 1)
+        a.and_rr(RAX, R8)              # r = P & (2**33-1)
+        a.sub_rr(RAX, R10)             # magnitude residue, possibly < 0
+        a.jcc("ns", "rt_mul_int.nonneg")
+        a.mov_ri(R8, int_modulus)
+        a.add_rr(RAX, R8)
+        a.label("rt_mul_int.nonneg")
+        a.mov_ri(R10, INT_MAX)
+        a.cmp_rr(RAX, R10)
+        a.jcc("le", "rt_mul_int.canonical")
+        a.mov_ri(R10, int_modulus)
+        a.sub_rr(RAX, R10)             # residues above L are negative
+        a.label("rt_mul_int.canonical")
+        a.test_rr(R9, R9)
+        a.jcc("e", "rt_mul_int.done")
+        a.neg_r(RAX)
+        a.label("rt_mul_int.done")
+        a.ret()
+
+        # Symmetric closed domain: negating any valid int stays in range.
         a.label("rt_neg_int")
         a.mov_rr(RAX, RCX)
         a.neg_r(RAX)
-        a.jcc("o", "rt_neg_fail")
-        a.mov_ri(R10, INT_MAX)
-        a.cmp_rr(RAX, R10)
-        a.jcc("g", "rt_neg_fail")
-        a.mov_ri(R10, INT_MIN)
-        a.cmp_rr(RAX, R10)
-        a.jcc("l", "rt_neg_fail")
         a.ret()
-        a.label("rt_neg_fail")
-        a.lea_rip(RCX, "rt.err.neg")
-        a.jmp("rt_die")
 
         a.label("rt_div_int")
         a.test_rr(RDX, RDX)
@@ -737,6 +777,34 @@ class NativeBackend(Backend):
             a.jcc("ne", fail)
             a.label(ok)
 
+        def wrap_loint_cyclic(low: int, high: int) -> None:
+            """Reduce a signed 128-bit value in [-2**65, +2**65] modulo
+            2**65+1 into the closed canonical range [-2**64, +2**64]."""
+            high_side = self._fresh("loint.cyc.high")
+            low_side = self._fresh("loint.cyc.low")
+            done = self._fresh("loint.cyc.done")
+            a.mov_ri32(R10, 1)
+            a.cmp_rr(high, R10)
+            a.jcc("g", high_side)
+            a.jcc("l", low_side)
+            a.test_rr(low, low)
+            a.jcc("e", done)           # exactly +2**64
+            a.label(high_side)         # high==1,low>0 or high>=2
+            a.mov_ri32(R10, 1)
+            a.sub_rr(low, R10)
+            a.mov_ri32(R11, 2)         # M = 2**65+1 = (2,1) in base 2**64
+            a.sbb_rr(high, R11)
+            a.jmp(done)
+            a.label(low_side)
+            a.mov_ri(R10, -1)
+            a.cmp_rr(high, R10)
+            a.jcc("ge", done)          # high==-1: still >= -2**64
+            a.mov_ri32(R10, 1)
+            a.add_rr(low, R10)
+            a.mov_ri32(R11, 2)
+            a.adc_rr(high, R11)
+            a.label(done)
+
         def store_boxed_result(prefix: str) -> None:
             # R8:R9 is the final signed 128-bit value; return a fresh box.
             a.mov_mr(RBP, -8, R8)
@@ -771,11 +839,8 @@ class NativeBackend(Backend):
             else:
                 a.sub_rr(R8, R10)
                 a.sbb_rr(R9, R11)
-            check_loint(R8, R9, fail)
+            wrap_loint_cyclic(R8, R9)
             store_boxed_result(fail)
-            a.lea_rip(RCX, msg)
-            a.leave()
-            a.jmp("rt_die")
 
         # rt_loint_from_i64: RCX signed int -> boxed signed 128-bit value.
         a.label("rt_loint_from_i64")
@@ -833,12 +898,15 @@ class NativeBackend(Backend):
         a.leave()
         a.jmp("rt_die")
 
-        # Signed 128-bit multiplication via sign/magnitude and x86 MUL.  The
-        # unsigned 128-bit product is checked before the sign is restored.
+        # Signed loint multiplication modulo M=2**65+1.  Magnitudes are
+        # unsigned up to 2**64.  Their 128-bit product P is reduced with
+        # 2**65 == -1 (mod M): P=r+h*2**65 (r<2**65), so P mod M == r-h.
+        # The single exceptional unsigned product is 2**64*2**64=2**128;
+        # its magnitude residue is M-2**63, i.e. canonical -2**63.
         a.label("rt_loint_mul")
         a.push_r(RBP)
         a.mov_rr(RBP, RSP)
-        a.sub_rsp(96)
+        a.sub_rsp(64)
         a.mov_rm(R8, RCX, 0)
         a.mov_rm(R9, RCX, 8)
         a.mov_mi32(RBP, -8, 0)
@@ -859,75 +927,80 @@ class NativeBackend(Backend):
         a.label("rt_lmul.bmag")
         a.mov_mr(RBP, -40, R8)
         a.mov_mr(RBP, -48, R9)
-        # Any non-zero high word means the magnitude is exactly 2**64.
+        # Any non-zero high word means that magnitude is exactly 2**64.
         a.mov_rm(R10, RBP, -32)
         a.mov_rm(R11, RBP, -48)
-        a.mov_rr(R8, R10)
-        a.or_rr(R8, R11)
-        a.test_rr(R8, R8)
-        a.jcc("ne", "rt_lmul.big")
-        a.mov_rm(RAX, RBP, -24)
-        a.mov_rm(R10, RBP, -40)
-        a.mul_r(R10)
-        # RDX:RAX now holds the unsigned product of two 64-bit magnitudes.
-        a.test_rr(RDX, RDX)
-        a.jcc("e", "rt_lmul.product")
-        a.mov_ri32(R10, 1)
-        a.cmp_rr(RDX, R10)
-        a.jcc("ne", "rt_lmul.fail")
-        a.test_rr(RAX, RAX)
-        a.jcc("ne", "rt_lmul.fail")
-        a.jmp("rt_lmul.product")
-        a.label("rt_lmul.big")
-        a.mov_rm(R8, RBP, -24)
-        a.mov_rm(R9, RBP, -40)
         a.test_rr(R10, R10)
-        a.jcc("e", "rt_lmul.b_has_big")
+        a.jcc("ne", "rt_lmul.a_big")
         a.test_rr(R11, R11)
-        a.jcc("ne", "rt_lmul.fail")
-        # A has magnitude 2**64; B must be 0 or 1.
-        a.test_rr(R9, R9)
-        a.jcc("e", "rt_lmul.zero")
+        a.jcc("ne", "rt_lmul.b_big")
+        a.mov_rm(RAX, RBP, -24)
+        a.mov_rm(R11, RBP, -40)
+        a.mul_r(R11)                   # product of two magnitudes < 2**64
+        a.jmp("rt_lmul.reduce")
+        a.label("rt_lmul.a_big")
+        a.test_rr(R11, R11)
+        a.jcc("ne", "rt_lmul.both_big")
+        # 2**64 * B_low = (B_low << 64), an exact unsigned 128-bit product.
+        a.xor_rr(RAX, RAX)
+        a.mov_rm(RDX, RBP, -40)
+        a.jmp("rt_lmul.reduce")
+        a.label("rt_lmul.b_big")
+        # A_big && B_big was handled first; here only B is exactly 2**64.
+        a.xor_rr(RAX, RAX)
+        a.mov_rm(RDX, RBP, -24)
+        a.jmp("rt_lmul.reduce")
+        a.label("rt_lmul.both_big")
+        # P=2**128 has a 129th bit, so set its residue explicitly:
+        # (2**65+1)-2**63 = 0x1_8000000000000001 in base 2**64.
+        a.mov_ri(RAX, 0x8000000000000001)
         a.mov_ri32(R10, 1)
-        a.cmp_rr(R9, R10)
-        a.jcc("ne", "rt_lmul.fail")
-        a.xor_rr(RAX, RAX)
-        a.mov_ri32(RDX, 1)
-        a.jmp("rt_lmul.product")
-        a.label("rt_lmul.b_has_big")
-        # B has magnitude 2**64; A must be 0 or 1.
-        a.test_rr(R8, R8)
-        a.jcc("e", "rt_lmul.zero")
-        a.mov_ri32(R10, 1)
-        a.cmp_rr(R8, R10)
-        a.jcc("ne", "rt_lmul.fail")
-        a.xor_rr(RAX, RAX)
-        a.mov_ri32(RDX, 1)
-        a.jmp("rt_lmul.product")
-        a.label("rt_lmul.zero")
-        a.xor_rr(RAX, RAX)
-        a.xor_rr(RDX, RDX)
-        a.label("rt_lmul.product")
-        a.mov_mr(RBP, -56, RAX)
-        a.mov_mr(RBP, -64, RDX)
+        a.jmp("rt_lmul.check_high")
+
+        a.label("rt_lmul.reduce")
+        # RDX:RAX is the unsigned 128-bit product P.  r is its low 65 bits
+        # (RDX bit 0 becomes bit 64), h is P>>65 (RDX>>1).
+        a.mov_rr(R10, RDX)
+        a.mov_rr(R11, RDX)
+        a.mov_ri32(R8, 1)
+        a.and_rr(R10, R8)
+        a.shr_imm(R11, 1)
+        a.sub_rr(RAX, R11)             # low word of r-h
+        a.mov_ri32(R8, 0)              # MOV preserves the borrow flag
+        a.sbb_rr(R10, R8)              # signed high word: -1, 0 or +1
+        a.test_rr(R10, R10)
+        a.jcc("ns", "rt_lmul.check_high")
+        # Negative t=r-h: add M=(2,1) in base 2**64.
+        a.mov_ri32(R8, 1)
+        a.add_rr(RAX, R8)
+        a.mov_ri32(R8, 2)
+        a.adc_rr(R10, R8)
+        a.label("rt_lmul.check_high")
+        # Magnitude residue is in [0, 2**65].  Residues above L=2**64
+        # represent negative canonical values; subtract M when high==1
+        # and low is non-zero.
+        a.mov_ri32(R8, 1)
+        a.cmp_rr(R10, R8)
+        a.jcc("l", "rt_lmul.canonical")
+        a.jcc("g", "rt_lmul.subtract_modulus")
+        a.test_rr(RAX, RAX)
+        a.jcc("e", "rt_lmul.canonical")
+        a.label("rt_lmul.subtract_modulus")
+        a.mov_ri32(R8, 1)
+        a.sub_rr(RAX, R8)
+        a.mov_ri32(R8, 2)
+        a.sbb_rr(R10, R8)
+        a.label("rt_lmul.canonical")
+        a.mov_rr(R8, RAX)
+        a.mov_rr(R9, R10)
         a.mov_rm(R10, RBP, -8)
         a.mov_rm(R11, RBP, -16)
         a.xor_rr(R10, R11)
         a.test_rr(R10, R10)
         a.jcc("e", "rt_lmul.signok")
-        a.mov_rm(R8, RBP, -56)
-        a.mov_rm(R9, RBP, -64)
         neg128(R8, R9)
-        a.mov_mr(RBP, -56, R8)
-        a.mov_mr(RBP, -64, R9)
         a.label("rt_lmul.signok")
-        a.mov_rm(R8, RBP, -56)
-        a.mov_rm(R9, RBP, -64)
-        check_loint(R8, R9, "rt_lmul.fail")
-        store_boxed_result("rt_lmul.fail")
-        a.lea_rip(RCX, "rt.err.loint.mul")
-        a.leave()
-        a.jmp("rt_die")
+        store_boxed_result("rt_lmul.alloc_failed")
 
         # rt_loint_cmp: signed 128-bit comparison -> RAX in {-1, 0, +1}.
         a.label("rt_loint_cmp")
@@ -3306,7 +3379,7 @@ class NativeBackend(Backend):
             if len(expr.args) != len(fn.parameter_names):
                 self._unsupported(f"{expr.name} 调用实参数量")
         elif isinstance(fn, IRSumFunction):
-            if not (2 <= len(expr.args) <= 16):
+            if len(expr.args) < 2:
                 self._unsupported(f"{expr.name} 调用实参数量")
         base = self.depth
         for i, arg in enumerate(expr.args):
@@ -3498,9 +3571,12 @@ class NativeBackend(Backend):
             a.mov_rm(RDX, RBP, self._scratch(limit_slot))
             a.cmp_rr(RAX, RDX)
             a.jcc("g", end)             # a body assignment above max ends here
+            a.mov_ri(R10, INT_MAX)
+            a.cmp_rr(RAX, R10)
+            a.jcc("e", end)             # no representable max+1 int: stop at L
             a.mov_rr(RCX, RAX)
             a.mov_ri(RDX, 1)
-            a.call("rt_add_int")       # checked int + 1, existing XRT01 boundary
+            a.call("rt_add_int")       # X-0.1.5 cyclic step; limit<INT_MAX here
             self._store_var(stmt.name, XType.INT)
             a.jmp(start)
             a.label(end)
@@ -3530,10 +3606,16 @@ class NativeBackend(Backend):
             names: list[tuple[str, XType]] = list(zip(fn.parameter_names, fn.parameter_types))
             names += list(fn.locals)
         else:
-            names = [("a", XType.INT), ("b", XType.INT)]
-            for i in range(2, 16):
-                names.append((f"__rest_{i}", XType.INT))
-            names.extend((("__count", XType.INT), ("__acc", XType.INT)))
+            # Two named parameters, the register-passed extra arguments, and
+            # a small cursor for the caller's stack-argument array.  Its length
+            # is supplied at run time in R10, so there is no sixteen-argument
+            # ceiling (definition §72: at least two, otherwise resource-bound).
+            names = [
+                ("a", XType.INT), ("b", XType.INT),
+                ("__rest_2", XType.INT), ("__rest_3", XType.INT),
+                ("__i", XType.INT), ("__ptr", XType.INT),
+                ("__count", XType.INT), ("__acc", XType.INT),
+            ]
             slots = 0
         locals_map: dict[str, int] = {}
         for name, ty in names:
@@ -3549,18 +3631,17 @@ class NativeBackend(Backend):
             self._unsupported("变参求和函数的形状")
         self._enter_function(fn)
         assert self.current_locals is not None
-        # Save all incoming arguments (first four in registers, rest on stack).
-        for i in range(16):
-            if i < 4:
-                a.mov_mr(RBP, -self.current_locals[f"__rest_{i}" if i >= 2 else ("a" if i == 0 else "b")], ARG_REGS[i])
-            else:
-                a.mov_rm(RAX, RBP, 48 + (i - 4) * 8)  # past return/saved-rbp/shadow
-                a.mov_mr(RBP, -self.current_locals[f"__rest_{i}"], RAX)
+        # Save the four register-passed arguments.  Later arguments remain in
+        # the caller-provided stack array and are consumed by a bounded loop
+        # below; they are never copied into a fixed-size local-argument table.
+        for i in range(4):
+            name = f"__rest_{i}" if i >= 2 else ("a" if i == 0 else "b")
+            a.mov_mr(RBP, -self.current_locals[name], ARG_REGS[i])
         # Preserve the incoming count (R10) before evaluating the body.
         a.mov_mr(RBP, -self.current_locals["__count"], R10)
         self._emit_expr(fn.expression)
         a.mov_mr(RBP, -self.current_locals["__acc"], RAX)
-        for i in range(2, 16):
+        for i in range(2, 4):
             skip = self._fresh("sum.skip")
             a.mov_rm(R10, RBP, -self.current_locals["__count"])
             a.mov_ri32(R11, i)
@@ -3571,6 +3652,34 @@ class NativeBackend(Backend):
             a.call("rt_add_int")
             a.mov_mr(RBP, -self.current_locals["__acc"], RAX)
             a.label(skip)
+        # Arguments 5..N live above the return address/shadow area.  Walk them
+        # until the incoming count is reached; the pointer and runtime index are
+        # locals, so helper calls cannot lose them.
+        loop = self._fresh("sum.stack.loop")
+        done = self._fresh("sum.stack.done")
+        a.mov_ri32(R10, 4)
+        a.mov_mr(RBP, -self.current_locals["__i"], R10)
+        a.lea(R10, RBP, 48)
+        a.mov_mr(RBP, -self.current_locals["__ptr"], R10)
+        a.label(loop)
+        a.mov_rm(R10, RBP, -self.current_locals["__i"])
+        a.mov_rm(R11, RBP, -self.current_locals["__count"])
+        a.cmp_rr(R10, R11)
+        a.jcc("ge", done)
+        a.mov_rm(RCX, RBP, -self.current_locals["__acc"])
+        a.mov_rm(R10, RBP, -self.current_locals["__ptr"])
+        a.mov_rm(RDX, R10, 0)
+        a.call("rt_add_int")
+        a.mov_mr(RBP, -self.current_locals["__acc"], RAX)
+        a.mov_rm(R10, RBP, -self.current_locals["__i"])
+        a.inc_r(R10)
+        a.mov_mr(RBP, -self.current_locals["__i"], R10)
+        a.mov_rm(R10, RBP, -self.current_locals["__ptr"])
+        a.mov_ri32(R11, 8)
+        a.add_rr(R10, R11)
+        a.mov_mr(RBP, -self.current_locals["__ptr"], R10)
+        a.jmp(loop)
+        a.label(done)
         a.mov_rm(RAX, RBP, -self.current_locals["__acc"])
         a.jmp(self.return_label)  # type: ignore[arg-type]
         self._exit_function()

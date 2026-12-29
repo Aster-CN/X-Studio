@@ -218,9 +218,9 @@ class SemanticAnalyzer:
                     "XV3111", f"这里只能调用此前定义的旧求和函数；{expr.name!r} 尚不可用",
                     expr.span,
                 )
-            if not 2 <= len(expr.args) <= 16:
+            if len(expr.args) < 2:
                 self._fail(
-                    "XV3112", "求和函数调用需要 2～16 个实参（含 a、b 的贡献）", expr.span
+                    "XV3112", "求和函数调用至少需要 2 个实参（含 a、b 的贡献）", expr.span
                 )
             return IRCall(callee.name, tuple(self._sum_expr(a) for a in expr.args))
         if isinstance(expr, BinaryOp):
@@ -601,8 +601,8 @@ class SemanticAnalyzer:
                     expr.span,
                 )
             if isinstance(callee, IRSumFunction):
-                if not 2 <= len(expr.args) <= 16:
-                    self._fail("XV3214", "求和函数调用需要 2～16 个 int 实参", expr.span)
+                if len(expr.args) < 2:
+                    self._fail("XV3214", "求和函数调用至少需要 2 个 int 实参", expr.span)
                 wanted = (XType.INT,) * len(expr.args)
                 result_type = XType.INT
             else:
