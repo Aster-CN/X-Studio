@@ -77,3 +77,8 @@ headroom **48,184,733,696 B**，quota 50,000,000,000 B，
 floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true，warnings=[]。
 原始 `.tmp/default-native-predoc-xdisk.json`（PowerShell重定向为UTF-16）。
 文档后与推送后快照追加到账本/JSON回执。
+
+## 6. 发布回执
+
+- 功能提交 `4e99d95b790c44b7ed9321840aec16b4d16a087b` 已推 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 `main`；Gitee `ls-remote` 与 GitHub Contents API 均回读同 SHA；旧标签未动、旧 dist 未重打包、xseed0.3 WIP 未触碰。
+- 推送后 xdisk：used **1,315,658,475 B**，free **155,561,795,584 B**，headroom **48,187,613,184 B**；quota 50,000,000,000 B、floor 107,374,182,400 B，ok/floor_ok/baseline_ok=true，warnings=[]。
