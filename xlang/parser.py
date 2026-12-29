@@ -18,6 +18,7 @@ from .ast import (
     Compare,
     ContinueStmt,
     Expr,
+    ExprStmt,
     FloatLiteral,
     ForStmt,
     IfStmt,
@@ -55,7 +56,7 @@ _KEYWORDS = frozenset({
     "dif", "printif", "int", "if", "ifs", "elif", "else", "for", "while",
     "break", "continue",
     "wlier", "ste", "str", "list", "scunif", "ifinput", "andifs", "loint",
-    "fulaot", "fulaots", "falot", "float", "floats", "dabou", "afts",
+    "fulaot", "fulaots", "falot", "float", "floats", "double", "afts",
     "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox", "len",
     "and", "or", "not",
 })
@@ -150,7 +151,7 @@ class Parser:
         if token.kind == "SQRT2":
             # Keep the binary64 sqrt(2) here: binary32 narrowing is done by
             # the default float type/backend, while explicit floats(^//) and
-            # dabou(^//) preserve this binary64 precision (Aster §89).
+            # double(^//) preserve this binary64 precision (Aster §89).
             return FloatLiteral(_SQRT2_VALUE, token.span), i + 1
         if token.kind == "MINUS":
             number = tokens[i + 1] if i + 1 < len(tokens) else tokens[-1]
@@ -595,13 +596,14 @@ class Parser:
             return self._parse_uibox(tokens), line_index + 1
         if word == "ruturn":
             if len(tokens) < 2 or tokens[1].kind == "EOF":
-                raise error(
-                    "XV2025", "本版 dif 的 ruturn 须带一个 int 返回值",
-                    first.span,
-                )
+                return ReturnStmt(None, first.span), line_index + 1
             expression, j = self._parse_expr(tokens, 1)
             self._expect(tokens, j, "EOF", "ruturn 行末有多余记号")
             return ReturnStmt(expression, first.span), line_index + 1
+        if len(tokens) > 1 and tokens[1].kind == "LPAREN":
+            expression, j = self._parse_expr(tokens, 0)
+            self._expect(tokens, j, "EOF", "函数调用语句行末有多余记号")
+            return ExprStmt(expression, first.span), line_index + 1
         if len(tokens) > 1 and tokens[1].kind in {"LBRACKET", "DOT"}:
             candidate, j = self._parse_primary(tokens, 0)
             if isinstance(candidate, MemberAccess) and candidate.name == "append" \

@@ -1,5 +1,5 @@
 #xiflook<>
-## ^// 是固定根号 2 字面量：默认 binary32，显式 floats/dabou 取 binary64。
+## ^// 是固定根号 2 字面量：默认 binary32，显式 floats/double 取 binary64。
 approx = ^//
 wide = floats(^//)
 printif(approx)

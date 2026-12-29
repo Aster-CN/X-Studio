@@ -29,6 +29,7 @@ from ..ir import (
     IRContinue,
     IRConvert,
     IRExpr,
+    IRExprStmt,
     IRFor,
     IRIf,
     IRFloatConst,
@@ -226,7 +227,7 @@ def _runtime() -> list[str]:
 
 
 def _numeric_runtime() -> list[str]:
-    """Checked loint/float/dabou helpers; still borrowed C++ runtime glue."""
+    """Checked loint/float/double helpers; still borrowed C++ runtime glue."""
     return [
         "constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);",
         "constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;",
@@ -307,7 +308,7 @@ def _numeric_runtime() -> list[str]:
         "}",
         "float xrt_to_float(long double value) { return xrt_fcheck<float>(value, \"float\", \"conversion\"); }",
         "double xrt_to_floats(long double value) { return xrt_fcheck<double>(value, \"floats\", \"conversion\"); }",
-        "double xrt_to_dabou(long double value) { return xrt_fcheck<double>(value, \"dabou\", \"conversion\"); }",
+        "double xrt_to_double(long double value) { return xrt_fcheck<double>(value, \"double\", \"conversion\"); }",
         "",
         "std::string xrt_float_to_str(long double value) {",
         "    const bool negative = std::signbit(value);",
@@ -387,12 +388,14 @@ def _cpp_type(ty: XType) -> str:
         return "__int128"
     if ty is XType.FLOAT:
         return "float"
-    if ty in {XType.FLOATS, XType.DABOU}:
+    if ty in {XType.FLOATS, XType.DOUBLE}:
         return "double"
     if ty is XType.STR:
         return "std::string"
     if ty is XType.BOOL:
         return "bool"
+    if ty is XType.UNIT:
+        return "void"
     raise BackendError(f"cpp backend cannot represent type {ty}", code="XLANG9004")
 
 
@@ -401,7 +404,7 @@ def _zero_value(ty: XType) -> str:
         return "0"
     if ty is XType.FLOAT:
         return "0.0f"
-    if ty in {XType.FLOATS, XType.DABOU}:
+    if ty in {XType.FLOATS, XType.DOUBLE}:
         return "0.0"
     if ty is XType.STR:
         return ""
@@ -514,7 +517,7 @@ class _Emitter:
                 XType.LOINT: "xrt_to_loint",
                 XType.FLOAT: "xrt_to_float",
                 XType.FLOATS: "xrt_to_floats",
-                XType.DABOU: "xrt_to_dabou",
+                XType.DOUBLE: "xrt_to_double",
             }[expr.ty]
             # All numeric sources widen losslessly (or at least exactly
             # enough for X's small bounded domain) before the conversion.
@@ -549,14 +552,15 @@ class _Emitter:
                 return "xrt_input_line()"
             args = [self.expr(arg) for arg in expr.args]
             temp = self.temp()
-            self.line(f"const {_cpp_type(expr.ty)} {temp} = xfn_{expr.name}({', '.join(args)});")
+            key = expr.symbol or expr.name
+            self.line(f"const {_cpp_type(expr.ty)} {temp} = xfn_{key}({', '.join(args)});")
             return temp
         if isinstance(expr, IRCompare):
             left = self.expr(expr.left)
             right = self.expr(expr.right)
             if expr.left.ty in {XType.INT, XType.LOINT} and expr.right.ty in {XType.INT, XType.LOINT}:
                 return f"(static_cast<__int128>({left}) {expr.op} static_cast<__int128>({right}))"
-            if expr.left.ty in {XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DABOU} and expr.right.ty in {XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DABOU}:
+            if expr.left.ty in {XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DOUBLE} and expr.right.ty in {XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DOUBLE}:
                 return f"(static_cast<long double>({left}) {expr.op} static_cast<long double>({right}))"
             return f"({left} {expr.op} {right})"
         raise BackendError(f"cpp backend cannot emit expression {type(expr).__name__}", code="XLANG9002")
@@ -580,7 +584,7 @@ class _Emitter:
                 self.line(f"xrt_printif_int({value});")
             elif stmt.value.ty is XType.LOINT:
                 self.line(f"xrt_printif_loint({value});")
-            elif stmt.value.ty in {XType.FLOAT, XType.FLOATS, XType.DABOU}:
+            elif stmt.value.ty in {XType.FLOAT, XType.FLOATS, XType.DOUBLE}:
                 self.line(f"xrt_printif_str(xrt_float_to_str(static_cast<long double>({value})));")
             elif stmt.value.ty is XType.BOOL:
                 if isinstance(stmt.value, IRBoolConst):
@@ -597,7 +601,7 @@ class _Emitter:
                     return f"xrt_int_to_str({value})"
                 if operand.ty is XType.LOINT:
                     return f"xrt_i128_to_str({value})"
-                if operand.ty in {XType.FLOAT, XType.FLOATS, XType.DABOU}:
+                if operand.ty in {XType.FLOAT, XType.FLOATS, XType.DOUBLE}:
                     return f"xrt_float_to_str(static_cast<long double>({value}))"
                 if operand.ty is XType.BOOL:
                     if isinstance(operand, IRBoolConst):
@@ -674,7 +678,18 @@ class _Emitter:
             self.line(f"goto {self.loops[-1][1]};")
             return
         if isinstance(stmt, IRReturn):
-            self.line(f"return {self.expr(stmt.value)};")
+            if stmt.value is None:
+                self.line("return;")
+            else:
+                self.line(f"return {self.expr(stmt.value)};")
+            return
+        if isinstance(stmt, IRExprStmt):
+            expr = stmt.expression
+            if not isinstance(expr, IRCall) or expr.ty is not XType.UNIT:
+                raise BackendError("cpp backend: invalid UNIT expression statement", code="XLANG9003")
+            args = [self.expr(arg) for arg in expr.args]
+            key = expr.symbol or expr.name
+            self.line(f"xfn_{key}({', '.join(args)});")
             return
         raise BackendError(f"cpp backend cannot emit statement {type(stmt).__name__}", code="XLANG9003")
 
@@ -728,7 +743,7 @@ class _Emitter:
             for name, ty in zip(fn.parameter_names, fn.parameter_types)
         )
         self.lines.extend([
-            f"{_cpp_type(fn.return_type)} xfn_{fn.name}({params}) {{",
+            f"{_cpp_type(fn.return_type)} xfn_{fn.symbol or fn.name}({params}) {{",
         ])
         for name, ty in fn.locals:
             zero = _zero_value(ty)

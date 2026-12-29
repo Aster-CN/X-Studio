@@ -1,7 +1,7 @@
 """X-0.1.5 prefix slice: the fixed ``^//`` square-root-of-two literal.
 
 Aster §88–§89 defines ``^//`` as a zero-argument numeric literal whose
-default type is binary32 ``float``.  Explicit ``floats(...)`` / ``dabou(...)``
+default type is binary32 ``float``.  Explicit ``floats(...)`` / ``double(...)``
 retain binary64 precision.  This is not a general square-root operator.
 """
 from __future__ import annotations
@@ -59,11 +59,11 @@ class Sqrt2LiteralTests(unittest.TestCase):
 
     def test_frontend_lowers_the_literal_to_float_by_default(self) -> None:
         module = self.frontend.frontend(
-            "printif(^//)\nprintif(floats(^//))\nprintif(dabou(^//))\n",
+            "printif(^//)\nprintif(floats(^//))\nprintif(double(^//))\n",
             "<sqrt2-types>",
         )
         values = [stmt.value for stmt in module.statements]
-        self.assertEqual([item.ty.value for item in values], ["float", "floats", "dabou"])
+        self.assertEqual([item.ty.value for item in values], ["float", "floats", "double"])
         self.assertTrue(all(abs(item.value - SQRT2) < 1e-15 for item in values))
 
     def test_default_native_prints_arithmetic_and_negation(self) -> None:
@@ -88,7 +88,7 @@ class Sqrt2LiteralTests(unittest.TestCase):
         source = (
             "printif(int(float(^//) * float(1000000000.0)))\n"
             "printif(int(floats(^//) * floats(1000000000.0)))\n"
-            "printif(int(dabou(^//) * dabou(1000000000.0)))\n"
+            "printif(int(double(^//) * double(1000000000.0)))\n"
             "if ^// == 1.4142135:\n"
             "    printif(1)\n"
             "else:\n"

@@ -128,7 +128,7 @@ class NativeBackendTests(unittest.TestCase):
 
     def test_unsupported_ir_is_explicit_and_never_silently_host_compiled(self) -> None:
         target = self.tmp / "unsupported.exe"
-        # float/floats/dabou now have native support.  Their front end still
+        # float/floats/double now have native support.  Their front end still
         # forbids a non-integer remainder, so exercise the backend refusal
         # contract with a hand-built typed IR node that has no native lowering.
         module = IRModule(
@@ -138,9 +138,9 @@ class NativeBackendTests(unittest.TestCase):
             statements=(
                 IRPrint(IRBinary(
                     "%",
-                    IRFloatConst(5.5, XType.DABOU),
-                    IRFloatConst(2.0, XType.DABOU),
-                    XType.DABOU,
+                    IRFloatConst(5.5, XType.DOUBLE),
+                    IRFloatConst(2.0, XType.DOUBLE),
+                    XType.DOUBLE,
                 )),
             ),
         )

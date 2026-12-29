@@ -51,7 +51,7 @@ class NativeListTests(unittest.TestCase):
 
     def test_literal_tags_display_str_and_dynamic_print(self) -> None:
         source = (
-            "a = [int(7), loint(8), float(1.25), floats(2.5), dabou(3.5), \"hi\"]\n"
+            "a = [int(7), loint(8), float(1.25), floats(2.5), double(3.5), \"hi\"]\n"
             "printif(a)\n"
             "printif(str(a))\n"
             "printif(a[0])\n"

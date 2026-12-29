@@ -42,7 +42,7 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(
             report["observed"]["native_verified"],
             ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
-             "else", "while", "int", "loint", "float", "floats", "dabou", "for", "list"],
+             "else", "while", "int", "loint", "float", "floats", "double", "for", "list"],
         )
         self.assertEqual(report["observed"]["cpp_backend_only"], [])
         self.assertEqual(report["observed"]["frontend_only"], [])
@@ -65,7 +65,7 @@ class AstdioAuditTests(unittest.TestCase):
 
     def test_float_types_are_verified_on_default_native_and_cpp(self) -> None:
         cases = {case["id"]: case for case in self.report["cases"]}
-        for symbol in ("float", "floats", "dabou"):
+        for symbol in ("float", "floats", "double"):
             with self.subTest(symbol=symbol):
                 case = cases[f"{symbol}_value"]
                 self.assertEqual(case["frontend"]["state"], "accepted")
@@ -104,7 +104,7 @@ class AstdioAuditTests(unittest.TestCase):
         self.assertEqual(bad["backends"]["native-x64"]["stdout"], "False\n")
         self.assertEqual(self.report["observed"]["native_verified"], [
             "printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
-            "else", "while", "int", "loint", "float", "floats", "dabou", "for", "list",
+            "else", "while", "int", "loint", "float", "floats", "double", "for", "list",
         ])
         self.assertEqual(self.report["observed"]["extra_definitions"]["json.valid"],
                          "native_verified")

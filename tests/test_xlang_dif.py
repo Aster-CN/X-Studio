@@ -80,11 +80,16 @@ class DifFrontTests(unittest.TestCase):
 
     def test_return_shape_errors_are_explicit(self) -> None:
         cases = {
-            "bare": ("dif f(int):\n    ruturn\n", "XV2025"),
             "top-level": ("ruturn 1\n", "XV3400"),
             "missing-path": ("dif f(int):\n    ifs a == 0:\n        ruturn 1\n", "XV3401"),
-            "str-return": ('dif f(int):\n    ruturn "no"\n', "XV3402"),
-            "returns-nothing": ("dif f(int):\n    x = a\n", "XV3401"),
+            "explicit-return-mismatch": (
+                'dif f(int)-> str:\n    ruturn 1\n',
+                "XV3402",
+            ),
+            "explicit-bare-return": (
+                "dif f(int)-> int:\n    ruturn\n",
+                "XV3409",
+            ),
             "print-in-function": (
                 'dif f(int):\n    printif("inside")\n    ruturn 1\n',
                 "XV3403",

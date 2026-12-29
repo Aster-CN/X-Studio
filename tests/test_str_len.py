@@ -60,7 +60,7 @@ class StringLengthTests(unittest.TestCase):
             'printif(len("😀😀"))\n'
             'printif(len("中" + "😀" + "a"))\n'
             "printif(len(str(4294967296)))\n"
-            "printif(len(str(dabou(1.25))))\n"
+            "printif(len(str(double(1.25))))\n"
             'line = scunif()\n'
             "printif(len(line))\n"
         )

@@ -96,7 +96,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertEqual(astdio.initial, "A")
         for name in (
             "printif", "scunif", "ifinput", "andifs", "dif", "int", "loint",
-            "float", "floats", "dabou", "str", "if", "ifs", "elif", "else",
+            "float", "floats", "double", "str", "if", "ifs", "elif", "else",
             "for", "while", "list", "afts", "ifos", "rootos", "rtos",
         ):
             self.assertIn(name, "\n".join(astdio.syntax), name)

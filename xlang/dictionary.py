@@ -146,15 +146,15 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "int 闭区间 ±2^32 · 默认原生已实测 · 整数与浮点均有原生支持",
         "X-0.1.5 的默认原生 native-x64 后端已实测 int：按闭区间 [-2^32, +2^32] 执行，"
         "字面量和超极限赋值检查范围；普通 + - * 与一元负号按 2L+1 闭环取模，不借用宿主整数溢出。"
-        "loint（±2^64）也已接通默认原生；float、floats、dabou（±2^32）同样由默认 native-x64 直接生成机器码，"
+        "loint（±2^64）也已接通默认原生；float、floats、double（±2^32）同样由默认 native-x64 直接生成机器码，"
         "不需要显式 cpp 诊断后端，也不会调用 GCC、C++ 运行时或 CPython。",
         syntax=(
             "十进制整数：0、5、4294967296、-4294967296",
             "int 范围：[-2^32, +2^32] = [-4294967296, +4294967296]",
             "默认原生可用：int 字面量、int 算术、int(...)、str(int)",
             "默认原生已接通：loint ±2^64；混合 int/loint 只可比较，算术要同型",
-            "默认原生已接通：float/floats/dabou ±2^32；跨数值类型可比较，算术要同型",
-            "默认原生转换：float(x) · floats(x) · dabou(x)",
+            "默认原生已接通：float/floats/double ±2^32；跨数值类型可比较，算术要同型",
+            "默认原生转换：float(x) · floats(x) · double(x)",
             "默认原生浮点输出固定两位小数；与显式 cpp 对照的舍入边界已实测一致",
         ),
         example=r"""
@@ -172,7 +172,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "X-0.1.5 普通 + - * 与一元负号在闭区间首尾环回：例如 4294967296 + 1 → -4294967296，-4294967296 - 1 → 4294967296。",
             "旧式 sum 含首两项初始化后逐项普通相加，每一步按同一 int 闭环；至少 2 个 int 实参，不设 16 个人为上界。",
             "除零、取模零仍运行期报错；超极限变量赋值仍是单独的报错例外，不与普通表达式闭环混同。",
-            "默认原生当前已接通 int、loint、float、floats、dabou，并另接通 list 容器；andifs 等仍有未实现项，不能称完整原始库。",
+            "默认原生当前已接通 int、loint、float、floats、double，并另接通 list 容器；andifs 等仍有未实现项，不能称完整原始库。",
         ),
     ),
     _entry(
@@ -185,7 +185,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "loint(值)       ← 显式转换；实参须为 int 或 loint",
             "loint 范围：[-2^64, +2^64] = [-18446744073709551616, +18446744073709551616]",
         "默认原生可用：loint 字面量/转换、+ - * / %、一元负号、比较、printif、str(loint)",
-        "loint 与 float/floats/dabou 可相互比较；loint→浮点超出 ±2^32 时报 XRT04",
+        "loint 与 float/floats/double 可相互比较；loint→浮点超出 ±2^32 时报 XRT04",
             "int(loint 表达式)  ← 超出 int 的 ±2^32 时报 XRT04",
             "printif(loint(1) + loint(2))",
         ),
@@ -208,7 +208,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "str", "str · 文本与转义", "类型", READY,
         "字符串字面量 · 拼接 · == / !=",
         "str 表示文本。可以用单引号或双引号写单行文本，或用三引号写跨行文本；用 + 拼接两个 str，"
-        "或用 str(int/loint/float/floats/dabou 表达式) 把数值转成 str。默认原生后端已实测整数与浮点转换；"
+        "或用 str(int/loint/float/floats/double 表达式) 把数值转成 str。默认原生后端已实测整数与浮点转换；"
         "浮点 str 输出固定两位小数。",
         syntax=(
             '"你好"    \'X\'',
@@ -262,7 +262,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "list", "list · 异构列表", "类型", READY,
         "默认原生前瞻切片 · 字面量 · 索引 · append · 打印",
         "list 表示有序的异构动态列表。字面量写作 [值, …]，空列表为 []；"
-        "元素可以混合 int、loint、float、floats、dabou、str 与其他 list。"
+        "元素可以混合 int、loint、float、floats、double、str 与其他 list。"
         "列表字面量中嵌套已有列表必须写 a.lst，裸 a 只用于普通表达式位置。"
         "元素读取的静态类型是动态值 ANY，可显示、复制或再装入容器，不能直接参与算术。",
         syntax=(
@@ -297,7 +297,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "variables", "变量与赋值", "类型", READY,
         "首次赋值确定类型 · = / <== / ==> · 箭头指向接收变量",
         "普通变量用 = 赋值；<== 与 ==> 是方向赋值的两种拼写，箭头必须指向接收的普通变量。"
-        "第一次赋值会创建变量并固定类型为 int、loint、float、floats、dabou、bool 或 str，"
+        "第一次赋值会创建变量并固定类型为 int、loint、float、floats、double、bool 或 str，"
         "之后再赋另一种类型的值会产生类型诊断；三种赋值写法的类型与作用域规则相同。",
         syntax=(
             "名称 = 表达式",
@@ -323,7 +323,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     _entry(
         "operators", "运算、优先级与比较", "表达式", READY,
         "算术 + - * / % · 比较 == === != < <= > >= · 固定字面量 ^//",
-        "Beta 已接入 int/loint 及 float/floats/dabou 同型算术、str 拼接和条件比较。乘、除、取模先于加、减；"
+        "Beta 已接入 int/loint 及 float/floats/double 同型算术、str 拼接和条件比较。乘、除、取模先于加、减；"
         "一元负号与括号改变计算顺序。",
         syntax=(
             "+  -  *  /  %",
@@ -340,12 +340,12 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif(-(2 + 3))
         """,
         notes=(
-            "算术只用于同型 int、loint、float、floats 或 dabou；+ 也可用于两个 str（拼接）。",
+            "算术只用于同型 int、loint、float、floats 或 double；+ 也可用于两个 str（拼接）。",
             "整数除数为零或取模除数为零、浮点除数为 ±0、浮点结果超出闭区间 ±2^32 都会运行期报错并停止。",
             "比较结果是 bool，可用于 if/ifs、elif、while 条件，也可存入 bool 变量、用 printif 或 str 显示；str 只允许 == 与 !=。",
             "=== 是恒等比较的已确认拼写，本版与 == 共用普通相等语义（不是 JavaScript 严格相等）；可同样用于条件与存入 bool。",
             "布尔字面量支持 true、True、false、False 四种拼写；混写为 TRUE、TrUe 等会报 XV3206。直接 printif(true) 保留源码拼写，变量与计算所得 bool 规范显示为 True/False。",
-            "^// 是无参数固定字面量 √2（不是通用开方或按位运算符）：默认取 float/binary32，写 floats(^//) 或 dabou(^//) 可保留 binary64 精度。",
+            "^// 是无参数固定字面量 √2（不是通用开方或按位运算符）：默认取 float/binary32，写 floats(^//) 或 double(^//) 可保留 binary64 精度。",
             "逻辑运算（logical；有头 && || !，无头 and or not）另见“逻辑运算”条目；两套拼写按模式隔离。",
         ),
     ),
@@ -529,7 +529,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "条件需得到 bool：可用 ==、!=、<、<=、> 或 >= 的比较、true/True/false/False 字面量、bool 变量或逻辑运算（见 logical 条目）；不接受直接写 ifs 1。",
             "if…elif…elif…else 可继续追加 elif；ifs 链用 ifs…ifs…else。ifs 后直接写 elif 会报 XV2021。",
             "else 必须对应同一缩进层的 if 或 ifs；不同链之间靠缩进与关键字区分。",
-            "默认原生已实测 int、loint、float、floats、dabou 的比较（含数值类型间混合比较）、str 的 == 和 !=，以及比较结果赋给变量后作为 if/while 条件。",
+            "默认原生已实测 int、loint、float、floats、double 的比较（含数值类型间混合比较）、str 的 == 和 !=，以及比较结果赋给变量后作为 if/while 条件。",
             "分支内语句比 if/ifs 多缩进一级；缩进不一致会产生编译诊断。",
         ),
     ),
@@ -598,7 +598,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "本片接入两种形状：旧的 dif 名称（int/int……）： 后跟单行求和体 名称=a+b+……；"
         "以及 Python 风命名参数、可选返回类型的 ruturn 值返回体，例如 dif 名称(a: int, b: int) -> int:。"
         "值返回型支持带类型注解的局部变量、两种条件链、while、调用已有函数与直接递归。"
-        "默认原生已实测 int/loint/float/floats/dabou/str 参数与返回类型；"
+        "默认原生已实测 int/loint/float/floats/double/str 参数与返回类型；"
         "浮点参数、局部、算术、比较和 ruturn 都由自有 native-x64 后端直接生成，不借用宿主编译器。",
         syntax=(
             "## 旧式：变参求和",
@@ -623,8 +623,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "函数定义只能放在顶层；必须先定义后调用。函数名不能与保留字/内建重名。",
             "旧求和体：至少 2 个 int 实参（含 a、b），不另设个数上限；逐步普通加法按 X-0.1.5 的 int 闭环取模，返回 int。",
             "求和的每一步普通加法都按 X-0.1.5 int 闭环取模；继续累加后续实参，不再因中间超出 ±2^32 而报错。",
-            "新值返回体的语言定义支持 1～32 个 Python 风命名参数及 int/loint/float/floats/dabou/str 返回类型；"
-            "默认原生后端当前已实证 int/loint/float/floats/dabou/str 参数及返回；浮点隐式转换须遵守赋值/返回/调用目标类型检查。"
+            "新值返回体的语言定义支持 1～32 个 Python 风命名参数及 int/loint/float/floats/double/str 返回类型；"
+            "默认原生后端当前已实证 int/loint/float/floats/double/str 参数及返回；浮点隐式转换须遵守赋值/返回/调用目标类型检查。"
             "每条路径必须以 ruturn 结束。",
             "值返回体可声明局部变量、使用 if/ifs 条件链与 while、调用此前定义的函数或直接递归；递归必须有可达的终止分支。",
             "这不等同于完整 dif：函数体内暂不能 printif / uibox；没有前向调用、互递归、无返回值或默认参数等后续扩展。",
@@ -634,7 +634,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "printif", "printif · 控制台输出", "输入输出", READY,
         "默认原生已实测数值、str、bool 与 list · 自动换行 LF · 立即刷新",
         "printif(表达式) 把值写到控制台并追加一个换行 LF（0x0A），随后刷新输出。"
-        "默认原生已实测 int、loint、float、floats、dabou、str、bool 与 list；浮点按两位小数输出，负数带前导负号。"
+        "默认原生已实测 int、loint、float、floats、double、str、bool 与 list；浮点按两位小数输出，负数带前导负号。"
         "bool 直接字面量按源码拼写输出，变量/比较结果统一输出 True 或 False；str(str) 动态显示带双引号并转义。"
         "list 按 [元素, …] 显示；其中的 str 带双引号并转义。"
         "Beta 的控制台程序使用 printif；同一程序不能再调用 uibox。",
@@ -653,8 +653,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif([1, "two", 2.5])
         """,
         notes=(
-            "只能传一个实参。默认原生当前接受已接通的 int、loint、float、floats、dabou、str、bool 或 list；列表元素读取的静态类型是动态值 ANY，可直接显示，但不参与直接算术。",
-            "默认原生 int 与 loint 输出最短十进制；float/floats/dabou 固定两位小数，精确舍入与显式 cpp 对照一致。",
+            "只能传一个实参。默认原生当前接受已接通的 int、loint、float、floats、double、str、bool 或 list；列表元素读取的静态类型是动态值 ANY，可直接显示，但不参与直接算术。",
+            "默认原生 int 与 loint 输出最短十进制；float/floats/double 固定两位小数，精确舍入与显式 cpp 对照一致。",
             "每条 printif 固定追加 LF；Windows 上也按 LF 输出，不转换 CRLF。",
             "自动刷新意味着报错前已经输出的行不会因崩溃而全部丢失。",
             "默认 native-x64 后端的 printif 由自有机器码经 Win32 输出系统调用落地；显式 cpp 诊断后端仍用 C++/CRT。目前是原生后端首片，不等于完整自有标准库完成。",
@@ -662,21 +662,21 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "str-call", "str(数值、文本、布尔或列表) · 转文本", "内建", READY,
-        "默认原生已实测 str(int/loint/float/floats/dabou/str/bool/list) · 浮点固定两位小数",
+        "默认原生已实测 str(int/loint/float/floats/double/str/bool/list) · 浮点固定两位小数",
         "str(表达式) 把数值转成文本。默认原生已实测 str(int/loint)：返回最短有符号十进制；"
-        "float/floats/dabou 的转换默认原生也已实测，输出固定两位小数。"
+        "float/floats/double 的转换默认原生也已实测，输出固定两位小数。"
         "str(list) 得到与 printif(list) 相同的文本，不额外加一层引号；"
         "str(str) 得到带外层双引号并转义反斜线、双引号、LF、CR、TAB 的文本；"
         "str(bool) 直接字面量保留源码拼写，变量或比较所得 bool 统一为 \"True\" 或 \"False\"。"
         "动态读取的字符串元素（静态类型 ANY）经 str(…) 转换后还会带引号并转义。"
         "结果可和其他 str 用 + 拼接后交给 printif 或 uibox。",
         syntax=(
-            "str(数值表达式)   ← 默认原生已实测 int/loint/float/floats/dabou",
+            "str(数值表达式)   ← 默认原生已实测 int/loint/float/floats/double",
             "str(布尔或文本表达式) ← 默认原生已实测，如 str(1 < 2) 输出 \"True\"、str(\"a\") 输出 \"a\"",
             "str(list表达式)   ← 默认原生已实测，例如 [1, \"a\"] 输出 [1, \"a\"]",
             "str(动态元素表达式) ← 字符串元素会显示带引号的转义形式",
             "printif(\"answer=\" + str(1 + 2))",
-            "str(dabou(2.5))   ← 默认原生输出 2.50",
+            "str(double(2.5))   ← 默认原生输出 2.50",
         ),
         example=r"""
             #xiflook<>
@@ -796,11 +796,11 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     _entry(
         "planned", "已定义但本版尚未实现 · 速览", "边界", REFERENCE,
         "定义稿有登记 ≠ 默认原生可用 ≠ 完整原始库",
-        "Aster 正在逐项给出 X 的完整定义。默认原生 native-x64 已实测：int、loint、float、floats、dabou、str、"
+        "Aster 正在逐项给出 X 的完整定义。默认原生 native-x64 已实测：int、loint、float、floats、double、str、"
         "dif、printif、scunif/ifinput、if…elif…else、ifs…ifs…else、while、for、len、list、逻辑运算等初始子集。"
         "仍缺 andifs、afts 等；不能只因部分函数接通就称原始库已经完整实装。",
         syntax=(
-        "默认原生已实测：int · loint · float · floats · dabou · str · dif · printif · scunif/ifinput · if/elif/else · ifs/else · while · for",
+        "默认原生已实测：int · loint · float · floats · double · str · dif · printif · scunif/ifinput · if/elif/else · ifs/else · while · for",
             "X-0.1.5 前瞻切片已实测：len(str) 按 Unicode 码点数返回 int；len(list) 返回元素个数",
             "X-0.1.5 前瞻切片已实测：for 闭区间循环、break、continue",
             "X-0.1.5 前瞻切片已实测：list 字面量、索引/赋值、append、str/list 显示",
@@ -811,7 +811,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "未实现：andifs · ifos / rootos / rtos · afts",
         ),
         notes=(
-            "loint 与 float/floats/dabou 均已接通默认原生与 X Studio；浮点同型算术、比较、转换、格式化及运行期越界已实测；"
+            "loint 与 float/floats/double 均已接通默认原生与 X Studio；浮点同型算术、比较、转换、格式化及运行期越界已实测；"
             "「定义已登记」不等于「默认原生可用」，更不等于原始库完整。",
             "无头模式的基础编译已接通（无 C/X 头即无头）；ifos 等无头专属语法仍未实现。",
             "scunif / ifinput、for、len(str) 已接通默认原生与显式 cpp；list 与 len(list) 只接通默认原生，显式 cpp 仍未支持 list。",
@@ -831,14 +831,14 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "仅描述符被装载 · 默认原生实测17项 · 不等于完整原始库",
         "X-0.1.3 实验性装载 astdio.xh：空 X 头默认包含它，编译器读取仓库内描述符并校验显式库名。"
         "该文件不是可执行库。经 tools/audit_astdio.py 在默认原生 native-x64 实跑，"
-        "当前可确认的默认原生导出为 printif、scunif、ifinput、str、dif、if、ifs、elif、else、while、int、loint、float、floats、dabou、for、list 共17项；"
+        "当前可确认的默认原生导出为 printif、scunif、ifinput、str、dif、if、ifs、elif、else、while、int、loint、float、floats、double、for、list 共17项；"
         "其中浮点三类型现由默认原生 native-x64 直接支持，不是仅显式 cpp 诊断后端可用；"
         "其中 list 为 X-0.1.5 前瞻初始切片，尚未接入显式 cpp 对照。"
         "另外5项仅登记，未实现。原始标准库尚不完整，不能因文件可加载就称已实装完整原始库。",
         syntax=(
             "astdio.xh  ← 第一手列出的基本库文件",
-            "默认原生已实测17项：printif · scunif · ifinput · str · dif · if · ifs · elif · else · while · int · loint · float · floats · dabou · for · list",
-            "浮点：float（原 fulaot）· floats · dabou，闭区间 ±2^32；与显式 cpp 对照的边界舍入一致",
+            "默认原生已实测17项：printif · scunif · ifinput · str · dif · if · ifs · elif · else · while · int · loint · float · floats · double · for · list",
+            "浮点：float（原 fulaot）· floats · double，闭区间 ±2^32；与显式 cpp 对照的边界舍入一致",
             "已实现：scunif / ifinput（无参读一行，二者同义）",
             "第一手提及、尚未实现：andifs（补充函数）",
             "已实现：for 闭区间循环 + break/continue（X-0.1.5 前瞻切片）",
@@ -851,7 +851,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "来源：Word《X1-原始标准库与原始函数定义-v0.1》Aster 亲手增页；逐字记录见 ADR-0004。",
             "`wlier→while`、`fulaot→float`、`ste→str` 经 Aster 审定；其余 X 风名字保留，不能自动按 C/Python 同名推断语义。",
             "`andifs` 由原始定义声明为无头不可用；`ifos` 的后续归属仍待明确。其余通用性以最新总则及后续第一手为准。",
-            "本文件是元数据描述符而非原生库或完整标准库。默认 native-x64 已接通 loint 与 float/floats/dabou，浮点直接生成 x64/SSE 机器码；"
+            "本文件是元数据描述符而非原生库或完整标准库。默认 native-x64 已接通 loint 与 float/floats/double，浮点直接生成 x64/SSE 机器码；"
             "scunif/ifinput、for 已接通默认原生与显式 cpp；list 已接通默认原生但不支持显式 cpp；"
             "andifs/afts/ifos/rootos/rtos 仍未实现，不能称完整原始库。"
             "其他 X 库必须明确填入名称，未知库报 XV1013；C 头 #include 报 XV1010。",

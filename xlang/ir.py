@@ -26,16 +26,17 @@ class XType(str, Enum):
     LOINT = "loint"
     FLOAT = "float"
     FLOATS = "floats"
-    DABOU = "dabou"
+    DOUBLE = "double"
     STR = "str"
     BOOL = "bool"
     LIST = "list"
     ANY = "any"
+    UNIT = "unit"
 
 
-NUMERIC_TYPES = frozenset({XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DABOU})
+NUMERIC_TYPES = frozenset({XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS, XType.DOUBLE})
 INTEGER_TYPES = frozenset({XType.INT, XType.LOINT})
-FLOAT_TYPES = frozenset({XType.FLOAT, XType.FLOATS, XType.DABOU})
+FLOAT_TYPES = frozenset({XType.FLOAT, XType.FLOATS, XType.DOUBLE})
 VALUE_TYPES = NUMERIC_TYPES | {XType.STR, XType.LIST}
 PRINTABLE_TYPES = VALUE_TYPES | {XType.ANY}
 
@@ -149,12 +150,16 @@ class IRCall(IRExpr):
     name: str
     args: tuple[IRExpr, ...]
     ty: XType = XType.INT
+    symbol: str | None = None
 
     def to_obj(self) -> dict[str, object]:
-        return {
+        result: dict[str, object] = {
             "kind": "ir.call", "type": self.ty.value, "name": self.name,
             "args": [arg.to_obj() for arg in self.args],
         }
+        if self.symbol is not None:
+            result["symbol"] = self.symbol
+        return result
 
 
 @dataclass(frozen=True)
@@ -421,10 +426,20 @@ class IRContinue(IRStmt):
 
 @dataclass(frozen=True)
 class IRReturn(IRStmt):
-    value: IRExpr
+    value: IRExpr | None
 
     def to_obj(self) -> dict[str, object]:
-        return {"kind": "ir.return", "value": self.value.to_obj()}
+        return {"kind": "ir.return", "value": None if self.value is None else self.value.to_obj()}
+
+
+@dataclass(frozen=True)
+class IRExprStmt(IRStmt):
+    """Evaluate a call for its side effects; its type must be unit."""
+
+    expression: IRExpr
+
+    def to_obj(self) -> dict[str, object]:
+        return {"kind": "ir.expr_stmt", "expression": self.expression.to_obj()}
 
 
 @dataclass(frozen=True)
@@ -454,9 +469,10 @@ class IRFunction:
     locals: tuple[tuple[str, XType], ...]
     body: tuple[IRStmt, ...]
     return_type: XType = XType.INT
+    symbol: str | None = None
 
     def to_obj(self) -> dict[str, object]:
-        return {
+        result: dict[str, object] = {
             "kind": "ir.dif_function", "name": self.name,
             "return_type": self.return_type.value,
             "parameters": [
@@ -466,6 +482,9 @@ class IRFunction:
             "locals": [{"name": n, "type": t.value} for n, t in self.locals],
             "body": [s.to_obj() for s in self.body],
         }
+        if self.symbol is not None:
+            result["symbol"] = self.symbol
+        return result
 
 
 @dataclass(frozen=True)

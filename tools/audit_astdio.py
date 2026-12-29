@@ -52,7 +52,7 @@ AUDIT_SCHEMA = "astdio-audit/1"
 # rootos.  The original page also lists the then-unavailable andifs.
 ASTDIO_SYMBOLS = (
     "printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif", "else",
-    "while", "int", "loint", "float", "floats", "dabou",
+    "while", "int", "loint", "float", "floats", "double",
     "andifs", "for", "list", "afts", "ifos", "rootos", "rtos",
 )
 
@@ -128,8 +128,8 @@ CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
         "printif(floats(1.25) + floats(0.5))", "1.75\n",
     ),
     (
-        "dabou_value", ("dabou", "printif"),
-        "printif(dabou(1.25) + dabou(0.5))", "1.75\n",
+        "double_value", ("double", "printif"),
+        "printif(double(1.25) + double(0.5))", "1.75\n",
     ),
     (
         "scunif_input", ("scunif",),

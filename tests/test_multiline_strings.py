@@ -40,14 +40,14 @@ class MultilineStringTests(unittest.TestCase):
         source = "\n".join([
             "#xiflook<>",
             "## comment delimiters inside the body are data",
-            'double = """line one',
+            'multiline_text = """line one',
             "    # not a comment",
             'line three"""',
             "single = '''alpha",
             "beta'''",
-            "printif(double)",
-            "printif(len(double))",
-            "printif(str(double))",
+            "printif(multiline_text)",
+            "printif(len(multiline_text))",
+            "printif(str(multiline_text))",
             "printif(single)",
             "",
         ])

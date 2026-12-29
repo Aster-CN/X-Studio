@@ -40,7 +40,7 @@ PYTHON_SOURCE_TEMPLATE = (
 _X_WORDS = (
     "dif ifs if elif else while for break continue ruturn printif str len true True false False "
     "and or not "
-    "uibox int scunif ifinput andifs loint float floats dabou list afts ifos rootos"
+    "uibox int scunif ifinput andifs loint float floats double list afts ifos rootos"
 ).split()
 _C_KEYWORDS = (
     "auto break case char const continue default do double else enum extern "

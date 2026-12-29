@@ -941,3 +941,9 @@
 ## 2026-12-29 三引号多行字符串发布回执
 
 功能提交 `063c150b96775c0b2d8889049c0a55df5012b859` 已推 GitHub/Gitee main 并核验一致。无新下载、依赖、付费调用或重打包；旧标签与 xseed0.3 WIP 未动。
+
+## 2026-12-29 `dif` 推断返回、无值、重载闭环与 `double` 更名
+- 范围：`D:\office\X` 内 `xlang/` 前端与 native/cpp 后端、测试/示例、`lib/astdio.xh`、审计/词典、ADR/证据与活动文档；无新依赖、下载、付费云、后台常驻，旧dist/标签/xseed0.3 WIP不动。
+- 写文档前 `xdisk --json`（2026-12-29T21:51:15+08:00）：used 1,340,353,097 B；free 155,536,838,656 B；headroom 48,162,656,256 B；quota 50,000,000,000 B；floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true，warnings=[]。
+- 受影响定向65条 OK（79.063s），日志 `.tmp/doulecl-targeted.log` SHA-256 `B73EE0356C1DD7686D63E4D765BB773C78E996C21C19804EBE157745033A299D`；最终全量 `Ran 520 tests in 223.172s / OK (skipped=1)`=519过+1既有skip0fail，`.tmp/doulecl-final-full.log` SHA-256 `A634753D1FB53BE1C9FBCC2C4DDAD93495007484C682A4DD154FA5DF8B68E3C5`。首轮失败与旧测试变量冲突留档，不把失败改写成胜利。
+- 文档后 `xdisk --json`（2026-12-29T21:53:31+08:00）：used 1,340,369,584 B，free 155,536,809,984 B，headroom 48,162,627,584 B；ok/floor_ok/baseline_ok=true/true/true，warnings=[]。净变化含测试缓存清理，不能当精确文档增量。

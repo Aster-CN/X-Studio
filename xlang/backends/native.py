@@ -37,7 +37,7 @@ from ..ir import (
     IRListLiteral, IRListLen, IRListIndex, IRListToStr, IRAnyToStr,
     IRListAppend, IRListSet,
     IRPrint, IRLink, IRShowMessage, IRIf, IRWhile, IRFor, IRBreak, IRContinue,
-    IRReturn, XType, FLOAT_TYPES, PRINTABLE_TYPES,
+    IRReturn, IRExprStmt, XType, FLOAT_TYPES, PRINTABLE_TYPES,
 )
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -155,7 +155,8 @@ class NativeBackend(Backend):
 
     def _type_ok(self, ty: XType) -> bool:
         return ty in (XType.INT, XType.LOINT, XType.FLOAT, XType.FLOATS,
-                      XType.DABOU, XType.STR, XType.BOOL, XType.LIST, XType.ANY)
+                      XType.DOUBLE, XType.STR, XType.BOOL, XType.LIST, XType.ANY,
+                      XType.UNIT)
 
     def _assert_type(self, ty: XType, what: str) -> None:
         if not self._type_ok(ty):
@@ -205,7 +206,7 @@ class NativeBackend(Backend):
             "rt.err.list.tag": "runtime error XNAT06: unknown list element tag\n",
             "rt.err.json.string": "runtime error XNAT07: invalid JSON string literal\n",
         }
-        for kind in ("float", "floats", "dabou"):
+        for kind in ("float", "floats", "double"):
             for suffix, operation in (("add", "+"), ("sub", "-"), ("mul", "*"),
                                       ("div", "/"), ("neg", "neg"),
                                       ("zero", "division by zero"),
@@ -2892,7 +2893,7 @@ class NativeBackend(Backend):
         elif expr.ty is XType.LOINT:
             self.a.mov_rr(RCX, RAX)
             self.a.call("rt_loint_to_double")
-        elif expr.ty not in (XType.FLOATS, XType.DABOU):
+        elif expr.ty not in (XType.FLOATS, XType.DOUBLE):
             self._unsupported(f"{expr.ty.value} 作为浮点比较操作数")
 
     # -- expressions --------------------------------------------------
@@ -2913,7 +2914,7 @@ class NativeBackend(Backend):
         a.mov_rm(RCX, RBP, self._scratch(slot))
         tag = {
             XType.INT: 0, XType.BOOL: 0, XType.LOINT: 1,
-            XType.FLOAT: 2, XType.FLOATS: 3, XType.DABOU: 4,
+            XType.FLOAT: 2, XType.FLOATS: 3, XType.DOUBLE: 4,
             XType.STR: 5, XType.LIST: 6,
         }.get(expr.ty)
         if tag is None:
@@ -2945,7 +2946,7 @@ class NativeBackend(Backend):
             if expr.ty is XType.FLOAT:
                 bits = struct.unpack("<I", struct.pack("<f", value))[0]
                 a.mov_ri32(RAX, bits)
-            elif expr.ty in (XType.FLOATS, XType.DABOU):
+            elif expr.ty in (XType.FLOATS, XType.DOUBLE):
                 bits = struct.unpack("<Q", struct.pack("<d", value))[0]
                 a.mov_ri(RAX, bits)
             else:
@@ -3372,7 +3373,8 @@ class NativeBackend(Backend):
             a.mov_rr(RCX, RAX)
             a.call("rt_json_decode_string")
             return
-        fn = self.functions.get(expr.name)
+        key = expr.symbol or expr.name
+        fn = self.functions.get(key)
         if fn is None:
             self._unsupported(f"外部/未知函数 {expr.name}")
         if isinstance(fn, IRFunction):
@@ -3398,7 +3400,7 @@ class NativeBackend(Backend):
                 a.mov_rm(RAX, RBP, self._scratch(base + 4 + j))
                 a.mov_mr(RSP, 32 + j * 8, RAX)
         a.mov_ri32(R10, len(expr.args))
-        a.call("fn." + fn.name)
+        a.call("fn." + key)
         if alloc:
             a.add_rsp(alloc)
         self.depth = base
@@ -3615,9 +3617,16 @@ class NativeBackend(Backend):
             a.jmp(self.loops[-1][1])
             return
         if isinstance(stmt, IRReturn):
-            self._assert_type(stmt.value.ty, "返回值")
-            self._emit_expr(stmt.value)
+            if stmt.value is not None:
+                self._assert_type(stmt.value.ty, "返回值")
+                self._emit_expr(stmt.value)
             a.jmp(self.return_label)
+            return
+        if isinstance(stmt, IRExprStmt):
+            self._assert_type(stmt.expression.ty, "无返回值调用")
+            if stmt.expression.ty is not XType.UNIT:
+                self._unsupported("丢弃有返回值的表达式")
+            self._emit_call(stmt.expression)  # type: ignore[arg-type]
             return
         self._unsupported(f"语句节点 {type(stmt).__name__}")
 
@@ -3735,7 +3744,8 @@ class NativeBackend(Backend):
         self.loops = []
         self.return_label = self._fresh("return")
         self.frame_size = align_up(self.local_count * 8 + SCRATCH + 32, 16)
-        a.label("fn." + fn.name)
+        key = fn.symbol if isinstance(fn, IRFunction) and fn.symbol else fn.name
+        a.label("fn." + key)
         a.push_r(RBP)
         a.mov_rr(RBP, RSP)
         a.sub_rsp(self.frame_size)
@@ -3785,7 +3795,10 @@ class NativeBackend(Backend):
         self.loint_literals = {}
         self._add_loint("rt.zero_loint", 0)
         self.strings = {}
-        self.functions = {fn.name: fn for fn in module.functions}
+        self.functions = {
+            (fn.symbol if isinstance(fn, IRFunction) and fn.symbol else fn.name): fn
+            for fn in module.functions
+        }
         self.globals = {name: i for i, (name, _ty) in enumerate(module.symbols)}
         self.current_locals = None
         self.current_function = None

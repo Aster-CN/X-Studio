@@ -1,4 +1,4 @@
-"""Native x86-64 lowering and runtime checks for float/floats/dabou.
+"""Native x86-64 lowering and runtime checks for float/floats/double.
 
 The language bounds all three floating types to the closed interval
 [-2**32, +2**32].  These tests exercise only the default own backend and
@@ -55,10 +55,10 @@ class NativeFloatTests(unittest.TestCase):
         source = (
             "a = float(1.25)\n"
             "b = floats(2.25)\n"
-            "c = dabou(3.5)\n"
+            "c = double(3.5)\n"
             "printif(a * 2.0)\n"
             "printif(b + floats(0.5))\n"
-            "printif(c - dabou(0.25))\n"
+            "printif(c - double(0.25))\n"
             "printif(float(1.0) / float(3.0))\n"
             "printif(float(2.0) / float(3.0))\n"
             "printif(str(floats(-1.25)))\n"
@@ -67,7 +67,7 @@ class NativeFloatTests(unittest.TestCase):
             "printif(-b)\n"
             "printif(-c)\n"
             "printif(floats(2.0) * floats(3.0))\n"
-            "printif(dabou(-7.0) / dabou(2.0))\n"
+            "printif(double(-7.0) / double(2.0))\n"
             "printif(float(0.0) / float(5.0))\n"
             "printif(-float(0.0))\n"
         )
@@ -82,22 +82,22 @@ class NativeFloatTests(unittest.TestCase):
     def test_two_decimal_formatting_matches_reference_rounding(self) -> None:
         source = (
             "printif(float(1.065))\n"
-            "printif(dabou(1.065))\n"
-            "printif(dabou(0.335))\n"
+            "printif(double(1.065))\n"
+            "printif(double(0.335))\n"
             "printif(floats(1.065))\n"
-            "printif(dabou(2.675))\n"
-            "printif(dabou(-1.065))\n"
-            "printif(dabou(-0.004))\n"
-            "printif(dabou(0.004))\n"
-            "printif(dabou(0.005))\n"
-            "printif(dabou(0.006))\n"
-            "printif(dabou(-0.005))\n"
-            "printif(dabou(-0.006))\n"
+            "printif(double(2.675))\n"
+            "printif(double(-1.065))\n"
+            "printif(double(-0.004))\n"
+            "printif(double(0.004))\n"
+            "printif(double(0.005))\n"
+            "printif(double(0.006))\n"
+            "printif(double(-0.005))\n"
+            "printif(double(-0.006))\n"
             "printif(float(-0.0))\n"
             "printif(floats(-0.0))\n"
-            "printif(dabou(999999.995))\n"
-            "printif(dabou(123456.785))\n"
-            "printif(str(dabou(0.335)))\n"
+            "printif(double(999999.995))\n"
+            "printif(double(123456.785))\n"
+            "printif(str(double(0.335)))\n"
         )
         self.assert_lines(
             "format-rounding", source,
@@ -112,17 +112,17 @@ class NativeFloatTests(unittest.TestCase):
         source = (
             "printif(int(float(15.6)))\n"
             "printif(int(floats(-15.6)))\n"
-            "printif(int(dabou(-2.6)))\n"
+            "printif(int(double(-2.6)))\n"
             "printif(loint(float(-2.6)))\n"
-            "printif(loint(dabou(-4294967295.75)))\n"
+            "printif(loint(double(-4294967295.75)))\n"
             "printif(loint(float(4294967296)))\n"
             "printif(int(floats(4294967296)))\n"
             "printif(float(loint(-16)))\n"
             "printif(floats(int(-7)))\n"
-            "printif(dabou(int(7)))\n"
+            "printif(double(int(7)))\n"
             "printif(float(floats(1.25)))\n"
             "printif(floats(float(1.25)))\n"
-            "printif(dabou(float(2.5)))\n"
+            "printif(double(float(2.5)))\n"
         )
         self.assert_lines(
             "conversions", source,
@@ -136,12 +136,12 @@ class NativeFloatTests(unittest.TestCase):
         narrow = struct.unpack("<f", struct.pack("<f", 0.1))[0]
         pairs = [
             ("float(1.25)", "floats(1.25)", 1.25, 1.25),
-            ("dabou(-2.5)", "float(-2.5)", -2.5, -2.5),
+            ("double(-2.5)", "float(-2.5)", -2.5, -2.5),
             ("float(0.1)", "floats(0.1)", narrow, 0.1),
             ("loint(-4294967296)", "float(-4294967296)", -LIMIT, -LIMIT),
             ("loint(18446744073709551616)", "floats(4294967296)", 2 ** 64, LIMIT),
-            ("loint(0)", "dabou(0.0)", 0, 0.0),
-            ("int(4294967296)", "dabou(4294967296)", LIMIT, LIMIT),
+            ("loint(0)", "double(0.0)", 0, 0.0),
+            ("int(4294967296)", "double(4294967296)", LIMIT, LIMIT),
         ]
         operators = ("==", "!=", "<", "<=", ">", ">=")
         lines: list[str] = []
@@ -173,10 +173,10 @@ class NativeFloatTests(unittest.TestCase):
             "printif(float(-4294967296))\n"
             "printif(floats(4294967296))\n"
             "printif(floats(-4294967296))\n"
-            "printif(dabou(4294967296))\n"
-            "printif(dabou(-4294967296))\n"
+            "printif(double(4294967296))\n"
+            "printif(double(-4294967296))\n"
             "printif(floats(2147483648) + floats(2147483648))\n"
-            "printif(dabou(4294967295) + dabou(1))\n"
+            "printif(double(4294967295) + double(1))\n"
             "printif(float(-2147483648) - float(2147483648))\n"
         )
         self.assert_lines(
@@ -198,9 +198,9 @@ class NativeFloatTests(unittest.TestCase):
                 "x = floats(4294967296)\nprintif(-x - floats(1))\n",
                 b"runtime error XRT04: floats overflow in -\n",
             ),
-            "dabou-mul": (
-                "x = dabou(4294967296)\nprintif(x * dabou(2))\n",
-                b"runtime error XRT04: dabou overflow in *\n",
+            "double-mul": (
+                "x = double(4294967296)\nprintif(x * double(2))\n",
+                b"runtime error XRT04: double overflow in *\n",
             ),
             "floats-div-overflow": (
                 "x = floats(4294967296)\nprintif(x / floats(0.5))\n",
@@ -214,9 +214,9 @@ class NativeFloatTests(unittest.TestCase):
                 "printif(floats(1) / floats(0))\n",
                 b"runtime error XRT04: floats overflow in division by zero\n",
             ),
-            "dabou-zero": (
-                "printif(dabou(1) / dabou(0))\n",
-                b"runtime error XRT04: dabou overflow in division by zero\n",
+            "double-zero": (
+                "printif(double(1) / double(0))\n",
+                b"runtime error XRT04: double overflow in division by zero\n",
             ),
             "loint-to-float": (
                 "x = loint(4294967297)\nprintif(float(x))\n",
@@ -226,9 +226,9 @@ class NativeFloatTests(unittest.TestCase):
                 "x = loint(4294967297)\nprintif(floats(x))\n",
                 b"runtime error XRT04: floats overflow in conversion\n",
             ),
-            "loint-to-dabou": (
-                "x = loint(4294967297)\nprintif(dabou(x))\n",
-                b"runtime error XRT04: dabou overflow in conversion\n",
+            "loint-to-double": (
+                "x = loint(4294967297)\nprintif(double(x))\n",
+                b"runtime error XRT04: double overflow in conversion\n",
             ),
         }
         for name, (source, error) in cases.items():
@@ -239,12 +239,12 @@ class NativeFloatTests(unittest.TestCase):
                 self.assertEqual(result.stderr, error)
         prefix = self.run_source(
             "error-prefix",
-            'printif("before")\nx = dabou(4294967296)\nprintif(x * dabou(2))\nprintif("never")\n',
+            'printif("before")\nx = double(4294967296)\nprintif(x * double(2))\nprintif("never")\n',
         )
         self.assertEqual(prefix.returncode, 4)
         self.assertEqual(prefix.stdout, b"before\n")
         self.assertEqual(
-            prefix.stderr, b"runtime error XRT04: dabou overflow in *\n"
+            prefix.stderr, b"runtime error XRT04: double overflow in *\n"
         )
 
     def test_typed_functions_with_floating_parameters_locals_and_returns(self) -> None:
@@ -259,10 +259,10 @@ class NativeFloatTests(unittest.TestCase):
             "dif add_dist(a: float, b: float) -> float:\n"
             "    ruturn a + b\n"
             "\n"
-            "dif avg2(a: floats, b: dabou) -> floats:\n"
+            "dif avg2(a: floats, b: double) -> floats:\n"
             "    ruturn (a + floats(b)) / floats(2)\n"
             "\n"
-            "dif scale_d(a: dabou, b: dabou) -> dabou:\n"
+            "dif scale_d(a: double, b: double) -> double:\n"
             "    ruturn a * b\n"
             "\n"
             "dif tail_sum(n: int) -> floats:\n"
@@ -272,8 +272,8 @@ class NativeFloatTests(unittest.TestCase):
             "\n"
             "printif(add3(2, loint(3), 1.25))\n"
             "printif(add_dist(float(1.25), float(2.5)))\n"
-            "printif(avg2(floats(1.0), dabou(2.0)))\n"
-            "printif(scale_d(dabou(1.5), dabou(2.0)))\n"
+            "printif(avg2(floats(1.0), double(2.0)))\n"
+            "printif(scale_d(double(1.5), double(2.0)))\n"
             "printif(tail_sum(5))\n"
         )
         self.assert_lines(
@@ -287,7 +287,7 @@ class NativeFloatTests(unittest.TestCase):
             "    ruturn a + b\n"
             "x = add_dist(float(1.25), float(2.5))\n"
             "printif(x)\n"
-            "printif(dabou(0.335))\n"
+            "printif(double(0.335))\n"
         )
         path = self.tmp / "no-host-float.x"
         path.write_text("#xiflook<>\n" + source, encoding="utf-8")

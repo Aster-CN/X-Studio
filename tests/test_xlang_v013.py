@@ -62,9 +62,9 @@ printif(loint(256))
 printif(str(loint(-256)))
 printif(float(3))
 printif(floats(1))
-printif(dabou(2))
+printif(double(2))
 printif(str(float(1.25)))
-printif(str(dabou(-3.5)))
+printif(str(double(-3.5)))
 printif(float(loint(-16)))
 printif(int(float(15.6)))
 printif(loint(float(-2.6)))
@@ -91,10 +91,10 @@ printif(loint(-7) % loint(3))
         source = """#xiflook<>
 a = float(1.5)
 b = floats(2.25)
-c = dabou(3.5)
+c = double(3.5)
 printif(a * 2.0)
 printif(b + floats(0.5))
-printif(c - dabou(0.25))
+printif(c - double(0.25))
 printif(float(1.0) / float(3.0))
 printif(float(2.0) / float(3.0))
 printif(str(floats(-1.25)))
@@ -120,7 +120,7 @@ printif(loint(18446744073709551616) * loint(-1))
 printif(str(loint(-18446744073709551616)))
 printif(float(4294967296))
 printif(floats(-4294967296))
-printif(dabou(4294967296))
+printif(double(4294967296))
 """
         _, code, out, err = self.build(source, "limits-2pow")
         self.assertEqual(code, 0, err.decode("utf-8", "replace"))
@@ -262,7 +262,7 @@ else:
         cases = {
             "XV3101": "printif(4294967297)\n",
             "XV3105": "x = loint(18446744073709551617)\n",
-            "XV3106": "x = dabou(-4294967297)\n",
+            "XV3106": "x = double(-4294967297)\n",
             "XV3401": "dif f(a: int) -> int:\n    if a > 0:\n        ruturn a\n",
             "XV3402": "dif f(a: int) -> float:\n    ruturn a\n",
             "XV3403": 'dif f(a: int) -> str:\n    printif("x")\n    ruturn "x"\n',

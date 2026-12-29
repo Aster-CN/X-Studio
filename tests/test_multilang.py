@@ -71,12 +71,12 @@ class GenerationAndLibraryTests(unittest.TestCase):
         self.assertEqual(
             lib.exports,
             ("printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
-             "else", "while", "int", "loint", "float", "floats", "dabou", "for", "list"),
+             "else", "while", "int", "loint", "float", "floats", "double", "for", "list"),
         )
         self.assertEqual(
             lib.cpp_backend_exports,
             ("printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif",
-             "else", "while", "int", "loint", "float", "floats", "dabou", "for"),
+             "else", "while", "int", "loint", "float", "floats", "double", "for"),
         )
         self.assertEqual(
             lib.declared_only,

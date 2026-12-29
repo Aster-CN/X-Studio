@@ -103,10 +103,10 @@ class CompilerRobustnessTests(unittest.TestCase):
 
     def test_double_literal_keeps_target_precision_and_number_formats(self) -> None:
         module = self.ir(
-            "printif(dabou(1.065))\n"
+            "printif(double(1.065))\n"
             "printif(floats(1.065))\n"
         )
-        for stmt, ty in zip(module.statements, (XType.DABOU, XType.FLOATS)):
+        for stmt, ty in zip(module.statements, (XType.DOUBLE, XType.FLOATS)):
             literal = stmt.value
             self.assertIsInstance(literal, IRFloatConst)
             self.assertIs(literal.ty, ty)
@@ -115,10 +115,10 @@ class CompilerRobustnessTests(unittest.TestCase):
         tmp.mkdir(parents=True, exist_ok=False)
         try:
             source = (
-                "printif(dabou(1.065))\n"
-                "printif(dabou(0.335))\n"
+                "printif(double(1.065))\n"
+                "printif(double(0.335))\n"
                 "printif(floats(1.065))\n"
-                "printif(dabou(1.25))\n"
+                "printif(double(1.25))\n"
             )
             artifact = self.compiler.build_text(source, "regression-float.x", tmp / "float.exe")
             result = subprocess.run([str(artifact.output)], capture_output=True, timeout=15)
@@ -272,13 +272,13 @@ class AdditionalQualityRegressionTests(unittest.TestCase):
         tmp.mkdir(parents=True, exist_ok=False)
         try:
             source = (
-                "printif(int(dabou(2.59)))\n"
+                "printif(int(double(2.59)))\n"
                 "printif(int(float(2.59)))\n"
                 "printif(int(floats(2.59)))\n"
-                "printif(int(dabou(-2.59)))\n"
-                "printif(int(dabou(2.5001)))\n"
+                "printif(int(double(-2.59)))\n"
+                "printif(int(double(2.5001)))\n"
                 "printif(int(float(15.6)))\n"
-                "printif(loint(dabou(-2.6)))\n"
+                "printif(loint(double(-2.6)))\n"
             )
             artifact = Compiler().build_text(source, "audit-float.x", tmp / "float.exe")
             result = subprocess.run([str(artifact.output)], capture_output=True, timeout=15)

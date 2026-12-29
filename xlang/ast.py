@@ -225,13 +225,21 @@ class ContinueStmt:
 
 @dataclass(frozen=True, slots=True)
 class ReturnStmt:
-    value: Expr
+    value: Expr | None
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
+class ExprStmt:
+    """A call statement; only no-value functions may be used this way."""
+
+    expression: Expr
     span: SourceSpan
 
 
 Stmt: TypeAlias = (
     Assignment | AppendStmt | IndexAssignment | PrintStmt | LinkStmt | UiStmt | IfStmt | WhileStmt | ForStmt
-    | BreakStmt | ContinueStmt | ReturnStmt
+    | BreakStmt | ContinueStmt | ReturnStmt | ExprStmt
 )
 
 

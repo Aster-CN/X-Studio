@@ -1,6 +1,6 @@
 #xiflook<>
 ## X-0.1.3 · 初始基本数值、条件族与 dif 值返回示例
-## int / float / floats / dabou 闭区间为 ±2^32；loint 为 ±2^64。
+## int / float / floats / double 闭区间为 ±2^32；loint 为 ±2^64。
 dif classify(x: int) -> str:
     ifs x < 0:
         ruturn "negative"
