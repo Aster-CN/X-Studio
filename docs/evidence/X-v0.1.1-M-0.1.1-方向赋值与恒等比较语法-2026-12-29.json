@@ -3,11 +3,15 @@
   "slice": "directional-assignment-identity-comparison",
   "decision": "ADR-0060",
   "date": "2026-12-29",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "base_commit": "24da03f911dfa3878775bcda973f3c44c25c1648",
   "first_party_basis": {
     "document": "docs/specs/X-定义填空录-v0.1.md",
-    "sections": ["§23 恒等比较 ===", "§31 方向赋值 <==", "§31 反向赋值 ==>"],
+    "sections": [
+      "§23 恒等比较 ===",
+      "§31 方向赋值 <==",
+      "§31 反向赋值 ==>"
+    ],
     "scope": "仅按已确认拼写与接收方规则接通；不改变普通相等、类型转换或其余未定语法"
   },
   "versions": {
@@ -28,9 +32,21 @@
   "tests": {
     "new_file": "tests/test_defined_operator_syntax.py",
     "new_count": 6,
-    "operator_suite": {"result": "OK", "count": 6},
-    "audit_suite": {"result": "OK", "count": 6, "seconds_observed": 46.557},
-    "combined_targeted": {"result": "OK", "count": 66, "log": ".tmp/defined-operators-targeted.log", "sha256": "D6E09B087DB538352FD041A3DFA8CA335CD0242E00876D20B111B785C4E00A69"},
+    "operator_suite": {
+      "result": "OK",
+      "count": 6
+    },
+    "audit_suite": {
+      "result": "OK",
+      "count": 6,
+      "seconds_observed": 46.557
+    },
+    "combined_targeted": {
+      "result": "OK",
+      "count": 66,
+      "log": ".tmp/defined-operators-targeted.log",
+      "sha256": "D6E09B087DB538352FD041A3DFA8CA335CD0242E00876D20B111B785C4E00A69"
+    },
     "full": {
       "result": "OK",
       "ran": 494,
@@ -48,12 +64,31 @@
     "report": "docs/evidence/astdio-audit-directional-identity-2026-12-29.json",
     "sha256": "5C68484715E247D79D9C98D61C5D53727C6B0A7156BBCAE433CF89F1A28C6102",
     "cases": 40,
-    "manifest_check": {"passed": true, "mismatches": []},
+    "manifest_check": {
+      "passed": true,
+      "mismatches": []
+    },
     "native_verified_count": 17,
     "cpp_backend_only": [],
-    "not_implemented": ["andifs", "afts", "ifos", "rootos", "rtos"],
-    "extra_definitions_added": {"<==": "native_verified", "==>": "native_verified", "===": "native_verified"},
-    "new_case": {"id": "directional_assignment_and_identity", "native_exit": 0, "native_stdout": "True\n8\n", "cpp_state": "passed", "cpp_stdout": "True\n8\n"},
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "extra_definitions_added": {
+      "<==": "native_verified",
+      "==>": "native_verified",
+      "===": "native_verified"
+    },
+    "new_case": {
+      "id": "directional_assignment_and_identity",
+      "native_exit": 0,
+      "native_stdout": "True\n8\n",
+      "cpp_state": "passed",
+      "cpp_stdout": "True\n8\n"
+    },
     "library_export_count_unchanged": 17,
     "library_status_unchanged": "partial"
   },
@@ -96,5 +131,35 @@
   "limits": [
     "本轮未实现/未冻结链接及链式赋值等扩展，也不把方向赋值外推为链式赋值",
     "C/Python 的词法表与宿主回退路径未改；只接通 X 的第一手语法"
-  ]
+  ],
+  "release": {
+    "status": "feature_and_evidence_pushed_docs_receipt_pending",
+    "commit": "596a755e504a1cbd05e75bc2d4f98190a3863aa5",
+    "tree": "365c2270682bd8e5bf7e4e20e416f848a4caa3d7",
+    "github_main": "596a755e504a1cbd05e75bc2d4f98190a3863aa5",
+    "gitee_main": "596a755e504a1cbd05e75bc2d4f98190a3863aa5",
+    "pushed": true,
+    "old_tags_moved": false,
+    "repacked": false,
+    "tag": null,
+    "gitee_transport": "existing .tmp/git-ssh-wrapper.cmd via GIT_SSH",
+    "github_transport": "existing authorized Git Data API; exact local tree/commit verified; force=false",
+    "note": "功能与证据提交已推送两端 main；回执随后以独立 docs 提交同步，不改变能力/版本。"
+  },
+  "storage_postpush": {
+    "checked_at": "2026-12-29T14:39:32+08:00",
+    "used_bytes": 1289993438,
+    "free_bytes": 155587874816,
+    "headroom_bytes": 48213692416,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": [],
+    "file": ".tmp/directional-postpush-xdisk.json"
+  }
 }

@@ -37,3 +37,9 @@
 - `astdio.xh` 仍 `partial`：native_verified 17、未实现五项 `andifs/afts/ifos/rootos/rtos`；本轮三种语法不占其导出。不能把语法补齐说成第一代原始库完整、统一 ABI、三语言全面独立化、G4 或自举完成。软件/语法/兼容/IR 版本、旧标签、旧 dist、xseed0.3.0 WIP 均不动、未重打包；种子/GUI 仍借 CPython/Tk，默认 native 受支持路径不借宿主。早期版本、可执行程序、没有数字证书的告知继续保留。
 
 提交/双端推送回执待后续追加到历史册、账本、证据 JSON；功能完成不等于已发布。
+
+
+## 2026-12-29 · 第一手方向赋值与恒等比较语法提交/推送回执（ADR-0060）
+
+- 功能/测试/审计/证据提交 **`596a755e504a1cbd05e75bc2d4f98190a3863aa5`**（`feat(xlang): implement first-hand directional assignment and identity syntax`，18文件，树 `365c2270682bd8e5bf7e4e20e416f848a4caa3d7`）已推 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 main；本地 HEAD 与两端核验同为该 SHA。Gitee 经既有 `.tmp/git-ssh-wrapper.cmd` 推送；GitHub 本机 SSH 公钥被拒后，使用既有授权 Git Data API 上传与本地相同的 blob/tree/commit，校验树/提交 SHA 完全一致并 `force=false` 快进，API 复读 ref 同 SHA；未输出或修改凭据。
+- 推送后 `.tmp/directional-postpush-xdisk.json`（2026-12-29T14:39:32+08:00）：X used **1,289,993,438 B**、D free **155,587,874,816 B**、headroom **48,213,692,416 B**，quota 50,000,000,000 B、floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。只写 `D:\office\X`，无新下载/安装/第三方包/付费云/后台常驻；旧标签、旧 dist、xseed0.3.0 WIP 均不动，版本/能力边界不变。回执 docs 提交随后单独同步两端；仍只是已确认方向赋值/恒等比较拼写的 X 原生前端接通，不是完整原始库/G4/Studio 完全独立化/自举，早期版本/可执行程序/没有数字证书告知保留。
