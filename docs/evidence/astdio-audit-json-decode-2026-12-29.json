@@ -1,0 +1,1268 @@
+{
+  "schema": "astdio-audit/1",
+  "audit_date": "2026-12-28",
+  "versions": {
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "library": {
+    "name": "astdio.xh",
+    "generation": "X-0.1.3",
+    "kind": "experimental-basic-library-descriptor",
+    "status": "partial"
+  },
+  "method": "Compiler.frontend must accept, build with a fresh backend, run exit0 and match expected stdout with empty stderr. default native-x64 and explicit cpp are recorded separately; front-end acceptance alone is never availability.",
+  "cases": [
+    {
+      "id": "int_arithmetic",
+      "symbols": [
+        "int",
+        "printif"
+      ],
+      "source": "printif(2 + 3 * 4)",
+      "expected_stdout": "14\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "14\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494111,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "14\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "str_concat",
+      "symbols": [
+        "str",
+        "printif"
+      ],
+      "source": "printif(\"x\" + str(3))",
+      "expected_stdout": "x3\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "x3\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "x3\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "if_elif_else_paths",
+      "symbols": [
+        "if",
+        "elif",
+        "else",
+        "printif"
+      ],
+      "source": "if 1 < 2:\n    printif(\"if\")\nif 2 < 1:\n    printif(\"bad\")\nelif 2 < 3:\n    printif(\"elif\")\nelse:\n    printif(\"bad\")\nif 2 < 1:\n    printif(\"bad\")\nelif 3 < 2:\n    printif(\"bad\")\nelse:\n    printif(\"else\")",
+      "expected_stdout": "if\nelif\nelse\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "if\nelif\nelse\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494200,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "if\nelif\nelse\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "ifs_true_path",
+      "symbols": [
+        "ifs",
+        "printif"
+      ],
+      "source": "ifs 1 < 2:\n    printif(\"ifs-true\")",
+      "expected_stdout": "ifs-true\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "ifs-true\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "ifs-true\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "ifs_else_path",
+      "symbols": [
+        "ifs",
+        "else",
+        "printif"
+      ],
+      "source": "ifs 2 < 1:\n    printif(\"bad\")\nelse:\n    printif(\"ifs-else\")",
+      "expected_stdout": "ifs-else\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "ifs-else\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "ifs-else\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "while_loop",
+      "symbols": [
+        "while",
+        "int",
+        "printif"
+      ],
+      "source": "i = 0\nwhile i < 3:\n    i = i + 1\nprintif(i)",
+      "expected_stdout": "3\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "3\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494111,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "3\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "dif_value_return",
+      "symbols": [
+        "dif",
+        "int",
+        "printif"
+      ],
+      "source": "dif add(x: int, y: int) -> int:\n    ruturn x + y\nprintif(add(2, 3))",
+      "expected_stdout": "5\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494111,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "dif_legacy_sum",
+      "symbols": [
+        "dif",
+        "int",
+        "printif"
+      ],
+      "source": "dif sum（int/int……）：\n    sum=a+b+……\nprintif(sum(1, 2, 3, 4))\n",
+      "expected_stdout": "10\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 17408,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "10\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 497555,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "10\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "dif_str_return",
+      "symbols": [
+        "dif",
+        "int",
+        "str",
+        "ifs",
+        "else",
+        "printif"
+      ],
+      "source": "dif classify(x: int) -> str:\n    ifs x < 0:\n        ruturn \"negative\"\n    else:\n        ruturn \"other\"\nprintif(classify(-1))\n",
+      "expected_stdout": "negative\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "negative\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "negative\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "loint_value",
+      "symbols": [
+        "loint",
+        "printif"
+      ],
+      "source": "printif(loint(1) + loint(2))",
+      "expected_stdout": "3\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "3\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 496982,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "3\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "float_value",
+      "symbols": [
+        "float",
+        "printif"
+      ],
+      "source": "printif(float(1.25) + float(0.5))",
+      "expected_stdout": "1.75\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494657,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "floats_value",
+      "symbols": [
+        "floats",
+        "printif"
+      ],
+      "source": "printif(floats(1.25) + floats(0.5))",
+      "expected_stdout": "1.75\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494657,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "dabou_value",
+      "symbols": [
+        "dabou",
+        "printif"
+      ],
+      "source": "printif(dabou(1.25) + dabou(0.5))",
+      "expected_stdout": "1.75\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494657,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.75\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "scunif_input",
+      "symbols": [
+        "scunif"
+      ],
+      "source": "printif(scunif())",
+      "expected_stdout": "alpha\n",
+      "stdin_utf8": "alpha\r\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 15872,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "alpha\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 2709611,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "alpha\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "ifinput_input",
+      "symbols": [
+        "ifinput"
+      ],
+      "source": "printif(ifinput())",
+      "expected_stdout": "世界\n",
+      "stdin_utf8": "世界\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 15872,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "世界\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 2709611,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "世界\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "for_loop",
+      "symbols": [
+        "for",
+        "printif"
+      ],
+      "source": "total = 0\nfor i in 3:\n    total = total + i\nprintif(total)",
+      "expected_stdout": "6\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "6\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 497577,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "6\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "list_literal",
+      "symbols": [
+        "list",
+        "printif"
+      ],
+      "source": "printif([1, \"a\"])",
+      "expected_stdout": "[1, \"a\"]\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "[1, \"a\"]\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "state": "unsupported",
+          "error": {
+            "type": "BackendError",
+            "message": "cpp backend cannot emit expression IRListLiteral",
+            "code": "XLANG9002"
+          }
+        }
+      }
+    },
+    {
+      "id": "andifs_dependency",
+      "symbols": [
+        "andifs",
+        "printif"
+      ],
+      "source": "andifs(\"dependency\")\nprintif(1)",
+      "expected_stdout": "1\n",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "这条语句尚不支持；X Studio 当前支持赋值、if…elif…else、ifs…ifs…else、while、for i in 最大值、break、continue、printif、uibox 与 dif",
+          "code": "XV2001"
+        }
+      }
+    },
+    {
+      "id": "afts_pack",
+      "symbols": [
+        "afts",
+        "printif"
+      ],
+      "source": "printif(afts(\"x\"))",
+      "expected_stdout": "",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "afts(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
+          "code": "XV3213"
+        }
+      }
+    },
+    {
+      "id": "ifos_input",
+      "symbols": [
+        "ifos",
+        "printif"
+      ],
+      "source": "printif(ifos(\"x\"))",
+      "expected_stdout": "",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "ifos(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
+          "code": "XV3213"
+        }
+      }
+    },
+    {
+      "id": "rootos_input",
+      "symbols": [
+        "rootos",
+        "printif"
+      ],
+      "source": "printif(rootos(\"x\"))",
+      "expected_stdout": "",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "rootos(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
+          "code": "XV3213"
+        }
+      }
+    },
+    {
+      "id": "rtos_alias",
+      "symbols": [
+        "rtos",
+        "printif"
+      ],
+      "source": "printif(rtos(\"x\"))",
+      "expected_stdout": "",
+      "frontend": {
+        "state": "rejected",
+        "error": {
+          "type": "DiagnosticError",
+          "message": "rtos(...) 尚不可调用；支持数值转换/str(...) 与此前定义的函数",
+          "code": "XV3213"
+        }
+      }
+    },
+    {
+      "id": "true_condition",
+      "symbols": [
+        "true",
+        "printif"
+      ],
+      "source": "if true:\n    printif(\"yes\")",
+      "expected_stdout": "yes\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "yes\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "yes\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "false_literal",
+      "symbols": [
+        "false",
+        "printif"
+      ],
+      "source": "printif(false)",
+      "expected_stdout": "false\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 15872,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "false\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "false\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "logical_and_operator",
+      "symbols": [
+        "&&",
+        "printif"
+      ],
+      "source": "#xiflook<>\nprintif((1 < 2) && (2 < 3))",
+      "expected_stdout": "True\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headed"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "logical_or_operator",
+      "symbols": [
+        "||",
+        "printif"
+      ],
+      "source": "#xiflook<>\nprintif(true || ((1 / 0) == 0))",
+      "expected_stdout": "True\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headed"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "logical_not_operator",
+      "symbols": [
+        "!",
+        "printif"
+      ],
+      "source": "#xiflook<>\nprintif(!(1 < 2) || false)",
+      "expected_stdout": "False\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headed"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "False\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "False\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "logical_and_word",
+      "symbols": [
+        "and",
+        "printif"
+      ],
+      "source": "printif((1 < 2) and (2 < 3))",
+      "expected_stdout": "True\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "logical_or_word",
+      "symbols": [
+        "or",
+        "printif"
+      ],
+      "source": "printif(false or (1 < 2))",
+      "expected_stdout": "True\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "logical_not_word",
+      "symbols": [
+        "not",
+        "printif"
+      ],
+      "source": "printif(not 1 < 2 or false)",
+      "expected_stdout": "False\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "False\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 493417,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "False\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "root2_literal",
+      "symbols": [
+        "^//",
+        "printif"
+      ],
+      "source": "printif(^//)",
+      "expected_stdout": "1.41\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.41\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494657,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "1.41\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "bool_literal_display",
+      "symbols": [
+        "true",
+        "false",
+        "str",
+        "printif"
+      ],
+      "source": "printif(True)\nprintif(false)\nprintif(str(true))\nprintif(str(False))",
+      "expected_stdout": "True\nfalse\n\"true\"\n\"False\"\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\nfalse\n\"true\"\n\"False\"\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494200,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\nfalse\n\"true\"\n\"False\"\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "bool_computed_display",
+      "symbols": [
+        "true",
+        "false",
+        "str",
+        "printif"
+      ],
+      "source": "flag = 1 < 2\nprintif(flag)\nprintif(str(flag))\nprintif(2 >= 3)",
+      "expected_stdout": "True\n\"True\"\nFalse\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n\"True\"\nFalse\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 494277,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n\"True\"\nFalse\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "str_of_string_escapes",
+      "symbols": [
+        "str",
+        "printif"
+      ],
+      "source": "printif(str(\"a\\\"b\\\\c\\n\"))\nprintif(str(\"x\\ty\"))\ns = \"a\\\"b\"\nprintif(str(s))",
+      "expected_stdout": "\"a\\\"b\\\\c\\n\"\n\"x\\ty\"\n\"a\\\"b\"\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "\"a\\\"b\\\\c\\n\"\n\"x\\ty\"\n\"a\\\"b\"\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "artifact_bytes": 496373,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "\"a\\\"b\\\\c\\n\"\n\"x\\ty\"\n\"a\\\"b\"\n",
+          "stderr": "",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "json_valid_nested",
+      "symbols": [
+        "json.valid",
+        "printif"
+      ],
+      "source": "printif(json.valid(\"{\\\"a\\\":[1,true,null],\\\"b\\\":\\\"\\u4f60\\u597d\\\"}\"))",
+      "expected_stdout": "True\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "state": "unsupported",
+          "error": {
+            "type": "BackendError",
+            "message": "借用的 g++ 后端失败（退出码 1）：\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:50:29: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   50 | std::string xrt_i128_to_str(__int128 value) {\n      |                             ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function 'std::string {anonymous}::xrt_i128_to_str(__int128)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:53:14: warning: ISO C++ does not support '__int128' for 'magnitude' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:53:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:54:65: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   54 |                                          : static_cast<unsigned __int128>(value);\n      |                                                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:68:1: warning: ISO C++ does not support '__int128' for 'xrt_loint_from_str' [-Wpedantic]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function '__int128 {anonymous}::xrt_loint_from_str(const char*)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:71:14: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   71 |     unsigned __int128 value = 0;\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:76:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:76:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:79:32: warning: ISO C++ does not support '__int128' for 'left' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:79:47: warning: ISO C++ does not support '__int128' for 'right' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:80:32: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   80 |                                __int128 result, const char* op) {\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:96:26: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   96 | std::int64_t xrt_checked(__int128 result, std::int64_t left, std::int64_t right, const char* op) {\n      |                          ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function 'int64_t {anonymous}::xrt_add(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:103:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:104:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:105:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function 'int64_t {anonymous}::xrt_div(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:108:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  108 |     return xrt_checked(static_cast<__int128>(a) / b, a, b, \"/\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:112:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  112 |     return xrt_checked(static_cast<__int128>(a) % b, a, b, \"%\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function 'int64_t {anonymous}::xrt_neg(int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:114:72: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |                                                                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:136:24: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n  136 | void xrt_printif_loint(__int128 value) {\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:147:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_min' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:147:50: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |                                                  ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:148:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_max' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:148:48: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |                                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:159:25: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      |                         ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:159:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_checked' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:163:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:163:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:163:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_add' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:164:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:164:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:164:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_sub' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:165:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:165:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:165:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mul' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:167:15: warning: ISO C++ does not support '__int128' for 'aa' [-Wpedantic]\n  167 |         const __int128 aa = a < 0 ? -a : a;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:168:15: warning: ISO C++ does not support '__int128' for 'bb' [-Wpedantic]\n  168 |         const __int128 bb = b < 0 ? -b : b;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:173:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:173:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:173:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_div' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:177:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:177:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:177:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mod' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:181:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:181:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_neg' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:214:1: warning: ISO C++ does not support '__int128' for 'xrt_to_loint' [-Wpedantic]\n  214 | __int128 xrt_to_loint(long double value) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function '__int128 {anonymous}::xrt_to_loint(long double)':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:222:24: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  222 |     return static_cast<__int128>(signed_value);\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: In function 'int main()':\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:247:25: error: 'xfn_json' was not declared in this scope\n  247 |     const bool xrt_t0 = xfn_json.valid(std::string(\"{\\\"a\\\":[1,true,null],\\\"b\\\":\\\"你好\\\"}\", sizeof(\"{\\\"a\\\":[1,true,null],\\\"b\\\":\\\"你好\\\"}\") - 1));\n      |                         ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:228:13: warning: 'std::string {anonymous}::xrt_float_to_str(long double)' defined but not used [-Wunused-function]\n  228 | std::string xrt_float_to_str(long double value) {\n      |             ^~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:226:8: warning: 'double {anonymous}::xrt_to_dabou(long double)' defined but not used [-Wunused-function]\n  226 | double xrt_to_dabou(long double value) { return xrt_fcheck<double>(value, \"dabou\", \"conversion\"); }\n      |        ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:225:8: warning: 'double {anonymous}::xrt_to_floats(long double)' defined but not used [-Wunused-function]\n  225 | double xrt_to_floats(long double value) { return xrt_fcheck<double>(value, \"floats\", \"conversion\"); }\n      |        ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:224:7: warning: 'float {anonymous}::xrt_to_float(long double)' defined but not used [-Wunused-function]\n  224 | float xrt_to_float(long double value) { return xrt_fcheck<float>(value, \"float\", \"conversion\"); }\n      |       ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:214:10: warning: '__int128 {anonymous}::xrt_to_loint(long double)' defined but not used [-Wunused-function]\n  214 | __int128 xrt_to_loint(long double value) {\n      |          ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:204:14: warning: 'int64_t {anonymous}::xrt_to_int(long double)' defined but not used [-Wunused-function]\n  204 | std::int64_t xrt_to_int(long double value) {\n      |              ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:181:10: warning: '__int128 {anonymous}::xrt_lo_neg(__int128)' defined but not used [-Wunused-function]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:177:10: warning: '__int128 {anonymous}::xrt_lo_mod(__int128, __int128)' defined but not used [-Wunused-function]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:173:10: warning: '__int128 {anonymous}::xrt_lo_div(__int128, __int128)' defined but not used [-Wunused-function]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:165:10: warning: '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)' defined but not used [-Wunused-function]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:164:10: warning: '__int128 {anonymous}::xrt_lo_sub(__int128, __int128)' defined but not used [-Wunused-function]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:163:10: warning: '__int128 {anonymous}::xrt_lo_add(__int128, __int128)' defined but not used [-Wunused-function]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:140:13: warning: 'std::string {anonymous}::xrt_int_to_str(int64_t)' defined but not used [-Wunused-function]\n  140 | std::string xrt_int_to_str(std::int64_t value) {\n      |             ^~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:136:6: warning: 'void {anonymous}::xrt_printif_loint(__int128)' defined but not used [-Wunused-function]\n  136 | void xrt_printif_loint(__int128 value) {\n      |      ^~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:116:6: warning: 'void {anonymous}::xrt_printif_int(int64_t)' defined but not used [-Wunused-function]\n  116 | void xrt_printif_int(std::int64_t value) {\n      |      ^~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:114:14: warning: 'int64_t {anonymous}::xrt_neg(int64_t)' defined but not used [-Wunused-function]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:110:14: warning: 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)' defined but not used [-Wunused-function]\n  110 | std::int64_t xrt_mod(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:106:14: warning: 'int64_t {anonymous}::xrt_div(int64_t, int64_t)' defined but not used [-Wunused-function]\n  106 | std::int64_t xrt_div(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:105:14: warning: 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)' defined but not used [-Wunused-function]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:104:14: warning: 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)' defined but not used [-Wunused-function]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:103:14: warning: 'int64_t {anonymous}::xrt_add(int64_t, int64_t)' defined but not used [-Wunused-function]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:68:10: warning: '__int128 {anonymous}::xrt_loint_from_str(const char*)' defined but not used [-Wunused-function]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      |          ^~~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:31:13: warning: 'std::string {anonymous}::xrt_quote_str(const std::string&)' defined but not used [-Wunused-function]\n   31 | std::string xrt_quote_str(const std::string& value) {\n      |             ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:23:14: warning: 'int64_t {anonymous}::xrt_str_len(const std::string&)' defined but not used [-Wunused-function]\n   23 | std::int64_t xrt_str_len(const std::string& value) {\n      |              ^~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5ab0d7e48826.cpp:16:13: warning: 'std::string {anonymous}::xrt_input_line()' defined but not used [-Wunused-function]\n   16 | std::string xrt_input_line() {\n      |             ^~~~~~~~~~~~~~\n",
+            "code": "XLANG9100"
+          }
+        }
+      }
+    },
+    {
+      "id": "json_invalid_trailing_comma",
+      "symbols": [
+        "json.valid",
+        "printif"
+      ],
+      "source": "printif(json.valid(\"{\\\"a\\\":1,}\"))",
+      "expected_stdout": "False\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "False\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "state": "unsupported",
+          "error": {
+            "type": "BackendError",
+            "message": "借用的 g++ 后端失败（退出码 1）：\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:50:29: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   50 | std::string xrt_i128_to_str(__int128 value) {\n      |                             ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function 'std::string {anonymous}::xrt_i128_to_str(__int128)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:53:14: warning: ISO C++ does not support '__int128' for 'magnitude' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:53:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:54:65: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   54 |                                          : static_cast<unsigned __int128>(value);\n      |                                                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:68:1: warning: ISO C++ does not support '__int128' for 'xrt_loint_from_str' [-Wpedantic]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function '__int128 {anonymous}::xrt_loint_from_str(const char*)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:71:14: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   71 |     unsigned __int128 value = 0;\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:76:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:76:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:79:32: warning: ISO C++ does not support '__int128' for 'left' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:79:47: warning: ISO C++ does not support '__int128' for 'right' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:80:32: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   80 |                                __int128 result, const char* op) {\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:96:26: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   96 | std::int64_t xrt_checked(__int128 result, std::int64_t left, std::int64_t right, const char* op) {\n      |                          ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function 'int64_t {anonymous}::xrt_add(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:103:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:104:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:105:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function 'int64_t {anonymous}::xrt_div(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:108:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  108 |     return xrt_checked(static_cast<__int128>(a) / b, a, b, \"/\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:112:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  112 |     return xrt_checked(static_cast<__int128>(a) % b, a, b, \"%\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function 'int64_t {anonymous}::xrt_neg(int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:114:72: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |                                                                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:136:24: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n  136 | void xrt_printif_loint(__int128 value) {\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:147:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_min' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:147:50: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |                                                  ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:148:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_max' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:148:48: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |                                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:159:25: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      |                         ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:159:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_checked' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:163:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:163:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:163:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_add' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:164:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:164:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:164:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_sub' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:165:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:165:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:165:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mul' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:167:15: warning: ISO C++ does not support '__int128' for 'aa' [-Wpedantic]\n  167 |         const __int128 aa = a < 0 ? -a : a;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:168:15: warning: ISO C++ does not support '__int128' for 'bb' [-Wpedantic]\n  168 |         const __int128 bb = b < 0 ? -b : b;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:173:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:173:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:173:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_div' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:177:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:177:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:177:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mod' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:181:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:181:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_neg' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:214:1: warning: ISO C++ does not support '__int128' for 'xrt_to_loint' [-Wpedantic]\n  214 | __int128 xrt_to_loint(long double value) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function '__int128 {anonymous}::xrt_to_loint(long double)':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:222:24: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  222 |     return static_cast<__int128>(signed_value);\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: In function 'int main()':\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:247:25: error: 'xfn_json' was not declared in this scope\n  247 |     const bool xrt_t0 = xfn_json.valid(std::string(\"{\\\"a\\\":1,}\", sizeof(\"{\\\"a\\\":1,}\") - 1));\n      |                         ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:228:13: warning: 'std::string {anonymous}::xrt_float_to_str(long double)' defined but not used [-Wunused-function]\n  228 | std::string xrt_float_to_str(long double value) {\n      |             ^~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:226:8: warning: 'double {anonymous}::xrt_to_dabou(long double)' defined but not used [-Wunused-function]\n  226 | double xrt_to_dabou(long double value) { return xrt_fcheck<double>(value, \"dabou\", \"conversion\"); }\n      |        ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:225:8: warning: 'double {anonymous}::xrt_to_floats(long double)' defined but not used [-Wunused-function]\n  225 | double xrt_to_floats(long double value) { return xrt_fcheck<double>(value, \"floats\", \"conversion\"); }\n      |        ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:224:7: warning: 'float {anonymous}::xrt_to_float(long double)' defined but not used [-Wunused-function]\n  224 | float xrt_to_float(long double value) { return xrt_fcheck<float>(value, \"float\", \"conversion\"); }\n      |       ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:214:10: warning: '__int128 {anonymous}::xrt_to_loint(long double)' defined but not used [-Wunused-function]\n  214 | __int128 xrt_to_loint(long double value) {\n      |          ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:204:14: warning: 'int64_t {anonymous}::xrt_to_int(long double)' defined but not used [-Wunused-function]\n  204 | std::int64_t xrt_to_int(long double value) {\n      |              ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:181:10: warning: '__int128 {anonymous}::xrt_lo_neg(__int128)' defined but not used [-Wunused-function]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:177:10: warning: '__int128 {anonymous}::xrt_lo_mod(__int128, __int128)' defined but not used [-Wunused-function]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:173:10: warning: '__int128 {anonymous}::xrt_lo_div(__int128, __int128)' defined but not used [-Wunused-function]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:165:10: warning: '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)' defined but not used [-Wunused-function]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:164:10: warning: '__int128 {anonymous}::xrt_lo_sub(__int128, __int128)' defined but not used [-Wunused-function]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:163:10: warning: '__int128 {anonymous}::xrt_lo_add(__int128, __int128)' defined but not used [-Wunused-function]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:140:13: warning: 'std::string {anonymous}::xrt_int_to_str(int64_t)' defined but not used [-Wunused-function]\n  140 | std::string xrt_int_to_str(std::int64_t value) {\n      |             ^~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:136:6: warning: 'void {anonymous}::xrt_printif_loint(__int128)' defined but not used [-Wunused-function]\n  136 | void xrt_printif_loint(__int128 value) {\n      |      ^~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:116:6: warning: 'void {anonymous}::xrt_printif_int(int64_t)' defined but not used [-Wunused-function]\n  116 | void xrt_printif_int(std::int64_t value) {\n      |      ^~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:114:14: warning: 'int64_t {anonymous}::xrt_neg(int64_t)' defined but not used [-Wunused-function]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:110:14: warning: 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)' defined but not used [-Wunused-function]\n  110 | std::int64_t xrt_mod(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:106:14: warning: 'int64_t {anonymous}::xrt_div(int64_t, int64_t)' defined but not used [-Wunused-function]\n  106 | std::int64_t xrt_div(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:105:14: warning: 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)' defined but not used [-Wunused-function]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:104:14: warning: 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)' defined but not used [-Wunused-function]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:103:14: warning: 'int64_t {anonymous}::xrt_add(int64_t, int64_t)' defined but not used [-Wunused-function]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:68:10: warning: '__int128 {anonymous}::xrt_loint_from_str(const char*)' defined but not used [-Wunused-function]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      |          ^~~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:31:13: warning: 'std::string {anonymous}::xrt_quote_str(const std::string&)' defined but not used [-Wunused-function]\n   31 | std::string xrt_quote_str(const std::string& value) {\n      |             ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:23:14: warning: 'int64_t {anonymous}::xrt_str_len(const std::string&)' defined but not used [-Wunused-function]\n   23 | std::int64_t xrt_str_len(const std::string& value) {\n      |              ^~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-5e9766f80289.cpp:16:13: warning: 'std::string {anonymous}::xrt_input_line()' defined but not used [-Wunused-function]\n   16 | std::string xrt_input_line() {\n      |             ^~~~~~~~~~~~~~\n",
+            "code": "XLANG9100"
+          }
+        }
+      }
+    },
+    {
+      "id": "json_stringify_escapes",
+      "symbols": [
+        "json.stringify",
+        "printif"
+      ],
+      "source": "printif(json.stringify(\"a\\\"b\\n中\"))",
+      "expected_stdout": "\"a\\\"b\\n中\"\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 15872,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "\"a\\\"b\\n中\"\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "state": "unsupported",
+          "error": {
+            "type": "BackendError",
+            "message": "借用的 g++ 后端失败（退出码 1）：\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:50:29: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   50 | std::string xrt_i128_to_str(__int128 value) {\n      |                             ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function 'std::string {anonymous}::xrt_i128_to_str(__int128)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:53:14: warning: ISO C++ does not support '__int128' for 'magnitude' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:53:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:54:65: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   54 |                                          : static_cast<unsigned __int128>(value);\n      |                                                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:68:1: warning: ISO C++ does not support '__int128' for 'xrt_loint_from_str' [-Wpedantic]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function '__int128 {anonymous}::xrt_loint_from_str(const char*)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:71:14: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   71 |     unsigned __int128 value = 0;\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:76:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:76:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:79:32: warning: ISO C++ does not support '__int128' for 'left' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:79:47: warning: ISO C++ does not support '__int128' for 'right' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:80:32: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   80 |                                __int128 result, const char* op) {\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:96:26: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   96 | std::int64_t xrt_checked(__int128 result, std::int64_t left, std::int64_t right, const char* op) {\n      |                          ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function 'int64_t {anonymous}::xrt_add(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:103:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:104:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:105:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function 'int64_t {anonymous}::xrt_div(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:108:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  108 |     return xrt_checked(static_cast<__int128>(a) / b, a, b, \"/\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:112:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  112 |     return xrt_checked(static_cast<__int128>(a) % b, a, b, \"%\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function 'int64_t {anonymous}::xrt_neg(int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:114:72: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |                                                                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:136:24: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n  136 | void xrt_printif_loint(__int128 value) {\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:147:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_min' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:147:50: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |                                                  ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:148:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_max' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:148:48: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |                                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:159:25: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      |                         ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:159:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_checked' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:163:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:163:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:163:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_add' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:164:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:164:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:164:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_sub' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:165:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:165:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:165:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mul' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:167:15: warning: ISO C++ does not support '__int128' for 'aa' [-Wpedantic]\n  167 |         const __int128 aa = a < 0 ? -a : a;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:168:15: warning: ISO C++ does not support '__int128' for 'bb' [-Wpedantic]\n  168 |         const __int128 bb = b < 0 ? -b : b;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:173:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:173:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:173:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_div' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:177:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:177:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:177:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mod' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:181:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:181:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_neg' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:214:1: warning: ISO C++ does not support '__int128' for 'xrt_to_loint' [-Wpedantic]\n  214 | __int128 xrt_to_loint(long double value) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function '__int128 {anonymous}::xrt_to_loint(long double)':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:222:24: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  222 |     return static_cast<__int128>(signed_value);\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: In function 'int main()':\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:247:32: error: 'xfn_json' was not declared in this scope\n  247 |     const std::string xrt_t0 = xfn_json.stringify(std::string(\"a\\\"b\\n中\", sizeof(\"a\\\"b\\n中\") - 1));\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:228:13: warning: 'std::string {anonymous}::xrt_float_to_str(long double)' defined but not used [-Wunused-function]\n  228 | std::string xrt_float_to_str(long double value) {\n      |             ^~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:226:8: warning: 'double {anonymous}::xrt_to_dabou(long double)' defined but not used [-Wunused-function]\n  226 | double xrt_to_dabou(long double value) { return xrt_fcheck<double>(value, \"dabou\", \"conversion\"); }\n      |        ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:225:8: warning: 'double {anonymous}::xrt_to_floats(long double)' defined but not used [-Wunused-function]\n  225 | double xrt_to_floats(long double value) { return xrt_fcheck<double>(value, \"floats\", \"conversion\"); }\n      |        ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:224:7: warning: 'float {anonymous}::xrt_to_float(long double)' defined but not used [-Wunused-function]\n  224 | float xrt_to_float(long double value) { return xrt_fcheck<float>(value, \"float\", \"conversion\"); }\n      |       ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:214:10: warning: '__int128 {anonymous}::xrt_to_loint(long double)' defined but not used [-Wunused-function]\n  214 | __int128 xrt_to_loint(long double value) {\n      |          ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:204:14: warning: 'int64_t {anonymous}::xrt_to_int(long double)' defined but not used [-Wunused-function]\n  204 | std::int64_t xrt_to_int(long double value) {\n      |              ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:181:10: warning: '__int128 {anonymous}::xrt_lo_neg(__int128)' defined but not used [-Wunused-function]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:177:10: warning: '__int128 {anonymous}::xrt_lo_mod(__int128, __int128)' defined but not used [-Wunused-function]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:173:10: warning: '__int128 {anonymous}::xrt_lo_div(__int128, __int128)' defined but not used [-Wunused-function]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:165:10: warning: '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)' defined but not used [-Wunused-function]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:164:10: warning: '__int128 {anonymous}::xrt_lo_sub(__int128, __int128)' defined but not used [-Wunused-function]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:163:10: warning: '__int128 {anonymous}::xrt_lo_add(__int128, __int128)' defined but not used [-Wunused-function]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:140:13: warning: 'std::string {anonymous}::xrt_int_to_str(int64_t)' defined but not used [-Wunused-function]\n  140 | std::string xrt_int_to_str(std::int64_t value) {\n      |             ^~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:136:6: warning: 'void {anonymous}::xrt_printif_loint(__int128)' defined but not used [-Wunused-function]\n  136 | void xrt_printif_loint(__int128 value) {\n      |      ^~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:116:6: warning: 'void {anonymous}::xrt_printif_int(int64_t)' defined but not used [-Wunused-function]\n  116 | void xrt_printif_int(std::int64_t value) {\n      |      ^~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:114:14: warning: 'int64_t {anonymous}::xrt_neg(int64_t)' defined but not used [-Wunused-function]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:110:14: warning: 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)' defined but not used [-Wunused-function]\n  110 | std::int64_t xrt_mod(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:106:14: warning: 'int64_t {anonymous}::xrt_div(int64_t, int64_t)' defined but not used [-Wunused-function]\n  106 | std::int64_t xrt_div(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:105:14: warning: 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)' defined but not used [-Wunused-function]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:104:14: warning: 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)' defined but not used [-Wunused-function]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:103:14: warning: 'int64_t {anonymous}::xrt_add(int64_t, int64_t)' defined but not used [-Wunused-function]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:68:10: warning: '__int128 {anonymous}::xrt_loint_from_str(const char*)' defined but not used [-Wunused-function]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      |          ^~~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:31:13: warning: 'std::string {anonymous}::xrt_quote_str(const std::string&)' defined but not used [-Wunused-function]\n   31 | std::string xrt_quote_str(const std::string& value) {\n      |             ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:23:14: warning: 'int64_t {anonymous}::xrt_str_len(const std::string&)' defined but not used [-Wunused-function]\n   23 | std::int64_t xrt_str_len(const std::string& value) {\n      |              ^~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-a469b8a829c3.cpp:16:13: warning: 'std::string {anonymous}::xrt_input_line()' defined but not used [-Wunused-function]\n   16 | std::string xrt_input_line() {\n      |             ^~~~~~~~~~~~~~\n",
+            "code": "XLANG9100"
+          }
+        }
+      }
+    },
+    {
+      "id": "json_stringify_roundtrip",
+      "symbols": [
+        "json.stringify",
+        "json.valid",
+        "printif"
+      ],
+      "source": "printif(json.valid(json.stringify(\"x\\t\\u0000中\")))",
+      "expected_stdout": "True\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 16384,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "True\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "state": "unsupported",
+          "error": {
+            "type": "BackendError",
+            "message": "借用的 g++ 后端失败（退出码 1）：\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:50:29: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   50 | std::string xrt_i128_to_str(__int128 value) {\n      |                             ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function 'std::string {anonymous}::xrt_i128_to_str(__int128)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:53:14: warning: ISO C++ does not support '__int128' for 'magnitude' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:53:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:54:65: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   54 |                                          : static_cast<unsigned __int128>(value);\n      |                                                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:68:1: warning: ISO C++ does not support '__int128' for 'xrt_loint_from_str' [-Wpedantic]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function '__int128 {anonymous}::xrt_loint_from_str(const char*)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:71:14: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   71 |     unsigned __int128 value = 0;\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:76:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:76:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:79:32: warning: ISO C++ does not support '__int128' for 'left' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:79:47: warning: ISO C++ does not support '__int128' for 'right' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:80:32: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   80 |                                __int128 result, const char* op) {\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:96:26: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   96 | std::int64_t xrt_checked(__int128 result, std::int64_t left, std::int64_t right, const char* op) {\n      |                          ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function 'int64_t {anonymous}::xrt_add(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:103:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:104:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:105:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function 'int64_t {anonymous}::xrt_div(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:108:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  108 |     return xrt_checked(static_cast<__int128>(a) / b, a, b, \"/\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:112:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  112 |     return xrt_checked(static_cast<__int128>(a) % b, a, b, \"%\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function 'int64_t {anonymous}::xrt_neg(int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:114:72: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |                                                                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:136:24: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n  136 | void xrt_printif_loint(__int128 value) {\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:147:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_min' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:147:50: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |                                                  ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:148:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_max' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:148:48: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |                                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:159:25: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      |                         ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:159:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_checked' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:163:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:163:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:163:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_add' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:164:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:164:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:164:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_sub' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:165:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:165:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:165:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mul' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:167:15: warning: ISO C++ does not support '__int128' for 'aa' [-Wpedantic]\n  167 |         const __int128 aa = a < 0 ? -a : a;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:168:15: warning: ISO C++ does not support '__int128' for 'bb' [-Wpedantic]\n  168 |         const __int128 bb = b < 0 ? -b : b;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:173:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:173:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:173:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_div' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:177:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:177:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:177:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mod' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:181:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:181:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_neg' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:214:1: warning: ISO C++ does not support '__int128' for 'xrt_to_loint' [-Wpedantic]\n  214 | __int128 xrt_to_loint(long double value) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function '__int128 {anonymous}::xrt_to_loint(long double)':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:222:24: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  222 |     return static_cast<__int128>(signed_value);\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: In function 'int main()':\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:247:32: error: 'xfn_json' was not declared in this scope\n  247 |     const std::string xrt_t0 = xfn_json.stringify(std::string(\"x\\t\\000中\", sizeof(\"x\\t\\000中\") - 1));\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:228:13: warning: 'std::string {anonymous}::xrt_float_to_str(long double)' defined but not used [-Wunused-function]\n  228 | std::string xrt_float_to_str(long double value) {\n      |             ^~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:226:8: warning: 'double {anonymous}::xrt_to_dabou(long double)' defined but not used [-Wunused-function]\n  226 | double xrt_to_dabou(long double value) { return xrt_fcheck<double>(value, \"dabou\", \"conversion\"); }\n      |        ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:225:8: warning: 'double {anonymous}::xrt_to_floats(long double)' defined but not used [-Wunused-function]\n  225 | double xrt_to_floats(long double value) { return xrt_fcheck<double>(value, \"floats\", \"conversion\"); }\n      |        ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:224:7: warning: 'float {anonymous}::xrt_to_float(long double)' defined but not used [-Wunused-function]\n  224 | float xrt_to_float(long double value) { return xrt_fcheck<float>(value, \"float\", \"conversion\"); }\n      |       ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:214:10: warning: '__int128 {anonymous}::xrt_to_loint(long double)' defined but not used [-Wunused-function]\n  214 | __int128 xrt_to_loint(long double value) {\n      |          ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:204:14: warning: 'int64_t {anonymous}::xrt_to_int(long double)' defined but not used [-Wunused-function]\n  204 | std::int64_t xrt_to_int(long double value) {\n      |              ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:181:10: warning: '__int128 {anonymous}::xrt_lo_neg(__int128)' defined but not used [-Wunused-function]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:177:10: warning: '__int128 {anonymous}::xrt_lo_mod(__int128, __int128)' defined but not used [-Wunused-function]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:173:10: warning: '__int128 {anonymous}::xrt_lo_div(__int128, __int128)' defined but not used [-Wunused-function]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:165:10: warning: '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)' defined but not used [-Wunused-function]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:164:10: warning: '__int128 {anonymous}::xrt_lo_sub(__int128, __int128)' defined but not used [-Wunused-function]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:163:10: warning: '__int128 {anonymous}::xrt_lo_add(__int128, __int128)' defined but not used [-Wunused-function]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:140:13: warning: 'std::string {anonymous}::xrt_int_to_str(int64_t)' defined but not used [-Wunused-function]\n  140 | std::string xrt_int_to_str(std::int64_t value) {\n      |             ^~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:136:6: warning: 'void {anonymous}::xrt_printif_loint(__int128)' defined but not used [-Wunused-function]\n  136 | void xrt_printif_loint(__int128 value) {\n      |      ^~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:116:6: warning: 'void {anonymous}::xrt_printif_int(int64_t)' defined but not used [-Wunused-function]\n  116 | void xrt_printif_int(std::int64_t value) {\n      |      ^~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:114:14: warning: 'int64_t {anonymous}::xrt_neg(int64_t)' defined but not used [-Wunused-function]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:110:14: warning: 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)' defined but not used [-Wunused-function]\n  110 | std::int64_t xrt_mod(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:106:14: warning: 'int64_t {anonymous}::xrt_div(int64_t, int64_t)' defined but not used [-Wunused-function]\n  106 | std::int64_t xrt_div(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:105:14: warning: 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)' defined but not used [-Wunused-function]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:104:14: warning: 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)' defined but not used [-Wunused-function]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:103:14: warning: 'int64_t {anonymous}::xrt_add(int64_t, int64_t)' defined but not used [-Wunused-function]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:68:10: warning: '__int128 {anonymous}::xrt_loint_from_str(const char*)' defined but not used [-Wunused-function]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      |          ^~~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:31:13: warning: 'std::string {anonymous}::xrt_quote_str(const std::string&)' defined but not used [-Wunused-function]\n   31 | std::string xrt_quote_str(const std::string& value) {\n      |             ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:23:14: warning: 'int64_t {anonymous}::xrt_str_len(const std::string&)' defined but not used [-Wunused-function]\n   23 | std::int64_t xrt_str_len(const std::string& value) {\n      |              ^~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-ba04e1a5fbe6.cpp:16:13: warning: 'std::string {anonymous}::xrt_input_line()' defined but not used [-Wunused-function]\n   16 | std::string xrt_input_line() {\n      |             ^~~~~~~~~~~~~~\n",
+            "code": "XLANG9100"
+          }
+        }
+      }
+    },
+    {
+      "id": "json_decode_string_scalar",
+      "symbols": [
+        "json.decode_string",
+        "printif"
+      ],
+      "source": "printif(json.decode_string(\"\\\"hello\\\"\"))",
+      "expected_stdout": "hello\n",
+      "frontend": {
+        "state": "accepted",
+        "mode": "headless"
+      },
+      "backends": {
+        "native-x64": {
+          "artifact_bytes": 15872,
+          "state": "passed",
+          "exit_code": 0,
+          "stdout": "hello\n",
+          "stderr": "",
+          "matches_expected": true
+        },
+        "cpp": {
+          "state": "unsupported",
+          "error": {
+            "type": "BackendError",
+            "message": "借用的 g++ 后端失败（退出码 1）：\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:50:29: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   50 | std::string xrt_i128_to_str(__int128 value) {\n      |                             ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function 'std::string {anonymous}::xrt_i128_to_str(__int128)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:53:14: warning: ISO C++ does not support '__int128' for 'magnitude' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:53:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   53 |     unsigned __int128 magnitude = negative ? static_cast<unsigned __int128>(-value)\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:54:65: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   54 |                                          : static_cast<unsigned __int128>(value);\n      |                                                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:68:1: warning: ISO C++ does not support '__int128' for 'xrt_loint_from_str' [-Wpedantic]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function '__int128 {anonymous}::xrt_loint_from_str(const char*)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:71:14: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n   71 |     unsigned __int128 value = 0;\n      |              ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:76:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:76:67: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n   76 |     return negative ? -static_cast<__int128>(value) : static_cast<__int128>(value);\n      |                                                                   ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:79:32: warning: ISO C++ does not support '__int128' for 'left' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:79:47: warning: ISO C++ does not support '__int128' for 'right' [-Wpedantic]\n   79 | [[noreturn]] void xrt_overflow(__int128 left, __int128 right,\n      |                                               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:80:32: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   80 |                                __int128 result, const char* op) {\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:96:26: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n   96 | std::int64_t xrt_checked(__int128 result, std::int64_t left, std::int64_t right, const char* op) {\n      |                          ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function 'int64_t {anonymous}::xrt_add(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:103:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:104:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:105:87: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |                                                                                       ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function 'int64_t {anonymous}::xrt_div(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:108:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  108 |     return xrt_checked(static_cast<__int128>(a) / b, a, b, \"/\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:112:36: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  112 |     return xrt_checked(static_cast<__int128>(a) % b, a, b, \"%\");\n      |                                    ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function 'int64_t {anonymous}::xrt_neg(int64_t)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:114:72: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |                                                                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:136:24: warning: ISO C++ does not support '__int128' for 'value' [-Wpedantic]\n  136 | void xrt_printif_loint(__int128 value) {\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:147:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_min' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:147:50: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  147 | constexpr __int128 xrt_loint_min = -(static_cast<__int128>(1) << 64);\n      |                                                  ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:148:11: warning: ISO C++ does not support '__int128' for 'xrt_loint_max' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |           ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:148:48: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  148 | constexpr __int128 xrt_loint_max = static_cast<__int128>(1) << 64;\n      |                                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:159:25: warning: ISO C++ does not support '__int128' for 'result' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      |                         ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:159:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_checked' [-Wpedantic]\n  159 | __int128 xrt_lo_checked(__int128 result, const char* op) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:163:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:163:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:163:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_add' [-Wpedantic]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:164:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:164:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:164:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_sub' [-Wpedantic]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:165:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:165:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:165:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mul' [-Wpedantic]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:167:15: warning: ISO C++ does not support '__int128' for 'aa' [-Wpedantic]\n  167 |         const __int128 aa = a < 0 ? -a : a;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:168:15: warning: ISO C++ does not support '__int128' for 'bb' [-Wpedantic]\n  168 |         const __int128 bb = b < 0 ? -b : b;\n      |               ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:173:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:173:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:173:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_div' [-Wpedantic]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:177:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:177:33: warning: ISO C++ does not support '__int128' for 'b' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |                                 ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:177:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_mod' [-Wpedantic]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:181:21: warning: ISO C++ does not support '__int128' for 'a' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |                     ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:181:1: warning: ISO C++ does not support '__int128' for 'xrt_lo_neg' [-Wpedantic]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:214:1: warning: ISO C++ does not support '__int128' for 'xrt_to_loint' [-Wpedantic]\n  214 | __int128 xrt_to_loint(long double value) {\n      | ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function '__int128 {anonymous}::xrt_to_loint(long double)':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:222:24: warning: ISO C++ does not support '__int128' for 'type name' [-Wpedantic]\n  222 |     return static_cast<__int128>(signed_value);\n      |                        ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: In function 'int main()':\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:247:32: error: 'xfn_json' was not declared in this scope\n  247 |     const std::string xrt_t0 = xfn_json.decode_string(std::string(\"\\\"hello\\\"\", sizeof(\"\\\"hello\\\"\") - 1));\n      |                                ^~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp: At global scope:\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:228:13: warning: 'std::string {anonymous}::xrt_float_to_str(long double)' defined but not used [-Wunused-function]\n  228 | std::string xrt_float_to_str(long double value) {\n      |             ^~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:226:8: warning: 'double {anonymous}::xrt_to_dabou(long double)' defined but not used [-Wunused-function]\n  226 | double xrt_to_dabou(long double value) { return xrt_fcheck<double>(value, \"dabou\", \"conversion\"); }\n      |        ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:225:8: warning: 'double {anonymous}::xrt_to_floats(long double)' defined but not used [-Wunused-function]\n  225 | double xrt_to_floats(long double value) { return xrt_fcheck<double>(value, \"floats\", \"conversion\"); }\n      |        ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:224:7: warning: 'float {anonymous}::xrt_to_float(long double)' defined but not used [-Wunused-function]\n  224 | float xrt_to_float(long double value) { return xrt_fcheck<float>(value, \"float\", \"conversion\"); }\n      |       ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:214:10: warning: '__int128 {anonymous}::xrt_to_loint(long double)' defined but not used [-Wunused-function]\n  214 | __int128 xrt_to_loint(long double value) {\n      |          ^~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:204:14: warning: 'int64_t {anonymous}::xrt_to_int(long double)' defined but not used [-Wunused-function]\n  204 | std::int64_t xrt_to_int(long double value) {\n      |              ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:181:10: warning: '__int128 {anonymous}::xrt_lo_neg(__int128)' defined but not used [-Wunused-function]\n  181 | __int128 xrt_lo_neg(__int128 a) { return xrt_lo_checked(-a, \"neg\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:177:10: warning: '__int128 {anonymous}::xrt_lo_mod(__int128, __int128)' defined but not used [-Wunused-function]\n  177 | __int128 xrt_lo_mod(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:173:10: warning: '__int128 {anonymous}::xrt_lo_div(__int128, __int128)' defined but not used [-Wunused-function]\n  173 | __int128 xrt_lo_div(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:165:10: warning: '__int128 {anonymous}::xrt_lo_mul(__int128, __int128)' defined but not used [-Wunused-function]\n  165 | __int128 xrt_lo_mul(__int128 a, __int128 b) {\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:164:10: warning: '__int128 {anonymous}::xrt_lo_sub(__int128, __int128)' defined but not used [-Wunused-function]\n  164 | __int128 xrt_lo_sub(__int128 a, __int128 b) { return xrt_lo_checked(a - b, \"-\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:163:10: warning: '__int128 {anonymous}::xrt_lo_add(__int128, __int128)' defined but not used [-Wunused-function]\n  163 | __int128 xrt_lo_add(__int128 a, __int128 b) { return xrt_lo_checked(a + b, \"+\"); }\n      |          ^~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:140:13: warning: 'std::string {anonymous}::xrt_int_to_str(int64_t)' defined but not used [-Wunused-function]\n  140 | std::string xrt_int_to_str(std::int64_t value) {\n      |             ^~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:136:6: warning: 'void {anonymous}::xrt_printif_loint(__int128)' defined but not used [-Wunused-function]\n  136 | void xrt_printif_loint(__int128 value) {\n      |      ^~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:116:6: warning: 'void {anonymous}::xrt_printif_int(int64_t)' defined but not used [-Wunused-function]\n  116 | void xrt_printif_int(std::int64_t value) {\n      |      ^~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:114:14: warning: 'int64_t {anonymous}::xrt_neg(int64_t)' defined but not used [-Wunused-function]\n  114 | std::int64_t xrt_neg(std::int64_t a) { return xrt_checked(-static_cast<__int128>(a), 0, a, \"neg\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:110:14: warning: 'int64_t {anonymous}::xrt_mod(int64_t, int64_t)' defined but not used [-Wunused-function]\n  110 | std::int64_t xrt_mod(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:106:14: warning: 'int64_t {anonymous}::xrt_div(int64_t, int64_t)' defined but not used [-Wunused-function]\n  106 | std::int64_t xrt_div(std::int64_t a, std::int64_t b) {\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:105:14: warning: 'int64_t {anonymous}::xrt_mul(int64_t, int64_t)' defined but not used [-Wunused-function]\n  105 | std::int64_t xrt_mul(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) * b, a, b, \"*\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:104:14: warning: 'int64_t {anonymous}::xrt_sub(int64_t, int64_t)' defined but not used [-Wunused-function]\n  104 | std::int64_t xrt_sub(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) - b, a, b, \"-\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:103:14: warning: 'int64_t {anonymous}::xrt_add(int64_t, int64_t)' defined but not used [-Wunused-function]\n  103 | std::int64_t xrt_add(std::int64_t a, std::int64_t b) { return xrt_checked(static_cast<__int128>(a) + b, a, b, \"+\"); }\n      |              ^~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:68:10: warning: '__int128 {anonymous}::xrt_loint_from_str(const char*)' defined but not used [-Wunused-function]\n   68 | __int128 xrt_loint_from_str(const char* text) {\n      |          ^~~~~~~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:31:13: warning: 'std::string {anonymous}::xrt_quote_str(const std::string&)' defined but not used [-Wunused-function]\n   31 | std::string xrt_quote_str(const std::string& value) {\n      |             ^~~~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:23:14: warning: 'int64_t {anonymous}::xrt_str_len(const std::string&)' defined but not used [-Wunused-function]\n   23 | std::int64_t xrt_str_len(const std::string& value) {\n      |              ^~~~~~~~~~~\nD:\\office\\X\\.tmp\\xlang-build-1c6b7f648d09.cpp:16:13: warning: 'std::string {anonymous}::xrt_input_line()' defined but not used [-Wunused-function]\n   16 | std::string xrt_input_line() {\n      |             ^~~~~~~~~~~~~~\n",
+            "code": "XLANG9100"
+          }
+        }
+      }
+    }
+  ],
+  "observed": {
+    "native_verified": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "dabou",
+      "for",
+      "list"
+    ],
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "extra_definitions": {
+      "true": "native_verified",
+      "false": "native_verified",
+      "&&": "native_verified",
+      "||": "native_verified",
+      "!": "native_verified",
+      "and": "native_verified",
+      "or": "native_verified",
+      "not": "native_verified",
+      "^//": "native_verified",
+      "json.valid": "native_verified",
+      "json.stringify": "native_verified",
+      "json.decode_string": "native_verified"
+    }
+  },
+  "manifest_claims": {
+    "exports": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "dabou",
+      "for",
+      "list"
+    ],
+    "cpp_backend_exports": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "dabou",
+      "for"
+    ],
+    "declared_only": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ]
+  },
+  "manifest_check": {
+    "passed": true,
+    "mismatches": []
+  }
+}

@@ -394,6 +394,32 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
+        "json.decode_string", "json.decode_string · JSON 字符串字面量解码", "通用 JSON", READY,
+        "额外内建（不计入 astdio.xh 导出）· str -> str · 默认原生 x64",
+        "json.decode_string(text) 把恰好一个 RFC 8259 JSON 字符串字面量解码为新的 X str；"
+        "可有一个字符串外围的 JSON 空白。它是通用 JSON 解析的字符串词法首片，"
+        "不是 X 风化接口，也不是 astdio.xh 导出；尚未提供对象、数组、数字等完整解析。",
+        syntax=(
+            'json.decode_string("\\"hello\\"")            ← hello',
+            'json.decode_string(" \\"a\\\\n\\\\u4e2d\\" ") ← 实际换行与“中”',
+            'json.decode_string("\\"\\\\uD83D\\\\uDE00\\"") ← 😀（代理对合成 UTF-8）',
+        ),
+        example=r'''
+            encoded = "\"Aster\\t\\u4e2d\\uD83D\\uDE00\""
+            decoded = json.decode_string(encoded)
+            printif(decoded)
+            printif(len(decoded))
+            printif(json.stringify(decoded))
+        ''',
+        notes=(
+            "默认原生 native-x64 直接扫描输入字节并在自有 arena 分配结果，不调用 Python、GCC、C 库或宿主 JSON 库；显式 cpp 诊断后端暂未接通。",
+            "接受恰好一个 JSON 字符串并由可选外围空白（空格、tab、LF、CR）包围；普通 UTF-8 字节原样复制，反转义双引号、反斜杠、斜杠、退格、换页、换行、回车、制表。\\uXXXX 按 Unicode 标量编码为 UTF-8；高代理必须紧跟低代理 \\uXXXX 并合并为同一个码点，孤立或错配代理一律拒绝。\\u0000 可产生含 NUL 的长度计数 str。",
+            "非法转义、裸控制字节（小于 U+0020）、未闭合字符串、尾随其他文本或非法代理，都会在运行期写固定错误 `runtime error XNAT07: invalid JSON string literal` 并以 4 停止，不返回部分结果。有效输入的结果字节数不超过原输入，失败路径不回收已分配 arena。",
+            "这是字符串字面量解码，不是完整 JSON 解析器：不接受裸数字/true/false/null，也不产生对象、数组、字段访问、文件 I/O 或序列化结构；序列化见 json.stringify，语法验证见 json.valid。json.valid 对 \\uXXXX 只查四位十六进制语法，decode_string 还检查代理配对，因此两处接受口径有意不同。",
+            "json.decode_string 是额外原生通用 JSON 入口，不占 astdio.xh 的 17 项导出；不表示完整 JSON 已导入、完整标准库或三语言协作独立化完成。",
+        ),
+    ),
+    _entry(
         "logical", "逻辑运算 · && || ! / and or not", "表达式", READY,
         "bool 操作数 · 短路求值 · 有头 C 风 / 无头 Python 风",
         "逻辑运算只接受 bool 操作数，结果也是 bool。有头模式使用 &&、||、!；"

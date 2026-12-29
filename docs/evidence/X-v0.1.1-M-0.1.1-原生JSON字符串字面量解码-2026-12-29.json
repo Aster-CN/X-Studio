@@ -1,0 +1,188 @@
+{
+  "schema": "x-slice-evidence/1",
+  "date": "2026-12-29",
+  "timezone": "Asia/Shanghai",
+  "slice": "native-json-decode-string-literal",
+  "decision": "ADR-0058",
+  "status": "implemented_verified_pending_push",
+  "versions": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar_generation": "X-0.1.3",
+    "compatibility_generation": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "confirmed_scope": {
+    "basis": "ADR-0053 general JSON after base-library work; ADR-0055/0056 json.valid; ADR-0057 json.stringify; current goal to add basic X and astdio gaps, keep default native x64, and advance general JSON before optional collaboration",
+    "change": "Add extra general builtin json.decode_string(str)->str for one complete RFC 8259 JSON string literal, with optional outer JSON whitespace.",
+    "library_exports_unchanged": 17,
+    "declared_only_unchanged": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "not_a_complete_json_library": true,
+    "not_x_flavoured": true
+  },
+  "implementation": {
+    "modified": [
+      "xlang/backends/native.py",
+      "xlang/sema.py",
+      "xlang/dictionary.py",
+      "tools/audit_astdio.py",
+      "tests/test_native_json.py",
+      "tests/test_dictionary.py",
+      "tests/test_astdio_audit.py"
+    ],
+    "new": [
+      "docs/decisions/0058-原生JSON字符串字面量解码与代理边界.md",
+      "docs/evidence/X-v0.1.1-M-0.1.1-原生JSON字符串字面量解码-2026-12-29.md",
+      "docs/evidence/X-v0.1.1-M-0.1.1-原生JSON字符串字面量解码-2026-12-29.json",
+      "docs/evidence/astdio-audit-json-decode-2026-12-29.json",
+      "examples/x_v015_json_decode_string.x"
+    ],
+    "runtime": "rt_json_decode_string plus rt_json_hex4: one complete JSON string literal; optional unescaped JSON whitespace space/tab/LF/CR around it; supports short escapes and \\uXXXX; high surrogate D800-DBFF requires immediately following low surrogate DC00-DFFF and emits one scalar as shortest UTF-8; unmatched surrogate, raw control byte <0x20, bad escape, unterminated string or trailing non-whitespace -> XNAT07 exit4 with no partial result; valid \\u0000 retained and counted; raw non-ASCII UTF-8 copied as bytes; single arena allocation header+len+9, result length <= input length; failure does not reclaim allocation; arena limit XNAT01.",
+    "signature": "json.decode_string(str) -> str (extra general builtin, not astdio export)",
+    "diagnostics": "XV3210 wrong arity; XV3215 non-str; runtime XNAT07 invalid JSON string literal exit4; XNAT01 arena limit; explicit cpp backend rejects this extra JSON builtin without fallback",
+    "valid_decode_difference": "json.valid validates four-hex escape syntax only and intentionally does not validate UTF-16 surrogate pairing; json.decode_string does validate pairing and actually decodes. Documented in dictionary and tests.",
+    "native_call_policy": "generation and run of supported native X never call CPython/GCC/g++/host JSON and depend on no C/C++ runtime; compiler seed/GUI remain borrowed CPython/Tk",
+    "test_oracle": "Python stdlib json and random UTF-8/UTF-16 test generation are test oracles only; no runtime/generation dependency"
+  },
+  "tests": {
+    "new_cases": 6,
+    "native_json_file_count": 20,
+    "dictionary_ready_total": 28,
+    "targeted_files": [
+      "tests.test_native_json",
+      "tests.test_dictionary",
+      "tests.test_astdio_audit"
+    ],
+    "targeted": {
+      "ran": 43,
+      "result": "OK",
+      "exit_code": 0,
+      "log": ".tmp/json-decode-targeted-final.log",
+      "log_sha256": "fc7dc223adb8f4445a283c5b25a22f32ca9ec1ac9f364c83bcd31c00d2228155"
+    },
+    "full": {
+      "ran": 484,
+      "passed": 483,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "elapsed_seconds": 250.775,
+      "result": "OK (skipped=1)",
+      "exit_code": 0,
+      "command": "python -B -X utf8 -m unittest discover -s tests -v",
+      "log": ".tmp/json-decode-full.log",
+      "log_sha256": "1830fdf7734ac68b61d27b02e379eb5798867716f0f5c7abe4ad6045c0502022"
+    },
+    "coverage": [
+      "ASCII, non-ASCII raw UTF-8, all short escapes, \\uXXXX, NUL, tab, astral emoji and U+FFFF matching stdlib json.loads",
+      "high/low surrogate boundaries; valid pair combines to one codepoint counted accordingly; unmatched/mismatched surrogates rejected",
+      "optional outer JSON whitespace; surrounding non-whitespace and unterminated inputs rejected",
+      "24 malformed runtime inputs -> XNAT07 exit4 no partial stdout; wrong arity/type diagnostics and explicit cpp rejection",
+      "large input and 64 fixed-seed Unicode differential cases against stdlib json"
+    ],
+    "skipped_note": "1 pre-existing symlink privilege test skip"
+  },
+  "failures_recorded": [
+    "First rt_jds.not_high had reversed branch: allowed lone low surrogate and rejected U+FFFF; fixed so only codepoints >0xDFFF enter scalar encoding and low surrogates always fail.",
+    "Random differential test used ensure_ascii=False then encoded samples as ASCII; test-only bug fixed to UTF-8, then 64 cases passed.",
+    "Initial dictionary/test expectation wrongly listed raw U+007F as invalid and counted surrogate-pair result length as 1; corrected to RFC 8259 valid raw DEL and X len(str)=2 codepoints.",
+    "Early shell quoting mangled invalid-input probes; used Python bytes argv and confirmed runtime behavior."
+  ],
+  "example": {
+    "source": "examples/x_v015_json_decode_string.x",
+    "backend": "native-x64",
+    "pe_bytes": 16384,
+    "pe_sha256": "42b62f50affc430bff66db6211de56ba18c8d164ac30140c90fd3e4b2ef71467",
+    "exit_code": 0,
+    "stderr_bytes": 0,
+    "stdout_bytes": 21,
+    "stdout_hex": "417374657209e4b8adf09f98800a380a547275650a",
+    "stdout_sha256": "68a73f15fb354f709de84c9ebf171474edc8659231f957980ece86812890fef0",
+    "stdout": "Aster<TAB>中😀<LF>8<LF>True<LF>",
+    "checks": "actual tab preserved; \\u4e2d decodes to 中; surrogate pair decodes to 😀; len(str)=8 codepoints; json.stringify round-trip passes json.valid",
+    "note": "built via python -B -X utf8 -m xlang build; generated PE is in .tmp, not committed or packaged"
+  },
+  "audit": {
+    "json": "docs/evidence/astdio-audit-json-decode-2026-12-29.json",
+    "sha256": "dd6a703b3b6a8e21e501bb386bce118b18356100b24dfa74a06a022fd504aa8a",
+    "cases": 39,
+    "manifest_check_passed": true,
+    "native_verified": 17,
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "extra_definitions": [
+      "json.valid: native_verified",
+      "json.stringify: native_verified",
+      "json.decode_string: native_verified"
+    ],
+    "new_case_ids": [
+      "json_decode_string_scalar"
+    ],
+    "decoder_native_stdout": "hello\\n",
+    "decoder_cpp": "unsupported"
+  },
+  "storage_pre_doc": {
+    "file": ".tmp/json-decode-predoc-xdisk.json",
+    "checked_at": "2026-12-29T12:36:31+08:00",
+    "used_bytes": 1260824839,
+    "free_bytes": 155617390592,
+    "headroom_bytes": 48243208192,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": []
+  },
+  "storage_post_doc": {
+    "file": ".tmp/json-decode-postdoc-xdisk.json",
+    "checked_at": "2026-12-29T12:41:57+08:00",
+    "used_bytes": 1247495321,
+    "free_bytes": 155630759936,
+    "headroom_bytes": 48256577536,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": []
+  },
+  "limitations": [
+    "One JSON string literal only. No object/array/number/true/false/null parsing, parse tree, field/value access, numeric conversion, complete serialization, formatting or X-flavoured model. json.valid/stringify/decode_string are separate minimal primitives.",
+    "Raw non-ASCII UTF-8 is copied under X str validity invariant; this is not an independent UTF-8 validator nor a general malicious-input/resource security audit. Finite arena allocations are not reclaimed on failure.",
+    "Does not add/remove astdio exports; the five declared-only names remain future/registered only and the experimental basic library remains partial. Not complete JSON, complete original library, G4, fully independent Studio or self-hosting.",
+    "Default native generation/run is self-contained for supported X without host compilers; compiler seed/GUI still use CPython/Tk and C/Python compatibility fallback remains borrowed.",
+    "No repack: old dist/portable package does not include this slice. Old tags unchanged. xseed0.3.0 WIP remains on separate wip/paused-basic-library-20261222 branch and is not released."
+  ],
+  "disclosure": "Early version; X Studio and generated programs are executable Windows PE files; we have no digital certificate.",
+  "release": {
+    "status": "pending",
+    "commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "pushed": false,
+    "old_tags_moved": false,
+    "repacked": false,
+    "tag": "none_new"
+  }
+}

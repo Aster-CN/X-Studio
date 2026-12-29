@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 原生通用 JSON 字符串字面量解码 `json.decode_string(str) -> str` · 2026-12-29（ADR-0058；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- **新增额外通用内建：** 默认自有 `native-x64` 直接从单一 `str` 解码一个完整 RFC 8259 JSON 字符串字面量；生成/运行不调用 CPython/GCC/g++ 或宿主 JSON，不依赖 CRT；不占 `astdio.xh` 17 项导出，`partial` 与五项未实现登记不变，显式 cpp 明确拒绝。字典 READY 达 28 条。
+- **词法边界：** 可带外围 JSON 空白（空格/tab/LF/CR）；支持 `\" \\ \/ \b \f \n \r \t` 与大小写任意四位 `\uXXXX`；高代理 `D800–DBFF` 只接受紧随的低代理 `\uDC00–DFFF`，合并为一个标量并写最短 UTF‑8；孤立/错配代理、裸控制字节、非法转义、未闭合、尾随非空白均 `XNAT07` exit4 无部分输出。有效 `\u0000` 可产生含 NUL 的长度 str；raw 非 ASCII UTF‑8 按字节复制。与 `json.valid` 有意不同：语法验证只查四位 hex，不检查代理配对；解码器检查并真正编码。
+- **内存与失败：** 输出从产物 arena 一次分配 `header+len+9`，结果字节数不超过输入；超限 `XNAT01`、失败不回收已分配空间。初版代理分支反向导致孤立低代理误接收、U+FFFF 被拒，已修为仅 `>0xDFFF` 进入编码。随机差分测试 ASCII 编码错误、raw U+007F 与码点长度预期错误均已修正，留档见 ADR/证据。
+- **验证：** `tests/test_native_json.py` 20 条（新增 NativeJsonDecodeStringTests 6 条：Unicode/转义/代理/空白/大输入/24种畸形与XNAT07/类型与cpp边界/64组随机差分）；定向三文件43条通过；全量 **`Ran 484 tests in 250.775s / OK (skipped=1)`**＝483过+1既有skip、0失败/错误，日志 `.tmp/json-decode-full.log` SHA-256 `1830FDF7734AC68B61D27B02E379EB5798867716F0F5C7ABE4AD6045C0502022`。审计 `docs/evidence/astdio-audit-json-decode-2026-12-29.json` SHA-256 `DD6A703B3B6A8E21E501BB386BCE118B18356100B24DFA74A06A022FD504AA8A`：39例、manifest一致、native_verified17、extra `json.valid/json.stringify/json.decode_string=native_verified`。示例 `examples/x_v015_json_decode_string.x` PE16,384 B SHA-256 `42B62F50AFFC430BFF66DB6211DE56BA18C8D164AC30140C90FD3E4B2EF71467`，exit0/stderr空，stdout 21字节含实际tab、中、😀与 `8`、`True`。
+- **边界与版本：** 只做 JSON 字符串字面量解码，不是完整 JSON；没有对象/数组/数字/bool/null 解析、字段访问、完整序列化、格式化或 X 风化；没有全面恶意输入安全审计。版本、标签、旧dist、xseed0.3 WIP边界不变；只写 `D:\office\X`，无新下载/安装/第三方包/付费云。见 [ADR-0058](docs/decisions/0058-原生JSON字符串字面量解码与代理边界.md) 与本轮证据。
 ## 原生通用 JSON 字符串序列化 `json.stringify(str) -> str` · 2026-12-28（ADR-0057；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

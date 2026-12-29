@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import random
 import shutil
 import subprocess
 import unittest
@@ -306,6 +307,157 @@ class NativeJsonStringifyTests(unittest.TestCase):
         self.assertEqual(ir["type"], "str")
         with self.assertRaises(Exception):
             Compiler(CppBackend()).build_ir(module, self.tmp / "cpp-json-stringify.exe")
+
+
+class NativeJsonDecodeStringTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = ROOT / ".testtmp" / ("native-json-decode-" + uuid.uuid4().hex[:8])
+        cls.tmp.mkdir(parents=True, exist_ok=False)
+        cls.exe = cls.tmp / "decoder.exe"
+        source = (
+            "s = scunif()\n"
+            "t = json.decode_string(s)\n"
+            "printif(t)\n"
+            "printif(len(t))\n"
+            "printif(json.valid(json.stringify(t)))\n"
+        )
+        with mock.patch("subprocess.Popen", side_effect=AssertionError("Popen")), \
+             mock.patch("subprocess.run", side_effect=AssertionError("run")), \
+             mock.patch("os.system", side_effect=AssertionError("system")):
+            module = Compiler().frontend(source, "<json-decode-string>")
+            Compiler(NativeBackend()).build_ir(module, cls.exe)
+        cls.whitespace_exe = cls.tmp / "whitespace-decoder.exe"
+        whitespace_value = "\r\n \t\"x\"\n"
+        whitespace_source = "printif(json.decode_string(" + _x_literal(whitespace_value) + "))\n"
+        module = Compiler().frontend(whitespace_source, "<json-decode-whitespace>")
+        Compiler(NativeBackend()).build_ir(module, cls.whitespace_exe)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def decode(self, encoded: bytes) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.run(
+            [str(self.exe)], input=encoded + b"\n", capture_output=True, timeout=30
+        )
+
+    def test_valid_strings_match_python_oracle_and_roundtrip(self) -> None:
+        values = [
+            "hello", "", 'a"b\\c/d', "\b\f\n\r\t", "\x00\x01\x1f",
+            "中文😀<\u2028\u2029>&'", "\x7f\u0080\u07ff\u0800\ud7ff\ue000\uffff",
+            "\U00010000\U0010ffff", "ab\"\\\t中😀\n" * 30,
+        ]
+        for raw in values:
+            encoded = json.dumps(raw, ensure_ascii=True).encode("ascii")
+            with self.subTest(raw=raw[:40]):
+                result = self.decode(encoded)
+                self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+                self.assertEqual(result.stderr, b"")
+                self.assertEqual(
+                    result.stdout,
+                    raw.encode("utf-8") + b"\n" + str(len(raw)).encode() + b"\nTrue\n",
+                )
+
+    def test_surrogate_pairs_and_hex_case_boundaries(self) -> None:
+        pairs = {
+            rb'"\u0000"': "\x00",
+            rb'"\u007f"': "\x7f",
+            rb'"\u0080"': "\u0080",
+            rb'"\u07ff"': "\u07ff",
+            rb'"\u0800"': "\u0800",
+            rb'"\uffff"': "\uffff",
+            rb'"\ud800\udc00"': "\U00010000",
+            rb'"\udbff\udfff"': "\U0010ffff",
+            rb'"\uD83D\uDE00"': "😀",
+            rb'"\u00e9\u4E2d"': "é中",
+        }
+        for encoded, raw in pairs.items():
+            with self.subTest(encoded=encoded):
+                result = self.decode(encoded)
+                self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+                self.assertEqual(
+                    result.stdout,
+                    raw.encode("utf-8") + b"\n" + str(len(raw)).encode() + b"\nTrue\n",
+                )
+
+    def test_optional_json_whitespace_and_escaped_solidus(self) -> None:
+        for encoded, raw in (
+            (b' \t"x" \t', "x"),
+            (b'  ""  ', ""),
+            (b'"a\\/b"', "a/b"),
+            (b'"<>&\'"', "<>&'"),
+            (b'"\x7f"', "\x7f"),
+        ):
+            with self.subTest(encoded=encoded):
+                result = self.decode(encoded)
+                self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+                self.assertEqual(
+                    result.stdout,
+                    raw.encode("utf-8") + b"\n" + str(len(raw)).encode() + b"\nTrue\n",
+                )
+        result = subprocess.run([str(self.whitespace_exe)], capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertEqual(result.stdout, b"x\n")
+
+    def test_large_decoded_payload_is_native_owned_memory(self) -> None:
+        raw = 'ab"\\\t中😀\n' * 10_000
+        encoded = json.dumps(raw, ensure_ascii=False).encode("utf-8")
+        result = self.decode(encoded)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(
+            result.stdout,
+            raw.encode("utf-8") + b"\n" + str(len(raw)).encode() + b"\nTrue\n",
+        )
+
+    def test_deterministic_unicode_and_escape_differential(self) -> None:
+        rng = random.Random(20261229)
+        alphabet = ["a", '"', "\\", "/", "\b", "\f", "\n", "\r", "\t", "\x00", "\x1f", "é", "中", "😀"]
+        for case in range(64):
+            raw = "".join(rng.choice(alphabet) for _ in range(rng.randrange(0, 18)))
+            encoded = json.dumps(raw, ensure_ascii=bool(case & 1)).encode("utf-8")
+            with self.subTest(case=case, encoded=encoded):
+                result = self.decode(encoded)
+                self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+                self.assertEqual(
+                    result.stdout,
+                    raw.encode("utf-8") + b"\n" + str(len(raw)).encode() + b"\nTrue\n",
+                )
+
+    def test_malformed_tokens_raise_stable_runtime_error(self) -> None:
+        bad = [
+            b"", b"x", b"{", b"null", b'"', b'"a', b'"a" x', b'"a" "b"',
+            b'"\\x"', b'"\\U1234"', b'"\\u123"', b'"\\u12G4"', b'"\\u123g"',
+            b'"\x01"', b'"a\tb"', b'"\x1f"',
+            rb'"\ud800"', rb'"\udbff"', rb'"\udc00"', rb'"\udfff"',
+            rb'"\ud800\ud800"', rb'"\udc00\udc00"', rb'"\ud800\u0000"',
+            rb'"\ud800x"', rb'"\ud800\\x"', rb'"\ud800\udc0"',
+        ]
+        error = b"runtime error XNAT07: invalid JSON string literal\n"
+        for encoded in bad:
+            with self.subTest(encoded=encoded):
+                result = self.decode(encoded)
+                self.assertEqual(result.returncode, 4)
+                self.assertEqual(result.stdout, b"")
+                self.assertEqual(result.stderr, error)
+
+    def test_type_arity_and_backend_boundary(self) -> None:
+        for source, code in (
+            ("printif(json.decode_string(1))\n", "XV3215"),
+            ("printif(json.decode_string())\n", "XV3210"),
+            ('printif(json.decode_string("a", "b"))\n', "XV3210"),
+        ):
+            with self.subTest(source=source), self.assertRaises(DiagnosticError) as caught:
+                Compiler().frontend(source, "<json-decode-semantic>")
+            self.assertEqual(caught.exception.code, code)
+        module = Compiler().frontend('printif(json.decode_string("\\"a\\""))\n')
+        ir = json.loads(module.to_json())["statements"][0]["value"]
+        self.assertEqual(ir["kind"], "ir.call")
+        self.assertEqual(ir["name"], "json.decode_string")
+        self.assertEqual(ir["type"], "str")
+        with self.assertRaises(Exception):
+            Compiler(CppBackend()).build_ir(module, self.tmp / "cpp-json-decode.exe")
 
 
 if __name__ == "__main__":

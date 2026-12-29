@@ -470,7 +470,7 @@ class SemanticAnalyzer:
                 return IRBinary(expr.op, left, right, left.ty)
             self._fail("XV3205", f"尚不支持运算符 {expr.op}", expr.span)
         if isinstance(expr, Call):
-            if expr.name in {"json.valid", "json.stringify"}:
+            if expr.name in {"json.valid", "json.stringify", "json.decode_string"}:
                 if len(expr.args) != 1:
                     self._fail(
                         "XV3210", f"{expr.name}(...) 需要且只需要一个 str 参数", expr.span

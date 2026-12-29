@@ -870,3 +870,10 @@
 
 - 功能提交 **`502f0a90afc3069e0cd1b8e25a3c33b05c46ac79`** 已推 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` main，两端 ls-remote 与本地一致；旧标签未移动、未重打/新tag。
 - `.tmp/json-stringify-postpush-xdisk.json`（`2026-12-28T17:23:41+08:00`）：X used **1,227,832,901 B**、D free **155,769,745,408 B**、headroom **48,395,563,008 B**，quota=50,000,000,000 B、floor=107,374,182,400 B，ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。增量仅仓内源码/测试/文档/Git对象；无新下载/安装/第三方包/付费云/后台常驻，不改AsterAI/系统盘；无可信独立token账单，不虚报金额/余额。随后仅docs回执同步main。
+
+## 2026-12-29 · 默认原生 JSON 字符串字面量解码（ADR-0058）
+
+- 写入范围：仅 `D:\office\X` 的 `xlang/backends/native.py`、`xlang/sema.py`、`xlang/dictionary.py`、`tools/audit_astdio.py`、`tests/test_native_json.py`、`tests/test_dictionary.py`、`tests/test_astdio_audit.py`、`examples/x_v015_json_decode_string.x`、ADR-0058、证据MD/JSON、审计JSON、README/CHANGELOG/策略/历史/AGENTS及本账；默认native无新依赖，构建/测试在仓内 `.tmp`/`.testtmp`。未改 AsterAI/系统盘，无下载/安装/第三方包/付费云/后台常驻。
+- 写文档前 `.tmp/json-decode-predoc-xdisk.json`（2026-12-29T12:36:31+08:00）：X used **1,260,824,839 B**、D free **155,617,390,592 B**、headroom **48,243,208,192 B**，quota=50,000,000,000 B、floor=107,374,182,400 B，ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。
+- 定向43条通过；全量 **484条中483过、1既有skip、0失败/错误**（250.775s exit0）；审计39例 manifest一致/native_verified17/未实现仍5；真实含tab/中/emoji输出 exit0。仅单个 JSON 字符串字面量解码，非完整JSON库/原始库/G4/Studio独立化；旧版本/标签/dist/xseed WIP边界不变。
+- 写文档/证据后 `.tmp/json-decode-postdoc-xdisk.json`（2026-12-29T12:41:57+08:00）：X used **1,247,495,321 B**、D free **155,630,759,936 B**、headroom **48,256,577,536 B**，quota=50,000,000,000 B、floor=107,374,182,400 B，ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。较写文档前 X used 减少属测试临时文件清理，不能当作本轮文档净减少；此后功能/证据提交与文档回执增量另见后续推送记录。
