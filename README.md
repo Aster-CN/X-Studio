@@ -1,3 +1,5 @@
+**2026-12-29 · 第一手方向赋值与恒等比较语法接通（ADR-0060；只补已确认语言前沿，不改库导出）：** 按《定义填空录》§23/§31 的 Aster 第一手原文，默认自有 `native-x64` 与显式 `cpp` 现都接受 `变量 <== 表达式`、`表达式 ==> 变量` 同义赋值（箭头只指向普通变量接收方，沿用 `=` 的作用域/类型，逆写或指向字面量报 `XV2001`），以及 `===` 恒等比较拼写（本版与 `==` 共用普通相等并返回 bool，**不是 JS 严格类型检查**）。改自有 lexer/parser、字典补全说明、X 运算符着色；未新增 AST/IR，后端语义不变。新 `tests/test_defined_operator_syntax.py` 6条通过，合并定向66条OK；默认 native 示例 `examples/x_v015_directional_identity.x` 真编译为原生 PE16,384 B、exit0/stderr空、stdout 28字节 `7\n13\nTrue\nFalse\nidentity-ok\n`。最终全量 **`Ran 494 tests in 219.156s / OK (skipped=1)`**（493过+1既有skip、0失败/错误；`.tmp/defined-operators-full.log` SHA-256 `5CF06ED4138ECE66A9E8E53BB108E157B174EADD31BE3B5D9B6E2326A33C866A`）。审计最终40例、manifest一致、native_verified仍17、未实现仍 `andifs/afts/ifos/rootos/rtos`，三新写法登记为额外通用语法、不占导出。**这不是完整第一代原始库、全面三语言独立化、G4或自举；版本 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`、旧标签/旧dist/xseed0.3 WIP边界不动，未重打包。** 见 [ADR-0060](docs/decisions/0060-第一手方向赋值与恒等比较语法.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-方向赋值与恒等比较语法-2026-12-29.md)。**早期版本、可执行程序、没有数字证书的告知保留。**
+
 # X 编程语言（X Studio）
 
 Aster 开源计划第二项目的工作区：`D:\office\X`。

@@ -153,3 +153,7 @@
 ## 三（续）. 规则57：默认原生闭环算术与不定上限求和（2026-12-29，ADR-0059）
 
 57. Aster m23990 要求先闭环出第一代完整基础库。默认 native-x64 已按已确认 X-0.1.5 口径实现 int（±2^32）/loint（±2^64）普通二元 `+ - *` 与一元负号按闭区间模 2L+1 首尾环回；字面量/超极限赋值/除零取模零/显式缩窄/浮点范围检查仍各自报错。loint 乘法自有128位模规范；for 自动步进在 int 上限保留终值停止；旧式变参 sum 至少2实参、不设16上限、逐项闭环。Python 原生兼容共用 X 闭环，不能把 int 当 Python 任意精度。**显式 cpp 仍旧 checked 语义、未做本轮 parity；native_verified仍17，andifs/afts/ifos/rootos/rtos仍只登记；完整第一代基础库未完成，不能称全后端一致/G4/自举/Studio完全独立。** 新 tests/test_native_cyclic.py 4条；定向42、native_compat10、最终全量 `Ran 488 tests in 308.339s / OK (skipped=1)`（487过+1既有skip+0fail/error），首跑旧期望失败已修并留档。证据 docs/evidence/X-v0.1.1-M-0.1.1-原生闭环算术与不定上限实参求和-2026-12-29.md/.json、ADR-0059；版本/旧标签/旧dist/xseed0.3 WIP边界不变，未重打包；只写 D:\office\X，早期版本/可执行程序/无数字证书告知保留。
+
+## 三（续）. 规则59：第一手方向赋值与恒等比较语法
+
+**2026-12-29，ADR-0060；不改版本/库导出。** Aster已确认的 `a <== 表达式` 与 `表达式 ==> a` 为同义方向赋值，箭头只决定哪一侧是普通变量接收方；非法方向/字面量或表达式接收报XV2001，复用既有赋值语义/作用域/类型。`===` 是恒等比较拼写，本版与`==`共用普通相等并返回bool，**不是JS严格类型检查、不外推链式赋值或未冻结跨数值细义**。实现改自有`xlang/lexer.py`（最长匹配）、`xlang/parser.py`、`xlang/gui.py` X着色、`xlang/dictionary.py`说明、`tools/audit_astdio.py`额外定义探针与测试；无新AST/IR或后端，默认native与显式cpp同前端。新`tests/test_defined_operator_syntax.py`6条，合并定向66条OK；最终全量`Ran 494 tests in 219.156s / OK (skipped=1)`=493过+1既有skip+0失败/错误。审计40例、manifest一致、native_verified仍17、未实现仍`andifs/afts/ifos/rootos/rtos`；三写法为额外通用语法，不占astdio导出。证据/ADR-0060/README/CHANGELOG/策略/历史/账本已同步；旧标签/旧dist/xseed0.3 WIP不动、未重打包。版本仍`X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`；native受支持路径不借宿主，但种子/GUI/Tk仍借，显式cpp与C/Python回退临时借用；仍非原始库完整、全后端一致、G4、Studio完全独立或自举。早期版本/可执行程序/没有数字证书告知显著保留。

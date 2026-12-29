@@ -294,11 +294,14 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "variables", "变量与赋值", "类型", READY,
-        "首次赋值确定类型 · 块内变量不外泄",
-        "普通变量用 = 赋值。第一次赋值会创建变量并固定类型为 int、loint、float、floats、dabou 或 str，"
-        "之后再赋另一种类型的值会产生类型诊断。",
+        "首次赋值确定类型 · = / <== / ==> · 箭头指向接收变量",
+        "普通变量用 = 赋值；<== 与 ==> 是方向赋值的两种拼写，箭头必须指向接收的普通变量。"
+        "第一次赋值会创建变量并固定类型为 int、loint、float、floats、dabou、bool 或 str，"
+        "之后再赋另一种类型的值会产生类型诊断；三种赋值写法的类型与作用域规则相同。",
         syntax=(
             "名称 = 表达式",
+            "名称 <== 表达式     ← 箭头指向左侧接收变量",
+            "表达式 ==> 名称     ← 箭头指向右侧接收变量",
             "counter = counter + 1",
         ),
         example=r"""
@@ -308,6 +311,9 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif(label + str(count))
         """,
         notes=(
+            "<== 与 ==> 必须在箭头方向写一个普通变量名，不能把表达式或函数作为接收方；a <== 1+1 与 1+1 ==> a 等价于 a = 1+1。",
+            "反向箭头是赋值：1+1 <== a、a ==> 1+1、接收方不是普通变量都会报 XV2001。",
+            "a === b 是已确认的恒等比较入口，按普通相等处理并返回 bool，不是 JavaScript 式严格类型检查；见“运算、优先级与比较”。",
             "控制块（ifs/while）里首次创建的局部变量不会泄漏到外层；外层已有变量可在块内更新。",
             "变量名由字母、数字、下划线组成，不以数字开头。",
             "名称不能是语言保留字（如 dif、ifs、while、printif、uibox、int、str 等）。",
@@ -315,14 +321,14 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "operators", "运算、优先级与比较", "表达式", READY,
-        "算术 + - * / % · 比较 == != < <= > >= · 固定字面量 ^//",
+        "算术 + - * / % · 比较 == === != < <= > >= · 固定字面量 ^//",
         "Beta 已接入 int/loint 及 float/floats/dabou 同型算术、str 拼接和条件比较。乘、除、取模先于加、减；"
         "一元负号与括号改变计算顺序。",
         syntax=(
             "+  -  *  /  %",
             "-表达式         ← 一元负号",
             "( 表达式 )       ← 分组",
-            "比较：== != < <= > >=（用于条件）",
+            "比较：== === != < <= > >=（用于条件）",
         ),
         example=r"""
             #xiflook<>
@@ -336,6 +342,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "算术只用于同型 int、loint、float、floats 或 dabou；+ 也可用于两个 str（拼接）。",
             "整数除数为零或取模除数为零、浮点除数为 ±0、浮点结果超出闭区间 ±2^32 都会运行期报错并停止。",
             "比较结果是 bool，可用于 if/ifs、elif、while 条件，也可存入 bool 变量、用 printif 或 str 显示；str 只允许 == 与 !=。",
+            "=== 是恒等比较的已确认拼写，本版与 == 共用普通相等语义（不是 JavaScript 严格相等）；可同样用于条件与存入 bool。",
             "布尔字面量支持 true、True、false、False 四种拼写；混写为 TRUE、TrUe 等会报 XV3206。直接 printif(true) 保留源码拼写，变量与计算所得 bool 规范显示为 True/False。",
             "^// 是无参数固定字面量 √2（不是通用开方或按位运算符）：默认取 float/binary32，写 floats(^//) 或 dabou(^//) 可保留 binary64 精度。",
             "逻辑运算（logical；有头 && || !，无头 and or not）另见“逻辑运算”条目；两套拼写按模式隔离。",

@@ -93,6 +93,16 @@ class Lexer:
                 tokens.append(Token("ELLIPSIS", "……", span)); i += 2; continue
             if raw.startswith("...", i):
                 tokens.append(Token("ELLIPSIS", "...", span)); i += 3; continue
+            # X-0.1.x first-hand operators.  Longest match first: ``===`` is
+            # ordinary equality (not JavaScript strict equality); the two
+            # three-character arrow forms are directional assignments, not
+            # less-than/equality or equality/greater-than pairs.
+            if raw.startswith("===", i):
+                tokens.append(Token("EQ", "==", span)); i += 3; continue
+            if raw.startswith("==>", i):
+                tokens.append(Token("ASSIGN_RIGHT", "==>", span)); i += 3; continue
+            if raw.startswith("<==", i):
+                tokens.append(Token("ASSIGN_LEFT", "<==", span)); i += 3; continue
             if raw.startswith("==", i):
                 tokens.append(Token("EQ", "==", span)); i += 2; continue
             if raw.startswith("&&", i):

@@ -1574,7 +1574,7 @@ class XStudio(tk.Tk):
             ("keyword", r"\b(?:dif|ifs|if|elif|else|while|for|break|continue|ruturn|len|true|True|false|False|and|or|not)\b"),
             ("builtin", r"\b(?:printif|uibox|int|str)\b"),
             ("number", r"\b\d+\b"),
-            ("operator", r"&&|\|\||==|!=|<=|>=|[+\-*/%=<>!]"),
+            ("operator", r"&&|\|\||<==|==>|===|==|!=|<=|>=|[+\-*/%=<>!]"),
         )
         for tag, pattern in patterns:
             for match in re.finditer(pattern, content):

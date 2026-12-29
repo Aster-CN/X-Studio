@@ -2,6 +2,15 @@
 
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
+## 第一手方向赋值与恒等比较语法 · 2026-12-29（ADR-0060；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- **新增已确认语法：** `a <== 1+1` 与 `1+1 ==> a` 都赋给普通变量 `a`，分别指定箭头所指的接收方；`===` 为第一手恒等比较拼写，本版与 `==` 共用普通相等、返回 bool，**不是 JavaScript 式严格类型检查**，可直接用于条件和 `printif`。反向接收非法、字面量/表达式不可作接收方（`XV2001`）；复用既有赋值/比较语义，无新 AST/IR 或后端，无新增函数/库导出。
+- **实现/字典：** 自有 `xlang/lexer.py` 最长匹配、`xlang/parser.py` 方向检查及既有 Assignment/Compare、`xlang/gui.py` X 着色、`xlang/dictionary.py` 说明同步；C/Python 词法表不改。新增 `tests/test_defined_operator_syntax.py` 6条与示例 `examples/x_v015_directional_identity.x`。
+- **验证：** 合并定向66条OK；默认 native 示例 PE16,384 B，exit0/stderr空，stdout `7\n13\nTrue\nFalse\nidentity-ok\n`。最终全量 **`Ran 494 tests in 219.156s / OK (skipped=1)`** = 493过、1既有skip、0失败/错误。审计40例、manifest一致、native_verified仍17、未实现仍五项；新写法是额外通用语法，不占 `astdio.xh` 导出。
+- **边界：** 不改 `===` 未单独冻结的跨数值细义，不外推链式赋值；**不是原始库完整、全后端一致或Studio独立化**。版本/旧标签/旧dist/xseed0.3.0 WIP不动、未重打包；默认 native 受支持路径仍不借宿主，种子/GUI仍借CPython/Tk。早期版本/可执行程序/没有数字证书/借宿主告知保留。
+
 ## 默认原生闭环算术与不定上限实参 `sum` · 2026-12-29（ADR-0059；不改变 X v0.1.1 Beta）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

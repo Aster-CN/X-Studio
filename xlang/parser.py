@@ -501,6 +501,30 @@ class Parser:
             )
         tokens = line.tokens
         first = tokens[0]
+        arrow = next(
+            (j for j, token in enumerate(tokens) if token.kind == "ASSIGN_RIGHT"),
+            None,
+        )
+        if arrow is not None:
+            # ``表达式 ==> 变量`` assigns the left expression to the variable
+            # at the arrow tip.  It lowers to the existing Assignment node, so
+            # type, scope and both backends are shared with ordinary ``=``.
+            expression, j = self._parse_expr(tokens, 0)
+            if j != arrow:
+                raise error(
+                    "XV2001", "==> 左侧须是一个完整表达式，箭头方向只能指向接收变量",
+                    tokens[arrow].span,
+                )
+            target = tokens[arrow + 1] if arrow + 1 < len(tokens) else tokens[-1]
+            if target.kind != "IDENT":
+                raise error(
+                    "XV2001", "==> 的箭头方向必须指向普通变量名，不能指向字面量",
+                    target.span,
+                )
+            self._expect(
+                tokens, arrow + 2, "EOF", "==> 右侧只能是一个变量名，不能是表达式或函数调用",
+            )
+            return Assignment(target.value, expression, expression.span), line_index + 1
         if first.kind != "IDENT":
             raise error("XV2001", "这里需要 X 语句", first.span)
         word = first.value
@@ -548,13 +572,15 @@ class Parser:
                 value, k = self._parse_expr(tokens, j + 1)
                 self._expect(tokens, k, "EOF", "索引赋值语句行末有多余记号")
                 return IndexAssignment(candidate.target, candidate.index, value, first.span), line_index + 1
-        if len(tokens) > 1 and tokens[1].kind == "ASSIGN":
+        if len(tokens) > 1 and tokens[1].kind in {"ASSIGN", "ASSIGN_LEFT"}:
+            # ``变量 <== 表达式`` is the left-pointing spelling of the same
+            # directional assignment; the arrow tip is the receiver.
             expression, j = self._parse_expr(tokens, 2)
             self._expect(tokens, j, "EOF", "赋值语句行末有多余记号")
             return Assignment(first.value, expression, first.span), line_index + 1
         raise error(
             "XV2001",
-            "这条语句尚不支持；X Studio 当前支持赋值、if…elif…else、ifs…ifs…else、while、for i in 最大值、break、continue、printif、uibox 与 dif",
+            "这条语句尚不支持；X Studio 当前支持 = / <== / ==> 赋值、if…elif…else、ifs…ifs…else、while、for i in 最大值、break、continue、printif、uibox 与 dif",
             first.span,
         )
 
