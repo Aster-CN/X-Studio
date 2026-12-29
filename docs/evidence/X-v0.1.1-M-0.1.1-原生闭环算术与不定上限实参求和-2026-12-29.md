@@ -1,7 +1,7 @@
 # 原生闭环算术与不定上限实参求和 · 2026-12-29
 
 - **决定**：ADR-0059（`docs/decisions/0059-原生闭环算术与不定上限实参求和.md`）
-- **状态**：源码实现、定向/全量实测、审计已过；等待功能提交与双端推送回执
+- **状态**：源码实现、定向/全量实测、审计已过；功能/证据提交已推 GitHub/Gitee `main`（docs 回执随后补记）
 - **第一署名**：Aster-ded（Aster）；**代码开发支持**：DSH Agent
 - **边界先行**：这是默认原生 `native-x64` 的闭环算术语义切片，**不是完整第一代基础库，也不是完整 X-0.1.5、全后端一致、G4 或自举完成**。
 
@@ -74,3 +74,9 @@
 
 - `.tmp/cyclic-postdoc-xdisk.json`（2026-12-29T13:56:10+08:00）：X used **1,268,652,808 B**；D free **155,609,444,352 B**；headroom **48,235,261,952 B**；quota 50,000,000,000 B、floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true，experiment/over_baseline=false，reasons/warnings=[]。较写文档前 used 增加 19,545,400 B，来自本轮代码/测试及新增文档/证据等仓内落盘；仍低于 50 GB 基线并高于 100 GiB 底线下安全余量。
 - 待功能/证据提交与 GitHub/Gitee main 推送后，在此与 JSON 的 `release` 字段追加真实 SHA 与回执；未推送前不声称已上线。
+
+## 6. 功能提交与双端推送回执
+
+- **功能/证据提交：** `02ef5a87ba78b28b609ceb03d487a1f62c3e0e52`（短 `02ef5a8`，`fix(native): implement cyclic int arithmetic and unbounded sum`，22 files）。GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 `main` 均已指向该 SHA；本地 HEAD 与两端一致，旧标签未移动，未重打/发新标签，旧 dist 未更新，xseed 0.3.0 WIP 仍在独立分支。
+- **推送通道：** Gitee 通过既有 `.tmp/git-ssh-wrapper.cmd` 成功；先误用 `GIT_SSH_COMMAND` 调包装器报 MSYS `couldn't create signal pipe, Win32 error 5`（未推送失败留档），改用 `GIT_SSH` 后成功。GitHub 用既有授权 token 的 `.tmp/github_api_push_json_decode.py` Git Data API：上传修改 blob，创建并校验树 `3324d19a2fff908f4ee6c1502ad011ddff00c485` 与提交 SHA 和本地完全相同，`force=false` 快进 main，API 复查 ref 同 SHA；未输出/复制/修改凭据。
+- **推送后存储快照：** `.tmp/cyclic-postpush-xdisk.json`（2026-12-29T13:59:58+08:00）：X used **1,269,208,683 B**；D free **155,608,825,856 B**；headroom **48,234,643,456 B**；quota 50,000,000,000 B、floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，reasons/warnings=[]。回执 docs 提交随后单独同步两端；不改变版本/能力边界。
