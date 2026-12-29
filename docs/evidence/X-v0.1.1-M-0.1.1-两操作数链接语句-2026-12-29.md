@@ -39,3 +39,9 @@ native 不调用 Python/GCC/g++ 或宿主标准库，直接由自有机器码调
 ## 公开告知与未完成
 
 **早期版本；X Studio 与生成程序是可执行程序；我们没有数字证书。** 受支持 X 默认由自有 native-x64 生成原生 PE（显式 cpp 仅诊断对照）；X Studio 种子/GUI 仍借用 CPython/Tk，C/Python 兼容子集外仍按规则借用宿主，未完成统一 ABI、完全独立 X Studio、G4 或自举。链接语义剩余未冻结，不擅自扩模型。发布回执附于账本。
+
+
+## 发布回执
+
+- 功能提交：`8861e9e4232dabf440acb4c4df7b293fc87fc087`，已推送到 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 `main`；两端回读及 GitHub API 核对均为 `8861e9e4232dabf440acb4c4df7b293fc87fc087`，旧标签未移动。
+- 推送后 xdisk（19:07:24）：used 1,314,415,995 B、free 155,563,147,264 B、headroom 48,188,964,864 B、quota 50,000,000,000 B、floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true、warnings=[]。旧 zip 未重打，xseed 0.3.0 WIP 独立分支未触碰；无新依赖、下载或付费云调用。

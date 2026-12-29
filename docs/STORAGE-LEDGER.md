@@ -912,3 +912,9 @@
 - 写前 `tools/xdisk.py --json`（18:45:56）：`used_bytes=1292938824`，`free_bytes=155584847872`，`headroom_bytes=48210665472`，quota=50,000,000,000 B，floor=107,374,182,400 B，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，warnings=[]。
 - 全量后 `tools/xdisk.py --json`（19:02:50）：`used_bytes=1313792687`，`free_bytes=155563847680`，`headroom_bytes=48189665280`，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，warnings=[]；增量约 20.85 MB 属本轮源码/缓存/日志，净清理以工具实测为准。
 - 测试最终全量 506 条中 505 过、1 既有符号链接 skip、0 失败；日志 `.tmp/link-operator-full-final.log` SHA-256 `fe5d06f403afbac6d23e3c0124a1a15000c524480448fcde24f654b8deec7818`。生成示例 PE16,384 B，SHA-256 `06165e62680b150e5612d7e85368483e39361b53b451801598786b05e73ff294`，未入 Git。
+
+
+### 两操作数链接语句发布回执
+
+- 功能提交 `8861e9e4232dabf440acb4c4df7b293fc87fc087` 已同时推 GitHub/Gitee `main`，两端核对同 SHA；旧标签/旧dist/xseed WIP不动。
+- 推送后 xdisk（19:07:24）：used 1,314,415,995 B，free 155,563,147,264 B，headroom 48,188,964,864 B，quota 50,000,000,000 B，floor 107,374,182,400 B，ok/floor_ok/baseline_ok=true，warnings=[]。

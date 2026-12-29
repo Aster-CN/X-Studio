@@ -5,7 +5,7 @@
   "decision": "ADR-0062",
   "author": "DSH Agent (code development support)",
   "first_hand": "Aster-ded (Aster), X-定义填空录-v0.1.md §31b",
-  "status": "implemented_verified_pending_commit",
+  "status": "implemented_verified_pushed",
   "version_unchanged": {
     "software": "0.1.1-beta",
     "label": "X v0.1.1 Beta",
@@ -99,16 +99,24 @@
     },
     "quota": 50000000000,
     "floor": 107374182400,
-    "ok": true
+    "ok": true,
+    "post_push": {
+      "at": "2026-12-29T19:07:24+08:00",
+      "used": 1314415995,
+      "free": 155563147264,
+      "headroom": 48188964864,
+      "ok": true
+    }
   },
   "release": {
-    "commit": null,
+    "commit": "8861e9e4232dabf440acb4c4df7b293fc87fc087",
     "receipt_commit": null,
-    "github_main": null,
-    "gitee_main": null,
-    "pushed": false,
+    "github_main": "8861e9e4232dabf440acb4c4df7b293fc87fc087",
+    "gitee_main": "8861e9e4232dabf440acb4c4df7b293fc87fc087",
+    "pushed": true,
     "dist_repacked": false,
-    "tags_moved": false
+    "tags_moved": false,
+    "verified_at": "2026-12-29T19:07:24+08:00"
   },
   "limitations": [
     "Host CPython/Tk seed and GUI remain borrowed",
