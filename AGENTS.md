@@ -171,3 +171,7 @@
 ## 三（续）. 规则63
 
 **Compiler 公共入口默认原生后端对齐（2026-12-29，ADR-0063）。** `xlang.driver.Compiler()` 无 `backend=` 时现延迟创建自有 `NativeBackend()`，与CLI/X Studio默认一致；`Compiler(CppBackend())` 仍为诊断/历史显式路径，不删后端、不静默回退。旧C++文本/checked回归显式注入CppBackend，新 `test_compiler_without_backend_uses_native_default` 实际编译运行native PE。初跑10失败与后续1文本失败均已留档修正；定向8/8、全量507中506过+1既有skip、0失败/错误，log SHA-256 `4f8d9b5fa64561641778bd292f353e56645ebc661c5c6d4c547fbddaac779394`。仅修入口不一致，不改语法/IR/导出/机器码；版本、旧标签/旧dist、xseed0.3 WIP不动。仍非完整原始库/全后端一致/G4/Studio完全独立/自举，早期版本/可执行程序/没有数字证书告知保留。证据 `docs/evidence/X-v0.1.1-M-0.1.1-Compiler默认原生入口对齐-2026-12-29.md/.json`。
+
+## 三（续）. 规则64
+
+**三引号多行字符串（2026-12-29，Aster 已登记第一手 §27d–f，ADR-0064）：** 普通单/双引号仍只写单行文本；三单引号和三双引号可跨行，正文保留源码 LF 与缩进，`#`/`##` 和另一引号是正文，反斜杠转义沿用既有单行规则（`\n` 是正文中的一个 LF）；未闭合三引号、单行普通字符串裸换行、非法转义仍 XV1002。`xlang/lexer.py` 按匹配三引号聚合逻辑行并保持后续物理行号，`xlang/modes.py` 的头/注释扫描、`xlang/gui.py` 着色、`xlang/dictionary.py` READY 条目同步；IR/机器码/导出不变。默认 native 与显式 cpp 共用前端并通过；`tests/test_multiline_strings.py` 5条，合并定向55条 OK，全量512中511过+1既有skip0失败/错误。旧测试的“三引号必拒绝”断言改为真正的未闭合三引号错误样本；不留假阴性。仍 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`，旧标签/旧dist/xseed0.3 WIP不动，不称完整原始库/G4/Studio完全独立/自举；早期版本与无数字证书告知保留。证据 `docs/evidence/X-v0.1.1-M-0.1.1-三引号多行字符串-2026-12-29.md/.json`。

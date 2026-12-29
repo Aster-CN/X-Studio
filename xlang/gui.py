@@ -1571,10 +1571,11 @@ class XStudio(tk.Tk):
                 self.text.tag_raise(tag)
             return
         patterns = (
-            # A comment apostrophe must not start a string that runs across
-            # lines.  X strings are single-line, so exclude newlines here;
-            # comment spans are raised above strings afterwards.
-            ("string", r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\''),
+            # Triple-delimited strings are allowed to span physical lines;
+            # ordinary quote forms remain single-line.  Header/comment
+            # spans are raised above strings afterwards.
+            ("string", r'"""(?:\\[\s\S]|[^"\\])*"""|\'\'\'(?:\\[\s\S]|[^\'\\])*\'\'\''
+                       r'|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\''),
             ("keyword", r"\b(?:dif|ifs|if|elif|else|while|for|break|continue|ruturn|len|true|True|false|False|and|or|not)\b"),
             ("builtin", r"\b(?:printif|uibox|int|str)\b"),
             ("number", r"\b\d+\b"),

@@ -92,7 +92,7 @@ class FrontendTests(unittest.TestCase):
             ("#xiflook<>\n## just a comment\n", "XV2002"),
             ('printif("a\n', "XV1002"),
             ('printif(\t1)\n', "XV1003"),
-            ('printif("""x""")\n', "XV1002"),
+            ('printif("""unterminated)\n', "XV1002"),
         ]:
             with self.subTest(text=text):
                 self.assertEqual(self.failure(text).code, code)

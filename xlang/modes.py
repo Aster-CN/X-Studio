@@ -142,6 +142,21 @@ def scan_layout(
             continue
         if ch in "\"'":
             quote = ch
+            if normalized.startswith(quote * 3, i):
+                # Aster §27d–§27f: triple-quoted strings may span lines and use
+                # the same backslash escapes as ordinary string literals.  They
+                # must be opaque to header/comment scanning across every
+                # physical line they cover, so a '#' in their body is data.
+                i += 3
+                while i < n:
+                    if normalized[i] == "\\":
+                        i += 2
+                        continue
+                    if normalized.startswith(quote * 3, i):
+                        i += 3
+                        break
+                    i += 1
+                continue
             i += 1
             while i < n and normalized[i] != "\n":
                 if normalized[i] == "\\":

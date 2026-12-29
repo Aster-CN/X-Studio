@@ -11,6 +11,10 @@ from xcf.diagnostics import SourceSpan, error
 from .modes import normalize_source, scan_layout
 from .tokens import LexedLine, Token
 
+
+class _TripleNeedsMoreLines(Exception):
+    """Internal lexer signal; physical lines are merged in ``lex``."""
+
 _PUNCT = {
     "[": "LBRACKET", "]": "RBRACKET", ".": "DOT",
     "(": "LPAREN", "（": "LPAREN",
@@ -53,12 +57,44 @@ class Lexer:
                     masked[j] = " "
         raw_lines = normalized.split("\n")
         masked_lines = "".join(masked).split("\n")
-        return tuple(
-            self._lex_line(masked_raw, number, original)
-            for number, (original, masked_raw) in enumerate(
-                zip(raw_lines, masked_lines), start=1
-            )
-        )
+        records: list[LexedLine] = []
+        i = 0
+        while i < len(raw_lines):
+            # A triple-quoted string is one logical token but stays physical
+            # line 1-based for diagnostics.  Continuation records are blank so
+            # indentation inside the literal's body is data, never block syntax.
+            logical_masked = masked_lines[i]
+            logical_original = raw_lines[i]
+            end = i
+            while True:
+                try:
+                    record = self._lex_line(
+                        logical_masked, i + 1, logical_original
+                    )
+                    break
+                except _TripleNeedsMoreLines:
+                    end += 1
+                    if end >= len(raw_lines):
+                        # The ordinary unterminated-string diagnostic below
+                        # needs the original opening span, not an indentation
+                        # or comment error on a continuation line.
+                        raise error(
+                            "XV1002", "str 字面量没有以匹配的三引号结束",
+                            SourceSpan(self.source, i + 1, 1),
+                        ) from None
+                    logical_masked += "\n" + masked_lines[end]
+                    logical_original += "\n" + raw_lines[end]
+            records.append(record)
+            for continuation in range(i + 1, end + 1):
+                records.append(LexedLine(
+                    continuation + 1, raw_lines[continuation], 0,
+                    (Token("EOF", "", SourceSpan(
+                        self.source, continuation + 1,
+                        len(raw_lines[continuation]) + 1
+                    )),),
+                ))
+            i = end + 1
+        return tuple(records)
 
     def _lex_line(self, raw: str, line_no: int, original: str | None = None) -> LexedLine:
         indent = 0
@@ -77,6 +113,9 @@ class Lexer:
             col = i + 1
             span = SourceSpan(self.source, line_no, col)
             if ch == " ":
+                i += 1
+                continue
+            if ch == "\n":
                 i += 1
                 continue
             if ch == "\t":
@@ -172,15 +211,17 @@ class Lexer:
     def _string(self, raw: str, start: int, line_no: int) -> tuple[Token, int]:
         quote = raw[start]
         span = SourceSpan(self.source, line_no, start + 1)
-        if raw.startswith(quote * 3, start):
-            raise error("XV1002", "X v0.1.1 只接纳单行单/双引号 str；三引号文本尚未接线", span)
-        i = start + 1
+        triple = raw.startswith(quote * 3, start)
+        delimiter = quote * 3 if triple else quote
+        i = start + len(delimiter)
         n = len(raw)
         value: list[str] = []
         while i < n:
             ch = raw[i]
-            if ch == quote:
-                return Token("STR", "".join(value), span), i + 1
+            if raw.startswith(delimiter, i):
+                return Token("STR", "".join(value), span), i + len(delimiter)
+            if not triple and ch == "\n":
+                break
             if ch == "\\":
                 escape_col = i + 1
                 i += 1
@@ -211,6 +252,8 @@ class Lexer:
                     )
                 value.append(_ESCAPES[esc]); i += 1; continue
             value.append(ch); i += 1
+        if triple:
+            raise _TripleNeedsMoreLines()
         raise error("XV1002", "str 字面量没有在本行内以匹配引号结束", span)
 
 

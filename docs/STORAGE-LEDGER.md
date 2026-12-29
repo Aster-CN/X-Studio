@@ -930,3 +930,10 @@
 
 - 功能提交 `4e99d95b790c44b7ed9321840aec16b4d16a087b` 已推 GitHub/Gitee `main`，两端回读同 SHA；版本/旧标签/旧dist/xseed WIP不动。
 - 推送后 xdisk：used **1,315,658,475 B**，free **155,561,795,584 B**，headroom **48,187,613,184 B**，quota 50,000,000,000 B，floor 107,374,182,400 B，ok/floor_ok/baseline_ok=true，warnings=[]。
+
+### 三引号多行字符串（ADR-0064，2026-12-29）
+
+- 范围只在 `D:\office\X`：lexer 逻辑行分组/modes 扫描/GUI着色/字典/测试/示例/ADR/证据/账本；无新依赖下载或付费云，xseed0.3 WIP与旧dist不动；仍是 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`。
+- 文档前 `xdisk --json`（2026-12-29T19:57:48+08:00）：used 1,316,110,127 B，free 155,561,320,448 B，headroom 48,187,138,048 B，quota 50,000,000,000 B，floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true，warnings=[]。
+- 合并定向55条 OK（16.176s），全量 `Ran 512 tests in 225.810s / OK (skipped=1)`=511过+1既有skip0fail，日志 `.tmp/multiline-full.log` 150,958 B SHA-256 `0A7E309C1BA2032ECEB983DCFE67E56FDF7621EE4B395D03E7DA21F7E229D8DA`。原生示例 `.tmp/x_v015_multiline_string.exe` 实跑 exit0；stderr空、stdout128B；PE SHA-256 `aa19633e9e922e9c3f3279f43c0f1f27c5d95791de355c7e1f1425909b90511c`。
+- 文档后 `xdisk --json`（2026-12-29T20:07:59+08:00）：used 1,316,161,390 B，free 155,561,271,296 B，headroom 48,187,088,896 B；ok/floor_ok/baseline_ok=true，warnings=[]。较写前净变化来自测试缓存清理与文档/ADR净增，不作为精确净写入量。
