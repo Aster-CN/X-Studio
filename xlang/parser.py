@@ -46,8 +46,8 @@ from .ast import (
 from xcf.diagnostics import SourceSpan, error
 
 from .lexer import Lexer
-from .modes import detect_mode
-from .basiclib import resolve_libraries
+from .modes import detect_mode, header_spans
+from .basiclib import SOURCE_LIBRARY_NAMES, read_source_library, resolve_libraries
 from .tokens import LexedLine, Token
 
 _COMPARE_KINDS = frozenset({"EQ", "NE", "LT", "LE", "GT", "GE"})
@@ -76,7 +76,8 @@ class Parser:
 
     def parse(self) -> Program:
         try:
-            return self._parse_program()
+            program = self._parse_program()
+            return self._load_source_libraries(program)
         except RecursionError:
             # Deeply nested parentheses or control blocks are user input, not
             # an interpreter crash.  Keep the public contract a single X
@@ -86,6 +87,50 @@ class Parser:
                 "表达式或控制块嵌套过深，超过解析器的安全递归上限；请简化嵌套或拆成多条语句",
                 SourceSpan(self.source, 1, 1),
             ) from None
+
+    def _load_source_libraries(self, program: Program) -> Program:
+        """Prepend allow-listed X-source ``dif`` libraries to this program.
+
+        The library is parsed by the same Parser in its own source file.  It
+        may only contribute value functions, never top-level side effects or
+        further includes in this first experiment.
+        """
+        library_functions: list[SumFunction | DifFunction] = []
+        for name in self.libraries:
+            if name not in SOURCE_LIBRARY_NAMES:
+                continue
+            path, text = read_source_library(name)
+            for header in header_spans(text):
+                raise error(
+                    "XV1014",
+                    f"实验 X 源库 {name} 暂不接收模式头或其他 #xiflook 引入；"
+                    "只能包含 ##/#…# 注释与 dif 定义",
+                    SourceSpan(str(path), header.line, 1),
+                )
+            library = Parser(text, str(path)).parse()
+            if library.statements:
+                first = library.statements[0]
+                raise error(
+                    "XV1014",
+                    f"实验 X 源库 {name} 只能含 dif 定义，不能含顶层可执行语句",
+                    first.span,
+                )
+            for function in library.functions:
+                if not isinstance(function, DifFunction):
+                    raise error(
+                        "XV1014",
+                        f"实验 X 源库 {name} 只接收 dif 函数定义，不接收旧式求和函数体",
+                        function.span,
+                    )
+                library_functions.append(function)
+        if not library_functions:
+            return program
+        return Program(
+            tuple(library_functions) + program.functions,
+            program.statements,
+            program.source,
+            program.mode,
+        )
 
     def _parse_program(self) -> Program:
         i = 0

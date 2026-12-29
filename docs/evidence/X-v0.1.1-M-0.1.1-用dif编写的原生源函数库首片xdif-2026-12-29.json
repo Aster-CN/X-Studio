@@ -1,0 +1,141 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "native-x-authored-dif-source-library-xdif",
+  "date": "2026-12-29",
+  "decision": "docs/decisions/0067-用dif编写的原生源函数库首片xdif.md",
+  "status": "implemented_verified_pending_push",
+  "release": {
+    "version": "X v0.1.1 Beta",
+    "software": "0.1.1-beta",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "tag_moved": false,
+    "dist_repacked": false,
+    "xseed_wip_touched": false
+  },
+  "authored_library": {
+    "path": "lib/xdif.xh",
+    "encoding": "utf-8 (BOM allowed on read)",
+    "size_limit_bytes": 2097152,
+    "explicit_header": "#xiflook<xdif.xh>",
+    "implicitly_loaded": false,
+    "exported_as_astdio": false,
+    "functions": [
+      "x_abs(int)->int",
+      "x_gcd(int,int)->int",
+      "x_repeat(str,int)->str",
+      "x_clamp(int,int,int)->int"
+    ],
+    "implementation_language": "X dif source; no generated host-language implementation"
+  },
+  "changed_files": [
+    "xlang/basiclib.py",
+    "xlang/parser.py",
+    "xlang/sema.py",
+    "lib/xdif.xh",
+    "examples/xdif_native_library.x",
+    "tests/test_dif_source_library.py"
+  ],
+  "tests": {
+    "target": {
+      "module": "tests.test_dif_source_library",
+      "count": 7,
+      "passed": 7,
+      "duration_s": 0.506,
+      "result": "OK",
+      "initial_failure": "test mistakenly accessed nonexistent IRFunction.span; assertion changed to compiled IR function names, not a compiler failure"
+    },
+    "full": {
+      "ran": 527,
+      "passed": 526,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "duration_s": 227.201,
+      "result": "OK (skipped=1)",
+      "log": ".tmp/xdif-source-library-full.log",
+      "log_bytes": 156026,
+      "log_sha256": "b34b2f4e749d22f30542851ccaf1323c340bb144d7c43b19a900e57688cff351"
+    },
+    "before_baseline_ran": 520,
+    "new_tests": [
+      "allowlisted explicit header only",
+      "library is authored only as dif functions",
+      "native build and isolated execution plus mocked host Popen forbidden",
+      "no implicit symbol",
+      "same-source top-level forward rule XV3213",
+      "duplicate name XV3103",
+      "invalid library statement/nested header XV1014"
+    ]
+  },
+  "native_example": {
+    "source": "examples/xdif_native_library.x",
+    "exe": ".tmp/xdif-native-library.exe",
+    "exe_bytes": 17408,
+    "exe_sha256": "08a75a2feaa74d020c2eb72a84adeb9b0200dd2b12abe308c6751f75fd91a556",
+    "returncode": 0,
+    "stderr_bytes": 0,
+    "stdout_bytes": 17,
+    "stdout_hex": "390a360a360a6162616261620a3130300a",
+    "stdout_sha256": "d1572429d444718e8a0cbd1d4d5c5dc9df391120e5bb2bbbab57bc3c71481a68",
+    "stdout_lines": [
+      "9",
+      "6",
+      "6",
+      "ababab",
+      "100"
+    ],
+    "backend": "native-x64",
+    "host_tool_called_for_build_or_run": false
+  },
+  "studio_ui": {
+    "real_tk_window": true,
+    "status": "✓ 运行成功",
+    "process_exit": 0,
+    "elapsed_s": 0.47,
+    "pe_bytes": 17408,
+    "asset": "docs/evidence/assets/XStudio-xdif原生函数库-2026-12-29.png",
+    "asset_bytes": 257398,
+    "asset_size": "1400x900",
+    "asset_sha256": "f925c9295d60ac18e32df40fa69ade8ca0e15fe400448ab3dc385b0a8c8da45c",
+    "header_badge": "有头 · X头 · astdio.xh, xdif.xh",
+    "note": "Existing Pillow used only to capture the acceptance screenshot; not a runtime/compiler dependency."
+  },
+  "boundaries": [
+    "experimental source-function library first slice, not general module/dynamic-library/package system or .xc/.xd ABI",
+    "four functions are not new astdio.xh exports or builtins; astdio still 17 current native-verified exports and five deferred declared-only names",
+    "compiler seed and Tk GUI still borrow CPython/Tk; C/Python fallback boundaries unchanged",
+    "not full original library, G4, full Studio independence or technical self-hosting",
+    "no new third-party package, download, paid cloud call or system toolchain modification; only D:/office/X written"
+  ],
+  "storage_pre_docs": {
+    "file": ".tmp/xdif-predoc-xdisk.json",
+    "checked_at": "2026-12-29T22:15:59+08:00",
+    "used_bytes": 1342487207,
+    "free_bytes": 155534565376,
+    "headroom_bytes": 48160382976,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "storage_post_docs": {
+    "file": ".tmp/xdif-postdoc-xdisk.json",
+    "checked_at": "2026-12-29T22:19:20+08:00",
+    "encoding": "utf-16 (PowerShell Tee-Object)",
+    "used_bytes": 1342529147,
+    "free_bytes": 155534487552,
+    "headroom_bytes": 48160305152,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  }
+}

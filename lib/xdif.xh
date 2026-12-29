@@ -1,0 +1,36 @@
+## X-0.1.5 实验源库：以下函数全部用 X 的 dif 定义。
+## 经由普通前端、类型检查、IR 与默认原生后端编译；不是宿主 C/Python 函数。
+## 没有 #xiflook 头时不会自动加载本库。
+
+dif x_abs(n: int) -> int:
+    if n < 0:
+        ruturn -n
+    ruturn n
+
+dif x_gcd(a: int, b: int) -> int:
+    x = a
+    y = b
+    if x < 0:
+        x = -x
+    if y < 0:
+        y = -y
+    while y != 0:
+        r = x % y
+        x = y
+        y = r
+    ruturn x
+
+dif x_repeat(text: str, count: int) -> str:
+    result = ""
+    i = 0
+    while i < count:
+        result = result + text
+        i = i + 1
+    ruturn result
+
+dif x_clamp(value: int, low: int, high: int) -> int:
+    if value < low:
+        ruturn low
+    if value > high:
+        ruturn high
+    ruturn value

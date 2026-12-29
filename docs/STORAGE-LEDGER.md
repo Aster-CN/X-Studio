@@ -951,3 +951,10 @@
 ## 2026-12-29 `dif` 推断/无值/重载闭环与 `double` 更名发布回执
 
 功能提交 `07d115cab5d7fe43b0cdf40d216463e6212fd4b3` 已推 GitHub/Gitee main 并核验一致。无新下载、依赖、付费调用或重打包；旧标签与 xseed0.3 WIP 未动。推送后 `xdisk --json`（2026-12-29T21:55:33+08:00）：used 1,341,021,621 B，free 155,536,084,992 B，headroom 48,161,902,592 B；ok/floor_ok/baseline_ok=true/true/true，warnings=[]。
+
+### 2026-12-29 · 用 `dif` 编写的原生源函数库首片 `xdif.xh`（ADR-0067）
+
+- 仅写 `D:\office\X`：新增 `lib/xdif.xh`、`examples/xdif_native_library.x`、`tests/test_dif_source_library.py`、ADR-0067、证据 MD/JSON及截图资产，修改 `xlang/basiclib.py`/`parser.py`/`sema.py` 与现势文档。无新第三方包、下载、后台驻留、付费云或系统工具链更改；未重打包，旧dist/xseed0.3 WIP不动。
+- 定向7条通过；真实 CLI native-x64 PE17,408B SHA-256 `08a75a2f…`，stdout17B SHA-256 `d1572429…`，exit0/stderr空。真实 Tk X Studio显示原生运行成功及五行，截图257,398B SHA-256 `f925c929…`。全量 `Ran 527 tests in 227.201s / OK (skipped=1)`=526过+1既有skip0失败；日志156,026B SHA-256 `b34b2f4e749d22f30542851ccaf1323c340bb144d7c43b19a900e57688cff351`。
+- 写文档前 `.tmp/xdif-predoc-xdisk.json`（2026-12-29T22:15:59+08:00）：X used **1,342,487,207 B**、D free **155,534,565,376 B**、headroom **48,160,382,976 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false。仍非完整原始库/G4/自举/Studio完全独立。
+- 文档写后 `.tmp/xdif-postdoc-xdisk.json`（2026-12-29T22:19:20+08:00，PowerShell UTF-16需解码）：X used **1,342,529,147 B**（较pre增41,940B，含新ADR/证据/资产与六份现势文档）、D free **155,534,487,552 B**、headroom **48,160,305,152 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、warnings=[]。净增不是新增外部下载；未超基线。

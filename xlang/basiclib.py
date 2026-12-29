@@ -17,6 +17,8 @@ from .modes import header_spans
 
 LIBRARY_DIR = Path(__file__).resolve().parents[1] / "lib"
 DEFAULT_LIBRARY = "astdio.xh"
+SOURCE_LIBRARY_NAMES = frozenset({"xdif.xh"})
+SOURCE_LIBRARY_MAX_BYTES = 2 * 1024 * 1024
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +53,29 @@ def load_library(name: str) -> BasicLibrary:
         tuple(raw["declared_only"]),
         path,
     )
+
+
+def read_source_library(name: str) -> tuple[Path, str]:
+    """Read an experimental X-source library named explicitly by an X header.
+
+    Unlike the JSON astdio descriptor, these libraries contain ordinary X
+    ``dif`` definitions that the normal front end parses and the selected
+    backend compiles.  Only allow-listed names under ``lib/`` can be read;
+    this is not a general module search path or a package manager.
+    """
+    if name not in SOURCE_LIBRARY_NAMES:
+        raise ValueError(f"未登记的 X 源库：{name}")
+    path = LIBRARY_DIR / name
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        raise ValueError(f"无法读取 X 源库 {name}：{exc}") from exc
+    if len(raw) > SOURCE_LIBRARY_MAX_BYTES:
+        raise ValueError(f"X 源库 {name} 超过 {SOURCE_LIBRARY_MAX_BYTES} 字节的初版上限")
+    try:
+        return path, raw.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"X 源库 {name} 必须是 UTF-8：{exc}") from exc
 
 
 def resolve_libraries(text: str, source: str = "<memory>") -> tuple[str, ...]:
@@ -90,10 +115,16 @@ def resolve_libraries(text: str, source: str = "<memory>") -> tuple[str, ...]:
                 )
             requested = [p.strip() for p in requested]
         for name in requested:
-            try:
-                load_library(name)
-            except ValueError as exc:
-                raise error("XV1013", str(exc), SourceSpan(source, span.line, 1)) from exc
+            if name in SOURCE_LIBRARY_NAMES:
+                try:
+                    read_source_library(name)
+                except ValueError as exc:
+                    raise error("XV1013", str(exc), SourceSpan(source, span.line, 1)) from exc
+            else:
+                try:
+                    load_library(name)
+                except ValueError as exc:
+                    raise error("XV1013", str(exc), SourceSpan(source, span.line, 1)) from exc
             if name not in names:
                 names.append(name)
     if DEFAULT_LIBRARY not in names:

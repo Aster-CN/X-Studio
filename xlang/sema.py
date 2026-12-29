@@ -182,6 +182,11 @@ class SemanticAnalyzer:
         # so direct recursion finds itself but not a later declaration.
         self.function_groups: dict[str, list[IRSumFunction | IRFunction]] = {}
         self.function_lines: dict[str, list[int]] = {}
+        # Imported X-source dif functions live in a different source file from
+        # the caller.  They are available to top-level statements regardless
+        # of their (per-file) line numbers; same-file definitions retain the
+        # historical "must appear before use at top level" rule.
+        self.function_sources: dict[str, list[str]] = {}
         self._returning: XType | None = None
         self._return_mode: str | None = None   # None | "value" | "void"
         self._return_annotation: XType | None = None
@@ -291,6 +296,7 @@ class SemanticAnalyzer:
         result = IRSumFunction(fn.name, fn.parameter_types, True, fn.target, expression)
         self.function_groups[fn.name] = [result]
         self.function_lines[fn.name] = [fn.span.line]
+        self.function_sources[fn.name] = [fn.span.source]
         self.functions.append(result)
         return result
 
@@ -350,6 +356,7 @@ class SemanticAnalyzer:
         )
         group.append(placeholder)
         self.function_lines.setdefault(fn.name, []).append(fn.span.line)
+        self.function_sources.setdefault(fn.name, []).append(fn.span.source)
         slot = (fn.name, len(group) - 1)
         saved_scopes, saved_symbols, saved_names, saved_returning, saved_loop_depth = (
             self.scopes, self.symbol_order, self._symbol_names, self._returning,
@@ -655,9 +662,15 @@ class SemanticAnalyzer:
                 # top-level call before its definition.  Only inferred / typed
                 # value functions retain the ordered top-level rule.
                 declaration_lines = self.function_lines.get(expr.name, [])
+                declaration_sources = self.function_sources.get(expr.name, [])
                 candidates = [
                     item for index, item in enumerate(candidates)
-                    if index < len(declaration_lines) and declaration_lines[index] <= expr.span.line
+                    if index < len(declaration_lines)
+                    and (
+                        (index < len(declaration_sources)
+                         and declaration_sources[index] != expr.span.source)
+                        or declaration_lines[index] <= expr.span.line
+                    )
                 ]
                 if not candidates:
                     self._fail(

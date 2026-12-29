@@ -3,6 +3,16 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## 用 `dif` 编写的原生源函数库首片 `xdif.xh` · 2026-12-29（ADR-0067；不改变 X v0.1.1 Beta）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- **首个 X 源函数库：** `lib/xdif.xh` 只包含用现有 `dif` 定义的 `x_abs`、`x_gcd`、`x_repeat`、`x_clamp`，无新关键字/内建/宿主代码；`examples/xdif_native_library.x` 显式写 `#xiflook<xdif.xh>` 后调用四函数。
+- **装载边界：** 只允许显式请求且名字在仓库白名单中的 `xdif.xh`（2 MiB、UTF-8），库内只能含 `dif`；无隐式加载、第三方搜索路径、动态库或网络。`astdio.xh` 的17项原导出保持不变，本库四函数不计入其描述符。
+- **编译路径：** 同一自有前端/语义/`xcf-ir/0.2`，默认 native-x64 直接编码 PE；真实样例 exit0、stderr空、五行输出 `9/6/6/ababab/100`；在 mock 禁止 `subprocess.Popen` 时仍构建成功。真实 X Studio 同样显示原生运行成功。
+- **验证：** 新 `tests/test_dif_source_library.py` 7条；全量 **`Ran 527 tests in 227.201s / OK (skipped=1)`**（526过、1既有skip、0失败/错误）。首跑测试误读无此字段的 IRFunction 已修，不属编译器失败。
+- **边界：** 是实验性 X-authored 源库首片，不是完整模块/动态库/标准库、不是自举或 Studio 独立。种子/GUI仍借 CPython/Tk；旧版本标识、标签、旧便携包与 xseed0.3 WIP不动，未重打包。见 [ADR-0067](docs/decisions/0067-用dif编写的原生源函数库首片xdif.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-用dif编写的原生源函数库首片xdif-2026-12-29.md)。
+
 ## `dif` 推断返回、无值函数、重载闭环与 `double` 更名 · 2026-12-29（ADR-0066；已发布回执）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
