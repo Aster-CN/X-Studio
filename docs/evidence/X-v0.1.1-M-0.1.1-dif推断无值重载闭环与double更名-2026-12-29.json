@@ -3,7 +3,7 @@
   "slice": "dif-inference-unit-overload-double-rename",
   "date": "2026-12-29",
   "decision": "ADR-0066",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "authors": {
     "theory": "Aster-ded (Aster)",
     "code": "DSH Agent"
@@ -75,12 +75,32 @@
     "early version, executable program, no signing certificate notices remain"
   ],
   "release": {
-    "state": "pending_push"
+    "state": "pushed_and_verified",
+    "feature_commit": "07d115cab5d7fe43b0cdf40d216463e6212fd4b3",
+    "github_main": "07d115cab5d7fe43b0cdf40d216463e6212fd4b3",
+    "gitee_main": "07d115cab5d7fe43b0cdf40d216463e6212fd4b3",
+    "verification": "GitHub authorized single-commit fast-forward JSON transfer verified blob/tree/commit; Gitee git push and ls-remote refs/heads/main both report feature SHA.",
+    "old_tags_untouched": true,
+    "dist_repacked": false
   },
   "storage_post_docs": {
     "used_bytes": 1340369584,
     "free_bytes": 155536809984,
     "headroom_bytes": 48162627584,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "warnings": []
+  },
+  "storage_post_push": {
+    "checked_at": "2026-12-29T21:55:33+08:00",
+    "used_bytes": 1341021621,
+    "free_bytes": 155536084992,
+    "headroom_bytes": 48161902592,
     "quota_bytes": 50000000000,
     "floor_bytes": 107374182400,
     "ok": true,
