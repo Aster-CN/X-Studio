@@ -176,13 +176,30 @@
   ],
   "disclosure": "Early version; X Studio and generated programs are executable Windows PE files; we have no digital certificate.",
   "release": {
-    "status": "pending",
-    "commit": null,
-    "github_main": null,
-    "gitee_main": null,
-    "pushed": false,
+    "status": "pushed_main_verified",
+    "commit": "3300ed42224fb4e78a934571c50aa85f238dfdb0",
+    "github_main": "3300ed42224fb4e78a934571c50aa85f238dfdb0",
+    "gitee_main": "3300ed42224fb4e78a934571c50aa85f238dfdb0",
+    "pushed": true,
     "old_tags_moved": false,
     "repacked": false,
-    "tag": "none_new"
+    "tag": "none_new",
+    "note": "main advanced only; old v0.1.0-beta/v0.1.1-beta tags unchanged; docs receipt follows as a separate commit. Gitee push succeeded through the existing Windows SSH wrapper. GitHub main was fast-forwarded to the same local commit via the Git Data API after the local Git transports failed (MSYS signal-pipe error); uploaded tree and commit ids matched local."
+  },
+  "storage_postpush": {
+    "file": ".tmp/json-decode-postpush-xdisk.json",
+    "checked_at": "2026-12-29T13:00:39+08:00",
+    "used_bytes": 1248020025,
+    "free_bytes": 155630186496,
+    "headroom_bytes": 48256004096,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "reasons": [],
+    "warnings": []
   }
 }
