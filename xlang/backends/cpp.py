@@ -38,6 +38,7 @@ from ..ir import (
     IRModule,
     IRNumberToStr,
     IRPrint,
+    IRLink,
     IRReturn,
     IRShowMessage,
     IRStmt,
@@ -192,6 +193,20 @@ def _runtime() -> list[str]:
         "    if (!value.empty()) {",
         "        (void)std::fwrite(value.data(), 1u, value.size(), stdout);",
         "    }",
+        "    (void)std::fputc('\\n', stdout);",
+        "    std::fflush(stdout);",
+        "}",
+        "",
+        "void xrt_link_piece(const std::string& value) {",
+        "    (void)_setmode(_fileno(stdout), _O_BINARY);",
+        "    if (!value.empty()) {",
+        "        (void)std::fwrite(value.data(), 1u, value.size(), stdout);",
+        "    }",
+        "    std::fflush(stdout);",
+        "}",
+        "",
+        "void xrt_link_end() {",
+        "    (void)_setmode(_fileno(stdout), _O_BINARY);",
         "    (void)std::fputc('\\n', stdout);",
         "    std::fflush(stdout);",
         "}",
@@ -574,6 +589,26 @@ class _Emitter:
                     self.line(f"xrt_printif_str(std::string(({value}) ? \"True\" : \"False\"));")
             else:
                 self.line(f"xrt_printif_str({value});")
+            return
+        if isinstance(stmt, IRLink):
+            def piece(operand: IRExpr) -> str:
+                value = self.expr(operand)
+                if operand.ty is XType.INT:
+                    return f"xrt_int_to_str({value})"
+                if operand.ty is XType.LOINT:
+                    return f"xrt_i128_to_str({value})"
+                if operand.ty in {XType.FLOAT, XType.FLOATS, XType.DABOU}:
+                    return f"xrt_float_to_str(static_cast<long double>({value}))"
+                if operand.ty is XType.BOOL:
+                    if isinstance(operand, IRBoolConst):
+                        return f"std::string({_cpp_string_literal(operand.spelling)})"
+                    return f"std::string(({value}) ? \"True\" : \"False\")"
+                return f"std::string({value})"
+
+            self.line(f"xrt_link_piece({piece(stmt.left)});")
+            self.line(f"xrt_link_piece(std::string({_cpp_string_literal('，')}));")
+            self.line(f"xrt_link_piece({piece(stmt.right)});")
+            self.line("xrt_link_end();")
             return
         if isinstance(stmt, IRShowMessage):
             title = self.expr(stmt.title)

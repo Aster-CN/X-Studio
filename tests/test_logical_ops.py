@@ -218,11 +218,14 @@ class LogicalOperatorTests(unittest.TestCase):
                 with self.assertRaises(DiagnosticError) as caught:
                     self.frontend.frontend(f"{word} = true\n", "<logical-reserved>")
                 self.assertEqual(caught.exception.code, "XV3102")
-        for symbol in ("&", "|"):
+        for symbol, code in (("|", "XV1001"), ("&", "XV2031")):
             with self.subTest(single_symbol=symbol):
                 with self.assertRaises(DiagnosticError) as caught:
                     self.frontend.frontend(f"printif(true {symbol} false)\n", "<logical-symbol>")
-                self.assertEqual(caught.exception.code, "XV1001")
+                # A bare & is no longer an unknown symbol: it is the confirmed
+                # link operator, and a link used as a printif value is out of
+                # the implemented statement-only slice (XV2031).
+                self.assertEqual(caught.exception.code, code)
 
     def test_logical_operands_must_be_bool_even_when_rhs_would_be_skipped(self) -> None:
         cases = (

@@ -36,7 +36,7 @@ from ..ir import (
     IRStrLen, IRCompare, IRAssign,
     IRListLiteral, IRListLen, IRListIndex, IRListToStr, IRAnyToStr,
     IRListAppend, IRListSet,
-    IRPrint, IRShowMessage, IRIf, IRWhile, IRFor, IRBreak, IRContinue,
+    IRPrint, IRLink, IRShowMessage, IRIf, IRWhile, IRFor, IRBreak, IRContinue,
     IRReturn, XType, FLOAT_TYPES, PRINTABLE_TYPES,
 )
 ROOT = Path(__file__).resolve().parents[2]
@@ -3416,6 +3416,50 @@ class NativeBackend(Backend):
         else:
             self._unsupported(f"赋值目标 {name}")
 
+    def _emit_printable(self, value: IRExpr) -> None:
+        """Leave a pointer to the value's printable UTF-8 text in RAX."""
+        a = self.a
+        assert a is not None
+        if value.ty is XType.STR:
+            self._emit_expr(value)
+        elif value.ty is XType.INT:
+            self._emit_expr(value)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_int_to_str")
+        elif value.ty is XType.LOINT:
+            self._emit_expr(value)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_loint_to_str")
+        elif value.ty in FLOAT_TYPES:
+            self._emit_expr(value)
+            self._fp_to_double_bits(value.ty)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_float_to_str")
+        elif value.ty is XType.BOOL:
+            if isinstance(value, IRBoolConst):
+                a.lea_rip(RAX, self._literal(value.spelling))
+            else:
+                when_false = self._fresh("bool.print.false")
+                done = self._fresh("bool.print.done")
+                self._emit_expr(value)
+                a.test_rr(RAX, RAX)
+                a.jcc("e", when_false)
+                a.lea_rip(RAX, self._literal("True"))
+                a.jmp(done)
+                a.label(when_false)
+                a.lea_rip(RAX, self._literal("False"))
+                a.label(done)
+        elif value.ty is XType.LIST:
+            self._emit_expr(value)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_list_to_str")
+        elif value.ty is XType.ANY:
+            self._emit_expr(value)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_any_printable")
+        else:
+            self._unsupported(f"printif 的 {value.ty.value} 输出")
+
     def _emit_stmt(self, stmt: IRStmt) -> None:
         a = self.a
         assert a is not None
@@ -3463,45 +3507,23 @@ class NativeBackend(Backend):
             a.call("rt_list_set")
             return
         if isinstance(stmt, IRPrint):
-            if stmt.value.ty is XType.STR:
-                self._emit_expr(stmt.value)
-            elif stmt.value.ty is XType.INT:
-                self._emit_expr(stmt.value)
-                a.mov_rr(RCX, RAX)
-                a.call("rt_int_to_str")
-            elif stmt.value.ty is XType.LOINT:
-                self._emit_expr(stmt.value)
-                a.mov_rr(RCX, RAX)
-                a.call("rt_loint_to_str")
-            elif stmt.value.ty in FLOAT_TYPES:
-                self._emit_expr(stmt.value)
-                self._fp_to_double_bits(stmt.value.ty)
-                a.mov_rr(RCX, RAX)
-                a.call("rt_float_to_str")
-            elif stmt.value.ty is XType.BOOL:
-                if isinstance(stmt.value, IRBoolConst):
-                    a.lea_rip(RAX, self._literal(stmt.value.spelling))
-                else:
-                    when_false = self._fresh("bool.print.false")
-                    done = self._fresh("bool.print.done")
-                    self._emit_expr(stmt.value)
-                    a.test_rr(RAX, RAX)
-                    a.jcc("e", when_false)
-                    a.lea_rip(RAX, self._literal("True"))
-                    a.jmp(done)
-                    a.label(when_false)
-                    a.lea_rip(RAX, self._literal("False"))
-                    a.label(done)
-            elif stmt.value.ty is XType.LIST:
-                self._emit_expr(stmt.value)
-                a.mov_rr(RCX, RAX)
-                a.call("rt_list_to_str")
-            elif stmt.value.ty is XType.ANY:
-                self._emit_expr(stmt.value)
-                a.mov_rr(RCX, RAX)
-                a.call("rt_any_printable")
-            else:
-                self._unsupported(f"printif 的 {stmt.value.ty.value} 输出")
+            self._emit_printable(stmt.value)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_print")
+            a.call("rt_put_lf")
+            return
+        if isinstance(stmt, IRLink):
+            # First-hand §31b confirms the two-operand text form: emit each
+            # operand as its normal printable value between the full-width
+            # comma U+FF0C.  A single trailing LF matches X's line-oriented
+            # printif output; chain/storage/nesting remain undefined.
+            self._emit_printable(stmt.left)
+            a.mov_rr(RCX, RAX)
+            a.call("rt_print")
+            a.lea_rip(RAX, self._literal("，"))
+            a.mov_rr(RCX, RAX)
+            a.call("rt_print")
+            self._emit_printable(stmt.right)
             a.mov_rr(RCX, RAX)
             a.call("rt_print")
             a.call("rt_put_lf")

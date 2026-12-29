@@ -61,7 +61,7 @@ ASTDIO_SYMBOLS = (
 # honest, but they do not participate in astdio manifest equality.
 EXTRA_DEFINITIONS = (
     "true", "false", "&&", "||", "!", "and", "or", "not", "^//", "json.valid",
-    "json.stringify", "json.decode_string", "<==", "==>", "===",
+    "json.stringify", "json.decode_string", "<==", "==>", "===", "&", "=&=",
 )
 
 # name, symbols, source, expected stdout for a passing backend
@@ -250,6 +250,16 @@ CASES: tuple[tuple[str, tuple[str, ...], str, str], ...] = (
         'value = 0\nvalue <== 1 + 2 * 2\nprintif(value === 5)\n'
         'value + 3 ==> value\nprintif(value)\n',
         "True\n8\n",
+    ),
+    (
+        "link_ampersand_two_operands", ("&",),
+        "1&2\n",
+        "1，2\n",
+    ),
+    (
+        "link_equals_ampersand_equals_two_operands", ("=&=",),
+        "1 =&= 2\n",
+        "1，2\n",
     ),
 )
 

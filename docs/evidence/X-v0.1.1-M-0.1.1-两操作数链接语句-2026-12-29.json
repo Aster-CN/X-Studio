@@ -1,0 +1,120 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "two-operand-printable-link-or-native-cpp",
+  "date": "2026-12-29",
+  "decision": "ADR-0062",
+  "author": "DSH Agent (code development support)",
+  "first_hand": "Aster-ded (Aster), X-定义填空录-v0.1.md §31b",
+  "status": "implemented_verified_pending_commit",
+  "version_unchanged": {
+    "software": "0.1.1-beta",
+    "label": "X v0.1.1 Beta",
+    "grammar": "X-0.1.3",
+    "compat": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "semantics": {
+    "spellings": [
+      "&",
+      "=&="
+    ],
+    "operands": 2,
+    "statement_only": true,
+    "separator": "，",
+    "line_ending": "LF engineering convention for this statement slice"
+  },
+  "not_frozen": [
+    "storable result",
+    "argument/return value",
+    "parenthesized nesting",
+    "third operand / chaining",
+    "precedence/associativity",
+    "empty or trailing separator",
+    "general pretty/quoting rules"
+  ],
+  "tests": {
+    "new_file": "tests/test_link_operator.py",
+    "new_count": 7,
+    "merged_targeted": 40,
+    "merged_targeted_seconds": 18.156,
+    "logical_targeted": 18,
+    "logical_targeted_seconds": 19.409,
+    "full_total": 506,
+    "full_passed": 505,
+    "full_skipped_existing": 1,
+    "full_failed": 0,
+    "full_errors": 0,
+    "full_seconds": 360.119,
+    "full_log": ".tmp/link-operator-full-final.log",
+    "full_log_sha256": "fe5d06f403afbac6d23e3c0124a1a15000c524480448fcde24f654b8deec7818",
+    "targeted_log_sha256": "468da38fd2eb1b976172bfcd19c5afc9ce61d22c3310961f43b581907f6e8b91",
+    "logical_log_sha256": "9e363d6814479bda4cfb0a5e7357a0357e8483d240edaee5539f29cb625924f1",
+    "first_full_old_expectation_failure_log": ".tmp/link-operator-full.log"
+  },
+  "audit": {
+    "file": "docs/evidence/astdio-audit-link-2026-12-29.json",
+    "sha256": "da6d706590fa1a306c3380f870eb9a821e01e66be3ef0bbe7f67ebae3fa51b00",
+    "cases": 42,
+    "manifest_passed": true,
+    "native_verified_count": 17,
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "extra_definitions_native_verified": [
+      "&",
+      "=&="
+    ]
+  },
+  "example": {
+    "source": "examples/x_v016_link.x",
+    "exe": ".tmp/x_v016_link.exe",
+    "exe_bytes": 16384,
+    "exe_sha256": "06165e62680b150e5612d7e85368483e39361b53b451801598786b05e73ff294",
+    "exit": 0,
+    "stderr": "",
+    "stdout_lines": [
+      "1，2",
+      "3，4",
+      "true，false",
+      "Aster，中文"
+    ],
+    "stdout_utf8_sha256": "11324c8a751a9262cc1536039ca0f1d5f98c621d621c3bfb77ca6631a311e25d"
+  },
+  "storage": {
+    "pre": {
+      "at": "2026-12-29T18:45:56+08:00",
+      "used": 1292938824,
+      "free": 155584847872,
+      "headroom": 48210665472
+    },
+    "post": {
+      "at": "2026-12-29T19:02:50+08:00",
+      "used": 1313792687,
+      "free": 155563847680,
+      "headroom": 48189665280
+    },
+    "quota": 50000000000,
+    "floor": 107374182400,
+    "ok": true
+  },
+  "release": {
+    "commit": null,
+    "receipt_commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "pushed": false,
+    "dist_repacked": false,
+    "tags_moved": false
+  },
+  "limitations": [
+    "Host CPython/Tk seed and GUI remain borrowed",
+    "not full link operator",
+    "not complete original stdlib",
+    "not G4 or bootstrapping",
+    "no code signing; early executable software"
+  ]
+}

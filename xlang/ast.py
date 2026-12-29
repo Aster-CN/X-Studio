@@ -161,6 +161,22 @@ class PrintStmt:
 
 
 @dataclass(frozen=True, slots=True)
+class LinkStmt:
+    """Confirmed minimal ``1 & 2`` / ``1 =&= 2`` printable link.
+
+    The first-hand definition confirms two spellings of one link operator
+    with the two-example output ``1，2``.  It does not define a storable
+    result, chaining, precedence or nesting, so this is deliberately a
+    statement over two operands, not a general expression node.
+    """
+
+    left: Expr
+    right: Expr
+    spelling: str
+    span: SourceSpan
+
+
+@dataclass(frozen=True, slots=True)
 class UiStmt:
     title: Expr
     body: Expr
@@ -214,7 +230,7 @@ class ReturnStmt:
 
 
 Stmt: TypeAlias = (
-    Assignment | AppendStmt | IndexAssignment | PrintStmt | UiStmt | IfStmt | WhileStmt | ForStmt
+    Assignment | AppendStmt | IndexAssignment | PrintStmt | LinkStmt | UiStmt | IfStmt | WhileStmt | ForStmt
     | BreakStmt | ContinueStmt | ReturnStmt
 )
 
@@ -299,6 +315,8 @@ def pretty(node: object) -> str:
             return [f"{pad}{s.name}={expr_text(s.expression)}"]
         if isinstance(s, PrintStmt):
             return [f"{pad}printif({expr_text(s.value)})"]
+        if isinstance(s, LinkStmt):
+            return [f"{pad}{expr_text(s.left)} {s.spelling} {expr_text(s.right)}"]
         if isinstance(s, UiStmt):
             return [f"{pad}uibox({expr_text(s.title)}, {expr_text(s.body)})"]
         if isinstance(s, WhileStmt):

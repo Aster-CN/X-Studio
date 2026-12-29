@@ -107,6 +107,13 @@ class Lexer:
                 tokens.append(Token("EQ", "==", span)); i += 2; continue
             if raw.startswith("&&", i):
                 tokens.append(Token("ANDAND", "&&", span)); i += 2; continue
+            # Aster §31b: ``&`` and ``=&=`` are two spellings of the same
+            # link operator (not bitwise-and / references / assignment).
+            # Recognise the longer spelling before a single '='.
+            if raw.startswith("=&=", i):
+                tokens.append(Token("LINK", "=&=", span)); i += 3; continue
+            if ch == "&":
+                tokens.append(Token("LINK", "&", span)); i += 1; continue
             if raw.startswith("||", i):
                 tokens.append(Token("OROR", "||", span)); i += 2; continue
             if raw.startswith("!=", i):

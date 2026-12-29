@@ -25,6 +25,7 @@ from .ast import (
     IndexAccess,
     IndexAssignment,
     ListLiteral,
+    LinkStmt,
     LogicalOp,
     MemberAccess,
     PrintStmt,
@@ -501,6 +502,50 @@ class Parser:
             )
         tokens = line.tokens
         first = tokens[0]
+        # Aster §31b confirms `&` and `=&=` as two spellings of one link
+        # operator whose minimum example is `1&2` printing `1，2`.  It leaves
+        # storable results, propagation, chains and nesting undefined.  Keep
+        # this first slice to one standalone two-operand statement so the
+        # backend never invents a type or result for the operator.
+        depth = 0
+        links: list[int] = []
+        nested_links = False
+        for j, token in enumerate(tokens[:-1]):
+            if token.kind == "LPAREN":
+                depth += 1
+            elif token.kind == "RPAREN":
+                depth = max(0, depth - 1)
+            elif token.kind == "LINK":
+                if depth:
+                    nested_links = True
+                else:
+                    links.append(j)
+        if links or nested_links:
+            if nested_links:
+                raise error(
+                    "XV2031",
+                    "链接 &/=&= 当前只支持独立的二操作数语句；括号内嵌套/结果值写法尚未获得定义",
+                    tokens[0].span,
+                )
+            if len(links) != 1:
+                raise error(
+                    "XV2031",
+                    "链接 &/=&= 当前只支持恰好两个操作数；连续链接与结合性尚未获得定义",
+                    tokens[links[1]].span,
+                )
+            at = links[0]
+            left, left_end = self._parse_expr(tokens, 0)
+            if left_end != at:
+                raise error(
+                    "XV2031",
+                    "链接 &/=&= 左侧当前只能是独立的可打印表达式，不可嵌在赋值或其它表达式中",
+                    tokens[at].span,
+                )
+            right, right_end = self._parse_expr(tokens, at + 1)
+            if right_end == at + 1:
+                raise error("XV2031", "链接 &/=&= 右侧缺少表达式", tokens[at].span)
+            self._expect(tokens, right_end, "EOF", "链接 &/=&= 当前只支持两个操作数，行末不能再跟内容")
+            return LinkStmt(left, right, tokens[at].value, first.span), line_index + 1
         arrow = next(
             (j for j, token in enumerate(tokens) if token.kind == "ASSIGN_RIGHT"),
             None,

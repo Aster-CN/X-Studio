@@ -57,7 +57,8 @@ class AstdioAuditTests(unittest.TestCase):
              "and": "native_verified", "or": "native_verified", "not": "native_verified",
              "^//": "native_verified", "json.valid": "native_verified",
              "json.stringify": "native_verified", "json.decode_string": "native_verified",
-             "<==": "native_verified", "==>": "native_verified", "===": "native_verified"},
+             "<==": "native_verified", "==>": "native_verified", "===": "native_verified",
+             "&": "native_verified", "=&=": "native_verified"},
         )
         self.assertEqual(report["library"]["kind"], "experimental-basic-library-descriptor")
         self.assertEqual(report["library"]["status"], "partial")

@@ -456,9 +456,36 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "两侧操作数都必须是 bool，即使短路不会执行右侧，右侧的类型也会静态检查；"
             "短路跳过的右支不会求值、不会引发运行期错误，也不会多消耗 scunif/ifinput 的输入。",
             "默认原生 native-x64 与显式 cpp 均已实测 bool 结果、短路、嵌套与两套模式的优先级；"
-            "不存在按位 &、| 或把数字自动当真假的隐式转换。",
+            "不存在按位 &、| 或把数字自动当真假的隐式转换。单独 & 与 =&= 是另一条已登记的"
+            "两操作数链接语句（见 link），不是逻辑与或按位与。",
             "这是语言级表达式与关键字，不是 astdio.xh 导出函数；"
             "审计工具在 extra_definitions 中记录它们，不计入 astdio 的 17 项导出。",
+        ),
+    ),
+    _entry(
+        "link", "链接语句 · & / =&=", "表达式", READY,
+        "两操作数 · 顺序输出可打印值 · 全角逗号分隔",
+        "Aster 已确认 & 与 =&= 是同一个链接算子的两种拼写。当前实现两个已确认的边界："
+        "独立的二操作数语句，依次输出左、右可打印值，中间用全角逗号「，」分隔，本版在行末补 LF。",
+        syntax=(
+            "左操作数 & 右操作数",
+            "左操作数 =&= 右操作数",
+            "## 两种拼写等价；可写数字、bool、str、loint、浮点和 list 操作数",
+        ),
+        example=r"""
+            #xiflook<>
+            1 & 2
+            3 =&= 4
+            true & false
+        """,
+        notes=(
+            "例：1 & 2 输出 1，2；true & false 按字面拼写输出 true，false；"
+            "动态 bool 与 printif 一样显示 True/False。",
+            "当前只接受顶层独立语句；链接结果不能存储、作为实参或条件、嵌套、加括号或继续串第三个操作数，"
+            "这些未定写法报 XV2031（ruturn 型 dif 体内按副作用限制报 XV3403）。",
+            "操作数的可打印性/读值协议与 printif 相同；& 不是按位与，也不是逻辑 &&；=&= 不是 = 加 &。",
+            "默认原生 native-x64 与显式 cpp 均已实测；这是语言级语句，不是 astdio.xh 导出函数，"
+            "审计按 extra_definitions 记录。末尾 LF 是本版语句行式输出的工程约定，未冻结为通用链式分隔契约。",
         ),
     ),
     _entry(
@@ -777,6 +804,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "X-0.1.5 前瞻切片已实测：for 闭区间循环、break、continue",
             "X-0.1.5 前瞻切片已实测：list 字面量、索引/赋值、append、str/list 显示",
             "已实现：逻辑运算（有头 && || !；无头 and or not），bool 操作数、短路求值",
+            "已实现：两操作数链接语句 & / =&=，按 printif 格式输出可打印值，以全角逗号分隔",
             "未实现：切片、所有权释放、循环自引用保护及完整容器生态",
             "已实现：布尔字面量 true/True/false/False、比较结果存为 bool、bool 条件/显示、str(bool)、str(str)（默认原生与显式 cpp）",
             "未实现：andifs · ifos / rootos / rtos · afts",
@@ -793,6 +821,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "实际可用性审计见 tools/audit_astdio.py：前端接受、默认原生实跑与显式 cpp 对照分开记录。",
             "^// 已接通默认原生与显式 cpp，是额外的固定 float 字面量，不是 astdio.xh 导出项。",
             "逻辑运算 && || ! 与 and or not 也已接通两种后端，但它们是语言级运算符/关键字，按 extra_definitions 审计，不占 astdio 的 17 项导出。",
+            "链接语句 & 与 =&= 已接通默认原生与显式 cpp；只到两操作数独立语句，未冻结任意长度/优先级/结果存储，不是 astdio.xh 导出。",
             "完整定义以仓库的《X 标准库与函数定义 v0.2-draft》《X-定义填空录 v0.1》为准；本字典是编译器的实用速查。",
         ),
     ),

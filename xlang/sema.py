@@ -28,6 +28,7 @@ from .ast import (
     IndexAccess,
     IndexAssignment,
     ListLiteral,
+    LinkStmt,
     LogicalOp,
     MemberAccess,
     PrintStmt,
@@ -80,6 +81,7 @@ from .ir import (
     IRAnyToStr,
     IRNumberToStr,
     IRPrint,
+    IRLink,
     IRReturn,
     IRShowMessage,
     IRStmt,
@@ -719,6 +721,23 @@ class SemanticAnalyzer:
             if value.ty not in PRINTABLE_TYPES and value.ty is not XType.BOOL:
                 self._fail("XV3340", "printif 只输出数值、bool、str、list 或其动态元素", stmt.span)
             return IRPrint(value)
+        if isinstance(stmt, LinkStmt):
+            if self._returning is not None:
+                self._fail(
+                    "XV3403",
+                    "ruturn 型 dif 当前是纯计算函数，不能在函数体内使用链接输出 &/=&=；请把链接放在调用处",
+                    stmt.span,
+                )
+            left = self._expr(stmt.left)
+            right = self._expr(stmt.right)
+            for operand in (left, right):
+                if operand.ty not in PRINTABLE_TYPES and operand.ty is not XType.BOOL:
+                    self._fail(
+                        "XV3240",
+                        "链接 &/=&= 的操作数必须是可打印的数值、bool、str、list 或其动态元素",
+                        stmt.span,
+                    )
+            return IRLink(left, right)
         if isinstance(stmt, UiStmt):
             if self._returning is not None:
                 self._fail(

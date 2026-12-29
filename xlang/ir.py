@@ -338,6 +338,20 @@ class IRPrint(IRStmt):
 
 
 @dataclass(frozen=True)
+class IRLink(IRStmt):
+    """Two confirmed printable operands emitted with a full-width comma."""
+
+    left: IRExpr
+    right: IRExpr
+
+    def to_obj(self) -> dict[str, object]:
+        return {
+            "kind": "ir.link", "spelling": "&/=&=",
+            "operands": [self.left.to_obj(), self.right.to_obj()],
+        }
+
+
+@dataclass(frozen=True)
 class IRShowMessage(IRStmt):
     title: IRExpr
     body: IRExpr

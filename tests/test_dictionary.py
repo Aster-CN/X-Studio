@@ -80,7 +80,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertIn("定义已登记 · 本版尚未实现", plain)
 
     def test_astdio_is_experimentally_ready_while_kernel_libraries_stay_reference(self) -> None:
-        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 28)
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 29)
         for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             self.assertIsNotNone(entry, key)
@@ -143,6 +143,21 @@ class DictionaryDataTests(unittest.TestCase):
         assert asdrt is not None
         self.assertIn("drdit", "\n".join(asdrt.syntax))
         self.assertIn("本版不可导入", asdrt.tagline)
+
+    def test_link_statement_is_documented_with_only_confirmed_semantics(self) -> None:
+        entry = xd.find_entry("link")
+        assert entry is not None
+        self.assertEqual(entry.status, xd.READY)
+        self.assertEqual(entry.initial, "L")
+        compact = entry.title + "\n" + entry.tagline + "\n" + entry.summary + "\n" + "\n".join(
+            entry.syntax + entry.notes
+        )
+        for word in ("=&=", "全角逗号", "1，2", "XV2031", "XV3403", "extra_definitions"):
+            self.assertIn(word, compact)
+        self.assertIn("1 & 2", entry.example)
+        self.assertIn("3 =&= 4", entry.example)
+        self.assertIn("link", {e.key for e in xd.search_entries("=&=")})
+        self.assertIn("link", {e.key for e in xd.search_entries("链接")})
 
     def test_json_valid_is_documented_as_extra_native_json_first_slice(self) -> None:
         entry = xd.find_entry("json.valid")

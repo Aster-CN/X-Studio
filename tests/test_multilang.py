@@ -140,7 +140,7 @@ class CompletionAndHighlightTests(unittest.TestCase):
         self.assertEqual(tags['"def"'], "string")
 
     def test_x_editor_highlights_logical_symbols_and_word_keywords(self) -> None:
-        source = "#xiflook<>\nflag = true && !false\nword = true and not false\n"
+        source = "#xiflook<>\nflag = true && !false\nword = true and not false\n1 & 2\n1 =&= 2\n"
         app = None
         try:
             try:
@@ -160,6 +160,8 @@ class CompletionAndHighlightTests(unittest.TestCase):
                 ]
 
             self.assertIn("&&", tagged("operator"))
+            self.assertIn("&", tagged("operator"))
+            self.assertIn("=&=", tagged("operator"))
             self.assertIn("!", tagged("operator"))
             self.assertIn("and", tagged("keyword"))
             self.assertIn("not", tagged("keyword"))

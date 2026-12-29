@@ -904,3 +904,11 @@
 - 写文档前 `.tmp/altc-predoc-xdisk.json`（2026-12-29T15:02:58+08:00）：X used **1,291,393,009 B**、D free **155,586,482,176 B**、headroom **48,212,299,776 B**；quota 50,000,000,000 B/floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、reasons/warnings=[]。旧标签/旧dist/xseed0.3 WIP不动，未重打包；仍非完整原始库/G4/自举。
 - 写文档后 `.tmp/altc-postdoc-xdisk.json`（2026-12-29T15:07:40+08:00）：X used **1,291,396,723 B**；D free **155,586,424,832 B**；headroom **48,212,242,432 B**；quota 50,000,000,000 B/floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true、experiment/over_baseline=false、reasons/warnings=[]。较写前 used 增加 3,714 B（文档/截图/回执净增）；仍低于50GB基线，D可用高于100GiB。见下条功能提交与双端推送回执。
 - **功能提交与双端推送回执（2026-12-29T15:11:05+08:00）：** 提交 `d2cf1d911d4011d7e3d93ea6dd5867e743f3a866`（`feat(xstudio): cancel foreground native X console runs with Alt+C`，14文件，树 `fa7775ec428ed297608528cf276f059ef9ed9af8`）已推 GitHub/Gitee `main`；本地 HEAD、GitHub API复读 ref、Gitee `ls-remote` 同 SHA；Gitee 经既有 SSH 包装器、GitHub 经既有授权 Git Data API 精确重建同样 blob/tree/commit 并快进，未用 SSH 成功声称；旧标签/旧 dist/xseed0.3 WIP未动。推送后 `.tmp/altc-postpush-xdisk.json`（2026-12-29T15:11:05+08:00）：X used **1,292,124,809 B**、D free **155,585,671,168 B**、headroom **48,211,488,768 B**；quota50,000,000,000 B/floor107,374,182,400 B；ok/floor_ok/baseline_ok=true、experiment/over_baseline=false、reasons/warnings=[]。回执docs随后另提交双推。
+
+
+## 2026-12-29 · 两操作数链接语句 `&` / `=&=` 原生首片（ADR-0062）
+
+- 范围：仅 `D:\office\X`；修改 lexer/AST/parser/IR/sema/native/cpp/字典/GUI/审计与测试/ADR/证据，生成 `.tmp` exe/日志；无新依赖、下载、付费云或后台常驻；旧 dist/xseed WIP 不动。
+- 写前 `tools/xdisk.py --json`（18:45:56）：`used_bytes=1292938824`，`free_bytes=155584847872`，`headroom_bytes=48210665472`，quota=50,000,000,000 B，floor=107,374,182,400 B，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，warnings=[]。
+- 全量后 `tools/xdisk.py --json`（19:02:50）：`used_bytes=1313792687`，`free_bytes=155563847680`，`headroom_bytes=48189665280`，ok/floor_ok/baseline_ok=true，over_baseline/experiment=false，warnings=[]；增量约 20.85 MB 属本轮源码/缓存/日志，净清理以工具实测为准。
+- 测试最终全量 506 条中 505 过、1 既有符号链接 skip、0 失败；日志 `.tmp/link-operator-full-final.log` SHA-256 `fe5d06f403afbac6d23e3c0124a1a15000c524480448fcde24f654b8deec7818`。生成示例 PE16,384 B，SHA-256 `06165e62680b150e5612d7e85368483e39361b53b451801598786b05e73ff294`，未入 Git。

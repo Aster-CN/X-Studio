@@ -161,3 +161,8 @@
 ## 三（续）. 规则61：X Studio Alt+C 取消前台 X 控制台运行（2026-12-29，ADR-0061）
 
 61. 按《定义填空录》§57–58 Aster 已登记口径，X Studio X 模式前台运行可用 `Alt+C` 中止，包括纯 `while` 无限循环；保留源文件与已显示输出，独立 exe 不带此键。`xlang/proc.py: run_clean(..., cancel_event=...)` 取消时终止整个 Windows Job Object并排空已刷新输出，抛带部分 stdout/stderr 的 `RunCancelled`；`xlang/gui.py` 每次运行独立事件、`<Alt-c>`/`<Alt-C>` 绑定、`run_cancelled` 回主线程报告并复原空闲；字典/欢迎说明同步。没有可见工具栏按钮，没有新语言关键字/函数/astdio导出/IR/后端操作。只覆盖 X Studio 的 X 控制台前台运行，不含独立 exe、构建、`uibox` 或 C/Python 借用宿主取消；终止不运行 finally/析构、不保证未刷新缓冲/外部副作用回滚、不是硬实时；12秒超时保留。受支持X仍默认自有native-x64直接PE，编译种子/GUI仍借CPython/Tk，不称完整原始库/G4/完全独立/自举。新 `tests/test_studio_cancel.py` 4条，定向4条OK；最终全量 `Ran 498 tests in 227.977s / OK (skipped=1)`=497过+1既有skip、0失败；真实界面取消原生无限 while并保留两行、截图hash `EA36615A132529E449A3E00214C16AC54B5228E8B444807FE24DCAAD3FD27398`。证据 `docs/evidence/X-v0.1.1-M-0.1.1-XStudio-AltC取消前台X控制台运行-2026-12-29.md/.json`、ADR-0061；版本仍 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`，旧标签/旧dist/xseed0.3 WIP不动、未重打包。早期版本/可执行程序/没有数字证书告知保留。
+
+
+## 三（续）. 规则62
+
+**两操作数链接语句 `&` / `=&=`（2026-12-29，Aster 第一手《定义填空录》§31b，ADR-0062）。** 默认 native-x64 与显式 cpp 均支持两种等价拼写的独立顶层二操作数语句：按既有 printif 可打印格式依次输出左右值，中间全角逗号 `，`，本版行末补 LF；bool 字面量保留拼写。只实现已确认最小片，结果存储、实参/返回、括号嵌套、第三操作数、优先级/结合性/链式契约仍未冻结，相关写法报 `XV2031`，返回型 `dif` 体内按副作用限制 `XV3403`；`&` 不是按位与/逻辑 `&&`。保留 `astdio.xh` 17 导出与五项未实现，不称完整原始库/G4。版本/标签/旧 dist/xseed 0.3.0 WIP 不动；定向、全量、审计、存储查证据 `docs/evidence/X-v0.1.1-M-0.1.1-两操作数链接语句-2026-12-29.md/.json`。
