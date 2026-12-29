@@ -3,7 +3,7 @@
   "slice": "native-x-authored-dif-source-library-xdif",
   "date": "2026-12-29",
   "decision": "docs/decisions/0067-用dif编写的原生源函数库首片xdif.md",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "release": {
     "version": "X v0.1.1 Beta",
     "software": "0.1.1-beta",
@@ -12,7 +12,15 @@
     "ir": "xcf-ir/0.2",
     "tag_moved": false,
     "dist_repacked": false,
-    "xseed_wip_touched": false
+    "xseed_wip_touched": false,
+    "feature_commit": "b17da253e10e085cdb8d7210bc5752b262e3f95d",
+    "github_main": "b17da253e10e085cdb8d7210bc5752b262e3f95d",
+    "gitee_main": "b17da253e10e085cdb8d7210bc5752b262e3f95d",
+    "pushed": true,
+    "push_verified_by": [
+      "git ls-remote gitee refs/heads/main",
+      "authorized GitHub contents API readback"
+    ]
   },
   "authored_library": {
     "path": "lib/xdif.xh",
@@ -130,6 +138,21 @@
     "used_bytes": 1342529147,
     "free_bytes": 155534487552,
     "headroom_bytes": 48160305152,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false
+  },
+  "storage_post_push": {
+    "file": ".tmp/xdif-postpush-xdisk.json",
+    "checked_at": "2026-12-29T22:21:42+08:00",
+    "encoding": "utf-16 (PowerShell Tee-Object)",
+    "used_bytes": 1343248629,
+    "free_bytes": 155533729792,
+    "headroom_bytes": 48159547392,
     "quota_bytes": 50000000000,
     "floor_bytes": 107374182400,
     "ok": true,

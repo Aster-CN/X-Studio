@@ -81,5 +81,7 @@ D:\Dev\Python\python.exe -B -X utf8 -m unittest discover -s tests -v *> .tmp\xdi
 
 ## 5. 发布记录
 
-功能提交与 GitHub/Gitee 推送回执由最终收尾写入 JSON；“已推送”的判定必须来自实际推送与
-远端 `main` 回读，不能仅凭本地提交。
+- 功能提交：`b17da253e10e085cdb8d7210bc5752b262e3f95d`（`feat(native): compile first X-authored dif source library xdif`）。提交前 `git diff --cached --check` 通过；提交只包含本轮代码、库、示例、测试、截图、ADR、证据及现势文档，不含旧 `dist`/标签或 `xseed0.3.0` WIP。
+- 实际推送并回读：Gitee `git ls-remote gitee refs/heads/main` = `b17da253e10e085cdb8d7210bc5752b262e3f95d`；GitHub 通过既有授权 API 路径提交并回读 `github_main` 同 SHA。两端父提交均为 `7f4845f00def1e911200d9ac6b048fe8240add32`，旧标签未动。
+- 推送后 `tools/xdisk.py --json` 快照 `.tmp/xdif-postpush-xdisk.json`（2026-12-29T22:21:42+08:00）：X used **1,343,248,629 B**、D free **155,533,729,792 B**、headroom **48,159,547,392 B**；quota50,000,000,000B/floor107,374,182,400B；`ok/floor_ok/baseline_ok=true`、`over_baseline/experiment=false`。账本追加回执后以提交本身及最终工作树状态为准；不改旧标签/旧包，不称已重打包。
+- 功能推送回执提交的文件只用于把本证据/JSON/账本/历史的实际回执落盘；回执提交 SHA 从本地 `git log` 查询，不能把其自身写进同一提交的 blob 中循环引用。
