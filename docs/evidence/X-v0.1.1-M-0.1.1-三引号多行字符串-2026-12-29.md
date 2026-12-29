@@ -26,3 +26,8 @@
 
 - 三引号只是多行字符串字面量；无插值、无 raw/f 前缀、不改 Unicode 规范化或源码编码；不是注释语法。仍缺第一手未来/五项登记名称，不称完整原始库/G4/Studio完全独立/自举；种子/GUI仍借 CPython/Tk，C/Python 借用边界不变。早期版本/可执行文件/没有数字证书告知保留。
 - 功能提交/双端推送回执与推送后 xdisk 见下方追加记录及 JSON release。
+
+## 发布回执（2026-12-29）
+
+- 功能提交：`063c150b96775c0b2d8889049c0a55df5012b859`，已推送 GitHub/Gitee `main`；GitHub 授权 API 逐对象校验通过，Gitee `ls-remote` 返回同一 SHA。
+- 旧标签不动，旧 `dist` 未重打；未触碰 `xseed 0.3.0` 独立 WIP 分支。

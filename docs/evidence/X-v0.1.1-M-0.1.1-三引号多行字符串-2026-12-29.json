@@ -3,7 +3,7 @@
   "slice": "multiline-triple-quoted-strings",
   "date": "2026-12-29",
   "decision": "ADR-0064",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "authors": {
     "theory": "Aster-ded (Aster)",
     "code": "DSH Agent"
@@ -103,7 +103,11 @@
     "warnings": []
   },
   "release": {
-    "state": "pending_commit_and_push",
+    "state": "pushed_and_verified",
+    "feature_commit": "063c150b96775c0b2d8889049c0a55df5012b859",
+    "github_main": "063c150b96775c0b2d8889049c0a55df5012b859",
+    "gitee_main": "063c150b96775c0b2d8889049c0a55df5012b859",
+    "verification": "GitHub API 单 commit 快进传输逐对象校验成功；Gitee git ls-remote refs/heads/main 返回 feature SHA。",
     "old_tags_untouched": true,
     "dist_repacked": false
   }

@@ -937,3 +937,7 @@
 - 文档前 `xdisk --json`（2026-12-29T19:57:48+08:00）：used 1,316,110,127 B，free 155,561,320,448 B，headroom 48,187,138,048 B，quota 50,000,000,000 B，floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true，warnings=[]。
 - 合并定向55条 OK（16.176s），全量 `Ran 512 tests in 225.810s / OK (skipped=1)`=511过+1既有skip0fail，日志 `.tmp/multiline-full.log` 150,958 B SHA-256 `0A7E309C1BA2032ECEB983DCFE67E56FDF7621EE4B395D03E7DA21F7E229D8DA`。原生示例 `.tmp/x_v015_multiline_string.exe` 实跑 exit0；stderr空、stdout128B；PE SHA-256 `aa19633e9e922e9c3f3279f43c0f1f27c5d95791de355c7e1f1425909b90511c`。
 - 文档后 `xdisk --json`（2026-12-29T20:07:59+08:00）：used 1,316,161,390 B，free 155,561,271,296 B，headroom 48,187,088,896 B；ok/floor_ok/baseline_ok=true，warnings=[]。较写前净变化来自测试缓存清理与文档/ADR净增，不作为精确净写入量。
+
+## 2026-12-29 三引号多行字符串发布回执
+
+功能提交 `063c150b96775c0b2d8889049c0a55df5012b859` 已推 GitHub/Gitee main 并核验一致。无新下载、依赖、付费调用或重打包；旧标签与 xseed0.3 WIP 未动。
