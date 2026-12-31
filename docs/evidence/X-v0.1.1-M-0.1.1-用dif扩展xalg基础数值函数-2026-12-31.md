@@ -105,4 +105,9 @@ X used **1,347,321,480 B**，D free **155,471,896,576 B**，headroom **48,097,71
 
 ## 5. 发布回执
 
-功能提交与收据提交完成后更新本节、JSON release 状态与 `main` 回读 SHA。
+功能提交 `ffa4f21ee3ea6e37e284ba017438439ca51f16fc`（父
+`74511c3fca9262ad5c06965c434ff2a5eaad2c91`）已推 Gitee 与 GitHub `main`：
+Gitee `git ls-remote` 回读同 SHA；GitHub 授权接口回读 `github_main` 同 SHA。
+推送后 `.tmp/xalg-numeric-postpush-xdisk.json`（2026-12-31T22:05:58+08:00）：
+X used **1,348,039,368 B**，D free **155,471,142,912 B**，headroom **48,096,960,512 B**，
+`ok/floor_ok/baseline_ok=true`。旧标签、旧 dist、xseed 0.3.0 WIP 未动，未重打包。

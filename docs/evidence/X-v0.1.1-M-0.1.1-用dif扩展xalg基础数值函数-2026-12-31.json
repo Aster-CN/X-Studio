@@ -4,7 +4,7 @@
   "date": "2026-12-31",
   "decision": "ADR-0069",
   "title": "用闭环的 X dif 扩展 xalg 基础数值函数：阶乘、斐波那契、素数判定与数位和",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "base_commit": "74511c3fca9262ad5c06965c434ff2a5eaad2c91",
   "version": {
     "software": "0.1.1-beta",
@@ -157,14 +157,28 @@
       "floor_ok": true,
       "baseline_ok": true,
       "warnings": []
+    },
+    "postpush": {
+      "record": ".tmp/xalg-numeric-postpush-xdisk.json",
+      "checked_at": "2026-12-31T22:05:58+08:00",
+      "used_bytes": 1348039368,
+      "free_bytes": 155471142912,
+      "headroom_bytes": 48096960512,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
     }
   },
   "release": {
-    "status": "pending_commit_push",
-    "feature_commit": null,
-    "github_main": null,
-    "gitee_main": null,
-    "pushed": false
+    "status": "receipt_pending_commit",
+    "feature_commit": "ffa4f21ee3ea6e37e284ba017438439ca51f16fc",
+    "github_main": "ffa4f21ee3ea6e37e284ba017438439ca51f16fc",
+    "gitee_main": "ffa4f21ee3ea6e37e284ba017438439ca51f16fc",
+    "pushed": true,
+    "receipt_commit": null
   },
   "boundaries": [
     "Default native supported X does not invoke GCC/g++/CPython nor link C runtime; this is not evidence of full language/library or fully independent Studio.",
