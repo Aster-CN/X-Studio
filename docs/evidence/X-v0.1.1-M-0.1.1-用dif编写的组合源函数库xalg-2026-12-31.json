@@ -1,0 +1,172 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "xalg-native-dif-source-library-composition",
+  "date": "2026-12-31",
+  "decision": "ADR-0068",
+  "title": "用 dif 编写的组合源函数库 xalg.xh：默认原生与 X Studio 验收",
+  "status": "implemented_verified_pending_push",
+  "base_commit": "11a5102b12cd8ae4e5d3f40ee1d9f15ae624faa1",
+  "version": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "old_tags_moved": false,
+    "repacked": false
+  },
+  "implemented": {
+    "new_files": [
+      "lib/xalg.xh",
+      "examples/xalg_native_library.x",
+      "tests/test_dif_source_library_composition.py",
+      "docs/decisions/0068-纯X源dif组合库xalg与显式依赖排序.md",
+      "docs/evidence/assets/XStudio-xalg原生组合函数库-2026-12-31.png"
+    ],
+    "changed_files": [
+      "xlang/basiclib.py",
+      "xlang/parser.py",
+      "tests/test_studio_cancel.py"
+    ],
+    "exports": [
+      "x_min",
+      "x_max",
+      "x_lcm",
+      "x_power"
+    ],
+    "new_keywords": [],
+    "new_ast_or_ir_nodes": [],
+    "source_library_allowlist": [
+      "xdif.xh",
+      "xalg.xh"
+    ],
+    "explicit_only_dependency_order": {
+      "xdif.xh": [],
+      "xalg.xh": [
+        "xdif.xh"
+      ]
+    },
+    "boundary_notes": [
+      "x_power 负指数返回 0、指数 0 返回 1；是本实验明说的整数算法约定，不是标准库冻结语义。",
+      "x_lcm 与 x_power 的 int 乘法仍受既有有界运行期检查约束。",
+      "xalg.xh 是 DSH 编写的实验作者库，不是 astdio.xh 导出、编译器内建或稳定 ABI。",
+      "显式依赖排序只重排已请求的名字；不自动加载缺失依赖，也没有包管理器。",
+      "既有 Alt+C 测试等待 0.25→1.0 秒，仅改调度时序稳定性，未弱化输出保留断言。"
+    ]
+  },
+  "tests": {
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_dif_source_library_composition tests.test_dif_source_library tests.test_studio_cancel -v",
+      "ran": 15,
+      "result": "OK",
+      "seconds": 3.615,
+      "log": ".tmp/xalg-targeted.log",
+      "log_sha256": "6F4DAB4EC960612E73C2B27997C6C01040635389BA395507D9209A2A5AC709EA"
+    },
+    "composition_only": {
+      "ran": 11,
+      "result": "OK",
+      "seconds": 1.269
+    },
+    "three_repeated_rounds": {
+      "tests_each": 15,
+      "rounds": 3,
+      "result": "all OK"
+    },
+    "first_full_attempt": {
+      "log": ".tmp/xalg-full.log",
+      "log_sha256": "51A2D90D4C07D3D90844E00FFD1DCFCC74FCD27AC66DFDD633C3DC22E7FE7439",
+      "ran": 531,
+      "seconds": 269.068,
+      "result": "FAILED (failures=1, skipped=1)",
+      "failure": "tests.test_studio_cancel.StudioCancelTests.test_real_native_infinite_loop_cancels_before_12s_and_keeps_output: b'1' not found in b''",
+      "cause": "既有取消回归固定等待0.25秒，在高负载全量套件时新进程尚未被调度；不是 xalg 实现回归。",
+      "action": "tests/test_studio_cancel.py 等待改为1.0秒并保留失败日志；随后定向三轮与最终全量均通过。"
+    },
+    "full_final": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "log": ".tmp/xalg-full-final.log",
+      "log_bytes": 157534,
+      "log_sha256": "7329E75A75CF353C1E462A55F2F3BE742BAF01BC632E834354519627EA890218",
+      "ran": 531,
+      "seconds": 254.767,
+      "result": "OK (skipped=1)",
+      "passed": 530,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "native_example": {
+    "source": "examples/xalg_native_library.x",
+    "build_command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m xlang build examples\\xalg_native_library.x -o .tmp\\xalg_native_library.exe",
+    "backend": "native-x64",
+    "pe": ".tmp/xalg_native_library.exe",
+    "pe_bytes": 18432,
+    "pe_sha256": "30b7b73c5704576d2d031c0871af2c8afa96ebc69a33e878632ef43856fcca49",
+    "returncode": 0,
+    "stderr_bytes": 0,
+    "stdout_bytes": 23,
+    "stdout_text": "-7\n3\n12\n42\n0\n1024\n1\n-8\n",
+    "stdout_sha256": "6a4c457c70401847bd579933b18f64d0f21fb56dfb79da2615a5956065de5931",
+    "run_record": ".tmp/xalg-native-run.json",
+    "host_calls_for_generation_or_run": []
+  },
+  "studio": {
+    "status": "✓ 运行成功",
+    "tab": "xalg_native_library.x",
+    "shown_backend": "原生 x64 后端 · 自有首片",
+    "shown_pe_bytes": 18432,
+    "shown_exit": 0,
+    "screenshot": "docs/evidence/assets/XStudio-xalg原生组合函数库-2026-12-31.png",
+    "screenshot_bytes": 291599,
+    "screenshot_sha256": "65A5122728FDC15574821A9B7A2422E4BB5C2A03823B9F7A2187D0FDD2B12ADC",
+    "screenshot_dimensions": [
+      1400,
+      900
+    ]
+  },
+  "storage": {
+    "predoc": {
+      "record": ".tmp/xalg-predoc-xdisk.json",
+      "checked_at": "2026-12-31T21:28:20+08:00",
+      "used_bytes": 1344203777,
+      "free_bytes": 155475116032,
+      "headroom_bytes": 48100933632,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
+    },
+    "postdoc": {
+      "record": ".tmp/xalg-postdoc-xdisk.json",
+      "checked_at": "2026-12-31T21:41:46+08:00",
+      "used_bytes": 1344891119,
+      "free_bytes": 155474411520,
+      "headroom_bytes": 48100229120,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
+    }
+  },
+  "release": {
+    "status": "pending_commit_and_push",
+    "feature_commit": null,
+    "receipt_commit": null,
+    "github_main": null,
+    "gitee_main": null
+  },
+  "boundaries": [
+    "默认 native 受支持 X 子集不调用 GCC/g++/CPython 生成或执行，不链接 C 运行时或嵌入解释器；并非完整 X 或所有数值/后端一致。",
+    "X Studio 种子/GUI仍借 CPython/Tk 与随包宿主标准库；原生成功路径不调用其生成/执行不等于整程序已完全去掉宿主。",
+    "这是纯 X dif 组合源库的纵向实验，不是 astdio.xh 新导出、新关键字、动态库/ABI、完整原始库、G4、自举或完全独立 Studio。",
+    "旧标签/旧 dist/xseed0.3.0 WIP 未动，未重打包；只写 D:\\office\\X，无新下载、第三方包、付费云或后台常驻。",
+    "显著告知：早期版本；X Studio 与生成程序是可执行程序；没有数字证书。"
+  ]
+}

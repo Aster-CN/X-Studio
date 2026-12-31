@@ -1,0 +1,31 @@
+## X-0.1.3 实验算法源库：全部使用 X 的 dif 定义。
+## 本库依赖 lib/xdif.xh 的 x_abs 与 x_gcd；调用方必须显式引入两个库：
+##   #xiflook<xdif.xh, xalg.xh>
+## 当前实验不做自动依赖解析，也没有内建函数或动态库 ABI 承诺。
+
+dif x_min(a: int, b: int) -> int:
+    if a < b:
+        ruturn a
+    ruturn b
+
+dif x_max(a: int, b: int) -> int:
+    if a > b:
+        ruturn a
+    ruturn b
+
+dif x_lcm(a: int, b: int) -> int:
+    if a == 0:
+        ruturn 0
+    if b == 0:
+        ruturn 0
+    ruturn x_abs((a / x_gcd(a, b)) * b)
+
+dif x_power(base: int, exponent: int) -> int:
+    if exponent < 0:
+        ruturn 0
+    result = 1
+    i = 0
+    while i < exponent:
+        result = result * base
+        i = i + 1
+    ruturn result

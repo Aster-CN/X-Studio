@@ -47,7 +47,12 @@ from xcf.diagnostics import SourceSpan, error
 
 from .lexer import Lexer
 from .modes import detect_mode, header_spans
-from .basiclib import SOURCE_LIBRARY_NAMES, read_source_library, resolve_libraries
+from .basiclib import (
+    SOURCE_LIBRARY_NAMES,
+    ordered_source_libraries,
+    read_source_library,
+    resolve_libraries,
+)
 from .tokens import LexedLine, Token
 
 _COMPARE_KINDS = frozenset({"EQ", "NE", "LT", "LE", "GT", "GE"})
@@ -96,7 +101,7 @@ class Parser:
         further includes in this first experiment.
         """
         library_functions: list[SumFunction | DifFunction] = []
-        for name in self.libraries:
+        for name in ordered_source_libraries(self.libraries):
             if name not in SOURCE_LIBRARY_NAMES:
                 continue
             path, text = read_source_library(name)

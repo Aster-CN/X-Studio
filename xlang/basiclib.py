@@ -17,8 +17,41 @@ from .modes import header_spans
 
 LIBRARY_DIR = Path(__file__).resolve().parents[1] / "lib"
 DEFAULT_LIBRARY = "astdio.xh"
-SOURCE_LIBRARY_NAMES = frozenset({"xdif.xh"})
+SOURCE_LIBRARY_NAMES = frozenset({"xdif.xh", "xalg.xh"})
 SOURCE_LIBRARY_MAX_BYTES = 2 * 1024 * 1024
+# Explicit dependencies are ordered only when both libraries are requested.
+# They are never loaded implicitly: a caller must still name both in its header.
+SOURCE_LIBRARY_DEPENDENCIES = {
+    "xdif.xh": (),
+    "xalg.xh": ("xdif.xh",),
+}
+
+
+def ordered_source_libraries(names: tuple[str, ...]) -> tuple[str, ...]:
+    """Stable dependency order for explicitly requested X source libraries.
+
+    This is not package discovery: only names already selected by the caller
+    are emitted.  Missing dependencies remain a compile-time call diagnostic.
+    """
+    requested = set(names)
+    emitted: list[str] = []
+    visiting: set[str] = set()
+
+    def visit(name: str) -> None:
+        if name not in SOURCE_LIBRARY_NAMES or name in emitted:
+            return
+        if name in visiting:
+            raise ValueError(f"X 源库存在循环依赖：{name}")
+        visiting.add(name)
+        for dependency in SOURCE_LIBRARY_DEPENDENCIES.get(name, ()):
+            if dependency in requested:
+                visit(dependency)
+        visiting.remove(name)
+        emitted.append(name)
+
+    for name in names:
+        visit(name)
+    return tuple(emitted)
 
 
 @dataclass(frozen=True, slots=True)

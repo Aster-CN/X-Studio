@@ -115,7 +115,9 @@ class StudioCancelTests(unittest.TestCase):
                 if len(item) == 3 and item[0] == "built":
                     built_path = item[1][0]
                     saw_built = True
-                    time.sleep(0.25)
+                    # 全量套件高负载时，刚创建的进程可能尚未得到调度；
+                    # 给首个 printif 留足调度时间，避免把“尚未输出”误判为丢失输出。
+                    time.sleep(1.0)
                     event.set()
                     break
             self.assertTrue(saw_built, "native program was not compiled before cancellation")
