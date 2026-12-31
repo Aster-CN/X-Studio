@@ -1,7 +1,7 @@
 # 输入输出入口复核与已闭环源库头文件写入语言字典（2026-12-31）
 
 - 决策：ADR-0071；依据 Aster m27298“先闭环输入输出函数和头文件吧，其余的关键字，头文件，函数慢慢闭环并写入字典”。
-- 状态：实现/定向及全量回归已证实，待发布回执更新。
+- 状态：实现/定向及全量回归已证实，已发布并核验远端。
 - 基底：`2c7d0dc5b2c2f005756b64059662dc744adf2c6d`；版本保持 `X v0.1.1 Beta`／`X-0.1.3`／`M-0.1.1`／`xcf-ir/0.2`，旧标签/旧 dist/xseed WIP 未动。
 - 署名：Aster-ded（Aster）理论开发者/项目发起人；DSH Agent 代码开发支持。
 
@@ -30,4 +30,6 @@
 
 写文档前 `.tmp/dictionary-io-headers-predoc-xdisk.json`（2026-12-31T23:59:43+08:00）：X used **1,351,584,972 B**，D free **155,467,481,088 B**，headroom **48,093,298,688 B**；quota 50,000,000,000 B、floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、warnings=[]。未下载/安装依赖、未付费云调用，仅写 `D:\office\X`。实现提交/推送回执及文档后/推送后快照由 release/storage 字段与后续追加记录。
 
-文档落盘后 `.tmp/dictionary-io-headers-postdoc-xdisk.json`（2027-01-01T00:01:16+08:00）：X used **1,351,600,307 B**，D free **155,467,460,608 B**，headroom **48,093,278,208 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、warnings=[]。此快照与写文档前分别保留，不能把差额误当作净文档体积。实现提交及远端回执待本节后续补记。
+文档落盘后 `.tmp/dictionary-io-headers-postdoc-xdisk.json`（2027-01-01T00:01:16+08:00）：X used **1,351,600,307 B**，D free **155,467,460,608 B**，headroom **48,093,278,208 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、warnings=[]。此快照与写文档前分别保留，不能把差额误当作净文档体积。功能提交 `f2daf84955142b4f4af5b928d56971c18ef629c9` 已推 Gitee 与 GitHub，两端 `main` 均核验同 SHA；父提交 `2c7d0dc5b2c2f005756b64059662dc744adf2c6d`。
+
+推送后 `.tmp/dictionary-io-headers-postpush-xdisk.json`（2027-01-01T00:03:07+08:00）：X used **1,352,320,648 B**，D free **155,466,711,040 B**，headroom **48,092,528,640 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、warnings=[]。回执文档另提交并更新 JSON release 字段。

@@ -4,7 +4,7 @@
   "date": "2026-12-31",
   "decision": "ADR-0071",
   "title": "输入输出入口复核与已闭环源库头文件写入语言字典",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "base_commit": "2c7d0dc5b2c2f005756b64059662dc744adf2c6d",
   "version": {
     "software": "X v0.1.1 Beta / 0.1.1-beta",
@@ -144,6 +144,19 @@
       "baseline_ok": true,
       "over_baseline": false,
       "source": ".tmp/dictionary-io-headers-postdoc-xdisk.json"
+    },
+    "postpush": {
+      "checked_at": "2027-01-01T00:03:07+08:00",
+      "used_bytes": 1352320648,
+      "free_bytes": 155466711040,
+      "headroom_bytes": 48092528640,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "source": ".tmp/dictionary-io-headers-postpush-xdisk.json"
     }
   },
   "boundaries": [
@@ -154,7 +167,14 @@
     "X Studio seed/GUI still borrow CPython/Tk; native supported X compilation path does not call GCC/g++/CPython. Early beta, executable PE, no digital signature disclosure remains."
   ],
   "release": {
-    "status": "pending",
-    "pushed": false
+    "status": "pushed_verified",
+    "feature_commit": "f2daf84955142b4f4af5b928d56971c18ef629c9",
+    "base_commit": "2c7d0dc5b2c2f005756b64059662dc744adf2c6d",
+    "github_main": "f2daf84955142b4f4af5b928d56971c18ef629c9",
+    "gitee_main": "f2daf84955142b4f4af5b928d56971c18ef629c9",
+    "pushed": true,
+    "old_tags_unchanged": true,
+    "receipt_commit": null,
+    "notes": "Feature commit pushed to both project remotes; receipt follow-up commit pending."
   }
 }
