@@ -1,6 +1,6 @@
 # X v0.1.1 Beta · 数值类型与布尔入字典（ADR-0072）
 
-日期：2027-01-01（Asia/Shanghai）。状态：已实现并验证，提交与推送回执待更新。
+日期：2027-01-01（Asia/Shanghai）。状态：已实现并验证，功能提交已推 Gitee/GitHub main 并核验两端同 SHA；收据提交待更新。
 
 ## 范围
 
@@ -63,6 +63,7 @@ GCC/g++/CPython；编译器种子/界面仍借 CPython/Tk，显式 cpp 与 C/Pyt
 
 ## 发布回执
 
-- 功能提交：待更新
-- GitHub / Gitee main：待更新
-- 收据提交：待更新
+- 功能提交：`b23c48cd8d1e1a171eb76d7e86ba721760f93976`（父 `68f33f430f4e231777b4bd7088e8439e8748d895`）。
+- GitHub / Gitee `main`：均已核验为 `b23c48cd8d1e1a171eb76d7e86ba721760f93976`；Gitee `git ls-remote` 与 GitHub 授权接口回读一致。
+- 推送后 `.tmp/dictionary-types-postpush-xdisk.json`（2027-01-01T00:26:23+08:00）：X used **1,355,356,418 B**、D free **155,465,416,704 B**、headroom **48,091,234,304 B**；quota/floor 不变，ok/floor_ok/baseline_ok=true、warnings=[]。
+- 收据提交：待更新。
