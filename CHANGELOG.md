@@ -23,6 +23,16 @@
 - **验证：** 新 `tests/test_dif_source_library.py` 7条；全量 **`Ran 527 tests in 227.201s / OK (skipped=1)`**（526过、1既有skip、0失败/错误）。首跑测试误读无此字段的 IRFunction 已修，不属编译器失败。
 - **边界：** 是实验性 X-authored 源库首片，不是完整模块/动态库/标准库、不是自举或 Studio 独立。种子/GUI仍借 CPython/Tk；旧版本标识、标签、旧便携包与 xseed0.3 WIP不动，未重打包。见 [ADR-0067](docs/decisions/0067-用dif编写的原生源函数库首片xdif.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-用dif编写的原生源函数库首片xdif-2026-12-29.md)。
 
+
+## 纯 X `dif` 基础数值扩展切片 · 2026-12-31（ADR-0069；默认原生与 X Studio 实跑，版本不变）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- **来源与范围：** Aster m27009 要求先以已闭环 `dif` 逐步完整 X 基础标准库，再独立化，并随时确认 `dif` 未被破坏。本轮只在显式请求的实验源库 `lib/xalg.xh` 新增 `x_factorial`、`x_fibonacci`、`x_is_prime`、`x_digit_sum` 四个纯 X `dif` 函数；`x_digit_sum` 复用 `xdif.xh` 的 `x_abs`。没有编译器/后端/运行时/关键字/AST/IR/astdio导出/白名单改动。
+- **失败留档：** 初版 `x_is_prime -> bool` 及直接把返回当条件，实际触发 `XV3104`（dif 返回值仅支持数值或str）和 `XV2020`；没有改闭环或绕过诊断，改为返回 int 1/0，测试条件写 `==1`。源码注释和证据明记该边界。
+- **验证：** 新增 `tests/test_dif_source_library_numeric.py` 3条；与既有 xdif7、组合4、dif闭环8合计22条 OK（4.227s）。全量 `.tmp/xalg-numeric-full.log` **`Ran 534 tests in 248.689s / OK (skipped=1)`**=533过+1既有skip、0失败/错误；既有 dif 闭环8条保持全过。
+- **原生实跑：** `examples/xalg_numeric_extensions.x` 默认native-x64 PE19,456B SHA-256 `a32c4e2b…`，exit0/stderr0，stdout12B `120\n55\n1\n24\n` SHA-256 `6f883871…`；真实 X Studio 运行成功并显示未调用GCC/g++/CPython、PE与四行输出。截图 `docs/evidence/assets/XStudio-xalg数值基础扩展-2026-12-31.png`。
+- **边界：** 负数阶乘/负索引斐波那契返回0、素数返回int 1/0、数位和取绝对值，均为本实验明说约定；大结果沿用有界int环回，大循环不保证终止。它们不是Aster冻结命名、astdio导出、动态ABI、完整原始库/G4/自举/完全独立Studio；种子/GUI仍借CPython/Tk。版本 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2`、旧标签/旧dist/xseed0.3 WIP不动，未重打包。详见 [ADR-0069](docs/decisions/0069-纯X-dif数值基础扩展切片.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-用dif扩展xalg基础数值函数-2026-12-31.md)。
 ## `dif` 推断返回、无值函数、重载闭环与 `double` 更名 · 2026-12-29（ADR-0066；已发布回执）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

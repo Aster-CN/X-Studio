@@ -41,7 +41,16 @@ class DifSourceLibraryCompositionTests(unittest.TestCase):
         self.assertEqual(program.statements, ())
         self.assertEqual(
             [fn.name for fn in program.functions],
-            ["x_min", "x_max", "x_lcm", "x_power"],
+            [
+                "x_min",
+                "x_max",
+                "x_lcm",
+                "x_power",
+                "x_factorial",
+                "x_fibonacci",
+                "x_is_prime",
+                "x_digit_sum",
+            ],
         )
 
     def test_native_build_runs_cross_library_dif_calls(self) -> None:
@@ -65,7 +74,20 @@ class DifSourceLibraryCompositionTests(unittest.TestCase):
             self.compiler.backend.build(module, exe)
         self.assertEqual(
             [fn.name for fn in module.functions],
-            ["x_abs", "x_gcd", "x_repeat", "x_clamp", "x_min", "x_max", "x_lcm", "x_power"],
+            [
+                "x_abs",
+                "x_gcd",
+                "x_repeat",
+                "x_clamp",
+                "x_min",
+                "x_max",
+                "x_lcm",
+                "x_power",
+                "x_factorial",
+                "x_fibonacci",
+                "x_is_prime",
+                "x_digit_sum",
+            ],
         )
         result = subprocess.run([str(exe)], capture_output=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)

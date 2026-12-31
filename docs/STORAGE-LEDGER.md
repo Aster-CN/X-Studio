@@ -973,3 +973,7 @@
 
 
 **xalg 收据提交与最终存储（2026-12-31）：** 回执提交 `de5a51938c04b88f19135692eee087942e119970` （`docs: record xalg feature release receipt`）已推 GitHub/Gitee main，两端回读同 SHA、父为 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`。收据推送后 `.tmp/xalg-postreceipt-xdisk.json`（2026-12-31T21:45:50+08:00）：X used **1,345,916,613 B**、D free **155,473,334,272 B**、headroom **48,099,151,872 B**；quota50,000,000,000/floor107,374,182,400，ok/floor_ok/baseline_ok=true、warnings=[]。最后仅同步回执SHA（不改代码/版本/旧标签/旧dist/xseed WIP）。
+
+**xalg 数值基础扩展切片（2026-12-31，ADR-0069，未重打包）：** 只在实验X源库 `lib/xalg.xh` 增四个纯dif函数（阶乘/斐波那契/整数素数判断1或0/绝对值数位和），未改编译器/后端/运行时/astdio导出；初次bool返回失败记录于ADR/证据，改int不破闭环。新增 numeric3 + 既有xdif7 + 组合4 + dif闭环8 =22条定向OK，全量 `.tmp/xalg-numeric-full.log` 534中533过+1既有skip0失败/错误（248.689s）。真实native PE19,456B、exit0/stderr空、stdout12B `120/55/1/24`；X Studio真实截图 `docs/evidence/assets/XStudio-xalg数值基础扩展-2026-12-31.png`。
+- 写文档前 `xdisk --json` `.tmp/xalg-numeric-xdisk.json`（2026-12-31T21:56:21+08:00）：X used **1,360,008,753 B**、D free **155,459,162,112 B**、headroom **48,084,979,712 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true，warnings=[]。旧版本/标签/旧dist/xseed0.3 WIP不动，未重打包；早期版本/可执行程序/没有数字证书告知保留。
+- 文档及截图归档后 `.tmp/xalg-numeric-postdoc-xdisk.json`（2026-12-31T22:02:11+08:00）：X used **1,347,321,480 B**、D free **155,471,896,576 B**、headroom **48,097,714,176 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true，warnings=[]。used 下降为测试临时清理所致，不当作文档净变化。

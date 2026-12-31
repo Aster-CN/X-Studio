@@ -29,3 +29,50 @@ dif x_power(base: int, exponent: int) -> int:
         result = result * base
         i = i + 1
     ruturn result
+
+## 以下四个是基础数值函数的 X-authored 补充切片。
+## 只使用已闭环的 dif、有界 int 与比较；不是新关键字或宿主 C/Python 函数。
+## 当前值返回 dif 只允许数值/str（bool 返回为 XV3104），素数判断用 1/0 表示。
+## 负数阶乘/负索引斐波那契约定返回 0，数位和按绝对值计算；
+## 超出 int 闭区间的结果按当前原生算术口径环回，不保证大指数/大阶乘的数学值。
+
+dif x_factorial(n: int) -> int:
+    if n < 0:
+        ruturn 0
+    result = 1
+    i = 2
+    while i <= n:
+        result = result * i
+        i = i + 1
+    ruturn result
+
+dif x_fibonacci(n: int) -> int:
+    if n < 0:
+        ruturn 0
+    previous = 0
+    current = 1
+    i = 0
+    while i < n:
+        following = previous + current
+        previous = current
+        current = following
+        i = i + 1
+    ruturn previous
+
+dif x_is_prime(n: int) -> int:
+    if n < 2:
+        ruturn 0
+    divisor = 2
+    while divisor * divisor <= n:
+        if n % divisor == 0:
+            ruturn 0
+        divisor = divisor + 1
+    ruturn 1
+
+dif x_digit_sum(n: int) -> int:
+    value = x_abs(n)
+    total = 0
+    while value > 0:
+        total = total + value % 10
+        value = value / 10
+    ruturn total

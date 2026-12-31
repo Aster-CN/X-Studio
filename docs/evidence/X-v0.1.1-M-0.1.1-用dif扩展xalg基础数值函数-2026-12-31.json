@@ -1,0 +1,176 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "xalg-pure-x-dif-basic-numeric-extensions",
+  "date": "2026-12-31",
+  "decision": "ADR-0069",
+  "title": "用闭环的 X dif 扩展 xalg 基础数值函数：阶乘、斐波那契、素数判定与数位和",
+  "status": "implemented_verified_pending_push",
+  "base_commit": "74511c3fca9262ad5c06965c434ff2a5eaad2c91",
+  "version": {
+    "software": "0.1.1-beta",
+    "release_label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "old_tags_moved": false,
+    "repacked": false
+  },
+  "implemented": {
+    "changed_files": [
+      "lib/xalg.xh",
+      "tests/test_dif_source_library_composition.py"
+    ],
+    "new_files": [
+      "tests/test_dif_source_library_numeric.py",
+      "examples/xalg_numeric_extensions.x",
+      "docs/decisions/0069-纯X-dif数值基础扩展切片.md",
+      "docs/evidence/assets/XStudio-xalg数值基础扩展-2026-12-31.png"
+    ],
+    "functions": {
+      "x_factorial": {
+        "signature": "dif x_factorial(n: int) -> int",
+        "negative_argument": 0,
+        "base": "0! = 1! = 1",
+        "implementation": "while product"
+      },
+      "x_fibonacci": {
+        "signature": "dif x_fibonacci(n: int) -> int",
+        "negative_argument": 0,
+        "base": "F(0)=0,F(1)=1",
+        "implementation": "while adjacent pair"
+      },
+      "x_is_prime": {
+        "signature": "dif x_is_prime(n: int) -> int",
+        "returns": "1 prime, 0 composite or n<2",
+        "implementation": "trial division d=2.. while d*d<=n"
+      },
+      "x_digit_sum": {
+        "signature": "dif x_digit_sum(n: int) -> int",
+        "implementation": "x_abs then decimal digit accumulation",
+        "negative": "absolute value used"
+      }
+    },
+    "compiler_or_runtime_changes": [],
+    "new_keywords": [],
+    "new_ast_or_ir_nodes": [],
+    "new_astdio_exports": [],
+    "host_calls_generated": [],
+    "composition": "explicit #xiflook<xdif.xh, xalg.xh>; xalg uses x_abs; no auto-loading",
+    "boundary_notes": [
+      "dif value return currently accepts numeric/str, not bool; x_is_prime returns int 1/0 rather than changing closure",
+      "results follow bounded int wrapped arithmetic for out-of-range outputs; factorial/fibonacci nonnegative domains",
+      "large loops are not guaranteed to terminate; no arbitrary precision or probabilistic primality",
+      "DSH-authored experimental source-library candidates, not frozen Aster-defined full standard library or ABI"
+    ]
+  },
+  "tests": {
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_dif_source_library_numeric tests.test_dif_source_library_composition tests.test_dif_source_library tests.test_xlang_dif_closure -v",
+      "ran": 22,
+      "result": "OK",
+      "seconds": 4.227,
+      "log": ".tmp/xalg-numeric-targeted.log",
+      "log_bytes": 8920,
+      "log_sha256": "535ca5843e3c6af52ceb36f95881deb11c5eaa94dbe22ac3acdc40dfbee6599c"
+    },
+    "new_numeric_only": 3,
+    "existing_xdif": 7,
+    "existing_composition": 4,
+    "existing_dif_closure": 8,
+    "full_final": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "log": ".tmp/xalg-numeric-full.log",
+      "log_bytes": 158676,
+      "log_sha256": "92d06121b45492865a9dfbb5bfc5dc6fa17139c485bd351f43a15a7289f4c736",
+      "ran": 534,
+      "seconds": 248.689,
+      "result": "OK (skipped=1)",
+      "passed": 533,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0
+    },
+    "first_attempt_failure": {
+      "code": "XV3104",
+      "message": "dif 返回类型仅支持数值类型或 str",
+      "followup": "XV2020: ifs/while 的条件需要 bool 值或比较表达式（== != < <= > >=）",
+      "cause": "initial x_is_prime declared -> bool and tests used it directly as condition; current closed-loop dif return types are numeric/str only",
+      "resolution": "kept dif closure unchanged; return int 1/0 and compare ==1 in condition test",
+      "preserved": "the first failures are recorded here and in ADR/evidence MD; first raw stdout may be truncated by tool display"
+    }
+  },
+  "native_example": {
+    "source": "examples/xalg_numeric_extensions.x",
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m xlang build examples\\xalg_numeric_extensions.x -o .tmp\\xalg_numeric_extensions.exe",
+    "backend": "native-x64",
+    "pe": ".tmp/xalg_numeric_extensions.exe",
+    "pe_bytes": 19456,
+    "pe_sha256": "a32c4e2bed08f4001522731fe77ada0e358fa6484b5f0b2e7220996363757d9d",
+    "returncode": 0,
+    "stderr_bytes": 0,
+    "stdout_bytes": 12,
+    "stdout_text": "120\n55\n1\n24\n",
+    "stdout_sha256": "6f8838714968934995f40d275db774bf1f736f54a6bbcd35f6314a72c7b00da0",
+    "build_log": ".tmp/xalg-numeric-example-build.log",
+    "build_log_sha256": "4dc561ab30e6e7d7f96b51ba927d55cb15c853de69e4969e52145492ef926398",
+    "run_record": ".tmp/xalg-numeric-native-run.json"
+  },
+  "studio": {
+    "status": "✓ 运行成功",
+    "tab": "xalg_numeric_extensions.x",
+    "shown_backend": "原生 x64 后端 · 自有首片",
+    "shown_pe_bytes": 19456,
+    "shown_exit": 0,
+    "screenshot": "docs/evidence/assets/XStudio-xalg数值基础扩展-2026-12-31.png",
+    "screenshot_bytes": 273565,
+    "screenshot_sha256": "24b4624a9175adc8e571023a9a9baea7f1c0e3f73174c645a7c1d1259f514ff1",
+    "screenshot_dimensions": [
+      1400,
+      900
+    ],
+    "capture_transcript": ".tmp/xalg-numeric-studio.json"
+  },
+  "storage": {
+    "predoc": {
+      "record": ".tmp/xalg-numeric-xdisk.json",
+      "checked_at": "2026-12-31T21:56:21+08:00",
+      "used_bytes": 1360008753,
+      "free_bytes": 155459162112,
+      "headroom_bytes": 48084979712,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
+    },
+    "postdoc": {
+      "record": ".tmp/xalg-numeric-postdoc-xdisk.json",
+      "checked_at": "2026-12-31T22:02:11+08:00",
+      "used_bytes": 1347321480,
+      "free_bytes": 155471896576,
+      "headroom_bytes": 48097714176,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
+    }
+  },
+  "release": {
+    "status": "pending_commit_push",
+    "feature_commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "pushed": false
+  },
+  "boundaries": [
+    "Default native supported X does not invoke GCC/g++/CPython nor link C runtime; this is not evidence of full language/library or fully independent Studio.",
+    "X Studio seed/GUI still use CPython/Tk and package runtime; C/Python fallback stays borrowed and labelled.",
+    "Experiment source library, not astdio export, new keyword, dynamic ABI, full standard library, G4, bootstrap or all-backend parity.",
+    "Old tags, old dist and xseed 0.3.0 WIP untouched; no repack; no downloads, third-party packages or paid cloud.",
+    "Early version; X Studio and generated programs are executables; no digital certificate."
+  ]
+}
