@@ -2,7 +2,7 @@
 
 - 日期：2027-01-01
 - 决策：ADR-0073
-- 状态：已实现并验证；功能提交已推送并核验，收据提交随后补齐
+- 状态：已实现并验证；功能与收据提交均已推送并核验
 - 版本：X v0.1.1 Beta / 软件 `0.1.1-beta` / 语言 X v0.1.1 / 语法代 X-0.1.3 / 兼容代 M-0.1.1 / IR `xcf-ir/0.2`
 
 ## 切片与边界
@@ -57,3 +57,4 @@
 
 - 功能提交 `41ae47588ed105e3d3961c0e3179a7bb1d2d69c4`（父 `c7093380d0e4abfce450aedb97886cbb31b77d36`）已推 Gitee/GitHub `main`；Gitee `git ls-remote` 与 GitHub API 回读均为同一 SHA，工作树将随收据提交清理。
 - 推送后快照 `.tmp/dictionary-keywords-postpush-xdisk.json`（2027-01-01T00:53:44+08:00）：X used 1,377,689,440 B、D free 155,441,082,368 B、headroom 48,066,899,968 B；quota 50,000,000,000 B / floor 107,374,182,400 B，ok/floor/baseline true，warnings=[]。未改版本/标签/旧dist/xseed WIP，未重打包。
+- **收据回执：** 收据提交 `5a8ad860bfe3228d21a88e1007889c1680a2c9d4`（父功能提交 `41ae47588ed105e3d3961c0e3179a7bb1d2d69c4`）已推 Gitee/GitHub `main`，两端回读同 SHA；工作树 clean。未移动旧标签、未重打包、未改 xseed 0.3.0 WIP。

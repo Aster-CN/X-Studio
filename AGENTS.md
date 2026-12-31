@@ -217,3 +217,4 @@
     0失败。三张真实Tk截图。仅字典/测试/文档，不改实现/AST/IR/后端/运行时/astdio导出/版本，
     旧标签/旧dist/xseed0.3 WIP不动、未重打包；仍不称所有关键字入典、完整原始库、G4或Studio独立。
     种子/GUI借CPython/Tk，默认受支持X native不借宿主；早期版本/可执行程序/无数字证书告知保留。
+- 三关键字入典发布回执：功能提交 `41ae47588ed105e3d3961c0e3179a7bb1d2d69c4` 已推 Gitee/GitHub `main` 同 SHA；收据提交 `5a8ad860bfe3228d21a88e1007889c1680a2c9d4` 已推两端同 SHA；worktree clean，旧版本/标签/旧dist/xseed0.3 WIP不动。

@@ -195,17 +195,19 @@
     }
   },
   "release": {
-    "status": "feature_pushed_receipt_pending",
+    "status": "verified_pushed_both_remotes",
     "feature_commit": "41ae47588ed105e3d3961c0e3179a7bb1d2d69c4",
     "parent": "c7093380d0e4abfce450aedb97886cbb31b77d36",
-    "receipt_commit": null,
-    "github_main": "41ae47588ed105e3d3961c0e3179a7bb1d2d69c4",
-    "gitee_main": "41ae47588ed105e3d3961c0e3179a7bb1d2d69c4",
+    "receipt_commit": "5a8ad860bfe3228d21a88e1007889c1680a2c9d4",
+    "github_main": "5a8ad860bfe3228d21a88e1007889c1680a2c9d4",
+    "gitee_main": "5a8ad860bfe3228d21a88e1007889c1680a2c9d4",
     "pushed": true,
     "old_tags_moved": false,
     "repacked": false,
     "xseed_wip_touched": false,
-    "receipt_pushed": false
+    "receipt_pushed": true,
+    "post_receipt_main": "5a8ad860bfe3228d21a88e1007889c1680a2c9d4",
+    "worktree_clean": true
   },
   "boundaries": [
     "字典条目为已有能力的说明，不是新实现；未改语言表面、AST/IR、后端或运行时。",
