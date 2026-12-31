@@ -119,3 +119,5 @@ floor 107,374,182,400 B；`ok/floor_ok/baseline_ok=true`，`over_baseline/experi
 X used **1,349,864,530 B**、D free **155,469,266,944 B**、headroom **48,095,084,544 B**；
 quota 50,000,000,000 B、floor 107,374,182,400 B；ok/floor/baseline=true，warnings=[]。
 used 变化含测试临时目录清理，不当作文档净增量。
+
+实际发布回执：功能提交 `7e7e578aebe816b3fd64cbb5fbbc03563a9934ef` 已推送 Gitee 与 GitHub `main`（父 `6d5a280`）。Gitee `git ls-remote` 与 GitHub API 回读均为同 SHA；未移动任何旧标签、未重打包、未改 xseed WIP。推送后 `.tmp/xalg-integer-foundations-postpush-xdisk.json`（2026-12-31T23:47:00+08:00）：X used **1,350,636,074 B**、D free **155,468,460,032 B**、headroom **48,094,277,632 B**，ok/floor_ok/baseline_ok=true。

@@ -4,7 +4,7 @@
   "date": "2026-12-31",
   "decision": "ADR-0070",
   "title": "用闭环纯 X dif 扩展 xalg 整数基础函数：符号、奇偶、数位计数、整数平方根与完全平方数",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "base_commit": "6d5a280f0cd58675552c11be3e729787f496cb75",
   "version": {
     "software": "0.1.1-beta",
@@ -177,11 +177,38 @@
       "floor_bytes": 107374182400,
       "reasons": [],
       "warnings": []
+    },
+    "postpush": {
+      "checked_at": "2026-12-31T23:47:00+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155468460032,
+      "need_bytes": 0,
+      "projected_free_bytes": 155468460032,
+      "headroom_bytes": 48094277632,
+      "projected_headroom_bytes": 48094277632,
+      "used_bytes": 1350636074,
+      "projected_used_bytes": 1350636074,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
     }
   },
   "release": {
-    "status": "pending",
-    "pushed": false
+    "status": "feature_pushed",
+    "pushed": true,
+    "feature_commit": "7e7e578aebe816b3fd64cbb5fbbc03563a9934ef",
+    "github_main": "7e7e578aebe816b3fd64cbb5fbbc03563a9934ef",
+    "gitee_main": "7e7e578aebe816b3fd64cbb5fbbc03563a9934ef",
+    "previous_main": "6d5a280f0cd58675552c11be3e729787f496cb75",
+    "old_tags_moved": false
   },
   "boundaries": [
     "Default native supported X does not invoke GCC/g++/CPython nor link C runtime; not evidence of full language/library or independent Studio.",
