@@ -111,3 +111,9 @@ Gitee `git ls-remote` 回读同 SHA；GitHub 授权接口回读 `github_main` �
 推送后 `.tmp/xalg-numeric-postpush-xdisk.json`（2026-12-31T22:05:58+08:00）：
 X used **1,348,039,368 B**，D free **155,471,142,912 B**，headroom **48,096,960,512 B**，
 `ok/floor_ok/baseline_ok=true`。旧标签、旧 dist、xseed 0.3.0 WIP 未动，未重打包。
+
+回执提交 `75707298c220bef592f1c04849542cd715d7dc4f` 已推 Gitee/GitHub `main`，
+两端回读同 SHA、父为 `ffa4f21ee3ea6e37e284ba017438439ca51f16fc`。收据推送后
+`.tmp/xalg-numeric-postreceipt-xdisk.json`（2026-12-31T22:07:47+08:00）：
+X used **1,348,309,758 B**，D free **155,470,864,384 B**，headroom **48,096,681,984 B**，
+`ok/floor_ok/baseline_ok=true`。

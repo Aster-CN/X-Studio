@@ -170,15 +170,28 @@
       "floor_ok": true,
       "baseline_ok": true,
       "warnings": []
+    },
+    "postreceipt": {
+      "record": ".tmp/xalg-numeric-postreceipt-xdisk.json",
+      "checked_at": "2026-12-31T22:07:47+08:00",
+      "used_bytes": 1348309758,
+      "free_bytes": 155470864384,
+      "headroom_bytes": 48096681984,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
     }
   },
   "release": {
-    "status": "receipt_pending_commit",
+    "status": "receipt_pushed",
     "feature_commit": "ffa4f21ee3ea6e37e284ba017438439ca51f16fc",
     "github_main": "ffa4f21ee3ea6e37e284ba017438439ca51f16fc",
     "gitee_main": "ffa4f21ee3ea6e37e284ba017438439ca51f16fc",
     "pushed": true,
-    "receipt_commit": null
+    "receipt_commit": "75707298c220bef592f1c04849542cd715d7dc4f"
   },
   "boundaries": [
     "Default native supported X does not invoke GCC/g++/CPython nor link C runtime; this is not evidence of full language/library or fully independent Studio.",
