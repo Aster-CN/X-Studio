@@ -174,7 +174,8 @@
     "gitee_main": "f2daf84955142b4f4af5b928d56971c18ef629c9",
     "pushed": true,
     "old_tags_unchanged": true,
-    "receipt_commit": null,
-    "notes": "Feature commit pushed to both project remotes; receipt follow-up commit pending."
+    "receipt_commit": "4296dc9cbaa11bff6cff93565741c920016436c0",
+    "notes": "Feature and receipt commits pushed and verified on both remotes; old tags/dist/xseed WIP unchanged.",
+    "final_docs_commit": "pending in same turn"
   }
 }

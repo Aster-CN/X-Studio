@@ -33,3 +33,5 @@
 文档落盘后 `.tmp/dictionary-io-headers-postdoc-xdisk.json`（2027-01-01T00:01:16+08:00）：X used **1,351,600,307 B**，D free **155,467,460,608 B**，headroom **48,093,278,208 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、warnings=[]。此快照与写文档前分别保留，不能把差额误当作净文档体积。功能提交 `f2daf84955142b4f4af5b928d56971c18ef629c9` 已推 Gitee 与 GitHub，两端 `main` 均核验同 SHA；父提交 `2c7d0dc5b2c2f005756b64059662dc744adf2c6d`。
 
 推送后 `.tmp/dictionary-io-headers-postpush-xdisk.json`（2027-01-01T00:03:07+08:00）：X used **1,352,320,648 B**，D free **155,466,711,040 B**，headroom **48,092,528,640 B**；ok/floor_ok/baseline_ok=true、over_baseline/experiment=false、warnings=[]。回执文档另提交并更新 JSON release 字段。
+
+发布回执文档提交 `4296dc9cbaa11bff6cff93565741c920016436c0` 已推 Gitee/GitHub 并核验两端同 SHA；最后仅把该回执 SHA 写回证据 JSON。旧标签、旧 dist 与 xseed 0.3.0 WIP 未改。
