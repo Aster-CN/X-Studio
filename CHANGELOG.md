@@ -24,6 +24,15 @@
 - **边界：** 是实验性 X-authored 源库首片，不是完整模块/动态库/标准库、不是自举或 Studio 独立。种子/GUI仍借 CPython/Tk；旧版本标识、标签、旧便携包与 xseed0.3 WIP不动，未重打包。见 [ADR-0067](docs/decisions/0067-用dif编写的原生源函数库首片xdif.md) 与 [证据](docs/evidence/X-v0.1.1-M-0.1.1-用dif编写的原生源函数库首片xdif-2026-12-29.md)。
 
 
+## 用闭环纯 X `dif` 补充 xalg 整数基础函数 · 2026-12-31（ADR-0070；默认原生与 X Studio 实跑，版本不变）
+
+**告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**
+
+- **纯 X 源库增量：** 在显式实验源库 `lib/xalg.xh` 加 `x_sign(n:int)->int`、`x_is_even(n:int)->int`、`x_digit_count(n:int)->int`、`x_isqrt(n:int)->int`、`x_is_perfect_square(n:int)->int`；仅用已经闭环的 `dif/int/比较/while/if`，无新关键字、内建、后端/运行时或 `astdio.xh` 导出改动。
+- **边界：** `dif` 当前只返回值域数值/str，五个函数返回 int 1/0，条件用法显式比较；`x_isqrt` 用 `mid <= n / mid` 二分整数下取整，覆盖 int 上界 2^32；有界 int 溢出/大循环仍按现行口径，不称任意精度/标准数学库/完整原始库。
+- **验证：** 新 integer-foundations 3 条，与 numeric 3、组合 4、xdif 7、dif 闭环 8 共 25 条定向通过；全量 **537 条中 536 过、1 既有 skip、0 失败/错误**。新示例默认 native-x64 PE 21,504B，exit0/stderr空、stdout 27B 十行；真实 X Studio 同十行成功。
+- **不变：** 版本 `X v0.1.1 Beta`／`X-0.1.3`／`M-0.1.1`／`xcf-ir/0.2`、旧标签/旧 dist、xseed 0.3.0 WIP 不动；只写 `D:\\office\\X`。种子/GUI 借 CPython/Tk，默认受支持 X 路径不借宿主；不称 Studio 完全独立/G4/自举。详见 [ADR-0070](docs/decisions/0070-纯X-dif整数基础补充切片.md) 与证据。
+
 ## 纯 X `dif` 基础数值扩展切片 · 2026-12-31（ADR-0069；默认原生与 X Studio 实跑，版本不变）
 
 **告知不变：这是早期版本；X Studio 与生成程序是可执行程序，我们没有数字证书。**

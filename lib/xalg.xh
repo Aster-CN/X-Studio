@@ -30,7 +30,7 @@ dif x_power(base: int, exponent: int) -> int:
         i = i + 1
     ruturn result
 
-## 以下四个是基础数值函数的 X-authored 补充切片。
+## 以下是基础数值函数的 X-authored 补充切片。
 ## 只使用已闭环的 dif、有界 int 与比较；不是新关键字或宿主 C/Python 函数。
 ## 当前值返回 dif 只允许数值/str（bool 返回为 XV3104），素数判断用 1/0 表示。
 ## 负数阶乘/负索引斐波那契约定返回 0，数位和按绝对值计算；
@@ -76,3 +76,51 @@ dif x_digit_sum(n: int) -> int:
         total = total + value % 10
         value = value / 10
     ruturn total
+
+## 以下五个是整数符号、奇偶、位数、整数平方根与完全平方数判断的补充切片。
+## 仍只使用已闭环 dif/int/比较/while；返回 int 的 1/0，不扩 bool 返回边界。
+## x_isqrt 对 n<=0 返回 0；n>0 在 [0, 2**32] 内二分求向下取整平方根，
+## 用 mid <= n / mid 避免 mid*mid 溢出。不是浮点 sqrt，不改变 ^// 字面量。
+
+dif x_sign(n: int) -> int:
+    if n < 0:
+        ruturn -1
+    if n > 0:
+        ruturn 1
+    ruturn 0
+
+dif x_is_even(n: int) -> int:
+    if n % 2 == 0:
+        ruturn 1
+    ruturn 0
+
+dif x_digit_count(n: int) -> int:
+    if n == 0:
+        ruturn 1
+    value = x_abs(n)
+    count = 0
+    while value > 0:
+        count = count + 1
+        value = value / 10
+    ruturn count
+
+dif x_isqrt(n: int) -> int:
+    if n <= 0:
+        ruturn 0
+    low = 1
+    high = 65536
+    answer = 0
+    while low <= high:
+        mid = (low + high) / 2
+        if mid <= n / mid:
+            answer = mid
+            low = mid + 1
+        else:
+            high = mid - 1
+    ruturn answer
+
+dif x_is_perfect_square(n: int) -> int:
+    root = x_isqrt(n)
+    if root * root == n:
+        ruturn 1
+    ruturn 0

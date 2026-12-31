@@ -50,6 +50,11 @@ class DifSourceLibraryCompositionTests(unittest.TestCase):
                 "x_fibonacci",
                 "x_is_prime",
                 "x_digit_sum",
+                "x_sign",
+                "x_is_even",
+                "x_digit_count",
+                "x_isqrt",
+                "x_is_perfect_square",
             ],
         )
 
@@ -87,6 +92,11 @@ class DifSourceLibraryCompositionTests(unittest.TestCase):
                 "x_fibonacci",
                 "x_is_prime",
                 "x_digit_sum",
+                "x_sign",
+                "x_is_even",
+                "x_digit_count",
+                "x_isqrt",
+                "x_is_perfect_square",
             ],
         )
         result = subprocess.run([str(exe)], capture_output=True, timeout=15)

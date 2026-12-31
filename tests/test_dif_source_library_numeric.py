@@ -45,6 +45,11 @@ class DifSourceLibraryNumericTests(unittest.TestCase):
                 "x_fibonacci",
                 "x_is_prime",
                 "x_digit_sum",
+                "x_sign",
+                "x_is_even",
+                "x_digit_count",
+                "x_isqrt",
+                "x_is_perfect_square",
             ],
         )
         # The official descriptor stays a partial basic-library record; these
