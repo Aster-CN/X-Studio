@@ -166,16 +166,30 @@
       "floor_ok": true,
       "baseline_ok": true,
       "warnings": []
+    },
+    "postreceipt": {
+      "record": ".tmp/xalg-postreceipt-xdisk.json",
+      "checked_at": "2026-12-31T21:45:50+08:00",
+      "used_bytes": 1345916613,
+      "free_bytes": 155473334272,
+      "headroom_bytes": 48099151872,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
     }
   },
   "release": {
-    "status": "feature_pushed_receipt_pending",
+    "status": "feature_and_receipt_pushed_verified",
     "feature_commit": "517af934c1272a2c8be1aa9a15377cf2d861b0fc",
     "feature_parent": "11a5102b12cd8ae4e5d3f40ee1d9f15ae624faa1",
-    "receipt_commit": null,
-    "github_main": "517af934c1272a2c8be1aa9a15377cf2d861b0fc",
-    "gitee_main": "517af934c1272a2c8be1aa9a15377cf2d861b0fc",
-    "pushed": true
+    "receipt_commit": "de5a51938c04b88f19135692eee087942e119970",
+    "github_main": "de5a51938c04b88f19135692eee087942e119970",
+    "gitee_main": "de5a51938c04b88f19135692eee087942e119970",
+    "pushed": true,
+    "receipt_parent": "517af934c1272a2c8be1aa9a15377cf2d861b0fc"
   },
   "boundaries": [
     "默认 native 受支持 X 子集不调用 GCC/g++/CPython 生成或执行，不链接 C 运行时或嵌入解释器；并非完整 X 或所有数值/后端一致。",

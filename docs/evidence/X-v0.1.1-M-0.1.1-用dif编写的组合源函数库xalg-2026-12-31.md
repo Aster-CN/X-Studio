@@ -110,4 +110,9 @@ D:\Dev\Python\python.exe -B -X utf8 -m xlang build examples\xalg_native_library.
 
 推送后 `xdisk --json`（2026-12-31T21:44:28+08:00）：X used 1,345,640,659 B、D free 155,473,625,088 B、headroom 48,099,442,688 B，ok/floor_ok/baseline_ok=true、warnings=[]。旧版本/标签、旧 `dist` 和 xseed0.3 WIP 未动，未重打包；无新下载、依赖、付费云或后台驻留。回执提交另记于账本/历史；本切片完成，但更广目标仍待继续。
 
+
+回执提交 `de5a51938c04b88f19135692eee087942e119970`（`docs: record xalg feature release receipt`，父 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`）已推 Gitee 与 GitHub main；Gitee ls-remote 与 GitHub 授权接口回读 `de5a51938c04b88f19135692eee087942e119970`，父为功能提交。回执提交后的 `xdisk --json`（2026-12-31T21:45:50+08:00）：X used 1,345,916,613 B、D free 155,473,334,272 B、headroom 48,099,151,872 B，ok/floor/baseline=true、warnings=[]。收据文件自身哈希不能再写进自身所在提交；最后仅更新本证据/账本/历史中的回执 SHA 与最终存储，不会再生成新的功能或产品变更。
+
 - 收到功能推送回执后 `.tmp/xalg-postpush-xdisk.json`（2026-12-31T21:44:28+08:00）：X used 1345640659 B、D free 155473625088 B、headroom 48099442688 B，ok/floor/baseline=true。
+
+- 回执提交推送后 `.tmp/xalg-postreceipt-xdisk.json`（2026-12-31T21:45:50+08:00）：X used 1345916613 B、D free 155473334272 B、headroom 48099151872 B，ok/floor/baseline=true。

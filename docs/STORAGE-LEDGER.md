@@ -970,3 +970,6 @@
 
 
 **xalg 功能发布回执（2026-12-31）：** 功能提交 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`（父 `11a5102b12cd8ae4e5d3f40ee1d9f15ae624faa1`）已推 Gitee 与 GitHub main，Gitee ls-remote 回读 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`，GitHub 授权接口回读 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`，父一致。推送后 `.tmp/xalg-postpush-xdisk.json`（2026-12-31T21:44:28+08:00）：X used **1,345,640,659 B**、D free **155,473,625,088 B**、headroom **48,099,442,688 B**；quota50,000,000,000/floor107,374,182,400，ok/floor_ok/baseline_ok=true、warnings=[]。旧标签/旧dist/xseed0.3 WIP不动，未重打包；早期版本/可执行程序/没有数字证书告知保留。
+
+
+**xalg 收据提交与最终存储（2026-12-31）：** 回执提交 `de5a51938c04b88f19135692eee087942e119970` （`docs: record xalg feature release receipt`）已推 GitHub/Gitee main，两端回读同 SHA、父为 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`。收据推送后 `.tmp/xalg-postreceipt-xdisk.json`（2026-12-31T21:45:50+08:00）：X used **1,345,916,613 B**、D free **155,473,334,272 B**、headroom **48,099,151,872 B**；quota50,000,000,000/floor107,374,182,400，ok/floor_ok/baseline_ok=true、warnings=[]。最后仅同步回执SHA（不改代码/版本/旧标签/旧dist/xseed WIP）。
