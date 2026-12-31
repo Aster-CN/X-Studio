@@ -1002,3 +1002,4 @@
   quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true，warnings=[]。
   运行验证仅写 `.tmp` 与本仓库，无新依赖、下载、付费云或系统修改；完整收据待文档落盘与推送后记录。
 - **三关键字入典文档落盘后（2027-01-01T00:51:19+08:00）：** `.tmp/dictionary-keywords-postdoc-xdisk.json`：X used **1,376,498,036 B**、D free **155,442,331,648 B**、headroom **48,068,149,248 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true、warnings=[]。仅为文档落盘快照；未下载/安装/付费/重打包。
+- **三关键字入典功能发布后（2027-01-01T00:53:44+08:00）：** 功能提交 `41ae47588ed105e3d3961c0e3179a7bb1d2d69c4`（父 `c7093380d0e4abfce450aedb97886cbb31b77d36`）已推 Gitee/GitHub `main` 并核验同 SHA；`.tmp/dictionary-keywords-postpush-xdisk.json`：X used **1,377,689,440 B**、D free **155,441,082,368 B**、headroom **48,066,899,968 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true、warnings=[]。未重打包，旧标签/旧dist/xseed0.3 WIP不动。

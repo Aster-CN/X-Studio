@@ -2,7 +2,7 @@
 
 - 日期：2027-01-01
 - 决策：ADR-0073
-- 状态：已实现并验证；发布回执待补
+- 状态：已实现并验证；功能提交已推送并核验，收据提交随后补齐
 - 版本：X v0.1.1 Beta / 软件 `0.1.1-beta` / 语言 X v0.1.1 / 语法代 X-0.1.3 / 兼容代 M-0.1.1 / IR `xcf-ir/0.2`
 
 ## 切片与边界
@@ -52,3 +52,8 @@
 - 功能/收据提交与两端 SHA 见同名 JSON 的 `release` 字段和后续追加回执；只写 `D:\office\X`。
 - 早期版本、可执行程序、没有数字证书；不要求关闭安全防护。默认 native 受支持 X
   不调用宿主编译器/解释器；X Studio 种子/GUI仍借 CPython/Tk，C/Python 回退借用边界不变。
+
+## 发布回执
+
+- 功能提交 `41ae47588ed105e3d3961c0e3179a7bb1d2d69c4`（父 `c7093380d0e4abfce450aedb97886cbb31b77d36`）已推 Gitee/GitHub `main`；Gitee `git ls-remote` 与 GitHub API 回读均为同一 SHA，工作树将随收据提交清理。
+- 推送后快照 `.tmp/dictionary-keywords-postpush-xdisk.json`（2027-01-01T00:53:44+08:00）：X used 1,377,689,440 B、D free 155,441,082,368 B、headroom 48,066,899,968 B；quota 50,000,000,000 B / floor 107,374,182,400 B，ok/floor/baseline true，warnings=[]。未改版本/标签/旧dist/xseed WIP，未重打包。
