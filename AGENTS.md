@@ -199,3 +199,8 @@
 ## 三（续）. 规则70：输入输出入口和已闭环源库头文件入字典（2026-12-31，ADR-0071）
 
 70. 按 Aster m27298“先闭环输入输出函数和头文件吧，其余的关键字，头文件，函数慢慢闭环并写入字典”：复核字典READY“输入输出”恰为printif/scunif/ifinput，与默认native实现/说明一致，不新增I/O代码、名字或关键字。`xlang/dictionary.py`新增READY `X 源库文件`条目`xdif.xh`（x_abs/x_gcd/x_repeat/x_clamp）与`xalg.xh`（13个纯X dif，显式`#xiflook<xdif.xh, xalg.xh>`依赖在前），列出与lib源定义逐行一致的签名、可用例与边界（谓词int1/0，不称bool返回；大阶乘/指数按实验口径环回不保证无限精度；x_isqrt非浮点sqrt）。字典29→31（28 READY+3边界）；不改astdio导出/编译器/运行时/后端/源函数/版本/旧标签/旧dist/xseedWIP。`tests/test_dictionary_io_headers.py`4条：I/O恰三项、头可搜、签名防漂移、两示例真实默认native编译运行（输出`9,6,ababab,100`与`-7,12,1024,120,1`）。合并dictionary/native_input定向27 OK，全量541中540过+1既有skip0fail（239.924s，log SHA-256 `2E04175C58746F24234ECA98625ACFA9E7BF24230EC902372FEC7BE159C17592`）。真实X Studio字典截图xalg匹配1/31。仍非完整原始库、全部关键字/头文件/函数入典、动态ABI、统一ABI、G4、自举或Studio完全独立；种子/GUI借CPython/Tk，早期版本/可执行程序/没有数字证书告知保留。
+
+
+## 三（续）. 规则71：数值类型与布尔入字典（2027-01-01，ADR-0072）
+
+71. 延续 Aster m27298“先闭环输入输出和头文件，其余慢慢闭环写入字典”。`xlang/dictionary.py`“类型”新增四个 READY 独立条目 `float`/`floats`/`double`/`bool`（不是 runtime 新功能，未改关键字、AST/IR、后端、运行时、`astdio.xh` 导出或版本）。float 写明 binary32/±2^32/同型算术/固定两位显示/显式转换向零截断/XRT04；floats 写明 binary64 和实测 `floats(1.065)→1.06` 与 `float(1.065)→1.07` 差异；double 是更名后的标准英文名，与 floats 不同标签，旧 `dabou` 已停用仅作历史，不得恢复第二入口；bool 写明四种字面量、条件只接受 bool、直接字面量仅显示保留或计算显示 True/False、str(bool) 后 printif 带可见双引号、0/1 不自动真假。新 `tests/test_dictionary_numeric_bool_types.py` 3条：READY/可搜、精度边界表述、四示例经默认 NativeBackend 自编译真运行；`tests/test_dictionary.py` 总31→35（32 READY +3 REFERENCE）。定向31 OK；全量 `Ran 544 tests in 229.220s / OK (skipped=1)`=543过1既有skip0失败。截图尝试抓错桌面窗口已失败留档，不采用为UI证据。版本仍旧；不称所有关键字/完整原始库/Studio完全独立；种子与GUI借CPython/Tk，默认native受支持X不借；旧标签/旧dist/xseed0.3 WIP不动，未重打包；证据 ADR-0072、同名MD/JSON。

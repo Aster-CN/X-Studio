@@ -205,6 +205,120 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
+        "float", "float · 有界单精度浮点", "类型", READY,
+        "binary32 · 闭区间 ±2^32 · 默认原生已实测",
+        "X-0.1.5 的 float 是 IEEE-754 binary32 有界浮点类型，范围 [-2^32, +2^32]。"
+        "默认原生 native-x64 后端直接生成 SSE 指令，不调用宿主浮点库。"
+        "float、floats、double 是不同类型：可跨数值类型比较，但算术两边须同型；"
+        "int/loint 转 float 超出 ±2^32 会运行期报 XRT04。",
+        syntax=(
+            "float(1.25)       ← 显式构造；也可用 float(数值表达式)",
+            "带小数点/十进制指数的普通字面量默认是 float",
+            "同型 + - * / 与一元负号；float / float(0.0) 会运行期报错",
+            "int(float(-2.6)) → -2     ← 向零截断",
+            "printif(float(1.0) / float(3.0)) → 0.33",
+        ),
+        example=r"""
+            #xiflook<>
+            a = float(1.25)
+            printif(a * 2.0)
+            printif(float(1.0) / float(3.0))
+            printif(int(float(-2.6)))
+        """,
+        notes=(
+            "float 的可见数值固定两位小数（四舍五入参照已实测口径），例如 1.065 可显示为 1.07；不是宿主文本。",
+            "显式 int(float(表达式)) 或 loint(float(表达式)) 向零截断一次，例如 15.6→15、-2.6→-2。",
+            "float 的运算结果越出 ±2^32 或除零会运行期报错，不回绕、不隐式升级为 floats/double。",
+            "binary32 的舍入/宽度与 binary64 不同；需要双精度请显式用 floats(...) 或 double(...)。",
+        ),
+    ),
+    _entry(
+        "floats", "floats · 有界双精度浮点", "类型", READY,
+        "binary64 · 闭区间 ±2^32 · 默认原生已实测",
+        "X-0.1.5 的 floats 是 IEEE-754 binary64 有界浮点类型，范围 [-2^32, +2^32]。"
+        "它由默认原生 x64 后端直接生成机器码；与 float 一样参与有界算术、比较、"
+        "向零截断的整数转换和两位小数输出。floats 与 double 都使用 binary64，"
+        "但保留为不同类型标签；同型算术，跨型比较。",
+        syntax=(
+            "floats(2.25)      ← 显式构造 binary64；也可 floats(数值表达式)",
+            "floats(1.065) → 1.06   ← 按 binary64 数值与已实测舍入显示",
+            "floats(-1.25) + floats(0.5) → -0.75",
+            "floats(4294967296)  ← 闭区间的上端点可表示",
+            "loint(floats(-15.6)) → -15   ← 向零截断",
+        ),
+        example=r"""
+            #xiflook<>
+            a = floats(2.25)
+            printif(a + floats(0.5))
+            printif(str(floats(-1.25)))
+            printif(loint(floats(-15.6)))
+        """,
+        notes=(
+            "floats 是显式双精度入口；不要与 float（单精度）或旧历史名 dabou（已更名/停用）混用。",
+            "binary64 与 binary32 的舍入可能不同，例如 floats(1.065) 显示 1.06，而 float(1.065) 显示 1.07。",
+            "普通 + - * / 与一元负号须同型；越界、除零会运行期报错，不自动转换为 double。",
+            "str(floats(...)) 得到两位小数的文本；printif(str(数值文本)) 不再额外加引号。",
+        ),
+    ),
+    _entry(
+        "double", "double · 标准名双精度浮点", "类型", READY,
+        "binary64 · 闭区间 ±2^32 · 默认原生已实测",
+        "X-0.1.5 按 Aster 指示把旧关键字 dabou 更名为标准英文 double。"
+        "double 是独立的 binary64 有界浮点类型（±2^32），与 floats 同宽度但类型标签不同；"
+        "默认原生直接编码，支持同型算术、比较、显式转换和两位小数显示。",
+        syntax=(
+            "double(3.5)        ← 推荐新标准名；旧 dabou(...) 不再接受",
+            "double(-7.0) / double(2.0) → -3.50",
+            "double(0.335) → 0.34；double(2.675) → 2.67",
+            "int(double(-2.6)) → -2   ← 向零截断",
+            "dabou(...)         ← 历史名，已更名/停用，不是别名",
+        ),
+        example=r"""
+            #xiflook<>
+            printif(double(0.335))
+            printif(double(-7.0) / double(2.0))
+            printif(int(double(-2.6)))
+        """,
+        notes=(
+            "double 用于承接标准英文命名；当前保留 floats 作为既有显式入口，但二者是不同类型标签，不是别名。",
+            "旧 dabou 只作为历史资料保留，不再注册为关键字或转换函数；使用会报未知调用，不悄悄映射。",
+            "double 不改变 float/floats 的有界范围或已实测舍入输出；不表示所有双精度函数/库已实现。",
+            "binary64 表示不适用于整数无限精度；越界、除零运行期报错。",
+        ),
+    ),
+    _entry(
+        "bool", "bool · 布尔真假", "类型", READY,
+        "比较/逻辑结果 · true/false · 默认原生已实测",
+        "X-0.1.5 的 bool 有 true/True 与 false/False 两组布尔字面量，仅首字母大小写可选；"
+        "比较式和逻辑运算的结果是 bool，可作为 if/elif/ifs/while 条件。"
+        "条件只接受布尔结果，整数 0/1 不自动当成真假；布尔不是整数 1/0。",
+        syntax=(
+            "flag = True；other = false  ← 直接字面量首字母大小写可保留",
+            "printif(True) → True；printif(false) → false",
+            "printif(1 < 2) → True      ← 计算所得默认首字母大写",
+            "printif(str(True)) → \"True\"（双引号属于可见输出）",
+            "if flag: ...；while flag: ...  ← 仅接受 bool 条件",
+        ),
+        example=r"""
+            #xiflook<>
+            flag = True
+            count = 0
+            while flag:
+                count = count + 1
+                if count == 2:
+                    flag = False
+            printif(flag)
+            printif(str(flag))
+            printif(count < 3)
+        """,
+        notes=(
+            "只有 true/True、false/False 这四种拼写；tRue 等混合大小写不是合法字面量，普通赋值也不能把整数自动变成 bool。",
+            "printif 的直接布尔字面量保留传入的大小写；比较、逻辑结果、存入变量或函数返回后再显示用 True/False。",
+            "str(bool) 得到文本 True/False；printif(str(bool)) 显示带双引号的 \"True\"/\"False\"（字面量来源保留大小写）。",
+            "支持逻辑运算符 &&/||/! 与 and/or/not；逻辑与比较产生的都是 bool，与位/链接运算符不同。",
+        ),
+    ),
+    _entry(
         "str", "str · 文本与转义", "类型", READY,
         "字符串字面量 · 拼接 · == / !=",
         "str 表示文本。可以用单引号或双引号写单行文本，或用三引号写跨行文本；用 + 拼接两个 str，"

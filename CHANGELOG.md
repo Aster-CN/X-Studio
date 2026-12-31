@@ -3,6 +3,16 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## 数值类型与布尔条目写入语言字典 · 2027-01-01（ADR-0072；版本不变）
+
+- 按 Aster 的逐步闭环方向，在 `xlang/dictionary.py` 新增四个独立 READY 类型条目：
+  - `float`：binary32，闭区间 ±2^32，两位小数显示与向零截断；
+  - `floats`：binary64，闭区间 ±2^32，并标注与 float 的实测舍入差异；
+  - `double`：Aster 更名后的标准英文类型名，旧 `dabou` 已停用；
+  - `bool`：四种字面量拼写、bool 条件、计算显示与 `str(bool)` 可见引号口径。
+- 字典总数 31→35（32 READY + 3 REFERENCE）；四个内嵌示例默认 native-x64 实跑通过。新测试 3 条，合并定向 31 条 OK；全量 544 条中 543 过 + 1 既有 skip、0 失败/错误。
+- 只补字典/测试/文档，不改语言表面或运行时。仍为早期版本；种子/GUI 借 CPython/Tk，不是完整原始库、独立 Studio、G4 或自举。旧标签/旧 dist/xseed 0.3.0 WIP 未动，未重打包。
+
 ## 输入输出复核与已闭环源库头入字典 · 2026-12-31（ADR-0071；版本不变）
 
 - 按 Aster 先闭环输入输出函数和头文件。确认 printif/scunif/ifinput 三个 READY 入口与实现/说明一致，不改 I/O 运行时。

@@ -1,0 +1,136 @@
+{
+  "schema": "x-slice-evidence/1",
+  "date": "2027-01-01",
+  "timezone": "Asia/Shanghai",
+  "slice": "dictionary-numeric-bool-types",
+  "decision": "ADR-0072",
+  "status": "implemented_verified_pending_commit",
+  "version": {
+    "software": "X v0.1.1 Beta",
+    "software_version": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "head_before_commit": "68f33f429cdb7336433d3b4f7d16d4d2cb06b7f0",
+  "scope": {
+    "kind": "dictionary_documentation_and_regression_only",
+    "changed": [
+      "xlang/dictionary.py",
+      "tests/test_dictionary.py"
+    ],
+    "added": [
+      "tests/test_dictionary_numeric_bool_types.py"
+    ],
+    "runtime_changed": false,
+    "language_surface_changed": false,
+    "astdio_exports_changed": false,
+    "repacked": false
+  },
+  "dictionary": {
+    "total": 35,
+    "ready": 32,
+    "reference": 3,
+    "new_ready_keys": [
+      "float",
+      "floats",
+      "double",
+      "bool"
+    ],
+    "category": "类型",
+    "examples": {
+      "float": "2.50\n0.33\n-2\n",
+      "floats": "2.75\n-1.25\n-15\n",
+      "double": "0.34\n-3.50\n-2\n",
+      "bool": "False\n\"False\"\nTrue\n"
+    }
+  },
+  "verification": {
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_dictionary_numeric_bool_types tests.test_dictionary tests.test_astdio_audit tests.test_dictionary_io_headers -v",
+      "result": "Ran 31 tests in 52.847s / OK",
+      "exit_code": 0,
+      "log": ".tmp/dictionary-types-targeted.log",
+      "log_sha256": "EB9260C62E6AD2E145912B26F07D85F580EA2585245B72EEDF8B9C07BE9C32EC"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "result": "Ran 544 tests in 229.220s / OK (skipped=1)",
+      "tests": 544,
+      "passed": 543,
+      "skipped_existing": 1,
+      "failed": 0,
+      "errors": 0,
+      "exit_code": 0,
+      "log": ".tmp/dictionary-types-full.log",
+      "log_sha256": "4693008AC98F61DBF2DFCD88926145FD12CF726C471534868D0BC37D4D068D8F"
+    },
+    "new_test_file": "tests/test_dictionary_numeric_bool_types.py",
+    "new_test_count": 3,
+    "example_backend": "Compiler(NativeBackend()).build_ir",
+    "screenshot": {
+      "used_as_evidence": false,
+      "reason": "ImageGrab captured an unrelated desktop window; no UI-pass claim from this image.",
+      "rejected_temp": ".tmp/dictionary-double-header.png"
+    }
+  },
+  "storage_pre_doc": {
+    "checked_at": "2027-01-01T00:22:01+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 155465981952,
+    "need_bytes": 0,
+    "projected_free_bytes": 155465981952,
+    "headroom_bytes": 48091799552,
+    "projected_headroom_bytes": 48091799552,
+    "used_bytes": 1353036473,
+    "projected_used_bytes": 1353036473,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  },
+  "release": {
+    "feature_commit": null,
+    "receipt_commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "pushed": false,
+    "old_tags_moved": false,
+    "xseed_wip_touched": false
+  },
+  "boundaries": [
+    "Only dictionary entries/tests/docs closed; not all keywords/functions/headers are in the dictionary.",
+    "Default native-x64 compiles supported X without GCC/g++/CPython; seed/GUI still borrow CPython/Tk.",
+    "Early version, executable program, no digital certificate; not full original library, G4, or bootstrap."
+  ],
+  "storage_post_doc": {
+    "checked_at": "2027-01-01T00:24:21+08:00",
+    "root": "D:\\office\\X",
+    "drive": "D:\\",
+    "experiment_tag": null,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "over_baseline": false,
+    "experiment": false,
+    "free_bytes": 155465940992,
+    "need_bytes": 0,
+    "projected_free_bytes": 155465940992,
+    "headroom_bytes": 48091758592,
+    "projected_headroom_bytes": 48091758592,
+    "used_bytes": 1353067939,
+    "projected_used_bytes": 1353067939,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "reasons": [],
+    "warnings": []
+  }
+}
