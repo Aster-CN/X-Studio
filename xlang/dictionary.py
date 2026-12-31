@@ -861,6 +861,74 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         example_file="astdio.xh",
     ),
     _entry(
+        "xdif.xh", "xdif.xh · 纯 X dif 数值与文本源库", "X 源库文件", READY,
+        "4 个纯 X dif · 显式包含 · 默认原生已实测 · 不是 astdio 导出",
+        "X-0.1.5 实验源库：x_abs、x_gcd、x_repeat、x_clamp 全部用 X 的 dif 定义，"
+        "经自有前端、静态检查、IR 与默认原生 x64 后端编进当前程序。"
+        "空的 X 头不会加载它；需要写 #xiflook<xdif.xh>。它没有内建、动态库 ABI "
+        "或跨语言自动链接承诺，也不是 astdio.xh 的导出。",
+        syntax=(
+            "#xiflook<xdif.xh>   ← 必须显式填写的 X 源库头",
+            "dif x_abs(n: int) -> int:",
+            "dif x_gcd(a: int, b: int) -> int:",
+            "dif x_repeat(text: str, count: int) -> str:",
+            "dif x_clamp(value: int, low: int, high: int) -> int:",
+        ),
+        example=r"""
+            #xiflook<xdif.xh>
+            printif(x_abs(-9))
+            printif(x_gcd(84, 30))
+            printif(x_repeat("ab", 3))
+            printif(x_clamp(120, 0, 100))
+        """,
+        notes=(
+            "来源：lib/xdif.xh 的当前源定义；本条目让已闭环的实验源库可从 X Studio 字典发现。",
+            "x_abs/x_gcd 接受有界 int；x_repeat 的 count 为负数时按当前实验实现返回空串，超大重复受运行时内存限制，不能保证无界分配。",
+            "x_clamp 的边界顺序由传入值决定；本库是实验源码函数，不是 C/Python 原生兼容 ABI 的桥接符号。",
+            "仍借 CPython/Tk 启动 X Studio；编译此示例的 X 模式默认走 native-x64，不调用 g++、GCC 或 Python 宿主编译。",
+        ),
+        example_file="xdif_native_library.x",
+    ),
+    _entry(
+        "xalg.xh", "xalg.xh · 纯 X dif 算法源库", "X 源库文件", READY,
+        "13 个纯 X dif · 依赖 xdif.xh · 显式含两个头 · 默认原生已实测 · 不是 astdio 导出",
+        "X-0.1.5 实验算法源库：x_min、x_max、x_lcm、x_power、x_factorial、x_fibonacci、"
+        "x_is_prime、x_digit_sum、x_sign、x_is_even、x_digit_count、x_isqrt、"
+        "x_is_perfect_square 全部由 X 的 dif 定义。xalg.xh 依赖 xdif.xh 的 x_abs/x_gcd，"
+        "当前必须显式写 #xiflook<xdif.xh, xalg.xh>；不是 astdio.xh 导出、内建函数或动态库。",
+        syntax=(
+            "#xiflook<xdif.xh, xalg.xh>   ← 当前显式依赖顺序，xdif 在前",
+            "dif x_min(a: int, b: int) -> int:",
+            "dif x_max(a: int, b: int) -> int:",
+            "dif x_lcm(a: int, b: int) -> int:",
+            "dif x_power(base: int, exponent: int) -> int:",
+            "dif x_factorial(n: int) -> int:",
+            "dif x_fibonacci(n: int) -> int:",
+            "dif x_is_prime(n: int) -> int:",
+            "dif x_digit_sum(n: int) -> int:",
+            "dif x_sign(n: int) -> int:",
+            "dif x_is_even(n: int) -> int:",
+            "dif x_digit_count(n: int) -> int:",
+            "dif x_isqrt(n: int) -> int:",
+            "dif x_is_perfect_square(n: int) -> int:",
+        ),
+        example=r"""
+            #xiflook<xdif.xh, xalg.xh>
+            printif(x_min(-7, 3))
+            printif(x_lcm(4, 6))
+            printif(x_power(2, 10))
+            printif(x_factorial(5))
+            printif(x_is_prime(97))
+        """,
+        notes=(
+            "来源：lib/xalg.xh 的当前源定义；函数均为有界 int 的数值算法，不调用宿主数学库。",
+            "x_is_* 函数按已确认约定返回 int 的 1/0，因为当前值返回 dif 尚无 bool 返回类型；不要写成 bool 函数或直接当条件拼接。",
+            "本轮实测按当前原生算术口径；lib/xalg.xh 注释说明大阶乘、大指数等超出 int 范围的结果会环回，不保证无限精度数学值。",
+            "x_isqrt 面向非负输入，x_digit_count/x_digit_sum 的负数边界按 lib/xalg.xh 当前实验契约；完整实测与限制见证据包。",
+        ),
+        example_file="xalg_native_library.x",
+    ),
+    _entry(
         "asdrd.xh", "asdrd.xh · 一般权限内核编译库", "内核编译库", REFERENCE,
         "Aster 第一手文件级角色 · 成员尚未定义 · 本版不可导入",
         "Aster 点名的两份内核编译库文件之一，原文角色为“一般权限内核编译库”。"
