@@ -4,7 +4,7 @@
   "timezone": "Asia/Shanghai",
   "slice": "dictionary-numeric-bool-types",
   "decision": "ADR-0072",
-  "status": "implemented_verified_pushed_receipt_pending",
+  "status": "implemented_verified_pushed",
   "version": {
     "software": "X v0.1.1 Beta",
     "software_version": "0.1.1-beta",
@@ -100,12 +100,13 @@
   "release": {
     "feature_commit": "b23c48cd8d1e1a171eb76d7e86ba721760f93976",
     "parent": "68f33f430f4e231777b4bd7088e8439e8748d895",
-    "receipt_commit": null,
-    "github_main": "b23c48cd8d1e1a171eb76d7e86ba721760f93976",
-    "gitee_main": "b23c48cd8d1e1a171eb76d7e86ba721760f93976",
+    "receipt_commit": "a26f003f95e719e38e94f269397cb8b0e469552e",
+    "github_main": "a26f003f95e719e38e94f269397cb8b0e469552e",
+    "gitee_main": "a26f003f95e719e38e94f269397cb8b0e469552e",
     "pushed": true,
     "old_tags_moved": false,
-    "xseed_wip_touched": false
+    "xseed_wip_touched": false,
+    "receipt_pushed": true
   },
   "boundaries": [
     "Only dictionary entries/tests/docs closed; not all keywords/functions/headers are in the dictionary.",

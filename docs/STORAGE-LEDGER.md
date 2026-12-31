@@ -995,3 +995,4 @@
 - 文档落盘后 `.tmp/dictionary-types-postdoc-xdisk.json`（2027-01-01T00:24:21+08:00）：X used **1,353,067,939 B**、D free **155,465,940,992 B**、headroom **48,091,758,592 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true、warnings=[]。仅为落盘快照，未下载/安装/付费。
 
 - **数值类型与布尔入字典发布后（2027-01-01T00:26:23+08:00）：** 功能提交 `b23c48cd8d1e1a171eb76d7e86ba721760f93976`（父 `68f33f430f4e231777b4bd7088e8439e8748d895`）已推 Gitee/GitHub `main` 并核验同 SHA；`.tmp/dictionary-types-postpush-xdisk.json`：X used **1,355,356,418 B**、D free **155,465,416,704 B**、headroom **48,091,234,304 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true、warnings=[]。未重打包，旧标签、旧 dist、xseed 0.3.0 WIP 不动。
+- **数值类型与布尔入字典收据提交后：** 收据提交 `a26f003f95e719e38e94f269397cb8b0e469552e` 已推 Gitee/GitHub `main` 并核验同 SHA；未新增下载、依赖安装、付费云调用、重打包或系统改动。X 仍低于 50GB 基线、D free 高于 100GiB 底线。
