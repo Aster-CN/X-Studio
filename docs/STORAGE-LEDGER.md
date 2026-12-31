@@ -967,3 +967,6 @@
 - 首轮全量531条1失败（既有Alt+C取消测试高负载下0.25秒未及子进程输出）日志 `.tmp/xalg-full.log` 保留，SHA-256 `51A2D90D…`；等待调为1秒后三轮定向通过，最终全量 `.tmp/xalg-full-final.log` 531条中530过+1既有skip、0失败/错误（254.767s），SHA-256 `7329E75A75CF353C1E462A55F2F3BE742BAF01BC632E834354519627EA890218`。
 - 写文档前 `xdisk --json`（2026-12-31T21:28:20+08:00）：X used **1,344,203,777 B**、D free **155,475,116,032 B**、headroom **48,100,933,632 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor/baseline=true，warnings=[]。仍非完整原始库/全后端一致/G4/自举/Studio完全独立；种子/GUI借CPython/Tk，C/Python回退边界不变。
 - 文档写后 `.tmp/xalg-postdoc-xdisk.json`（2026-12-31T21:41:46+08:00）：X used **1,344,891,119 B**、D free **155,474,411,520 B**、headroom **48,100,229,120 B**；ok/floor_ok/baseline_ok=true、warnings=[]。较写前变化含文档/截图/日志，不冒称外部下载。旧dist/旧标签/xseed0.3WIP不动。
+
+
+**xalg 功能发布回执（2026-12-31）：** 功能提交 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`（父 `11a5102b12cd8ae4e5d3f40ee1d9f15ae624faa1`）已推 Gitee 与 GitHub main，Gitee ls-remote 回读 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`，GitHub 授权接口回读 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`，父一致。推送后 `.tmp/xalg-postpush-xdisk.json`（2026-12-31T21:44:28+08:00）：X used **1,345,640,659 B**、D free **155,473,625,088 B**、headroom **48,099,442,688 B**；quota50,000,000,000/floor107,374,182,400，ok/floor_ok/baseline_ok=true、warnings=[]。旧标签/旧dist/xseed0.3 WIP不动，未重打包；早期版本/可执行程序/没有数字证书告知保留。

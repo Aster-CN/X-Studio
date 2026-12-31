@@ -4,7 +4,7 @@
   "date": "2026-12-31",
   "decision": "ADR-0068",
   "title": "用 dif 编写的组合源函数库 xalg.xh：默认原生与 X Studio 验收",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "base_commit": "11a5102b12cd8ae4e5d3f40ee1d9f15ae624faa1",
   "version": {
     "software": "0.1.1-beta",
@@ -153,14 +153,29 @@
       "floor_ok": true,
       "baseline_ok": true,
       "warnings": []
+    },
+    "postpush": {
+      "record": ".tmp/xalg-postpush-xdisk.json",
+      "checked_at": "2026-12-31T21:44:28+08:00",
+      "used_bytes": 1345640659,
+      "free_bytes": 155473625088,
+      "headroom_bytes": 48099442688,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
     }
   },
   "release": {
-    "status": "pending_commit_and_push",
-    "feature_commit": null,
+    "status": "feature_pushed_receipt_pending",
+    "feature_commit": "517af934c1272a2c8be1aa9a15377cf2d861b0fc",
+    "feature_parent": "11a5102b12cd8ae4e5d3f40ee1d9f15ae624faa1",
     "receipt_commit": null,
-    "github_main": null,
-    "gitee_main": null
+    "github_main": "517af934c1272a2c8be1aa9a15377cf2d861b0fc",
+    "gitee_main": "517af934c1272a2c8be1aa9a15377cf2d861b0fc",
+    "pushed": true
   },
   "boundaries": [
     "默认 native 受支持 X 子集不调用 GCC/g++/CPython 生成或执行，不链接 C 运行时或嵌入解释器；并非完整 X 或所有数值/后端一致。",

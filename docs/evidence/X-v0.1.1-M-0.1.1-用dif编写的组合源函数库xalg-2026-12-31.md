@@ -106,4 +106,8 @@ D:\Dev\Python\python.exe -B -X utf8 -m xlang build examples\xalg_native_library.
 
 ## 7. 发布回执
 
-待提交；推送后在此写入功能提交、回执提交、GitHub/Gitee `main` 回读与最终存储快照。
+功能提交 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`（`feat(xlang): add pure-X dif composition library xalg`），父 `11a5102b12cd8ae4e5d3f40ee1d9f15ae624faa1`。已于 2026-12-31 推送 Gitee 与 GitHub `main`：Gitee `git push gitee HEAD:main` 成功，`git ls-remote gitee refs/heads/main` 回读 `517af934c1272a2c8be1aa9a15377cf2d861b0fc`；GitHub 用既有 `.tmp/github_api_push_json_decode.py` 经授权的 push API 写入并回读 `github_main=517af934c1272a2c8be1aa9a15377cf2d861b0fc`，父提交一致。
+
+推送后 `xdisk --json`（2026-12-31T21:44:28+08:00）：X used 1,345,640,659 B、D free 155,473,625,088 B、headroom 48,099,442,688 B，ok/floor_ok/baseline_ok=true、warnings=[]。旧版本/标签、旧 `dist` 和 xseed0.3 WIP 未动，未重打包；无新下载、依赖、付费云或后台驻留。回执提交另记于账本/历史；本切片完成，但更广目标仍待继续。
+
+- 收到功能推送回执后 `.tmp/xalg-postpush-xdisk.json`（2026-12-31T21:44:28+08:00）：X used 1345640659 B、D free 155473625088 B、headroom 48099442688 B，ok/floor/baseline=true。
