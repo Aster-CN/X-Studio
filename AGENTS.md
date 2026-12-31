@@ -205,3 +205,15 @@
 
 71. 延续 Aster m27298“先闭环输入输出和头文件，其余慢慢闭环写入字典”。`xlang/dictionary.py`“类型”新增四个 READY 独立条目 `float`/`floats`/`double`/`bool`（不是 runtime 新功能，未改关键字、AST/IR、后端、运行时、`astdio.xh` 导出或版本）。float 写明 binary32/±2^32/同型算术/固定两位显示/显式转换向零截断/XRT04；floats 写明 binary64 和实测 `floats(1.065)→1.06` 与 `float(1.065)→1.07` 差异；double 是更名后的标准英文名，与 floats 不同标签，旧 `dabou` 已停用仅作历史，不得恢复第二入口；bool 写明四种字面量、条件只接受 bool、直接字面量仅显示保留或计算显示 True/False、str(bool) 后 printif 带可见双引号、0/1 不自动真假。新 `tests/test_dictionary_numeric_bool_types.py` 3条：READY/可搜、精度边界表述、四示例经默认 NativeBackend 自编译真运行；`tests/test_dictionary.py` 总31→35（32 READY +3 REFERENCE）。定向31 OK；全量 `Ran 544 tests in 229.220s / OK (skipped=1)`=543过1既有skip0失败。截图尝试抓错桌面窗口已失败留档，不采用为UI证据。版本仍旧；不称所有关键字/完整原始库/Studio完全独立；种子与GUI借CPython/Tk，默认native受支持X不借；旧标签/旧dist/xseed0.3 WIP不动，未重打包；功能提交 `b23c48c` 已推 Gitee/GitHub `main` 并核验同 SHA。证据 ADR-0072、同名MD/JSON。
 - 数值类型/布尔入典收据提交 `a26f003f95e719e38e94f269397cb8b0e469552e` 已推 GitHub/Gitee main 同 SHA；功能提交 b23c48cd8d1e1a171eb76d7e86ba721760f93976，工作树 clean。
+
+## 三（续）. 规则72：`break`/`continue`/`^//` 入 X Studio 语言字典（2027-01-01，ADR-0073）
+
+72. 按 Aster m27298 逐步闭环入典，在 `xlang/dictionary.py` 给已确认且默认 native/cpp 已实现的
+    `break`、`continue`、`^//` 各立 READY 独立条目。`break` 只能单独在最内层 `for`/`while` 体，
+    退出当前循环而非函数/外层；`continue` 跳过当前轮剩余，while回条件/for正常步进后检查；
+    `^//` 是固定√2字面量，默认float(binary32)，floats/double可显式binary64，非通用开方/按位。
+    新增 `tests/test_dictionary_keywords.py`3条，真实默认 native 三例编译运行；字典35→38
+    （35 READY+3 REF）；空白搜索 # 在首，A/S展开默认不变。定向43 OK，全量547中546过+1既有skip
+    0失败。三张真实Tk截图。仅字典/测试/文档，不改实现/AST/IR/后端/运行时/astdio导出/版本，
+    旧标签/旧dist/xseed0.3 WIP不动、未重打包；仍不称所有关键字入典、完整原始库、G4或Studio独立。
+    种子/GUI借CPython/Tk，默认受支持X native不借宿主；早期版本/可执行程序/无数字证书告知保留。

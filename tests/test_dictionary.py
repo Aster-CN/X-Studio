@@ -80,7 +80,7 @@ class DictionaryDataTests(unittest.TestCase):
         self.assertIn("定义已登记 · 本版尚未实现", plain)
 
     def test_astdio_is_experimentally_ready_while_kernel_libraries_stay_reference(self) -> None:
-        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 35)
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 38)
         for key in ("astdio.xh", "asdrd.xh", "asdrt.xh"):
             entry = xd.find_entry(key)
             self.assertIsNotNone(entry, key)
@@ -325,7 +325,12 @@ class DictionaryUiTests(unittest.TestCase):
         ]
         letters = sorted({entry.initial for entry in xd.DICTIONARY_ENTRIES})
         self.assertEqual([letter for _index, letter in headers], letters)
-        self.assertTrue(window.index_list.get(0).startswith(" ▼  A"))
+        # The new fixed literal ^// belongs to the leading punctuation stack;
+        # only A and S start expanded, so it is compact by default.
+        self.assertEqual(headers[0][1], "#")
+        self.assertTrue(window.index_list.get(0).startswith(" ▶  #"))
+        a_row = next(index for index, letter in headers if letter == "A")
+        self.assertTrue(window.index_list.get(a_row).startswith(" ▼  A"))
         s_row = next(index for index, letter in headers if letter == "S")
         self.assertIn("▼  S", window.index_list.get(s_row))
         # A and S start open; other stacks are compact headers.

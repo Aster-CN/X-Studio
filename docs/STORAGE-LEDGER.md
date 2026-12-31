@@ -996,3 +996,9 @@
 
 - **数值类型与布尔入字典发布后（2027-01-01T00:26:23+08:00）：** 功能提交 `b23c48cd8d1e1a171eb76d7e86ba721760f93976`（父 `68f33f430f4e231777b4bd7088e8439e8748d895`）已推 Gitee/GitHub `main` 并核验同 SHA；`.tmp/dictionary-types-postpush-xdisk.json`：X used **1,355,356,418 B**、D free **155,465,416,704 B**、headroom **48,091,234,304 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true、warnings=[]。未重打包，旧标签、旧 dist、xseed 0.3.0 WIP 不动。
 - **数值类型与布尔入字典收据提交后：** 收据提交 `a26f003f95e719e38e94f269397cb8b0e469552e` 已推 Gitee/GitHub `main` 并核验同 SHA；未新增下载、依赖安装、付费云调用、重打包或系统改动。X 仍低于 50GB 基线、D free 高于 100GiB 底线。
+
+- **三关键字入典切片（2027-01-01T00:41:53+08:00 写前）：** `.tmp/dictionary-keywords-predoc-xdisk.json`：
+  X used **1,372,295,141 B**、D free **155,446,562,816 B**、headroom **48,072,380,416 B**；
+  quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true，warnings=[]。
+  运行验证仅写 `.tmp` 与本仓库，无新依赖、下载、付费云或系统修改；完整收据待文档落盘与推送后记录。
+- **三关键字入典文档落盘后（2027-01-01T00:51:19+08:00）：** `.tmp/dictionary-keywords-postdoc-xdisk.json`：X used **1,376,498,036 B**、D free **155,442,331,648 B**、headroom **48,068,149,248 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true、warnings=[]。仅为文档落盘快照；未下载/安装/付费/重打包。

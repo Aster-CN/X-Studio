@@ -1,0 +1,194 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "dictionary-keywords-break-continue-sqrt2",
+  "decision": "ADR-0073",
+  "date": "2027-01-01",
+  "status": "implemented_verified_pending_push",
+  "version": {
+    "release_label": "X v0.1.1 Beta",
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "scope": {
+    "kind": "dictionary-and-tests-only",
+    "runtime_changed": false,
+    "compiler_changed": false,
+    "ast_ir_backend_changed": false,
+    "astdio_manifest_changed": false,
+    "astdio_exports": 17,
+    "declared_only": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "dictionary_before": {
+      "total": 35,
+      "ready": 32,
+      "reference": 3
+    },
+    "dictionary_after": {
+      "total": 38,
+      "ready": 35,
+      "reference": 3
+    },
+    "added": [
+      "break",
+      "continue",
+      "^//"
+    ],
+    "examples": {
+      "break": {
+        "mode": "headless",
+        "stdout": "0\n1\n2\n"
+      },
+      "continue": {
+        "mode": "headless",
+        "stdout": "1\n3\n4\n5\n"
+      },
+      "^//": {
+        "mode": "headed",
+        "stdout": "1.41\n2.83\n1.41\n"
+      }
+    },
+    "old_tags_moved": false,
+    "repacked": false,
+    "xseed_wip_touched": false
+  },
+  "tests": {
+    "new": "tests/test_dictionary_keywords.py",
+    "new_count": 3,
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_dictionary_keywords tests.test_dictionary tests.test_for_loop tests.test_sqrt2_literal tests.test_astdio_audit -v",
+      "result": "Ran 43 tests in 61.010s / OK",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "log": ".tmp/dictionary-keywords-targeted.log",
+      "sha256": "074de64f0ce97257dfe5495a431f36e95d162f64eb6c77fb9bd8a91697fb461d"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "result": "Ran 547 tests in 231.917s / OK (skipped=1)",
+      "passed": 546,
+      "failed": 0,
+      "errors": 0,
+      "skipped_existing": 1,
+      "log": ".tmp/dictionary-keywords-full.log",
+      "sha256": "ece32ffc42b30471c767679b804b8f93402c1c1bb7cb2a9e7266933b1d5f2779"
+    },
+    "fix_during_work": "旧分组测试假设首组A；新增^//的#组后更新为#在首且A仍展开，最终43及全量通过。"
+  },
+  "audit": {
+    "command": "D:\\Dev\\Python\\python.exe -B -X utf8 tools/audit_astdio.py --workdir .tmp/astdio-audit-keywords --json docs/evidence/astdio-audit-keywords-2027-01-01.json",
+    "exit_code": 0,
+    "json": "docs/evidence/astdio-audit-keywords-2027-01-01.json",
+    "sha256": "05c419a5b5c6049459e804de077f00f0099b277118fe4804c6a0fb31c68151b3",
+    "native_verified": 17,
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "manifest_check_passed": true
+  },
+  "ui": {
+    "kind": "real Tk X Studio dictionary search; ImageGrab topmost after ready event",
+    "counts": {
+      "break": {
+        "matched": 6,
+        "total": 38
+      },
+      "continue": {
+        "matched": 5,
+        "total": 38
+      },
+      "^//": {
+        "matched": 3,
+        "total": 38
+      }
+    },
+    "assets": {
+      "docs/evidence/assets/字典-break-2027-01-01.png": "56b95e0c28b2d3321acc71c19d1764d7fb7ca59d557290aca2ba775adebfb2ae",
+      "docs/evidence/assets/字典-continue-2027-01-01.png": "cd051bdc925b1826a8a6b7c2a30959200901797ee130d5255c5471a85b38bd6a",
+      "docs/evidence/assets/字典-根号2字面量-2027-01-01.png": "45285b69eaccf38e758a4588085d827b81118fc1f6cd2bd1df9bffadc74521b6"
+    },
+    "first_capture_failed_ignored": "首次截图抓到无关桌面窗口，未纳入证据。"
+  },
+  "storage": {
+    "pre_doc": {
+      "checked_at": "2027-01-01T00:41:53+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155446562816,
+      "need_bytes": 0,
+      "projected_free_bytes": 155446562816,
+      "headroom_bytes": 48072380416,
+      "projected_headroom_bytes": 48072380416,
+      "used_bytes": 1372295141,
+      "projected_used_bytes": 1372295141,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": [],
+      "snapshot_file": ".tmp/dictionary-keywords-predoc-xdisk.json"
+    },
+    "post_doc": {
+      "checked_at": "2027-01-01T00:51:19+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155442331648,
+      "need_bytes": 0,
+      "projected_free_bytes": 155442331648,
+      "headroom_bytes": 48068149248,
+      "projected_headroom_bytes": 48068149248,
+      "used_bytes": 1376498036,
+      "projected_used_bytes": 1376498036,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": [],
+      "snapshot_file": ".tmp/dictionary-keywords-postdoc-xdisk.json"
+    },
+    "post_push": null
+  },
+  "release": {
+    "status": "pending_commit_and_push",
+    "feature_commit": null,
+    "parent": "c709338",
+    "receipt_commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "pushed": false,
+    "old_tags_moved": false,
+    "repacked": false,
+    "xseed_wip_touched": false
+  },
+  "boundaries": [
+    "字典条目为已有能力的说明，不是新实现；未改语言表面、AST/IR、后端或运行时。",
+    "只完成三词入典与测试，不代表所有关键字、函数、头文件已入典或原始库完整。",
+    "种子/GUI仍借CPython/Tk；默认受支持X走自有native-x64，C/Python回退借用边界不变。",
+    "不称G4、自举或Studio完全独立；旧标签/旧dist/xseed0.3 WIP不动。",
+    "早期版本、可执行程序、没有数字证书告知保留。"
+  ]
+}

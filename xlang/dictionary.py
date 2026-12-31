@@ -706,6 +706,84 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
+        "break", "break · 结束最内层循环", "流程控制", READY,
+        "循环语句 · 立即退出当前最内层 for / while · 默认原生已实测",
+        "break 只能单独作为循环体内的一条语句使用：立即结束最内层的 for 或 while，"
+        "跳过该循环剩余的本轮与后续轮次。它不结束外层循环，也不是函数返回。",
+        syntax=(
+            "for i in 5:",
+            "    if i == 3:",
+            "        break",
+            "## 循环外写 break 会产生编译错误",
+        ),
+        example=r"""
+            #xiflook<>
+            for i in 5:
+                if i == 3:
+                    break
+                printif(i)
+        """,
+        notes=(
+            "X-0.1.5：break 立即结束最内层 for/while；嵌套时只退出所在的内层循环。",
+            "只能在循环内使用；不带返回值，也不是条件或一般表达式，不能写成变量赋值。",
+            "Studio 前台运行的 Alt+C 取消是工作台快捷键，不是源码里的 break；独立 exe 不由此获得 Alt+C。",
+            "闭区间 for 正常结束后 i 留在上限加一的停止值；执行 break 时则不补这一自动步进。",
+        ),
+    ),
+    _entry(
+        "continue", "continue · 进入下一轮循环", "流程控制", READY,
+        "循环语句 · 跳过本轮剩余语句 · for 仍正常步进",
+        "continue 结束最内层 for 或 while 的当前一轮，跳过后面的循环体语句，"
+        "再按该循环的正常规则进入下一轮：while 回到条件判断，for 自动加一后检查范围。",
+        syntax=(
+            "while i < 5:",
+            "    i = i + 1",
+            "    if i == 2:",
+            "        continue",
+            "    printif(i)  ## 只在 i 不是 2 时执行",
+        ),
+        example=r"""
+            i = 0
+            while i < 5:
+                i = i + 1
+                if i == 2:
+                    continue
+                printif(i)
+        """,
+        notes=(
+            "X-0.1.5：continue 跳过本轮剩余语句；for/while 都支持，只作用于最内层循环。",
+            "对 for，continue 之后仍正常自动加一；若循环体内已把 i 改到超过 max，则按既有规则停止。",
+            "只能在循环内使用；不结束循环、不返回值，循环外写会产生编译错误。",
+            "默认原生与显式 cpp 均已实测；与 break、Studio Alt+C 是不同机制。",
+        ),
+    ),
+    _entry(
+        "^//", "^// · 固定根号 2 字面量", "表达式", READY,
+        "X-0.1.5 · 无参数数值字面量 · 默认 float（binary32）",
+        "X 用记号 ^// 直接表示根号 2 的固定数值，约 1.41421356237。"
+        "它是无需参数的内置数值字面量，默认类型跟随 float（binary32），"
+        "可直接赋给 float、参与同型算术或交给 printif；需要 binary64 时显式转换。",
+        syntax=(
+            "x = ^//            ## 默认 float（binary32）",
+            "printif(^//)       ## 显示 1.41",
+            "floats(^//)         ## binary64 版本",
+            "double(^//)         ## 同为 binary64 的显式入口",
+        ),
+        example=r"""
+            #xiflook<>
+            x = ^//
+            printif(^//)
+            printif(x + x)
+            printif(floats(^//))
+        """,
+        notes=(
+            "^// 是 Aster 定义的固定数值字面量，不是通用开方运算符，不能换成 ^2、//、sqrt2 等拼写。",
+            "默认类型为 float，即 IEEE-754 binary32；显示、有界算术和显式转换沿用现有浮点规则。",
+            "需要 binary64 时写 floats(^//) 或 double(^//)；floats 与 double 是不同类型标签。",
+            "默认原生与显式 cpp 均已实测；它是核心字面量，不占 astdio.xh 的 17 项导出。",
+        ),
+    ),
+    _entry(
         "dif", "dif · 定义函数", "函数", READY,
         "X 定义函数 · 固定求和体 / ruturn 值返回体",
         "dif 是 X 语言的定义函数，不是“有界求和函数”这一独立函数名。"
