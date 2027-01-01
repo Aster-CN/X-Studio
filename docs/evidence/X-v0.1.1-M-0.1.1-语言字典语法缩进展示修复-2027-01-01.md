@@ -43,4 +43,9 @@ dedent，相对缩进原本保留；两者行为不一致。
 
 ## 发布
 
-待提交并推送功能、核验两端 main 后补记。
+功能提交 `72918b79b6001013d7d561ae5ed9b6bf83e93c3b`（父 `eddfe95c56c1364f166973eb186bfb4c4e783df3`）已推 Gitee／GitHub `main`，两端 `ls-remote`／API 回读核验同 SHA。
+
+- 推送后 `.tmp/dictionary-indent-postpush-xdisk.json`（2027-01-01T15:20:30+08:00）：X used **1,402,124,096 B**、
+  D free **155,460,874,240 B**、headroom **48,086,691,840 B**；quota 50,000,000,000 B /
+  floor 107,374,182,400 B；ok/floor_ok/baseline_ok=True/True/True，warnings=[]。未重打包，旧标签、旧 dist、
+  xseed 0.3.0 WIP 不动。功能回执收据提交见后续。

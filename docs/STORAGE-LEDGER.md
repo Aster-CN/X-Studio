@@ -1014,3 +1014,5 @@
 - **语言字典语法缩进修复切片（2027-01-01T15:06:01+08:00 写前）：** `.tmp/dictionary-indent-predoc-xdisk.json`：X used **1,405,774,162 B**、D free **155,457,757,184 B**、headroom **48,083,574,784 B**；quota 50,000,000,000B/floor 107,374,182,400B；ok/floor_ok/baseline_ok=True/True/True，warnings=[]。写前验证仅在本仓库、.tmp与既有测试临时目录，无新下载、依赖、付费调用或系统修改；写后/推送后回执待追加。
 
 - **语言字典语法缩进修复文档落盘后（2027-01-01T15:16:50+08:00）：** `.tmp/dictionary-indent-postdoc-xdisk.json`：X used **1,401,393,565 B**、D free **155,461,636,096 B**、headroom **48,087,453,696 B**；quota 50,000,000,000B/floor 107,374,182,400B；ok/floor_ok/baseline_ok=True/True/True，warnings=[]。仅文档落盘，无下载/依赖/付费/重打包；功能与收据推送回执待随后追加。
+
+- **语言字典语法缩进修复功能发布后（2027-01-01T15:20:30+08:00）：** 功能提交 `72918b79b6001013d7d561ae5ed9b6bf83e93c3b`（父 `eddfe95c56c1364f166973eb186bfb4c4e783df3`）已推 Gitee／GitHub `main` 并核验同 SHA；`.tmp/dictionary-indent-postpush-xdisk.json`：X used **1,402,124,096 B**、D free **155,460,874,240 B**、headroom **48,086,691,840 B**；quota 50,000,000,000B/floor 107,374,182,400B；ok/floor_ok/baseline_ok=True/True/True，warnings=[]。未重打包，旧标签/旧 dist/xseed 0.3.0 WIP 不动。

@@ -3,7 +3,7 @@
   "slice": "dictionary-syntax-relative-indentation-display-fix",
   "decision": "ADR-0075",
   "date": "2027-01-01",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "version": {
     "release_label": "X v0.1.1 Beta",
     "software": "0.1.1-beta",
@@ -162,6 +162,28 @@
       "floor_bytes": 107374182400,
       "reasons": [],
       "warnings": []
+    },
+    "post_push": {
+      "checked_at": "2027-01-01T15:20:30+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155460874240,
+      "need_bytes": 0,
+      "projected_free_bytes": 155460874240,
+      "headroom_bytes": 48086691840,
+      "projected_headroom_bytes": 48086691840,
+      "used_bytes": 1402124096,
+      "projected_used_bytes": 1402124096,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
     }
   },
   "boundaries": [
@@ -169,5 +191,17 @@
     "全部可运行示例仍由既有 _block 整段 dedent；语法区仅保留作者已写的相对缩进。",
     "早期版本、可执行程序、没有数字证书；旧 dist、旧标签、xseed 0.3.0 WIP 不动。",
     "默认 native 受支持 X 成功路径不借宿主编译器；GUI/种子仍借 CPython/Tk，不称完全独立、G4 或自举。"
-  ]
+  ],
+  "release": {
+    "status": "feature_pushed_receipt_commit_next",
+    "feature_commit": "72918b79b6001013d7d561ae5ed9b6bf83e93c3b",
+    "feature_subject": "fix(dictionary): preserve nested syntax example indentation",
+    "parent_commit": "eddfe95c56c1364f166973eb186bfb4c4e783df3",
+    "github_main": "72918b79b6001013d7d561ae5ed9b6bf83e93c3b",
+    "gitee_main": "72918b79b6001013d7d561ae5ed9b6bf83e93c3b",
+    "pushed": true,
+    "both_remotes_verified": true,
+    "old_tags_moved": false,
+    "repacked": false
+  }
 }
