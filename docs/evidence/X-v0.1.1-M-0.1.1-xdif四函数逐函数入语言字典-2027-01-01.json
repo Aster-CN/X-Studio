@@ -6,15 +6,27 @@
   "status": "implemented_verified_published",
   "scope": {
     "summary": "Add four READY per-function dictionary entries for pure X difs already implemented in lib/xdif.xh; docs and tests only; no language/runtime/version change.",
-    "changed_code": ["xlang/dictionary.py"],
-    "new_tests": ["tests/test_dictionary_xdif_functions.py"],
-    "updated_tests": ["tests/test_dictionary.py", "tests/test_dictionary_ruturn.py"],
+    "changed_code": [
+      "xlang/dictionary.py"
+    ],
+    "new_tests": [
+      "tests/test_dictionary_xdif_functions.py"
+    ],
+    "updated_tests": [
+      "tests/test_dictionary.py",
+      "tests/test_dictionary_ruturn.py"
+    ],
     "entry_count_before": 39,
     "entry_count": 43,
     "ready": 40,
     "reference": 3,
     "ready_before": 36,
-    "functions_added": ["x_abs", "x_gcd", "x_repeat", "x_clamp"],
+    "functions_added": [
+      "x_abs",
+      "x_gcd",
+      "x_repeat",
+      "x_clamp"
+    ],
     "exports_changed": [],
     "version_changed": false
   },
@@ -26,23 +38,107 @@
     "ir": "xcf-ir/0.2"
   },
   "dictionary_updates": [
-    {"key": "x_abs", "category": "X 源库函数", "status": "ready", "signature": "x_abs(n: int) -> int", "source": "lib/xdif.xh"},
-    {"key": "x_gcd", "category": "X 源库函数", "status": "ready", "signature": "x_gcd(a: int, b: int) -> int", "source": "lib/xdif.xh"},
-    {"key": "x_repeat", "category": "X 源库函数", "status": "ready", "signature": "x_repeat(text: str, count: int) -> str", "source": "lib/xdif.xh"},
-    {"key": "x_clamp", "category": "X 源库函数", "status": "ready", "signature": "x_clamp(value: int, low: int, high: int) -> int", "source": "lib/xdif.xh"}
+    {
+      "key": "x_abs",
+      "category": "X 源库函数",
+      "status": "ready",
+      "signature": "x_abs(n: int) -> int",
+      "source": "lib/xdif.xh"
+    },
+    {
+      "key": "x_gcd",
+      "category": "X 源库函数",
+      "status": "ready",
+      "signature": "x_gcd(a: int, b: int) -> int",
+      "source": "lib/xdif.xh"
+    },
+    {
+      "key": "x_repeat",
+      "category": "X 源库函数",
+      "status": "ready",
+      "signature": "x_repeat(text: str, count: int) -> str",
+      "source": "lib/xdif.xh"
+    },
+    {
+      "key": "x_clamp",
+      "category": "X 源库函数",
+      "status": "ready",
+      "signature": "x_clamp(value: int, low: int, high: int) -> int",
+      "source": "lib/xdif.xh"
+    }
   ],
   "probes": [
-    {"id": "x_abs_example", "source": "#xiflook<xdif.xh>\nprintif(x_abs(-9))\nprintif(x_abs(0))\nprintif(x_abs(9))", "exit_code": 0, "stdout": "9\n0\n9\n", "stderr": ""},
-    {"id": "x_abs_and_gcd_bounds", "source": "#xiflook<xdif.xh>\nprintif(x_abs(-4294967296))\nprintif(x_abs(4294967296))\nprintif(x_gcd(-4294967296, 4294967296))\nprintif(x_gcd(0, -12))", "exit_code": 0, "stdout": "4294967296\n4294967296\n4294967296\n12\n", "stderr": ""},
-    {"id": "x_gcd_example", "source": "#xiflook<xdif.xh>\nprintif(x_gcd(84, 30))\nprintif(x_gcd(-84, 30))\nprintif(x_gcd(0, 0))", "exit_code": 0, "stdout": "6\n6\n0\n", "stderr": ""},
-    {"id": "x_repeat_example", "source": "#xiflook<xdif.xh>\nprintif(x_repeat(\"ab\", 3))\nprintif(x_repeat(\"x\", 0))\nprintif(x_repeat(\"中文\", 2))", "exit_code": 0, "stdout": "ababab\n\n中文中文\n", "stderr": ""},
-    {"id": "x_repeat_edges", "source": "#xiflook<xdif.xh>\nprintif(x_repeat(\"x\", -3))\nprintif(x_repeat(\"\", 3))\nprintif(x_repeat(\"中\", 2))", "exit_code": 0, "stdout": "\n\n中中\n", "stderr": ""},
-    {"id": "x_clamp_example", "source": "#xiflook<xdif.xh>\nprintif(x_clamp(120, 0, 100))\nprintif(x_clamp(-5, 0, 100))\nprintif(x_clamp(50, 0, 100))", "exit_code": 0, "stdout": "100\n0\n50\n", "stderr": ""},
-    {"id": "x_clamp_edges", "source": "#xiflook<xdif.xh>\nx = 120\nprintif(x_clamp(x, 0, 100))\nprintif(x)\nprintif(x_clamp(50, 100, 0))\nprintif(x_clamp(150, 100, 0))", "exit_code": 0, "stdout": "100\n120\n100\n0\n", "stderr": ""}
+    {
+      "id": "x_abs_example",
+      "source": "#xiflook<xdif.xh>\nprintif(x_abs(-9))\nprintif(x_abs(0))\nprintif(x_abs(9))",
+      "exit_code": 0,
+      "stdout": "9\n0\n9\n",
+      "stderr": ""
+    },
+    {
+      "id": "x_abs_and_gcd_bounds",
+      "source": "#xiflook<xdif.xh>\nprintif(x_abs(-4294967296))\nprintif(x_abs(4294967296))\nprintif(x_gcd(-4294967296, 4294967296))\nprintif(x_gcd(0, -12))",
+      "exit_code": 0,
+      "stdout": "4294967296\n4294967296\n4294967296\n12\n",
+      "stderr": ""
+    },
+    {
+      "id": "x_gcd_example",
+      "source": "#xiflook<xdif.xh>\nprintif(x_gcd(84, 30))\nprintif(x_gcd(-84, 30))\nprintif(x_gcd(0, 0))",
+      "exit_code": 0,
+      "stdout": "6\n6\n0\n",
+      "stderr": ""
+    },
+    {
+      "id": "x_repeat_example",
+      "source": "#xiflook<xdif.xh>\nprintif(x_repeat(\"ab\", 3))\nprintif(x_repeat(\"x\", 0))\nprintif(x_repeat(\"中文\", 2))",
+      "exit_code": 0,
+      "stdout": "ababab\n\n中文中文\n",
+      "stderr": ""
+    },
+    {
+      "id": "x_repeat_edges",
+      "source": "#xiflook<xdif.xh>\nprintif(x_repeat(\"x\", -3))\nprintif(x_repeat(\"\", 3))\nprintif(x_repeat(\"中\", 2))",
+      "exit_code": 0,
+      "stdout": "\n\n中中\n",
+      "stderr": ""
+    },
+    {
+      "id": "x_clamp_example",
+      "source": "#xiflook<xdif.xh>\nprintif(x_clamp(120, 0, 100))\nprintif(x_clamp(-5, 0, 100))\nprintif(x_clamp(50, 0, 100))",
+      "exit_code": 0,
+      "stdout": "100\n0\n50\n",
+      "stderr": ""
+    },
+    {
+      "id": "x_clamp_edges",
+      "source": "#xiflook<xdif.xh>\nx = 120\nprintif(x_clamp(x, 0, 100))\nprintif(x)\nprintif(x_clamp(50, 100, 0))\nprintif(x_clamp(150, 100, 0))",
+      "exit_code": 0,
+      "stdout": "100\n120\n100\n0\n",
+      "stderr": ""
+    }
   ],
   "tests": {
-    "targeted": {"ran": 29, "passed": 29, "skipped": 0, "failures": 0, "errors": 0, "seconds": 11.323, "exit_code": 0, "log_sha256": "E583572BE0407739AC372DFFE33ECDB462330C24E172BB289732D16B7472AE01"},
-    "full": {"ran": 561, "passed": 560, "skipped": 1, "failures": 0, "errors": 0, "seconds": 390.688, "exit_code": 0, "log_sha256": "A098BFBCD9883E2BF93A87CE171330FA2A6DE14505347380F1C1AD08F06A333D"},
+    "targeted": {
+      "ran": 29,
+      "passed": 29,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 11.323,
+      "exit_code": 0,
+      "log_sha256": "E583572BE0407739AC372DFFE33ECDB462330C24E172BB289732D16B7472AE01"
+    },
+    "full": {
+      "ran": 561,
+      "passed": 560,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 390.688,
+      "exit_code": 0,
+      "log_sha256": "A098BFBCD9883E2BF93A87CE171330FA2A6DE14505347380F1C1AD08F06A333D"
+    },
     "new_tests": 5
   },
   "hashes": {
@@ -62,16 +158,94 @@
     "ready": 40,
     "reference": 3,
     "screenshots": [
-      {"search": "x_abs", "selected": "x_abs", "visible": ["x_abs", "xdif.xh", "xalg.xh"], "path": "docs/evidence/assets/dictionary-x_abs.png"},
-      {"search": "x_gcd", "selected": "x_gcd", "visible": ["x_gcd", "xdif.xh", "xalg.xh"], "path": "docs/evidence/assets/dictionary-x_gcd.png"},
-      {"search": "x_repeat", "selected": "x_repeat", "visible": ["x_repeat", "xdif.xh"], "path": "docs/evidence/assets/dictionary-x_repeat.png"},
-      {"search": "x_clamp", "selected": "x_clamp", "visible": ["x_clamp", "xdif.xh"], "path": "docs/evidence/assets/dictionary-x_clamp.png"}
+      {
+        "search": "x_abs",
+        "selected": "x_abs",
+        "visible": [
+          "x_abs",
+          "xdif.xh",
+          "xalg.xh"
+        ],
+        "path": "docs/evidence/assets/dictionary-x_abs.png"
+      },
+      {
+        "search": "x_gcd",
+        "selected": "x_gcd",
+        "visible": [
+          "x_gcd",
+          "xdif.xh",
+          "xalg.xh"
+        ],
+        "path": "docs/evidence/assets/dictionary-x_gcd.png"
+      },
+      {
+        "search": "x_repeat",
+        "selected": "x_repeat",
+        "visible": [
+          "x_repeat",
+          "xdif.xh"
+        ],
+        "path": "docs/evidence/assets/dictionary-x_repeat.png"
+      },
+      {
+        "search": "x_clamp",
+        "selected": "x_clamp",
+        "visible": [
+          "x_clamp",
+          "xdif.xh"
+        ],
+        "path": "docs/evidence/assets/dictionary-x_clamp.png"
+      }
     ]
   },
   "storage": {
-    "predoc": {"snapshot": ".tmp/dictionary-xdif-predoc-xdisk.json", "checked_at": "2027-01-01T16:26:45+08:00", "used_bytes": 1406336457, "free_bytes": 155456483328, "headroom_bytes": 48082300928, "quota_bytes": 50000000000, "floor_bytes": 107374182400, "ok": true, "floor_ok": true, "baseline_ok": true},
-    "postdoc": {"snapshot": ".tmp/dictionary-xdif-postdoc-xdisk.json", "checked_at": "2027-01-01T16:34:11+08:00", "used_bytes": 1406358499, "free_bytes": 155456458752, "headroom_bytes": 48082276352, "quota_bytes": 50000000000, "floor_bytes": 107374182400, "ok": true, "floor_ok": true, "baseline_ok": true},
-    "postpush": {"snapshot": ".tmp/dictionary-xdif-postpush-xdisk.json", "checked_at": "2027-01-01T16:47:39+08:00", "used_bytes": 1407815374, "free_bytes": 155454963712, "headroom_bytes": 48080781312, "quota_bytes": 50000000000, "floor_bytes": 107374182400, "ok": true, "floor_ok": true, "baseline_ok": true}
+    "predoc": {
+      "snapshot": ".tmp/dictionary-xdif-predoc-xdisk.json",
+      "checked_at": "2027-01-01T16:26:45+08:00",
+      "used_bytes": 1406336457,
+      "free_bytes": 155456483328,
+      "headroom_bytes": 48082300928,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    },
+    "postdoc": {
+      "snapshot": ".tmp/dictionary-xdif-postdoc-xdisk.json",
+      "checked_at": "2027-01-01T16:34:11+08:00",
+      "used_bytes": 1406358499,
+      "free_bytes": 155456458752,
+      "headroom_bytes": 48082276352,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    },
+    "postpush": {
+      "snapshot": ".tmp/dictionary-xdif-postpush-xdisk.json",
+      "checked_at": "2027-01-01T16:47:39+08:00",
+      "used_bytes": 1407815374,
+      "free_bytes": 155454963712,
+      "headroom_bytes": 48080781312,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    },
+    "after_receipt_and_naming_docs": {
+      "checked_at": "2027-01-01T16:52:37+08:00",
+      "used_bytes": 1407966334,
+      "free_bytes": 155454787584,
+      "headroom_bytes": 48080605184,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    }
   },
   "evidence_md": "docs/evidence/X-v0.1.1-M-0.1.1-xdif四函数逐函数入语言字典-2027-01-01.md",
   "boundaries": [
@@ -88,11 +262,19 @@
     "feature_commit": "7f303cb3ea4fbd09b43a0e23880b112e0ac013c6",
     "parent_commit": "8ac6ff8605809a4561bcb94a78b80316bdbea054",
     "remotes": {
-      "gitee": {"url": "git@gitee.com:Aster-home/X-Studio.git", "main_sha": "7f303cb3ea4fbd09b43a0e23880b112e0ac013c6"},
-      "github": {"url": "git@github.com:Aster-CN/X-Studio.git", "main_sha": "7f303cb3ea4fbd09b43a0e23880b112e0ac013c6"}
+      "gitee": {
+        "url": "git@gitee.com:Aster-home/X-Studio.git",
+        "main_sha": "7f303cb3ea4fbd09b43a0e23880b112e0ac013c6"
+      },
+      "github": {
+        "url": "git@github.com:Aster-CN/X-Studio.git",
+        "main_sha": "7f303cb3ea4fbd09b43a0e23880b112e0ac013c6"
+      }
     },
     "verification": "git ls-remote gitee main == local HEAD; GitHub Git Data API exact tree/commit and ref verified",
     "transport": "Gitee default SSH failed with signal pipe Win32 error 5; existing .tmp/git-ssh-wrapper.cmd via GIT_SSH succeeded. GitHub via existing authorized Git Data API helper.",
+    "receipt_commit": "f344c680d80bdae4aa0656c8fbf80b78119b27ce",
+    "receipt_commit_verified": true,
     "old_tags_moved": false,
     "repackaged": false,
     "xseed_wip_untouched": true

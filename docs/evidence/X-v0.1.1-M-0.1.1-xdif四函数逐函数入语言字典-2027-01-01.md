@@ -84,7 +84,8 @@ OK (skipped=1)
 
 - Gitee：默认 SSH 首次因 Git/MSYS `couldn't create signal pipe, Win32 error 5` 失败；改用仓库既有 `.tmp/git-ssh-wrapper.cmd` 系统 OpenSSH（仅设置子进程 `GIT_SSH`）后 `git push gitee HEAD:main` 成功，`git ls-remote gitee refs/heads/main` 回读同 SHA。
 - GitHub：使用仓库既有 `.tmp/github_api_push_json_decode.py` 经既有授权 GitHub Git Data API，逐 blob/树重建并核对本地树 `01ed32e927fbdfc2e2a0fb01e02e569067a4ec0b`、提交 SHA 完全一致后 `force=false` 快进 `main`，API 回读同 SHA。
-- 只推 `main`；旧标签、旧 dist、`xseed 0.3.0` WIP 未动，未重新打包。本回执提交随后同步。
+- 只推 `main`；旧标签、旧 dist、`xseed 0.3.0` WIP 未动，未重新打包。收据提交 `f344c680d80bdae4aa0656c8fbf80b78119b27ce`（父 `7f303cb3ea4fbd09b43a0e23880b112e0ac013c6`，`docs: record xdif dictionary publication receipt`）已用同方式双推并核验两端 `main` 同为此 SHA，工作树干净。
+- 新第一手 `xlkf.xh` 命名/阶段确认另见 ADR-0078，只登记原文与名称/角色，不改变本切片实现、借用边界或版本。
 
 ## 边界
 
