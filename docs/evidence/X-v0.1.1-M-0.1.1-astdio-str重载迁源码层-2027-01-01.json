@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "decision": "ADR-0081",
   "source": "Aster m29746: 继续独立astdio，随后可以开始IDE独立了。请更新当前开发策略版本为0.1.4同时保留旧版本……保持当前版本，直到开发完全结束",
-  "status": "implemented_verified_feature_published_receipt_pending",
+  "status": "implemented_verified_feature_and_receipt_published_closed",
   "versions": {
     "software": "0.1.1-beta",
     "label": "X v0.1.1 Beta",
@@ -297,7 +297,19 @@
       "baseline_ok": true,
       "warnings": []
     },
-    "ledger": "docs/STORAGE-LEDGER.md"
+    "ledger": "docs/STORAGE-LEDGER.md",
+    "postreceipt": {
+      "checked_at": "2027-01-01T20:38:13+08:00",
+      "used_bytes": 1468110043,
+      "free_bytes": 155394019328,
+      "headroom_bytes": 48019836928,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": [],
+      "path": ".tmp/astdio-str-postreceipt-xdisk.json",
+      "sha256": "314C46A36034BAF1E868F213FC2867F26D07A7D0AFD4F836499D2F799A35240B"
+    }
   },
   "boundaries": [
     "This is only six public numeric/text str overload shells in pure X source. Their internal formatting/escaping boundary remains compiler/backend-generated.",
@@ -309,9 +321,19 @@
   "release": {
     "base_commit": "34398a7f0684f6480d52a023e60d5da5313b01a0",
     "feature_commit": "17ff67024d2368555a96e203f5ebe7ce7e082f67",
-    "receipt_commit": null,
-    "github_main": "17ff67024d2368555a96e203f5ebe7ce7e082f67",
-    "gitee_main": "17ff67024d2368555a96e203f5ebe7ce7e082f67",
-    "status": "feature_published_receipt_pending"
+    "receipt_commit": "4da5fb468f0039b830f692e85e402c9b8a1fffac",
+    "github_main": "4da5fb468f0039b830f692e85e402c9b8a1fffac",
+    "gitee_main": "4da5fb468f0039b830f692e85e402c9b8a1fffac",
+    "status": "feature_and_receipt_published",
+    "receipt_push_logs": {
+      "gitee": {
+        "path": ".tmp/astdio-str-receipt-push-gitee.log",
+        "sha256": "514DE2242BB986C6061665277DF2604BE803FDCBBB17CCA86CFE5BE9739FAEFF"
+      },
+      "github": {
+        "path": ".tmp/astdio-str-receipt-push-github.log",
+        "sha256": "55778760349AB5F1C6278AB00610352160E2D2E4B7E47EC54A79887B3066D7A3"
+      }
+    }
   }
 }

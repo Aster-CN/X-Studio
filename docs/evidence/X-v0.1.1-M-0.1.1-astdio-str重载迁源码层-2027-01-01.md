@@ -56,6 +56,7 @@
 
 ## 发布回执
 
+- 回执提交 `4da5fb468f0039b830f692e85e402c9b8a1fffac` 已推 Gitee/GitHub `main`，两端回读同 SHA。收尾快照 `.tmp/astdio-str-postreceipt-xdisk.json`（2027-01-01T20:38:13+08:00）：X used **1,468,110,043 B**、D free **155,394,019,328 B**、headroom **48,019,836,928 B**，ok/floor_ok/baseline_ok=true、warnings=[]。收尾只改文档/证据/账本，不改代码、旧标签、旧 dist 或 xseed WIP；不重打包。
 - 功能提交 `17ff67024d2368555a96e203f5ebe7ce7e082f67`（父 `622d0f536adfdd9deb74eb78daac7494f75b74f6`）已推 Gitee/GitHub `main`，两端回读同 SHA；Gitee `622d0f5..17ff670 main -> main`，GitHub 以 Git Data API 精确复建同 tree/commit 并快进。推送日志 `.tmp/astdio-str-push-gitee.log` SHA-256 `1CCB72F9B5F7F1BDAEE321AC7E3F887AFCFE0D1ABB2F5DDEA05F245EF1E3EE42`，`.tmp/astdio-str-push-github.log` SHA-256 `AFC4D03E1999F2180CBBB7DE7D5A21A5ADA639C04E4EB678221E283F67D8992E`。回执只改文档/证据/账本，不改代码、旧标签、旧 dist 或 xseed WIP；不重打包。
 
 ## 后续切片
