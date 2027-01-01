@@ -1004,3 +1004,9 @@
 - **三关键字入典文档落盘后（2027-01-01T00:51:19+08:00）：** `.tmp/dictionary-keywords-postdoc-xdisk.json`：X used **1,376,498,036 B**、D free **155,442,331,648 B**、headroom **48,068,149,248 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true、warnings=[]。仅为文档落盘快照；未下载/安装/付费/重打包。
 - **三关键字入典功能发布后（2027-01-01T00:53:44+08:00）：** 功能提交 `41ae47588ed105e3d3961c0e3179a7bb1d2d69c4`（父 `c7093380d0e4abfce450aedb97886cbb31b77d36`）已推 Gitee/GitHub `main` 并核验同 SHA；`.tmp/dictionary-keywords-postpush-xdisk.json`：X used **1,377,689,440 B**、D free **155,441,082,368 B**、headroom **48,066,899,968 B**；quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true、warnings=[]。未重打包，旧标签/旧dist/xseed0.3 WIP不动。
 - **三关键字入典收据提交后：** 收据提交 `5a8ad860bfe3228d21a88e1007889c1680a2c9d4`（父 `41ae47588ed105e3d3961c0e3179a7bb1d2d69c4`）已推 Gitee/GitHub `main` 同 SHA；快照仍为 `2027-01-01T00:53:44+08:00` X used 1,377,689,440 B / D free 155,441,082,368 B，floor/baseline OK。未新增下载、依赖、付费或重打包。
+
+- **ruturn与dif推断制入字典切片（2027-01-01T14:46:50+08:00 写前）：** `.tmp/ruturn-predoc-xdisk.json`：
+  X used **1,399,298,016 B**、D free **155,463,831,552 B**、headroom **48,089,649,152 B**；
+  quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true，warnings=[]。
+  运行验证仅写 `.tmp` 与本仓库，无新依赖、下载、付费云或系统修改；写后/推送后快照与回执待追加。
+- **ruturn与dif推断制入字典文档落盘后（2027-01-01T14:53:26+08:00）：** `.tmp/ruturn-postdoc-xdisk.json`：X used **1,399,646,702 B**、D free **155,463,475,200 B**、headroom **48,089,292,800 B**；quota 50,000,000,000B/floor 107,374,182,400B；ok/floor_ok/baseline_ok=True/True/True，warnings=[]。仅文档落盘，无新依赖/下载/付费/重打包。

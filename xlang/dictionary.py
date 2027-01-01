@@ -785,11 +785,13 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "dif", "dif · 定义函数", "函数", READY,
-        "X 定义函数 · 固定求和体 / ruturn 值返回体",
+        "X 定义函数 · 固定求和体 / ruturn 值返回体 / 无值函数 / 参数重载",
         "dif 是 X 语言的定义函数，不是“有界求和函数”这一独立函数名。"
         "本片接入两种形状：旧的 dif 名称（int/int……）： 后跟单行求和体 名称=a+b+……；"
         "以及 Python 风命名参数、可选返回类型的 ruturn 值返回体，例如 dif 名称(a: int, b: int) -> int:。"
-        "值返回型支持带类型注解的局部变量、两种条件链、while、调用已有函数与直接递归。"
+        "无返回注解时从带值 ruturn 推断返回类型；只有裸 ruturn 或自然落尾的函数是无值函数（unit）。"
+        "值返回型支持带类型注解的局部变量、两种条件链、while、调用已有函数与直接递归；"
+        "同名 dif 可按实参个数与精确参数类型重载。"
         "默认原生已实测 int/loint/float/floats/double/str 参数与返回类型；"
         "浮点参数、局部、算术、比较和 ruturn 都由自有 native-x64 后端直接生成，不借用宿主编译器。",
         syntax=(
@@ -819,7 +821,47 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "默认原生后端当前已实证 int/loint/float/floats/double/str 参数及返回；浮点隐式转换须遵守赋值/返回/调用目标类型检查。"
             "每条路径必须以 ruturn 结束。",
             "值返回体可声明局部变量、使用 if/ifs 条件链与 while、调用此前定义的函数或直接递归；递归必须有可达的终止分支。",
-            "这不等同于完整 dif：函数体内暂不能 printif / uibox；没有前向调用、互递归、无返回值或默认参数等后续扩展。",
+            "无返回注解时，全体带值 ruturn 推断并统一为一种返回类型；仅裸 ruturn 或自然落尾的无值函数推断为 unit，unit 调用只能独立成句。"
+            "无注解函数不能混用裸 ruturn 与带值 ruturn；详见独立 ruturn 条目。",
+            "同名 dif 按实参个数与精确参数类型重载，不按返回类型区分，不隐式转换；默认原生与显式 cpp 均已实测。",
+            "这不等同于完整 dif：有值函数体内暂不能 printif / uibox；没有默认参数、前向调用、互递归或闭包等后续扩展。",
+        ),
+    ),
+    _entry(
+        "ruturn", "ruturn · 返回或提前结束函数", "函数", READY,
+        "统一返回关键字 · 带值返回 / 无值函数裸 ruturn · 默认原生已实测",
+        "ruturn 是 X 唯一的函数返回关键字：ruturn 表达式立即结束当前函数并把该值返回给调用处；"
+        "无值函数可用裸 ruturn 提前结束，不产生返回值。return 与旧例笔误 rututn 都不是当前关键字。",
+        syntax=(
+            "dif 名称(...) -> 类型:",
+            "    ruturn 表达式      ← 立即结束并返回该值",
+            "ruturn                ← 仅无值函数：提前结束，不产生返回值",
+            "printif(名称(...))    ← 有值调用可以进入表达式",
+            "名称(...)             ← 无值调用只能独立成句",
+        ),
+        example=r"""
+            #xiflook<>
+            dif twice(n: int) -> int:
+                ruturn n + n
+            dif note(n: int):
+                if n < 0:
+                    printif("negative")
+                    ruturn
+                printif("nonnegative")
+            printif(twice(7))
+            note(-1)
+            note(2)
+        """,
+        notes=(
+            "唯一关键字拼写是 ruturn；return、rututn 不是当前合法语句，会报 XV2001。",
+            "带值 ruturn 须与声明返回类型匹配；也可以省略返回注解，由所有带值 ruturn 推断为同一类型。"
+            "有值函数每条路径都必须 ruturn 一个值，否则报 XV3401；无注解时不得混用裸 ruturn 与带值 ruturn（XV3409），"
+            "带值返回也不能混用不同类型（XV3402）。",
+            "无值函数当前由“只有裸 ruturn”或“自然执行到函数末尾”推断为 unit；不写返回注解。"
+            "显式 -> void 目前不在支持的返回注解中，会报 XV3104。",
+            "unit 没有可存储的值：无值函数调用只能作为独立语句；赋给变量、传给 printif、嵌入表达式或由有值函数调用都会报 XV3215/XV3403 等诊断。",
+            "裸 ruturn 提前结束整个无值函数，不只是 if/循环；不能写在顶层或 dif 函数体外（XV3400）。"
+            "有值函数体当前是纯计算，不能在其中执行 printif、uibox 或链接输出。",
         ),
     ),
     _entry(

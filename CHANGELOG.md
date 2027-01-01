@@ -3,6 +3,12 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## `ruturn` 与 `dif` 推断、无值返回、重载制入 X Studio 字典 · 2027-01-01（ADR-0074；版本不变）
+
+- 新增 READY 函数条目 `ruturn`：唯一返回关键字；`ruturn 表达式` 立即返回，无值函数可裸 `ruturn` 提前结束；`return`/`rututn` 均非法；unit 不能作为值。示例由默认 native 真编译运行，输出 `14\nnegative\nnonnegative\n`。
+- 修正 `dif` 条目：无返回注解时推断统一返回类型或 unit，无注解不可混用裸/带值 ruturn；同名 dif 按实参个数与精确参数类型重载，不按返回类型；当前显式 `-> void` 仍不支持（XV3104）。
+- 仅改字典/测试/文档，不改语言实现/IR/后端/运行时/astdio导出或版本。新测试3条，定向24条通过；全量550条中549过+1既有skip、0失败/错误。真实Tk截图、审计与旧标签/旧dist/xseed WIP边界保留。
+
 ## `break`、`continue` 与 `^//` 入 X Studio 字典 · 2027-01-01（ADR-0073；版本不变）
 
 - 按 Aster 逐步闭环入典：新增 READY 的 `break`、`continue`（循环流程控制）与 `^//`（固定√2字面量，默认 float；floats/double 为 binary64）条目，均给真实默认可运行示例。

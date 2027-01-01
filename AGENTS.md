@@ -218,3 +218,15 @@
     旧标签/旧dist/xseed0.3 WIP不动、未重打包；仍不称所有关键字入典、完整原始库、G4或Studio独立。
     种子/GUI借CPython/Tk，默认受支持X native不借宿主；早期版本/可执行程序/无数字证书告知保留。
 - 三关键字入典发布回执：功能提交 `41ae47588ed105e3d3961c0e3179a7bb1d2d69c4` 已推 Gitee/GitHub `main` 同 SHA；收据提交 `5a8ad860bfe3228d21a88e1007889c1680a2c9d4` 已推两端同 SHA；worktree clean，旧版本/标签/旧dist/xseed0.3 WIP不动。
+
+## 三（续）. 规则73：`ruturn` 与 `dif` 推断制入 X Studio 字典（2027-01-01，ADR-0074）
+
+73. 按 Aster m27298 逐步闭环入典。核对 parser/sema 与《定义填空录》§90：`ruturn` 已是唯一返回关键字；
+    无返回注解时全带值 ruturn 推断统一返回类型，只有裸 ruturn/自然落尾时推断 unit；同名 dif 按实参个数
+    及精确参数类型重载、不按返回类型；unit 调用只能独立成句；当前显式 `-> void` 不支持（XV3104）。
+    旧 `dif` 字典“没有无返回值/无重载”陈述失真，本轮只改 `xlang/dictionary.py`、字典测试及文档：
+    新增 READY `ruturn`，更新 `dif` 说明，总数38→39（36 READY +3 REFERENCE），新测试3条含真实 native
+    可运行示例输出 `14\nnegative\nnonnegative\n`；未改 lexer/parser/sema/AST/IR/后端/运行时/astdio 导出/
+    版本，不改历史证据原貌，旧标签/旧 dist/xseed0.3 WIP不动。全量550中549过+1既有skip0失败/错误；
+    不称全部关键字/函数/头文件已入典、完整原始库、G4、自举或 Studio 完全独立；种子/GUI仍借CPython/Tk；
+    早期版本、可执行程序、没有数字证书显著告知保留。

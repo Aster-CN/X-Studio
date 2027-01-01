@@ -1,0 +1,198 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "dictionary-ruturn-dif-inference-and-overloads",
+  "decision": "ADR-0074",
+  "date": "2027-01-01",
+  "status": "implemented_verified_pending_push",
+  "version": {
+    "release_label": "X v0.1.1 Beta",
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "scope": {
+    "kind": "dictionary-and-tests-only",
+    "runtime_changed": false,
+    "compiler_changed": false,
+    "ast_ir_backend_changed": false,
+    "astdio_manifest_changed": false,
+    "astdio_exports": 17,
+    "declared_only": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "dictionary_before": {
+      "total": 38,
+      "ready": 35,
+      "reference": 3
+    },
+    "dictionary_after": {
+      "total": 39,
+      "ready": 36,
+      "reference": 3
+    },
+    "added": [
+      "ruturn"
+    ],
+    "updated": [
+      "dif"
+    ],
+    "example": {
+      "mode": "headed",
+      "stdout": "14\nnegative\nnonnegative\n",
+      "exit_code": 0,
+      "functions": [
+        [
+          "twice",
+          "int"
+        ],
+        [
+          "note",
+          "unit"
+        ]
+      ]
+    },
+    "retired_spellings": [
+      "return",
+      "rututn"
+    ],
+    "unsupported_syntax": {
+      "-> void": "XV3104"
+    },
+    "old_tags_moved": false,
+    "repacked": false,
+    "xseed_wip_touched": false
+  },
+  "tests": {
+    "new": "tests/test_dictionary_ruturn.py",
+    "new_count": 3,
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_dictionary_ruturn tests.test_dictionary tests.test_dictionary_keywords -v",
+      "result": "Ran 24 tests in 5.239s / OK",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "result": "Ran 550 tests in 227.541s / OK (skipped=1)",
+      "passed": 549,
+      "failed": 0,
+      "errors": 0,
+      "skipped_existing": 1,
+      "log": ".tmp/ruturn-full.log",
+      "sha256": "5de92976472d41f106b366e90bc73593ce41a2c806bdb4b64d64c57ae55bc1f4"
+    }
+  },
+  "audit": {
+    "tool": "tools/audit_astdio.py",
+    "file": "docs/evidence/astdio-audit-ruturn-2027-01-01.json",
+    "sha256": "f029461065e3f75b50a8e489a75efed3b12a9f7139dee4eb84dc8127acf4c225",
+    "cases": 42,
+    "native_verified": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "double",
+      "for",
+      "list"
+    ],
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "manifest_check_passed": true
+  },
+  "screenshot": {
+    "file": "docs/evidence/assets/dictionary-ruturn-2027-01-01.png",
+    "sha256": "663d7ffeafd25bf796c2068004626e64ccb02338d14fe5bbabd1d869098cd656",
+    "search": "ruturn",
+    "selected": "ruturn",
+    "visible": [
+      "ruturn",
+      "dif",
+      "link",
+      "for"
+    ],
+    "ready": 36,
+    "reference": 3,
+    "total": 39
+  },
+  "storage": {
+    "pre_documentation": {
+      "checked_at": "2027-01-01T14:46:50+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155463831552,
+      "need_bytes": 0,
+      "projected_free_bytes": 155463831552,
+      "headroom_bytes": 48089649152,
+      "projected_headroom_bytes": 48089649152,
+      "used_bytes": 1399298016,
+      "projected_used_bytes": 1399298016,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
+    },
+    "post_documentation": {
+      "checked_at": "2027-01-01T14:53:26+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155463475200,
+      "need_bytes": 0,
+      "projected_free_bytes": 155463475200,
+      "headroom_bytes": 48089292800,
+      "projected_headroom_bytes": 48089292800,
+      "used_bytes": 1399646702,
+      "projected_used_bytes": 1399646702,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
+    }
+  },
+  "release": {
+    "status": "pending_commit_push",
+    "old_tags_moved": false
+  },
+  "boundaries": [
+    "仅补字典与测试文档；不新增语言关键字、函数、导出、版本或后端能力。",
+    "显式 -> void 仍不支持；unit 调用不能当值；有值函数仍暂禁 printif/uibox 等。",
+    "xlang 种子/Tk GUI 借 CPython/Tk；默认 native 受支持 X 不借宿主编译器/解释器。",
+    "早期版本、可执行程序、没有数字证书；旧 dist 未重打包；xseed 0.3.0 WIP 未触碰。"
+  ]
+}
