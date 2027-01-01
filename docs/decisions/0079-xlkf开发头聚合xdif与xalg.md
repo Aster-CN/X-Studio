@@ -21,4 +21,6 @@
 
 ## 发布记录
 
-待功能提交、双推与回执完成后补入。
+- 功能与初始文档提交 **`934fb3539fc677b5f66fc36af0f4300b450c796b`**（短 `934fb35`，父 `2404afa1198512248b04c38a646490c2d9d5adbd`，22 files，+672/−35）已推 GitHub `Aster-CN/X-Studio` 与 Gitee `Aster-home/X-Studio` 的 `main`。GitHub 经精确 Git Data API 构建同 tree/commit 后 fast-forward，Gitee `2404afa..934fb35 main -> main` exit0；两端实读 `refs/heads/main` 均为上述完整 SHA。
+- 推送后 `.tmp/xlkf-postpush-xdisk.json`（2027-01-01T17:38:09+08:00）：X used **1,419,438,085 B**、D free **155,443,163,136 B**、headroom **48,068,980,736 B**；quota 50,000,000,000 B / floor 107,374,182,400 B；ok/floor_ok/baseline_ok 均 true。
+- 本次回执只补文档，不改代码、版本、旧标签、旧 dist 或 `xseed 0.3.0` WIP；证据见 [xlkf 开发头聚合证据](../evidence/X-v0.1.1-M-0.1.1-xlkf开发头聚合-2027-01-01.md)。

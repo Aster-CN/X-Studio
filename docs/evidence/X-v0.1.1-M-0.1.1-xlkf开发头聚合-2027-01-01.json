@@ -3,7 +3,7 @@
   "slice": "xlkf-development-header-aggregation",
   "date": "2027-01-01",
   "decision": "ADR-0079",
-  "status": "implemented_verified_documented_pending_release",
+  "status": "implemented_verified_released_main",
   "scope": {
     "summary": "Add a pure-X development umbrella header xlkf.xh aggregating existing 4 xdif + 13 xalg dif functions; wire manifest ordering/dedup and dictionary; verify with native runs and Tk screenshot.",
     "changed_code": [
@@ -228,6 +228,20 @@
       "ok": true,
       "floor_ok": true,
       "baseline_ok": true
+    },
+    "postpush": {
+      "snapshot": ".tmp/xlkf-postpush-xdisk.json",
+      "checked_at": "2027-01-01T17:38:09+08:00",
+      "used_bytes": 1419438085,
+      "free_bytes": 155443163136,
+      "headroom_bytes": 48068980736,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "warnings": []
     }
   },
   "known_failures_fixed": [
@@ -244,6 +258,24 @@
     "Early version, executable output without signing certificate; no claim of full independence/G4/self-hosting."
   ],
   "release": {
-    "status": "pending"
+    "status": "feature_and_initial_documentation_pushed_and_verified",
+    "branch": "main",
+    "feature_commit": "934fb3539fc677b5f66fc36af0f4300b450c796b",
+    "feature_commit_parent": "2404afa1198512248b04c38a646490c2d9d5adbd",
+    "commit_subject": "feat: aggregate xdif and xalg through xlkf header",
+    "github_repo": "Aster-CN/X-Studio",
+    "github_url": "https://github.com/Aster-CN/X-Studio",
+    "gitee_repo": "Aster-home/X-Studio",
+    "gitee_url": "https://gitee.com/Aster-home/X-Studio",
+    "github_main_verified": "934fb3539fc677b5f66fc36af0f4300b450c796b",
+    "gitee_main_verified": "934fb3539fc677b5f66fc36af0f4300b450c796b",
+    "github_transport": "Git Data API exact tree/commit recreation; verified same commit and fast-forward",
+    "gitee_push": "2404afa..934fb35 main -> main",
+    "github_push_log": ".tmp/dictionary-xlkf-push-github.log",
+    "github_push_log_sha256": "6f0ecb99fba81460f0f566b9613af054b110636a80a488217a321f67672d2260",
+    "gitee_push_log": ".tmp/dictionary-xlkf-push-gitee.log",
+    "gitee_push_log_sha256": "192b7a4108bd6938461a97aace30c7f3592414bf3e7166187d4e1c5bd73cdc9a",
+    "old_tags_or_dist_repackaged": false,
+    "receipt_note": "Publication facts are in the feature documentation and this receipt update; the receipt-only docs commit follows the verified feature commit and does not change code, generated artifacts or tags."
   }
 }

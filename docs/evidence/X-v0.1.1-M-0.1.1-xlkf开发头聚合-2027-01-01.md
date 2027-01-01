@@ -2,7 +2,7 @@
 
 - 日期：2027-01-01
 - 决定：ADR-0079（Aster m28857）
-- 结论：**已实现并实测**；默认 X 原生编译/运行成功；文档与发布回执随后记录
+- 结论：**已实现、实测、文档化并推送验证**；默认 X 原生编译/运行成功。
 
 ## 范围与归属
 
@@ -42,7 +42,15 @@ D:\Dev\Python\python.exe -B -X utf8 -m xlang build examples\xlkf_development_hea
 
 - 版本保持 `0.1.1-beta` / `X v0.1.1` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2`；旧标签/旧 dist/xseed 0.3.0 WIP 不动，未重打包、未下载安装、无付费云调用。
 - 写文档前 `.tmp/xlkf-predoc-xdisk.json`（2027-01-01T17:24:20+08:00）：X used 1,418,487,941 B、D free 155,444,195,328 B、headroom 48,070,012,928 B；quota 50,000,000,000 B、floor 107,374,182,400 B；ok/floor_ok/baseline_ok 均 true。
-- 发布回执、提交哈希与推送后存储由发布收尾补入。
+- 发布后 `.tmp/xlkf-postpush-xdisk.json`（2027-01-01T17:38:09+08:00）：X used **1,419,438,085 B**、D free **155,443,163,136 B**、headroom **48,068,980,736 B**；quota 50,000,000,000 B、floor 107,374,182,400 B；ok/floor_ok/baseline_ok=true/true/true，over_baseline=false，warnings=[]。
+
+## 发布回执
+
+- 功能与初稿文档提交 **`934fb3539fc677b5f66fc36af0f4300b450c796b`**（父 `2404afa1198512248b04c38a646490c2d9d5adbd`，主题 `feat: aggregate xdif and xalg through xlkf header`，22 files changed / +672 −35）。
+- GitHub `Aster-CN/X-Studio`：Git Data API 重建本地 HEAD 差量，tree/commit 与本地相等后 fast-forward；`refs/heads/main=934fb3539fc677b5f66fc36af0f4300b450c796b`。
+- Gitee `Aster-home/X-Studio`：`git push gitee main` exit0（`2404afa..934fb35 main -> main`），独立 `ls-remote` 同完整 SHA。
+- 本次回执提交只增加发布记录；不改代码、版本、旧标签、旧 dist、种子或 xseed 0.3.0 WIP。
+
 
 ## 边界
 
