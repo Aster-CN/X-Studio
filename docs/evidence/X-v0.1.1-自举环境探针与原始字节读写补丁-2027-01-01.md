@@ -2,7 +2,7 @@
 
 - 日期：2027-01-01
 - 授权：Aster m30745，专项 ¥2，仅实验补环境
-- 状态：实验实现与验证完成；待功能提交与双推（回执另记）
+- 状态：实验实现与验证完成；功能提交已双推核验（回执提交题另记）
 - 关联：[ADR-0083](../decisions/0083-X自举环境探针与原始字节读写补丁.md)、[ADR-0082](../decisions/0082-X语言完全自举可行性门槛探针.md)
 
 ## 1. 结论边界
@@ -46,3 +46,11 @@ Stage-0 探针的“当前 X 完全独立自举”结论仍是有界 NO-GO；本
 - 实验 helper 是临时底层环境能力，未冻结为正式语言表面/标准函数；不得把它们写成已入 `astdio.xh` 导出或已完全替代宿主。
 - 没有完整原始标准库、没有 G4、没有完全独立 IDE、没有 X 自举完成；编译器种子/GUI 继续借用 CPython/Tk，显式 cpp 是借用对照。
 - 早期版本、可执行程序、没有数字证书的告知保持；没有重签、重打包或发布新版本。
+
+## 5. 功能提交与远端核验
+
+- 功能提交：`a558b012fc940dfa497f21385360024e365ae1fb`（父 `ba6503b495aff4afb44131b737458989e4d9f738`，`feat: add experimental native bootstrap environment helpers`，17 文件 +2270/-39）。
+- Gitee `main`：经已有 `.tmp/git-ssh-wrapper.cmd` 推送 `ba6503b..a558b01`，随后 `git ls-remote gitee refs/heads/main` exit0，回读同 SHA。
+- GitHub `main`：经已有 `.tmp/github_api_push_json_decode.py` Git Data API 精确上传同一 tree/commit 并快进，API 回读同 SHA。
+- 本地与两端 `main` 同 SHA；旧版本、旧标签、旧 dist 与 xseed 0.3.0 WIP 未动；不回退同片历史 Stage-0 NO-GO 证据，不推 AsterAI。
+- 推送后 `.tmp/boot-env-postpush-xdisk.json`（2027-01-01T22:18:31+08:00）：X used **1,470,324,816 B**、D free **155,391,381,504 B**、headroom **48,017,199,104 B**，`ok/floor_ok/baseline_ok=true`；只改仓库内账本与回执，不重打包。
