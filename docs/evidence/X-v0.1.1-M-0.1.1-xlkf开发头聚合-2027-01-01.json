@@ -1,0 +1,249 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "xlkf-development-header-aggregation",
+  "date": "2027-01-01",
+  "decision": "ADR-0079",
+  "status": "implemented_verified_documented_pending_release",
+  "scope": {
+    "summary": "Add a pure-X development umbrella header xlkf.xh aggregating existing 4 xdif + 13 xalg dif functions; wire manifest ordering/dedup and dictionary; verify with native runs and Tk screenshot.",
+    "changed_code": [
+      "xlang/basiclib.py",
+      "xlang/dictionary.py"
+    ],
+    "new_sources": [
+      "lib/xlkf.xh",
+      "examples/xlkf_development_header.x"
+    ],
+    "new_tests": [
+      "tests/test_xlkf_development_header.py",
+      "tests/test_dictionary_xlkf.py"
+    ],
+    "updated_tests": [
+      "tests/test_dictionary.py",
+      "tests/test_dictionary_current_state.py",
+      "tests/test_dictionary_io_headers.py",
+      "tests/test_dictionary_ruturn.py",
+      "tests/test_dictionary_xdif_functions.py"
+    ],
+    "entry_count_before": 43,
+    "entry_count": 44,
+    "ready_before": 40,
+    "ready": 41,
+    "reference": 3,
+    "functions_aggregated": 17,
+    "xdif_functions": 4,
+    "xalg_functions": 13,
+    "exports_changed": [],
+    "version_changed": false
+  },
+  "versions": {
+    "software": "0.1.1-beta",
+    "label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "implementation": {
+    "umbrella": "lib/xlkf.xh",
+    "declaration": "#xiflook<xdif.xh, xalg.xh>",
+    "mapping": {
+      "xlkf.xh": [
+        "xdif.xh",
+        "xalg.xh"
+      ]
+    },
+    "explicit_only": true,
+    "order": [
+      "xdif.xh",
+      "xalg.xh"
+    ],
+    "deduplicated": true,
+    "standalone_xalg_missing_xdif": "XV3213",
+    "single_entry": "#xiflook<xlkf.xh>",
+    "low_level_entries_still_valid": [
+      "#xiflook<xdif.xh>",
+      "#xiflook<xdif.xh, xalg.xh>"
+    ],
+    "native_backend_success_without_host_tools": true,
+    "new_compiler_syntax": false
+  },
+  "dictionary_updates": [
+    {
+      "key": "xlkf.xh",
+      "action": "added",
+      "status": "ready",
+      "category": "X 源库文件"
+    },
+    {
+      "key": "program",
+      "action": "entry guidance updated"
+    },
+    {
+      "key": "xdif.xh",
+      "action": "entry guidance updated"
+    },
+    {
+      "keys": [
+        "x_abs",
+        "x_gcd",
+        "x_repeat",
+        "x_clamp"
+      ],
+      "action": "entry guidance updated"
+    },
+    {
+      "key": "xalg.xh",
+      "action": "umbrella guidance updated"
+    }
+  ],
+  "probes": [
+    {
+      "id": "xlkf_development_header_native",
+      "source": "examples/xlkf_development_header.x",
+      "check_exit_code": 0,
+      "build_exit_code": 0,
+      "run_exit_code": 0,
+      "backend": "native-x64",
+      "artifact_bytes": 21504,
+      "artifact_sha256": "023A8C000A3212A2E1F1250E0E311FE0A4FBA0281932E83BC08581DFEAA16370",
+      "stdout": "9\n6\nababab\n100\n-7\n1024\n120\n9\n",
+      "stderr": "",
+      "functions_parsed": 17,
+      "top_level_statements": 8
+    }
+  ],
+  "tests": {
+    "new_tests": 8,
+    "targeted": {
+      "ran": 41,
+      "passed": 41,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 6.334,
+      "exit_code": 0,
+      "log_sha256": "BC10613912C8BFC7E74B438E38282AC9F6FE85754A26401CF012AA50501B161D"
+    },
+    "full": {
+      "ran": 569,
+      "passed": 568,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 212.687,
+      "exit_code": 0,
+      "log_sha256": "97C67AAFC9BA22A9C64A76B389E81FEC7FE99C816B5D090FB104629B0BF1ED5A"
+    },
+    "audit_astdio_exit_code": 0,
+    "log_hashes": {
+      "dev_focused": "24F8556531B84C49CAA7BF793D327180D313A850FBAF5D937BBF349DEF83FF01",
+      "dictionary_focused": "BC10613912C8BFC7E74B438E38282AC9F6FE85754A26401CF012AA50501B161D",
+      "audit": "3DDE3B8B7A3223141FFDA7EDF927C0077B3A514375C799AC394BEFD0F3E70795"
+    }
+  },
+  "audit": {
+    "manifest_check_passed": true,
+    "native_verified_exports": 17,
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "note": "Audit confirms astdio export manifest unchanged; does not claim cpp parity or that declared-only names are implemented."
+  },
+  "hashes": {
+    "xlang/basiclib.py": "4E882D61D4DA80F1AC3D098E1D48B9A3D0CF055A946F76BC9F76FAB458CC2D05",
+    "xlang/dictionary.py": "719AA7A196EEFA4ADD077119CADA31CAFE9E322D69C5758F5BB7CB3D883CE53C",
+    "lib/xlkf.xh": "A3DCFA99C2A250EF018AB3F39A1179FF6E199684F2790B9ADFBDDFCF4A4327F9",
+    "examples/xlkf_development_header.x": "43BCF64C9D1A614B4927657E535F3C7CADFEC7AC858EFED6C0046324BCBE819C",
+    "tests/test_xlkf_development_header.py": "EBFA0A7131CAA3012D729C42A77125D4D5D1C46BD430DAB3824C39A8AC0E696C",
+    "tests/test_dictionary_xlkf.py": "40F5B1BB8A2CBB19325879B72A9635D29B4D0F60DBBCD7F569BB3FEB8A6E4742",
+    "tests/test_dictionary.py": "0BCFBE1794F25FE58D29FC3D3EA32C98C0FFB76B79FF20FE0478EFDA87143D14",
+    "tests/test_dictionary_current_state.py": "D1AFA782CF02CB613D46C7800F1983FBA6A63E4F6EE5FE3CFD4B3793029F21B8",
+    "tests/test_dictionary_io_headers.py": "A64392BF4D81B3BE625735C192E255B5B79068C88535B0A49AFD1DA91FB7D636",
+    "tests/test_dictionary_ruturn.py": "07617F6D2656C67669761350F7701D3DF69A5CC4EDAF8D5E53B030953DEB324E",
+    "tests/test_dictionary_xdif_functions.py": "11D366B99EDB1ABDBA104CAD4DDF9232329FE9C257966FA8FCF80C49763D59FE",
+    "docs/evidence/assets/dictionary-xlkf.png": "F35352676B27234123C4AC07995526BEC1A6DAE40B5FA80F176DE2174598735E"
+  },
+  "ui": {
+    "entries": 44,
+    "ready": 41,
+    "reference": 3,
+    "screenshot": "docs/evidence/assets/dictionary-xlkf.png",
+    "screenshot_sha256": "F35352676B27234123C4AC07995526BEC1A6DAE40B5FA80F176DE2174598735E",
+    "capture_record": {
+      "title": "X 语言字典 · X v0.1.1 Beta",
+      "width": 1120,
+      "height": 740,
+      "search": "xlkf",
+      "selected": "xlkf.xh",
+      "visible": [
+        "xlkf.xh",
+        "xdif.xh",
+        "xalg.xh",
+        "program",
+        "x_abs",
+        "x_gcd",
+        "x_repeat",
+        "x_clamp"
+      ]
+    }
+  },
+  "storage": {
+    "predoc": {
+      "checked_at": "2027-01-01T17:24:20+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155444195328,
+      "need_bytes": 0,
+      "projected_free_bytes": 155444195328,
+      "headroom_bytes": 48070012928,
+      "projected_headroom_bytes": 48070012928,
+      "used_bytes": 1418487941,
+      "projected_used_bytes": 1418487941,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
+    },
+    "postdoc": {
+      "snapshot": ".tmp/xlkf-postdoc-xdisk.json",
+      "checked_at": "2027-01-01T17:29:48+08:00",
+      "used_bytes": 1418528025,
+      "free_bytes": 155444146176,
+      "headroom_bytes": 48069963776,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    }
+  },
+  "known_failures_fixed": [
+    "First new test draft had 3 wrong expectations (error code and Program attribute); fixed tests against public API.",
+    "Temporary screenshot script misspelled its output path and left Tk open; killed job, added temporary failsafe/traceback, reran with correct filename. Product code unaffected."
+  ],
+  "evidence_md": "docs/evidence/X-v0.1.1-M-0.1.1-xlkf开发头聚合-2027-01-01.md",
+  "boundaries": [
+    "Implement aggregation of already existing 17 pure X dif functions; no new library function bodies, syntax, AST/IR, backend or runtime feature.",
+    "xlkf.xh only a pure-X explicit development header aggregator, not astdio export, dynamic library, ABI or complete original library.",
+    "Five declared-only astdio names remain unimplemented; not all keywords/functions/headers are complete.",
+    "Default native X success path does not invoke GCC/g++/CPython for generation; seed/Tk still borrow CPython/Tk and C/Python fallbacks remain labeled.",
+    "Version and old tags/dist/xseed0.3 WIP untouched; no download/install/third-party package/paid cloud/repackaging.",
+    "Early version, executable output without signing certificate; no claim of full independence/G4/self-hosting."
+  ],
+  "release": {
+    "status": "pending"
+  }
+}

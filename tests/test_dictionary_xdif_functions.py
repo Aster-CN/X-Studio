@@ -37,9 +37,9 @@ class DictionaryXdifFunctionsTests(unittest.TestCase):
         return proc.stdout.decode("utf-8")
 
     def test_entries_are_searchable_ready_xdif_functions(self) -> None:
-        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 43)
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 44)
         self.assertEqual(
-            sum(entry.status == xd.READY for entry in xd.DICTIONARY_ENTRIES), 40
+            sum(entry.status == xd.READY for entry in xd.DICTIONARY_ENTRIES), 41
         )
         for key in KEYS:
             with self.subTest(key=key):

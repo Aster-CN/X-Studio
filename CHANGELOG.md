@@ -3,6 +3,14 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## `xlkf.xh` 开发头聚合 xdif 与 xalg 的 17 个纯 X dif · 2027-01-01（ADR-0079；版本不变）
+
+- 新增显式开发头 `lib/xlkf.xh`，只声明对 `xdif.xh`、`xalg.xh` 的依赖；`#xiflook<xlkf.xh>` 展开到既有 17 个纯 X `dif`，不复制函数体、不增加宿主内建、不改 astdio 导出。
+- `xlkf.xh` 在调用方明确选择时按 `xdif → xalg` 排序去重；单写 `xalg.xh` 仍要求显式 `xdif.xh`（否则 XV3213）。旧直接包含有效。
+- X Studio 字典新增 READY `xlkf.xh` 并更新入口说明；总条目 43→44（41 READY + 3 REFERENCE），仍有 5 个 declared-only 未实装。
+- 原生示例 check/build/run 全 exit0（PE 21,504 B，8 行输出）；新增 8 条测试，定向 41 条 OK、全量 569 条中 568 通过 + 1 既有 skip、0 失败/错误。
+- 不改版本 `X v0.1.1 Beta` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2`、旧标签、旧 dist、`xseed 0.3.0` WIP；不称完整原始库或 Studio 完全独立。没有数字证书，输出是可执行程序。
+
 ## xdif 四个纯 X dif 函数逐函数入字典 · 2027-01-01（ADR-0077；版本不变）
 
 - 为 `lib/xdif.xh` 已有的 `x_abs`、`x_gcd`、`x_repeat`、`x_clamp` 各新增 READY “X 源库函数”检索页，明示须显式 `#xiflook<xdif.xh>`，并登记有界整数、负数/零计数、`x_clamp` 不校验反向边界的实际契约。

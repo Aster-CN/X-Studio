@@ -35,7 +35,7 @@ class DictionaryCurrentStateTests(unittest.TestCase):
         self.assertEqual(proc.stderr, b"")
         return proc.stdout.decode("utf-8")
 
-    def test_program_entry_names_the_two_explicit_x_source_libraries(self) -> None:
+    def test_program_entry_names_the_umbrella_and_explicit_x_source_libraries(self) -> None:
         entry = xd.find_entry("program")
         assert entry is not None
         self.assertEqual(entry.status, xd.READY)
@@ -43,12 +43,16 @@ class DictionaryCurrentStateTests(unittest.TestCase):
         text = "\n".join((entry.summary, *entry.notes))
         self.assertIn("xdif.xh", text)
         self.assertIn("xalg.xh", text)
-        self.assertIn("xdif.xh 写在前面", entry.summary)
+        self.assertIn("xlkf.xh", entry.summary)
+        self.assertIn("按序引入 xdif.xh 与 xalg.xh 并去重", entry.summary)
+        self.assertIn("xalg.xh 单独显式写出仍会因缺 xdif.xh 报错", entry.summary)
         self.assertNotIn("当前仅实验性实装 astdio.xh", text)
         self.assertTrue(any(line.startswith("#xiflook<xdif.xh>") for line in entry.syntax))
+        self.assertTrue(any(line.startswith("#xiflook<xlkf.xh>") for line in entry.syntax))
         self.assertTrue(
             any(line.startswith("#xiflook<xdif.xh, xalg.xh>") for line in entry.syntax)
         )
+        self.assertEqual(self._run("program_xlkf", "#xiflook<xlkf.xh>\nprintif(x_abs(-3))\nprintif(x_min(7, 4))\n"), "3\n4\n")
         self.assertEqual(self._run("program_xdif", "#xiflook<xdif.xh>\nprintif(x_abs(-3))\n"), "3\n")
         self.assertEqual(
             self._run(

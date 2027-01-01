@@ -17,7 +17,7 @@ from .modes import header_spans
 
 LIBRARY_DIR = Path(__file__).resolve().parents[1] / "lib"
 DEFAULT_LIBRARY = "astdio.xh"
-SOURCE_LIBRARY_NAMES = frozenset({"xdif.xh", "xalg.xh"})
+SOURCE_LIBRARY_NAMES = frozenset({"xdif.xh", "xalg.xh", "xlkf.xh"})
 SOURCE_LIBRARY_MAX_BYTES = 2 * 1024 * 1024
 # Explicit dependencies are ordered only when both libraries are requested.
 # They are never loaded implicitly: a caller must still name both in its header.
@@ -25,15 +25,30 @@ SOURCE_LIBRARY_DEPENDENCIES = {
     "xdif.xh": (),
     "xalg.xh": ("xdif.xh",),
 }
+# Development-header umbrellas are the one deliberate exception to explicit
+# dependency selection: naming one expands to its allow-listed source libs.
+# The manifest in lib/xlkf.xh carries the same names for human readers; tests
+# keep that declaration and this table in sync.  An umbrella contributes no
+# code itself and is never emitted as a source library for the Parser.
+SOURCE_LIBRARY_UMBRELLAS = {
+    "xlkf.xh": ("xdif.xh", "xalg.xh"),
+}
 
 
 def ordered_source_libraries(names: tuple[str, ...]) -> tuple[str, ...]:
-    """Stable dependency order for explicitly requested X source libraries.
+    """Return the concrete source libraries selected by requested names.
 
-    This is not package discovery: only names already selected by the caller
-    are emitted.  Missing dependencies remain a compile-time call diagnostic.
+    Ordinary libraries keep the explicit-selection rule: a dependency is
+    ordered only when the caller also names it.  The registered development
+    umbrella, by contrast, expands to its declared children and is omitted
+    from the result because it has no function bodies of its own.
     """
     requested = set(names)
+    umbrella_children = {
+        dependency
+        for name in names
+        for dependency in SOURCE_LIBRARY_UMBRELLAS.get(name, ())
+    }
     emitted: list[str] = []
     visiting: set[str] = set()
 
@@ -43,11 +58,20 @@ def ordered_source_libraries(names: tuple[str, ...]) -> tuple[str, ...]:
         if name in visiting:
             raise ValueError(f"X 源库存在循环依赖：{name}")
         visiting.add(name)
-        for dependency in SOURCE_LIBRARY_DEPENDENCIES.get(name, ()):
-            if dependency in requested:
+        umbrella = SOURCE_LIBRARY_UMBRELLAS.get(name)
+        if umbrella is not None:
+            # Umbrella children are selected by the umbrella itself.  The
+            # table is allow-listed and acyclic; visit still guards repeats
+            # and accidental future cycles.
+            for dependency in umbrella:
                 visit(dependency)
+        else:
+            for dependency in SOURCE_LIBRARY_DEPENDENCIES.get(name, ()):
+                if dependency in requested or dependency in umbrella_children or dependency in emitted:
+                    visit(dependency)
         visiting.remove(name)
-        emitted.append(name)
+        if umbrella is None:
+            emitted.append(name)
 
     for name in names:
         visit(name)
@@ -91,10 +115,12 @@ def load_library(name: str) -> BasicLibrary:
 def read_source_library(name: str) -> tuple[Path, str]:
     """Read an experimental X-source library named explicitly by an X header.
 
-    Unlike the JSON astdio descriptor, these libraries contain ordinary X
-    ``dif`` definitions that the normal front end parses and the selected
-    backend compiles.  Only allow-listed names under ``lib/`` can be read;
-    this is not a general module search path or a package manager.
+    Unlike the JSON astdio descriptor, concrete source libraries contain
+    ordinary X ``dif`` definitions that the normal front end parses and the
+    selected backend compiles.  ``xlkf.xh`` is an allow-listed development
+    umbrella: its header names child libraries and contributes no code of its
+    own.  Only allow-listed names under ``lib/`` can be read; this is not a
+    general module search path or a package manager.
     """
     if name not in SOURCE_LIBRARY_NAMES:
         raise ValueError(f"未登记的 X 源库：{name}")

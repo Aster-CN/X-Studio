@@ -120,12 +120,15 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "一个 .x 源文件由可选的模式头、顶层赋值、函数定义、分支/循环与调用组成。"
         "当前有头与无头共用已接通的最小核心。X-0.1.3 使用 X 风格 #xiflook<...> "
         "头即为有头模式，不用即无头模式；C 头 #include 已不能再编译 X。"
-        "空头默认装载 astdio.xh；纯 X 源库 xdif.xh 与 xalg.xh 必须在头中显式写出，"
-        "其中 xalg.xh 依赖 xdif.xh，当前须把 xdif.xh 写在前面。",
+        "空头默认装载 astdio.xh；纯 X 源库必须在头中显式写出。"
+        "推荐聚合开发头 #xiflook<xlkf.xh>，会自动按序引入 xdif.xh 与 xalg.xh 并去重；"
+        "也可保留低层写法 #xiflook<xdif.xh> 或 #xiflook<xdif.xh, xalg.xh>，"
+        "其中 xalg.xh 单独显式写出仍会因缺 xdif.xh 报错。",
         syntax=(
             "#xiflook<...>   ← X 头：有头模式；尖括号可留空，默认 astdio.xh",
+            "#xiflook<xlkf.xh>   ← 推荐：开发头聚合器自动引入 xdif.xh、xalg.xh",
             "#xiflook<xdif.xh>   ← 显式装载纯 X 源库 xdif.xh",
-            "#xiflook<xdif.xh, xalg.xh>   ← xalg 依赖 xdif，前者须在前",
+            "#xiflook<xdif.xh, xalg.xh>   ← 低层显式写法，两个子库都必须写出",
             "#include<...>   ← 已禁用：这是 C 文件头，不再定义 X 有头模式",
             "（不用 X 头即无头模式，也默认包含 astdio.xh）",
             "## 从双井号到行尾是单行注释（推荐）",
@@ -146,7 +149,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         """,
         notes=(
             "源文件使用 UTF-8；允许带 BOM 的 UTF-8。",
-            "X-0.1.3：空 X 头默认 astdio.xh；其他 X 库必须填写明确文件名，目前可用显式 X 源库 xdif.xh 与 xalg.xh（后者还须显式先写 xdif.xh，不自动加载）。它们是纯 X dif 实验源库，不是动态库或自动 ABI；其他未注册库名报 XV1013，C 头 #include 报 XV1010。",
+            "X-0.1.3：空 X 头默认 astdio.xh；其他 X 库必须填写明确文件名。目前可用 xdif.xh、xalg.xh 两个纯 X dif 实验源库，以及聚合开发头 xlkf.xh；推荐直接写 #xiflook<xlkf.xh>，它会自动按 xdif.xh→xalg.xh 引入并去重。低层直接写 xalg.xh 时仍须同时写 xdif.xh，不自动加载；xlkf.xh 本身没有函数体。它们不是动态库或自动 ABI；其他未注册库名报 XV1013，C 头 #include 报 XV1010。",
             "代码块用冒号结尾，块内用空格缩进（推荐每级 4 个空格）。不接受制表符缩进。",
             "圆括号、逗号、冒号可写半角 ( , : ，也可用 X 示例里的全角 （ ， ：。",
         ),
@@ -1107,13 +1110,15 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "xdif.xh", "xdif.xh · 纯 X dif 数值与文本源库", "X 源库文件", READY,
-        "4 个纯 X dif · 显式包含 · 默认原生已实测 · 不是 astdio 导出",
+        "4 个纯 X dif · xlkf 聚合子库 · 可显式包含 · 默认原生已实测 · 不是 astdio 导出",
         "X-0.1.5 实验源库：x_abs、x_gcd、x_repeat、x_clamp 全部用 X 的 dif 定义，"
         "经自有前端、静态检查、IR 与默认原生 x64 后端编进当前程序。"
-        "空的 X 头不会加载它；需要写 #xiflook<xdif.xh>。它没有内建、动态库 ABI "
+        "空的 X 头不会加载它；推荐写 #xiflook<xlkf.xh> 经开发头同时引入 xdif.xh 与 xalg.xh，"
+        "也可低层直写 #xiflook<xdif.xh>。它没有内建、动态库 ABI "
         "或跨语言自动链接承诺，也不是 astdio.xh 的导出。",
         syntax=(
-            "#xiflook<xdif.xh>   ← 必须显式填写的 X 源库头",
+            "#xiflook<xlkf.xh>   ← 推荐：开发头自动按序带入 xdif.xh 与 xalg.xh",
+            "#xiflook<xdif.xh>   ← 低层直接包含（仍有效，仅带 xdif 四函数）",
             "dif x_abs(n: int) -> int:",
             "dif x_gcd(a: int, b: int) -> int:",
             "dif x_repeat(text: str, count: int) -> str:",
@@ -1127,7 +1132,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             printif(x_clamp(120, 0, 100))
         """,
         notes=(
-            "来源：lib/xdif.xh 的当前源定义；本条目让已闭环的实验源库可从 X Studio 字典发现。",
+            "来源：lib/xdif.xh 的当前源定义；它是 xlkf.xh 开发头的四个数值/文本函数子库，不是 astdio.xh 导出。",
+            "推荐 #xiflook<xlkf.xh>；低层直写 xdif.xh 仍有效。两个头写法同时出现时编译器按同一源库去重，不会重复定义。",
             "x_abs/x_gcd 接受有界 int；x_repeat 的 count 为负数时按当前实验实现返回空串，超大重复受运行时内存限制，不能保证无界分配。",
             "x_clamp 的边界顺序由传入值决定；本库是实验源码函数，不是 C/Python 原生兼容 ABI 的桥接符号。",
             "仍借 CPython/Tk 启动 X Studio；编译此示例的 X 模式默认走 native-x64，不调用 g++、GCC 或 Python 宿主编译。",
@@ -1139,7 +1145,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "纯 X dif · 显式 xdif.xh · 返回 int · 默认原生已实测 · 非 astdio 导出",
         "x_abs(n) 返回有界 int n 的绝对值。n < 0 时返回 -n，否则原样返回 n；"
         "它由 lib/xdif.xh 中的纯 X dif 定义，不是宿主 abs，也不是 astdio.xh 的导出。"
-        "必须显式写 #xiflook<xdif.xh>，空 X 头不会自动加载它。",
+            "可写 #xiflook<xlkf.xh>（推荐，经开发头聚合）或 #xiflook<xdif.xh>（低层直写），空 X 头不会自动加载它。",
         syntax=(
             "x_abs(n)             ← n: int，返回 int",
         ),
@@ -1152,7 +1158,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         notes=(
             "x_abs 只接受有界 int；返回 int，不是 loint/float，也不使用宿主数学库。",
             "有界 int 闭区间为 [-4294967296, 4294967296]；最小值的绝对值 4294967296 仍在该闭区间内，已由原生回归实跑。",
-            "调用必须显式包含 xdif.xh；本条目是 xdif.xh 整库条目的逐函数检索入口，不表示 astdio.xh 已导出或 xdif 已并入它。",
+            "调用须显式包含 xlkf.xh 或 xdif.xh；本条目是 xdif.xh 子库的逐函数检索入口，不表示 astdio.xh 已导出，也不表示 xdif 已并入 astdio。",
         ),
     ),
     _entry(
@@ -1173,7 +1179,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         notes=(
             "负数实参先取绝对值；两参数都为 0 时循环不执行，返回初值 0。",
             "结果只使用有界 int 算术；有界 int 的闭区间端点经取负后在仍允许的范围内，实测见本轮证据。",
-            "必须显式写 #xiflook<xdif.xh>；它不是内建函数、动态库 ABI 或 C/Python 符号。",
+            "可写 #xiflook<xlkf.xh>（推荐聚合）或 #xiflook<xdif.xh>（低层直写）；它不是内建函数、动态库 ABI 或 C/Python 符号。",
         ),
     ),
     _entry(
@@ -1194,7 +1200,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         notes=(
             "空 text 返回空串；count <= 0 返回空串，不报错。printif 仍会追加自己的 LF，所以输出空串时只看到换行。",
             "循环按 count 次拼接，时间与结果长度随 text 长度和 count 增长；极大 count 的分配/运行成本受当前原生运行时和内存限制，不是惰性视图。",
-            "必须显式写 #xiflook<xdif.xh>；这是实验源库函数，不是内建 str 方法或 astdio.xh 导出。",
+            "可写 #xiflook<xlkf.xh>（推荐聚合）或 #xiflook<xdif.xh>（低层直写）；这是实验源库函数，不是内建 str 方法或 astdio.xh 导出。",
         ),
     ),
     _entry(
@@ -1215,18 +1221,20 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         notes=(
             "普通 low <= high 时：低于 low 取 low，高于 high 取 high，其余原样返回。",
             "low > high 不进行参数校验：按源码顺序先判断 value < low 并返回 low，否则再判断 value > high 返回 high；边界顺序颠倒时结果由这两步决定，语义与常见 clamp 不同。",
-            "必须显式写 #xiflook<xdif.xh>；这是实验源库函数，不是内建、动态库 ABI 或 astdio.xh 导出。",
+            "可写 #xiflook<xlkf.xh>（推荐聚合）或 #xiflook<xdif.xh>（低层直写）；这是实验源库函数，不是内建、动态库 ABI 或 astdio.xh 导出。",
         ),
     ),
     _entry(
         "xalg.xh", "xalg.xh · 纯 X dif 算法源库", "X 源库文件", READY,
-        "13 个纯 X dif · 依赖 xdif.xh · 显式含两个头 · 默认原生已实测 · 不是 astdio 导出",
+        "13 个纯 X dif · xlkf 聚合子库 · 依赖 xdif.xh · 默认原生已实测 · 不是 astdio 导出",
         "X-0.1.5 实验算法源库：x_min、x_max、x_lcm、x_power、x_factorial、x_fibonacci、"
         "x_is_prime、x_digit_sum、x_sign、x_is_even、x_digit_count、x_isqrt、"
         "x_is_perfect_square 全部由 X 的 dif 定义。xalg.xh 依赖 xdif.xh 的 x_abs/x_gcd，"
-        "当前必须显式写 #xiflook<xdif.xh, xalg.xh>；不是 astdio.xh 导出、内建函数或动态库。",
+        "推荐写 #xiflook<xlkf.xh> 由开发头聚合，旧写法 #xiflook<xdif.xh, xalg.xh> 仍有效；"
+        "不是 astdio.xh 导出、内建函数或动态库。",
         syntax=(
-            "#xiflook<xdif.xh, xalg.xh>   ← 当前显式依赖顺序，xdif 在前",
+            "#xiflook<xlkf.xh>   ← 推荐：聚合开发头自动按序引入 xdif.xh 与 xalg.xh",
+            "#xiflook<xdif.xh, xalg.xh>   ← 低层显式写法，两个子库仍必须写出",
             "dif x_min(a: int, b: int) -> int:",
             "dif x_max(a: int, b: int) -> int:",
             "dif x_lcm(a: int, b: int) -> int:",
@@ -1242,7 +1250,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "dif x_is_perfect_square(n: int) -> int:",
         ),
         example=r"""
-            #xiflook<xdif.xh, xalg.xh>
+            #xiflook<xlkf.xh>
             printif(x_min(-7, 3))
             printif(x_lcm(4, 6))
             printif(x_power(2, 10))
@@ -1251,11 +1259,50 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         """,
         notes=(
             "来源：lib/xalg.xh 的当前源定义；函数均为有界 int 的数值算法，不调用宿主数学库。",
+            "xalg.xh 是 xlkf.xh 开发头的算法子库；推荐只写 #xiflook<xlkf.xh>，自动引入 xdif.xh 与 xalg.xh 并去重。",
+            "低层直写 #xiflook<xdif.xh, xalg.xh> 仍有效，头内顺序由编译器规范化；只写 xalg.xh 仍因缺 xdif.xh 报错。",
             "x_is_* 函数按已确认约定返回 int 的 1/0，因为当前值返回 dif 尚无 bool 返回类型；不要写成 bool 函数或直接当条件拼接。",
             "本轮实测按当前原生算术口径；lib/xalg.xh 注释说明大阶乘、大指数等超出 int 范围的结果会环回，不保证无限精度数学值。",
             "x_isqrt 面向非负输入，x_digit_count/x_digit_sum 的负数边界按 lib/xalg.xh 当前实验契约；完整实测与限制见证据包。",
         ),
         example_file="xalg_native_library.x",
+    ),
+    _entry(
+        "xlkf.xh", "xlkf.xh · 纯 X dif 开发头聚合库头", "X 源库文件", READY,
+        "聚合 xdif.xh + xalg.xh · 17 个纯 X dif · 默认原生已实测 · 不是 astdio 导出",
+        "X-0.1.3 开发头文件库头：把纯 X 源库 xdif.xh 的 4 个数值/文本函数与 xalg.xh 的 "
+        "13 个算法函数归入一个入口。调用方写 #xiflook<xlkf.xh>，编译器按声明顺序引入 "
+        "xdif.xh→xalg.xh 并去重。xlkf.xh 自身只有注释和依赖声明，没有函数体、内建函数、"
+        "动态库 ABI 或 astdio.xh 导出；不是完整原始标准库。",
+        syntax=(
+            "#xiflook<xlkf.xh>   ← 推荐：自动按序带入 xdif.xh 与 xalg.xh",
+            "xlkf.xh → xdif.xh（4 个 dif）→ xalg.xh（13 个 dif）",
+            "xdif.xh：x_abs · x_gcd · x_repeat · x_clamp",
+            "xalg.xh：x_min · x_max · x_lcm · x_power · x_factorial · x_fibonacci · x_is_prime · x_digit_sum · x_sign · x_is_even · x_digit_count · x_isqrt · x_is_perfect_square",
+            "dif x_abs(n: int) -> int:",
+            "dif x_gcd(a: int, b: int) -> int:",
+            "dif x_repeat(text: str, count: int) -> str:",
+            "dif x_clamp(value: int, low: int, high: int) -> int:",
+        ),
+        example=r"""
+            #xiflook<xlkf.xh>
+            printif(x_abs(-9))
+            printif(x_gcd(84, 30))
+            printif(x_repeat("ab", 3))
+            printif(x_clamp(120, 0, 100))
+            printif(x_min(-7, 3))
+            printif(x_power(2, 10))
+            printif(x_factorial(5))
+            printif(x_isqrt(99))
+        """,
+        notes=(
+            "来源：lib/xlkf.xh 的 #xiflook<xdif.xh, xalg.xh> 开发头声明，以及 lib/xdif.xh、lib/xalg.xh 的纯 X dif 定义。",
+            "xlkf.xh 不复制函数源码；编译器从两个真实子库读取定义并先 xdif 后 xalg 编译。xlkf.xh 不是可调用函数，也不是动态库。",
+            "只写 xlkf.xh 即可取得 17 个纯 X dif；与旧直接头 xdif.xh/xalg.xh 混写会去重。旧低层写法继续有效，但只写 xalg.xh 仍缺 xdif.xh。",
+            "这 17 个函数仍是实验源库函数，不计入 astdio.xh 的 17 项原生导出；完整原始库的声明项及核心之外扩展仍按其自身状态逐项推进，不因聚合头存在而自动实装。",
+            "默认 X 原生 x64 生成与运行不调用 GCC、g++ 或 CPython 宿主编译器；X Studio 的种子与界面仍借 CPython/Tk。",
+        ),
+        example_file="xlkf_development_header.x",
     ),
     _entry(
         "asdrd.xh", "asdrd.xh · 一般权限内核编译库", "内核编译库", REFERENCE,

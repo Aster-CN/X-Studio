@@ -89,7 +89,8 @@ class DictionaryIOHeaderClosureTests(unittest.TestCase):
                 self.assertTrue(entry.syntax[0].startswith("#xiflook<"))
         xalg = xd.find_entry("xalg.xh")
         assert xalg is not None
-        self.assertEqual(xalg.syntax[0].split("←")[0].strip(), "#xiflook<xdif.xh, xalg.xh>")
+        self.assertEqual(xalg.syntax[0].split("←")[0].strip(), "#xiflook<xlkf.xh>")
+        self.assertEqual(xalg.syntax[1].split("←")[0].strip(), "#xiflook<xdif.xh, xalg.xh>")
         self.assertIn("x_is_*", "\n".join(xalg.notes))
         self.assertIn("1/0", "\n".join(xalg.notes))
 
