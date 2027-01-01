@@ -250,6 +250,29 @@
       "baseline_ok": true,
       "over_baseline": false,
       "warnings": []
+    },
+    "postreceipt": {
+      "snapshot": "D:\\office\\X\\.tmp\\astdio-independent-postreceipt-xdisk.json",
+      "checked_at": "2027-01-01T18:32:25+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155418935296,
+      "need_bytes": 0,
+      "projected_free_bytes": 155418935296,
+      "headroom_bytes": 48044752896,
+      "projected_headroom_bytes": 48044752896,
+      "used_bytes": 1443432670,
+      "projected_used_bytes": 1443432670,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
     }
   },
   "release": {
@@ -273,7 +296,11 @@
     "gitee_lsremote_log": ".tmp/astdio-independent-lsremote-gitee.txt",
     "gitee_lsremote_sha256": "D2398E73F27C01841A65BF066734D9EBFF866F106E5108EDA596BBF739D05A7A",
     "old_tags_or_dist_repackaged": false,
-    "receipt_note": "Publication facts are in the feature documentation and this receipt update; a receipt-only docs commit follows the verified feature commit and does not change code, artifacts or tags."
+    "receipt_note": "Feature commit d06127a33580c48ea7d51314c5278e54094e7650 and receipt-docs commit 9343160434cf7d28c5bd06c9ca99275108dd926a were each verified on both Gitee and GitHub main. This closing evidence append is documentation-only and does not change code, artifacts or tags.",
+    "receipt_docs_commit": "9343160434cf7d28c5bd06c9ca99275108dd926a",
+    "receipt_docs_commit_title": "docs: record astdio source-layer release receipt",
+    "github_main_verified_after_receipt": "9343160434cf7d28c5bd06c9ca99275108dd926a",
+    "gitee_main_verified_after_receipt": "9343160434cf7d28c5bd06c9ca99275108dd926a"
   },
   "boundaries": [
     "仅两公开输入入口迁为纯X源码包装；printif、类型、控制流、str等仍由编译器/后端承载，不是完整astdio独立。",

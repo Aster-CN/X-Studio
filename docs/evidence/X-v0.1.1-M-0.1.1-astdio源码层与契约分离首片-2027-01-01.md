@@ -67,3 +67,8 @@ printif("B:" + b)
 ## 显著告知
 
 这是早期版本；交付/生成的程序是可执行程序（Windows PE/.exe）；我们没有数字证书（无 Authenticode 签名），Windows 可能提示未知发布者或安全警告；请核对正式 SHA-256，不要为运行而关闭安全防护。本片不改版本/签名。
+
+## 收尾：回执提交与最终快照
+
+- 回执文档提交：`9343160434cf7d28c5bd06c9ca99275108dd926a`（`docs: record astdio source-layer release receipt`），父为功能提交 `d06127a33580c48ea7d51314c5278e54094e7650`。Gitee push 与 ls-remote 己回读；GitHub Git Data API 回执复建输出 `remote 9343160434cf7d28c5bd06c9ca99275108dd926a`、`already_pushed`。两端 main 一致。
+- 最终 `tools/xdisk.py --json` 快照（`checked_at=2027-01-01T18:32:25+08:00`，`.tmp/astdio-independent-postreceipt-xdisk.json`）：X used **1,443,432,670 B**、D free **155,418,935,296 B**、headroom **48,044,752,896 B**；quota 50,000,000,000 B、floor 107,374,182,400 B，ok/floor_ok/baseline_ok=true，warnings=[]。只记录最终文档快照，无重打包、无新依赖或下载。此后仅提交本证据/账本收尾文字，不改代码与产物。
