@@ -3,6 +3,11 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## xdif 四个纯 X dif 函数逐函数入字典 · 2027-01-01（ADR-0077；版本不变）
+
+- 为 `lib/xdif.xh` 已有的 `x_abs`、`x_gcd`、`x_repeat`、`x_clamp` 各新增 READY “X 源库函数”检索页，明示须显式 `#xiflook<xdif.xh>`，并登记有界整数、负数/零计数、`x_clamp` 不校验反向边界的实际契约。
+- 新增5条默认 native 回归并同步总数断言：字典43条（40 READY +3 REFERENCE）；定向29条OK；全量561条中560过、1既有skip、0失败/错误。纯 X `dif` 函数条目，不计入 astdio 导出；不改语言、库源、后端、版本或旧标签/dist，仍非全部入典或完整原始库。
+
 ## 语言字典现势性校正 · 2027-01-01（ADR-0076；版本不变）
 
 - 修正 `program` 的显式 `xdif.xh`/`xalg.xh` 源库与当前顺序说明；`variables` 补 `list` 类型和赋值示例；`str` 列明实际支持的转换类型闭集。

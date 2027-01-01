@@ -64,7 +64,7 @@ class DictionaryRuturnTests(unittest.TestCase):
         self.assertIn("unit", notes)
         self.assertIn("精确参数类型重载", notes)
         self.assertNotIn("没有前向调用、互递归、无返回值", notes)
-        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 39)
+        self.assertEqual(len(xd.DICTIONARY_ENTRIES), 43)
 
     def test_retired_spellings_and_invalid_return_shapes_are_rejected(self) -> None:
         cases = {

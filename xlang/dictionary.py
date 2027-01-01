@@ -1135,6 +1135,90 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         example_file="xdif_native_library.x",
     ),
     _entry(
+        "x_abs", "x_abs · 有界整数绝对值", "X 源库函数", READY,
+        "纯 X dif · 显式 xdif.xh · 返回 int · 默认原生已实测 · 非 astdio 导出",
+        "x_abs(n) 返回有界 int n 的绝对值。n < 0 时返回 -n，否则原样返回 n；"
+        "它由 lib/xdif.xh 中的纯 X dif 定义，不是宿主 abs，也不是 astdio.xh 的导出。"
+        "必须显式写 #xiflook<xdif.xh>，空 X 头不会自动加载它。",
+        syntax=(
+            "x_abs(n)             ← n: int，返回 int",
+        ),
+        example=r"""
+            #xiflook<xdif.xh>
+            printif(x_abs(-9))
+            printif(x_abs(0))
+            printif(x_abs(9))
+        """,
+        notes=(
+            "x_abs 只接受有界 int；返回 int，不是 loint/float，也不使用宿主数学库。",
+            "有界 int 闭区间为 [-4294967296, 4294967296]；最小值的绝对值 4294967296 仍在该闭区间内，已由原生回归实跑。",
+            "调用必须显式包含 xdif.xh；本条目是 xdif.xh 整库条目的逐函数检索入口，不表示 astdio.xh 已导出或 xdif 已并入它。",
+        ),
+    ),
+    _entry(
+        "x_gcd", "x_gcd · 有界整数最大公约数", "X 源库函数", READY,
+        "纯 X dif · 显式 xdif.xh · 非负返回值 · 默认原生已实测 · 非 astdio 导出",
+        "x_gcd(a, b) 用 X 的 while、% 与局部变量求两个有界 int 的最大公约数。"
+        "先把两参数分别取非负，再用欧几里得算法迭代；x_gcd(0, 0) 返回 0。"
+        "它是 lib/xdif.xh 的纯 X dif，不是宿主 gcd，也不是 astdio.xh 导出。",
+        syntax=(
+            "x_gcd(a, b)          ← a, b: int，返回非负 int",
+        ),
+        example=r"""
+            #xiflook<xdif.xh>
+            printif(x_gcd(84, 30))
+            printif(x_gcd(-84, 30))
+            printif(x_gcd(0, 0))
+        """,
+        notes=(
+            "负数实参先取绝对值；两参数都为 0 时循环不执行，返回初值 0。",
+            "结果只使用有界 int 算术；有界 int 的闭区间端点经取负后在仍允许的范围内，实测见本轮证据。",
+            "必须显式写 #xiflook<xdif.xh>；它不是内建函数、动态库 ABI 或 C/Python 符号。",
+        ),
+    ),
+    _entry(
+        "x_repeat", "x_repeat · 重复字符串", "X 源库函数", READY,
+        "纯 X dif · 显式 xdif.xh · text: str, count: int -> str · 默认原生已实测 · 非 astdio 导出",
+        "x_repeat(text, count) 通过 X 的 while 与字符串 + 拼接，把 text 重复 count 次并返回新 str。"
+        "count 为 0 或负数时不进入循环，返回空串；它由 lib/xdif.xh 的纯 X dif 定义，"
+        "不是内建重复运算符，也不是 astdio.xh 导出。",
+        syntax=(
+            "x_repeat(text, count)      ← text: str, count: int；返回 str",
+        ),
+        example=r"""
+            #xiflook<xdif.xh>
+            printif(x_repeat("ab", 3))
+            printif(x_repeat("x", 0))
+            printif(x_repeat("中文", 2))
+        """,
+        notes=(
+            "空 text 返回空串；count <= 0 返回空串，不报错。printif 仍会追加自己的 LF，所以输出空串时只看到换行。",
+            "循环按 count 次拼接，时间与结果长度随 text 长度和 count 增长；极大 count 的分配/运行成本受当前原生运行时和内存限制，不是惰性视图。",
+            "必须显式写 #xiflook<xdif.xh>；这是实验源库函数，不是内建 str 方法或 astdio.xh 导出。",
+        ),
+    ),
+    _entry(
+        "x_clamp", "x_clamp · 把整数夹到上下界之间", "X 源库函数", READY,
+        "纯 X dif · 显式 xdif.xh · 顺序检查 low/high · 默认原生已实测 · 非 astdio 导出",
+        "x_clamp(value, low, high) 是 lib/xdif.xh 中纯 X dif 定义的整数夹限函数："
+        "value < low 返回 low，否则 value > high 返回 high，否则返回 value。"
+        "它不验证 low <= high 的先后关系，也不修改传入变量；不是宿主 std::clamp，也不是 astdio.xh 导出。",
+        syntax=(
+            "x_clamp(value, low, high)  ← 三参数与返回值均为有界 int",
+        ),
+        example=r"""
+            #xiflook<xdif.xh>
+            printif(x_clamp(120, 0, 100))
+            printif(x_clamp(-5, 0, 100))
+            printif(x_clamp(50, 0, 100))
+        """,
+        notes=(
+            "普通 low <= high 时：低于 low 取 low，高于 high 取 high，其余原样返回。",
+            "low > high 不进行参数校验：按源码顺序先判断 value < low 并返回 low，否则再判断 value > high 返回 high；边界顺序颠倒时结果由这两步决定，语义与常见 clamp 不同。",
+            "必须显式写 #xiflook<xdif.xh>；这是实验源库函数，不是内建、动态库 ABI 或 astdio.xh 导出。",
+        ),
+    ),
+    _entry(
         "xalg.xh", "xalg.xh · 纯 X dif 算法源库", "X 源库文件", READY,
         "13 个纯 X dif · 依赖 xdif.xh · 显式含两个头 · 默认原生已实测 · 不是 astdio 导出",
         "X-0.1.5 实验算法源库：x_min、x_max、x_lcm、x_power、x_factorial、x_fibonacci、"
