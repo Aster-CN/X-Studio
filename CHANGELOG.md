@@ -12,6 +12,8 @@
 - 新增5条专项；旧断言修正后最终全量 **`Ran 579 tests in 278.894s / OK (skipped=1)`**（578 通过、1 既有 skip、0 失败/错误）；`tools/audit_astdio.py` exit0，manifest 一致、native_verified 17、declared_only 5 未实装。X Studio 字典同步 astdio 标签/摘要/notes，仍 44 条 = 41 READY + 3 REFERENCE，真实 Tk 截图已归档。
 - 只算六个数值/文本 `str` 壳层源化的第二个垂直片；内部格式化/转义边界仍由编译器/后端生成，不是完整原始库独立、全部换血、G4、自举或 IDE 独立。策略**文档**版本升为 v0.1.4（旧 v0.4 原文归档保留）；软件仍 `X v0.1.1 Beta` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2`，旧标签、旧 dist、xseed 0.3.0 WIP 不动，未重打包、无新依赖/下载/付费云；早期版本、可执行程序、没有数字证书的告知保留。发布回执随后追加。
 
+- **2027-01-01 · astdio 六重载源码层发布回执：** 功能提交 `17ff67024d2368555a96e203f5ebe7ce7e082f67`（父 `622d0f5`）已推 Gitee/GitHub `main` 并核验两端同 SHA；Gitee `622d0f5..17ff670 main -> main`，GitHub 用既有 Git Data API 精确复建同 tree/commit 并快进，均成功回读同一 SHA。推送后 `.tmp/astdio-str-postpush-xdisk.json`（20:33:23）：X used 1,467,740,223 B、D free 155,394,416,640 B、headroom 48,020,234,240 B，ok/floor_ok/baseline_ok=true、warnings=[]。回执仅改文档/证据/账本，不改代码/产物/标签，不重打包；旧标签、旧 dist、xseed 0.3.0 WIP 未动，早期版本/可执行程序/没有数字证书告知保留。
+
 ## astdio.xh 公开输入迁入纯 X 源码层与契约分离首片 · 2027-01-01（ADR-0080；实现，版本不变）
 
 - 原机器契约移到 `lib/astdio.contract.json`，保留原 `partial` 分类、17 exports / 16 cpp_backend_exports / 5 declared_only 与审计清单；`lib/astdio.xh` 变为可解析的纯 X 源码，只含公开 `scunif()`、`ifinput()` 两个零参 `dif` 包装及注释。

@@ -20,7 +20,7 @@
 
 ## 实测摘要
 
-- 新 `tests/test_astdio_str_wrappers.py` 5 条通过；最终专项日志 10 条与后续定向 24 条通过，字典/多语言 56 条通过，最终全量 **579 条中 578 通过、1 条既有跳过、0 失败/错误**（278.894s）。默认 native 示例六行输出为 `-42`、`4294967297`、`3.75`、`-1.25`、`2.67`、`"a\"b\\c\n"`，真实 X Studio 成功运行。
+- 新 `tests/test_astdio_str_wrappers.py` 5 条通过；最终专项日志 10 条与后续定向 24 条通过，字典/多语言 56 条通过，最终全量 **579 条中 578 通过、1 条既有跳过、0 失败/错误**（278.894s）。官方 `examples/astdio_str_wrappers.x` 默认 native 构建 PE 16,896 B，八行输出为 `-42`、`4294967297`、`3.75`、`-1.25`、`2.67`、`"A\"B"`、`"true"`、`[1, "a"]`，exit0；真实 X Studio 成功运行。
 - `tools/audit_astdio.py` exit0：manifest 一致、native_verified 17、declared_only 5 未实装；契约仍 `partial`，不把新增元数据当实现完成。
 - 失败留档：实现期间初始定向 47 条中 4 error + 1 fail，系旧测试仍期待 `str` 的整型转换直接由编译器处理；已按源码边界更新测试期望，最终通过。首轮字典同步后 3 条旧 tagline 断言失败，更新过时标签后通过。未用回退实现或放宽产品断言掩盖失败。
 - 详细日志哈希、真实截图、存储及发布回执以 [本片证据](../evidence/X-v0.1.1-M-0.1.1-astdio-str重载迁源码层-2027-01-01.md) 及同名 JSON 为准。
@@ -28,3 +28,7 @@
 ## 后续
 
 `str(bool/list/any)`、`printif`、类型、控制流、`dif` 及已登记未实现项仍需逐项处理；X Studio/IDE 完全独立在库独立之后，当前未开始、未声称完成。
+
+## 发布回执
+
+- 功能提交 `17ff67024d2368555a96e203f5ebe7ce7e082f67`（父 `622d0f536adfdd9deb74eb78daac7494f75b74f6`）已推 Gitee/GitHub `main`，两端回读同 SHA；推送后 X used 1,467,740,223 B、D free 155,394,416,640 B、headroom 48,020,234,240 B，floor/baseline OK、warnings=[]。回执只改文档/证据/账本，不改代码、旧标签、旧 dist 或 xseed WIP。

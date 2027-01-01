@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "decision": "ADR-0081",
   "source": "Aster m29746: 继续独立astdio，随后可以开始IDE独立了。请更新当前开发策略版本为0.1.4同时保留旧版本……保持当前版本，直到开发完全结束",
-  "status": "implemented_verified_pending_release_receipt",
+  "status": "implemented_verified_feature_published_receipt_pending",
   "versions": {
     "software": "0.1.1-beta",
     "label": "X v0.1.1 Beta",
@@ -286,7 +286,17 @@
       "baseline_ok": true,
       "warnings": []
     },
-    "postpush": null,
+    "postpush": {
+      "path": ".tmp/astdio-str-postpush-xdisk.json",
+      "checked_at": "2027-01-01T20:33:23+08:00",
+      "used_bytes": 1467740223,
+      "free_bytes": 155394416640,
+      "headroom_bytes": 48020234240,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
+    },
     "ledger": "docs/STORAGE-LEDGER.md"
   },
   "boundaries": [
@@ -298,10 +308,10 @@
   ],
   "release": {
     "base_commit": "34398a7f0684f6480d52a023e60d5da5313b01a0",
-    "feature_commit": null,
+    "feature_commit": "17ff67024d2368555a96e203f5ebe7ce7e082f67",
     "receipt_commit": null,
-    "github_main": null,
-    "gitee_main": null,
-    "status": "pending_commit_and_push"
+    "github_main": "17ff67024d2368555a96e203f5ebe7ce7e082f67",
+    "gitee_main": "17ff67024d2368555a96e203f5ebe7ce7e082f67",
+    "status": "feature_published_receipt_pending"
   }
 }

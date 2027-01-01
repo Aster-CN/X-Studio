@@ -50,9 +50,13 @@
 
 ## 存储、版本与发布
 
-- 写文档前快照 `.tmp/astdio-str-prefinal-xdisk.json`：X used 1,444,272,711 B、D free 155,418,050,560 B、headroom 48,043,868,160 B；quota50,000,000,000 B / floor107,374,182,400 B，ok/floor_ok/baseline_ok=true、warnings=[]。写文档后/推送后的最终数值先见 `docs/STORAGE-LEDGER.md` 收尾条目（同名 JSON 同步更新）。
+- 存储：写前 `.tmp/astdio-str-prefinal-xdisk.json` X used **1,444,272,711 B**、D free 155,418,050,560 B、headroom 48,043,868,160 B；写文档后 `.tmp/astdio-str-postdoc-xdisk.json`（20:27:45）X used **1,466,361,357 B**、D free 155,395,842,048 B、headroom 48,021,659,648 B；功能推送后 `.tmp/astdio-str-postpush-xdisk.json`（20:33:23）X used **1,467,740,223 B**、D free **155,394,416,640 B**、headroom **48,020,234,240 B**。quota 50,000,000,000 B / floor 107,374,182,400 B；三次快照 ok/floor_ok/baseline_ok=true、warnings=[]。详见 `docs/STORAGE-LEDGER.md`。
 - 版本保持 X v0.1.1 Beta、语法代 X-0.1.3、兼容代 M-0.1.1、IR xcf-ir/0.2；不移动旧标签、不重打新版、不重打包旧 dist，xseed WIP 留在原分支。开发策略文档版本更新到 v0.1.4 仅文档版本，**软件仍保持当前版本直到开发完全结束**（Aster m29746）。
 - 无新下载、安装、第三方包、付费云、新网络依赖。只在 `D:\office\X` 写代码/测试/文档/evidence。早期版本、Windows PE 可执行程序、没有数字证书的告知继续显著保留。
+
+## 发布回执
+
+- 功能提交 `17ff67024d2368555a96e203f5ebe7ce7e082f67`（父 `622d0f536adfdd9deb74eb78daac7494f75b74f6`）已推 Gitee/GitHub `main`，两端回读同 SHA；Gitee `622d0f5..17ff670 main -> main`，GitHub 以 Git Data API 精确复建同 tree/commit 并快进。推送日志 `.tmp/astdio-str-push-gitee.log` SHA-256 `1CCB72F9B5F7F1BDAEE321AC7E3F887AFCFE0D1ABB2F5DDEA05F245EF1E3EE42`，`.tmp/astdio-str-push-github.log` SHA-256 `AFC4D03E1999F2180CBBB7DE7D5A21A5ADA639C04E4EB678221E283F67D8992E`。回执只改文档/证据/账本，不改代码、旧标签、旧 dist 或 xseed WIP；不重打包。
 
 ## 后续切片
 
