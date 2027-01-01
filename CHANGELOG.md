@@ -3,6 +3,12 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## 完全独立自举可行性：Stage-0 门槛探针 · 2027-01-01（ADR-0082；仅实验，有界 NO-GO，版本不变）
+
+- 按 Aster m30552，仅检验当前 X 已公开语言表面能否完全独立完成自举；新增 `bootstrap/probe_selfhost.py`、`bootstrap/README.md` 与 `tests/test_selfhost_probe.py`，Python 只作观察台，借真正默认 `NativeBackend` 编译/运行。
+- 正面对照递归 `fact(6)` 原生 PE 输出 `720\n`；但 `s[0]` 报 `XV3219`、list 的 ANY 元素转 int 报 `XV3211`、`std.fs.write_bytes(...)` 报 `XV2001`、`printif([0,255,77,90])` 只是格式化文本而非原始字节。结论：当前 X-0.1.3 不能完全独立完成自举，这是有限范围实验的 NO-GO，不是永久否定。
+- 5 条新测试通过；最终全量 `Ran 584 tests in 271.129s / OK (skipped=1)`。不改产品实现、语言/IR/后端/库导出、版本、旧标签、旧 dist、xseed 0.3.0 WIP；无下载/安装/付费云/重打包。
+
 ## astdio.xh 独立的第二垂直片：数值/文本 str 六重载迁入纯 X 源码层 · 2027-01-01（ADR-0081；实现，版本不变）
 
 - `lib/astdio.xh` 新增六个普通 `dif str(v: T) -> str` 包装（`int`、`loint`、`float`、`floats`、`double`、`str`），体内 `ruturn __astdio_str_value(v)`；`bool`/`any`/`list` 三种旧路径仍由编译器承载。

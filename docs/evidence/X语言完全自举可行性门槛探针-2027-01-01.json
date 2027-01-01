@@ -1,0 +1,90 @@
+{
+  "schema": "x-selfhost-feasibility-probe/0.1",
+  "kind": "capability-gate-not-a-compiler",
+  "date": "2027-01-01",
+  "versions": {
+    "x_version": "0.1.1-beta",
+    "x_grammar_generation": "X-0.1.3",
+    "verification_backend": "NativeBackend (x86-64 PE writer)"
+  },
+  "method": "Each probe is compiled by Compiler(NativeBackend()); accepted probes run as native PE and their raw stdout bytes are recorded.",
+  "all_expectations_met": true,
+  "verdict": {
+    "can_current_x_fully_self_host": false,
+    "scope": "only experiment on the current X-0.1.3 surface; not a claim that X can never become self-hosting",
+    "blocking_surfaces": [
+      "no string character/byte indexing",
+      "list elements stay statically ANY and cannot be used as numeric arrays",
+      "no source-file read or binary-executable write API",
+      "printif(list) is formatted text, not raw-byte serialization"
+    ]
+  },
+  "probes": [
+    {
+      "id": "recursive_algorithm_computes",
+      "purpose": "control: current X can express and natively run a recursive numeric function",
+      "expected": "run",
+      "observed": "accepted",
+      "backend": "native-x64",
+      "exe_bytes": 16384,
+      "exe_sha256": "875fb68b425e74bd5ed7da98d023e664a4ba1b49493df88dfbabd1501b08134f",
+      "returncode": 0,
+      "stdout_hex": "37 32 30 0a",
+      "stdout_utf8": "720\n",
+      "stderr_hex": "",
+      "expectation_met": true
+    },
+    {
+      "id": "string_character_indexing",
+      "purpose": "a source lexer needs to read individual characters or bytes",
+      "expected": "rejected",
+      "observed": "rejected",
+      "diagnostic": "XV3219",
+      "message": "索引目标必须是 list",
+      "source_line": 3,
+      "source_column": 10,
+      "expectation_met": true
+    },
+    {
+      "id": "integer_list_element_arithmetic",
+      "purpose": "a symbol table or instruction buffer needs numeric mutable arrays",
+      "expected": "rejected",
+      "observed": "rejected",
+      "diagnostic": "XV3211",
+      "message": "int(...) 只接受数值参数，不接受 str 或其它类型",
+      "source_line": 5,
+      "source_column": 18,
+      "expectation_met": true
+    },
+    {
+      "id": "source_file_and_binary_output",
+      "purpose": "a compiler must read X sources and write a binary executable",
+      "expected": "rejected",
+      "observed": "rejected",
+      "diagnostic": "XV2001",
+      "message": "这条语句尚不支持；X Studio 当前支持 = / <== / ==> 赋值、if…elif…else、ifs…ifs…else、while、for i in 最大值、break、continue、printif、uibox 与 dif",
+      "source_line": 3,
+      "source_column": 1,
+      "expectation_met": true
+    },
+    {
+      "id": "raw_byte_list_output",
+      "purpose": "printing a list must not be mistaken for serializing binary bytes",
+      "expected": "run",
+      "observed": "accepted",
+      "backend": "native-x64",
+      "exe_bytes": 16384,
+      "exe_sha256": "95927de2dd883f8f621322730f587c21ae146db14bf32281d4bfe3f2d158f5ba",
+      "returncode": 0,
+      "stdout_hex": "5b 30 2c 20 32 35 35 2c 20 37 37 2c 20 39 30 5d 0a",
+      "stdout_utf8": "[0, 255, 77, 90]\n",
+      "stderr_hex": "",
+      "expectation_met": true
+    }
+  ],
+  "rejected_ids": [
+    "string_character_indexing",
+    "integer_list_element_arithmetic",
+    "source_file_and_binary_output"
+  ]
+}
