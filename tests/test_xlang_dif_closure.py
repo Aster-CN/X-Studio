@@ -100,7 +100,10 @@ class DifClosureFrontTests(unittest.TestCase):
         self.assertEqual(by_name["suffix"].return_type, XType.STR)
         self.assertEqual(by_name["emit"].return_type, XType.UNIT)
         self.assertEqual(by_name["quiet"].return_type, XType.UNIT)
-        self.assertIs(module.functions[2].body[-1].value, None)
+        # astdio.xh may contribute source-defined overloads (e.g. numeric/bool
+        # to str) ahead of user functions; inspect the named user function,
+        # not a positional slot in module.functions.
+        self.assertIs(by_name["emit"].body[-1].value, None)
         self.assertIsInstance(module.statements[2], IRExprStmt)
         self.assertIsInstance(module.statements[3], IRExprStmt)
         self.assertIsInstance(module.statements[2].expression, IRCall)

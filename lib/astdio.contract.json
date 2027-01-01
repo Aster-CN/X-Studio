@@ -53,5 +53,20 @@
     "scunif",
     "ifinput"
   ],
-  "implementation_note": "The public scunif and ifinput entry points are now ordinary X dif wrappers in astdio.xh, loaded on demand by the default frontend. Remaining exports are implemented by the owned compiler/backend/runtime. This is a partial vertical slice, not a complete independent library."
+  "implementation_note": "The public scunif and ifinput entry points and the numeric/str-to-str overloads are ordinary X dif wrappers in astdio.xh, loaded on demand by the default frontend. str(bool), str(list) and str(any) remain compiler-carried: literal bool spelling, the list representation and dynamic ANY elements do not yet share the wrapper ABI; the explicit cpp comparison backend also cannot represent list parameters. Remaining exports are implemented by the owned compiler/backend/runtime. str has only partial source-backed overload coverage and is intentionally not listed as a fully source-backed export. This is a partial vertical slice, not a complete independent library.",
+  "source_backed_overloads": {
+    "str": [
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "double",
+      "str"
+    ]
+  },
+  "compiler_retained_str_overloads": [
+    "bool",
+    "any",
+    "list"
+  ]
 }

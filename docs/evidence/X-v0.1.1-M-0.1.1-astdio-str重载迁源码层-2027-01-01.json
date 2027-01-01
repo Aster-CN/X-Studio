@@ -1,0 +1,307 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "astdio-str-numeric-text-overloads-pure-x-source-layer",
+  "date": "2027-01-01",
+  "decision": "ADR-0081",
+  "source": "Aster m29746: 继续独立astdio，随后可以开始IDE独立了。请更新当前开发策略版本为0.1.4同时保留旧版本……保持当前版本，直到开发完全结束",
+  "status": "implemented_verified_pending_release_receipt",
+  "versions": {
+    "software": "0.1.1-beta",
+    "label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "strategy_document": "v0.1.4",
+    "software_version_changed": false,
+    "tag_moved": false
+  },
+  "scope": {
+    "summary": "Move the six public numeric/string str conversion shells into on-demand pure-X dif wrappers in lib/astdio.xh. Keep only their internal typed conversion boundary in compiler/backend, retain bool/any/list paths, and explicitly mark str as only partially source-backed.",
+    "changed_code": [
+      "xlang/sema.py",
+      "xlang/dictionary.py"
+    ],
+    "changed_library": [
+      "lib/astdio.xh",
+      "lib/astdio.contract.json"
+    ],
+    "new_example": "examples/astdio_str_wrappers.x",
+    "new_tests": [
+      "tests/test_astdio_str_wrappers.py"
+    ],
+    "updated_tests": [
+      "tests/test_astdio_source_independent.py",
+      "tests/test_dictionary.py",
+      "tests/test_multilang.py",
+      "tests/test_xlang_dif_closure.py"
+    ],
+    "backend_or_codegen_logic_changed": false,
+    "grammar_or_ir_schema_changed": false
+  },
+  "implementation": {
+    "source_functions_added": [
+      {
+        "name": "str",
+        "parameter_type": "int",
+        "return_type": "str",
+        "body": "ruturn __astdio_str_value(v)"
+      },
+      {
+        "name": "str",
+        "parameter_type": "loint",
+        "return_type": "str",
+        "body": "ruturn __astdio_str_value(v)"
+      },
+      {
+        "name": "str",
+        "parameter_type": "float",
+        "return_type": "str",
+        "body": "ruturn __astdio_str_value(v)"
+      },
+      {
+        "name": "str",
+        "parameter_type": "floats",
+        "return_type": "str",
+        "body": "ruturn __astdio_str_value(v)"
+      },
+      {
+        "name": "str",
+        "parameter_type": "double",
+        "return_type": "str",
+        "body": "ruturn __astdio_str_value(v)"
+      },
+      {
+        "name": "str",
+        "parameter_type": "str",
+        "return_type": "str",
+        "body": "ruturn __astdio_str_value(v)"
+      }
+    ],
+    "compiler_retained_overloads": [
+      "bool",
+      "any",
+      "list"
+    ],
+    "demand_loading": "Parser demand-loads astdio.xh dif functions by called name; a reachable str name includes the six str overloads and not unrelated input wrappers.",
+    "entry_points_still_source_backed": [
+      "scunif",
+      "ifinput"
+    ],
+    "str_public_name_partially_source_backed": true,
+    "private_boundary": "__astdio_str_value",
+    "private_call_from_user": {
+      "diagnostic": "XV3213",
+      "verified": true
+    },
+    "redefinition_public_str_or_private": {
+      "diagnostic": "XV3102",
+      "verified": true
+    },
+    "internal_wrong_arity": {
+      "diagnostic": "XV3210",
+      "verified_by_code_and_tests": true
+    },
+    "internal_boundary_lowering": "Delegates to the existing typed IR conversion nodes (IRIntToStr, IRNumberToStr, IRStrQuote and related existing nodes), not a new raw host call.",
+    "contract": {
+      "kind": "experimental-basic-library-descriptor",
+      "status": "partial",
+      "exports_count": 17,
+      "cpp_backend_exports_count": 16,
+      "declared_only_count": 5,
+      "source_backed_exports": [
+        "scunif",
+        "ifinput"
+      ],
+      "source_backed_overloads": {
+        "str": [
+          "int",
+          "loint",
+          "float",
+          "floats",
+          "double",
+          "str"
+        ]
+      },
+      "compiler_retained_str_overloads": [
+        "bool",
+        "any",
+        "list"
+      ],
+      "str_fully_source_backed_claim": false
+    },
+    "dictionary": {
+      "entry_count": 44,
+      "ready": 41,
+      "reference": 3,
+      "updated_a_stdio_tagline": "输入2项+数值/文本str 6重载为纯X包装 · 契约独立文件 · 默认原生实测17项 · 不等于完整原始库",
+      "updated_summary_and_notes": true,
+      "updated_legacy_test_assertions": [
+        "tests/test_dictionary.py",
+        "tests/test_multilang.py"
+      ]
+    }
+  },
+  "verification": {
+    "first_focused_failure": {
+      "log": ".tmp/astdio-str-focused.log",
+      "sha256": "A5640428C8DF8C2C21AE4D1CEBDD8C2785ECDF729AE8468F50097CF37D2ED809",
+      "ran": 47,
+      "result": "FAILED (4 errors, 1 failure)",
+      "cause": "Old tests expected str numeric conversions to remain compiler-direct rather than pass through the newly source-backed wrappers.",
+      "resolution": "Updated stale test expectations to the new wrapper/typed-IR boundary; did not revert or bypass the implementation."
+    },
+    "first_dictionary_text_sync": {
+      "ran": 56,
+      "result": "3 failures",
+      "cause": "Three stale assertions expected the previous tagline literal '公开输入2项为纯X包装'.",
+      "resolution": "Updated those assertions to the new tagline and added summary-content checks."
+    },
+    "final_logs": {
+      "new_related_focused": {
+        "path": ".tmp/astdio-str-new-tests.log",
+        "ran": 10,
+        "seconds": 1.894,
+        "result": "OK",
+        "sha256": "97B6F4D12EE33ED917E65110FDB721BD1DAC070B3A7DAAFFC7264D9D7B82738E"
+      },
+      "focused_final": {
+        "path": ".tmp/astdio-str-focused-final.log",
+        "ran": 24,
+        "seconds": 9.206,
+        "result": "OK",
+        "sha256": "2416E87352596138B8927EE16C71DF907A15F0648478EDCA56A41F26EC146440"
+      },
+      "dictionary_multilang_final": {
+        "path": ".tmp/astdio-str-dictionary-tests.log",
+        "ran": 56,
+        "seconds": 14.443,
+        "result": "OK",
+        "sha256": "E27152D2404E45642742EA8E9D4B496924D67F5A4112F13B6D654D99F6D4B55F"
+      },
+      "full_final": {
+        "path": ".tmp/astdio-str-final-full.log",
+        "ran": 579,
+        "seconds": 278.894,
+        "result": "OK (skipped=1)",
+        "passed": 578,
+        "skipped": 1,
+        "failed": 0,
+        "errors": 0,
+        "sha256": "BBAB7027B4F55266BD6BEBFD42DF29D08AAEE06AB538766DF59A901BCEFBC53C"
+      }
+    },
+    "new_test_methods": [
+      "test_source_overloads_are_plain_x_and_do_not_claim_list_bool_any",
+      "test_frontend_lowers_wrappers_to_typed_nodes_not_raw_calls",
+      "test_all_six_overloads_run_native_and_explicit_cpp_without_host_codegen",
+      "test_bool_any_list_paths_keep_previous_semantics",
+      "test_private_boundary_is_only_callable_from_shipped_astdio_source"
+    ],
+    "native_observed_output_bytes_utf8": "-42\n4294967297\n3.75\n-1.25\n2.67\n\"A\\\"B\"\n\"true\"\n[1, \"a\"]\n",
+    "explicit_cpp_six_overload_expected": "-42\n4294967297\n3.75\n-1.25\n2.67\n\"a\\\"b\\\\c\\n\"\n",
+    "audit": {
+      "command": "tools/audit_astdio.py --workdir .testtmp/astdio-str-audit --json .tmp/astdio-str-audit.json",
+      "exit_code": 0,
+      "report_sha256": "9AEF85FE0A2E206A3A4F383282E9781E8AC00164CB8679646C578ACDF2FA4408",
+      "manifest_check_passed": true,
+      "mismatches": [],
+      "native_verified": [
+        "printif",
+        "scunif",
+        "ifinput",
+        "str",
+        "dif",
+        "if",
+        "ifs",
+        "elif",
+        "else",
+        "while",
+        "int",
+        "loint",
+        "float",
+        "floats",
+        "double",
+        "for",
+        "list"
+      ],
+      "not_implemented": [
+        "andifs",
+        "afts",
+        "ifos",
+        "rootos",
+        "rtos"
+      ],
+      "known_cpp_warning": "Explicit cpp control emits warnings/errors for genuinely unsupported JSON cases; audit already records them. This slice does not change backend coverage."
+    }
+  },
+  "artifacts": {
+    "official_example": "examples/astdio_str_wrappers.x",
+    "example_built_exe": {
+      "path": ".tmp/astdio_str_wrappers.exe",
+      "bytes": 16896,
+      "sha256": "437BD5CA7E9F3B209CE11A2EFB22664EAC801D57D23057DF51DF00E233796B57",
+      "backend": "native-x64",
+      "exit_code": 0
+    },
+    "example_stdout": {
+      "path": ".tmp/astdio-str-example.stdout.txt",
+      "sha256": "8E418FD901C98BD6FFE547970E9692DA33FF2DDB16B7627B0B57DB738E0AEB49"
+    },
+    "studio_screenshot": {
+      "path": "docs/evidence/assets/astdio-str-studio.png",
+      "dimensions": "1400x900",
+      "sha256": "15EFE7076395B7E7C6DB6B8FD82A009766C90F2E288F1583F00D286F2861A61F",
+      "status": "运行成功",
+      "exit_code": 0
+    },
+    "dictionary_screenshot": {
+      "path": "docs/evidence/assets/astdio-str-dictionary.png",
+      "dimensions": "1400x900",
+      "sha256": "364A4A9126F0C6F2464BF0E5B6DFF2447900543BA89E1F3711194A27F3DE95E5",
+      "search": "astdio.xh",
+      "visible_summary": "input 2 + str six overloads source-backed; 44 entries = 41 READY + 3 REFERENCE"
+    }
+  },
+  "storage": {
+    "prefinal": {
+      "path": ".tmp/astdio-str-prefinal-xdisk.json",
+      "checked_at": "2027-01-01T20:04:02+08:00",
+      "used_bytes": 1444272711,
+      "free_bytes": 155418050560,
+      "headroom_bytes": 48043868160,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
+    },
+    "postdoc": {
+      "path": ".tmp/astdio-str-postdoc-xdisk.json",
+      "checked_at": "2027-01-01T20:27:45+08:00",
+      "used_bytes": 1466361357,
+      "free_bytes": 155395842048,
+      "headroom_bytes": 48021659648,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
+    },
+    "postpush": null,
+    "ledger": "docs/STORAGE-LEDGER.md"
+  },
+  "boundaries": [
+    "This is only six public numeric/text str overload shells in pure X source. Their internal formatting/escaping boundary remains compiler/backend-generated.",
+    "str(bool), str(any), str(list), printif, types, control flow, dif and five declared-only entries remain compiler/backend/unimplemented as before; not full original standard library independence.",
+    "Default X success still uses owned native-x64 codegen/write PE without calling GCC/g++/CPython; compiler seed and Tk UI still borrow CPython/Tk, explicit cpp comparison still borrows g++.",
+    "No claim of complete de-hosting, G4, self-hosting, X Studio/IDE independence, all bugs fixed or new stable version.",
+    "Version/IR/old tags/old dist/xseed 0.3.0 WIP unchanged; strategy document version 0.1.4 is documentation-only. No downloads, installs, paid cloud or repackaging."
+  ],
+  "release": {
+    "base_commit": "34398a7f0684f6480d52a023e60d5da5313b01a0",
+    "feature_commit": null,
+    "receipt_commit": null,
+    "github_main": null,
+    "gitee_main": null,
+    "status": "pending_commit_and_push"
+  }
+}

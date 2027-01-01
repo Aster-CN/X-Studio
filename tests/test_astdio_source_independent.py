@@ -42,7 +42,16 @@ class AstdIoSourceIndependentTests(unittest.TestCase):
         self.assertEqual(program.statements, ())
         self.assertEqual(
             [(fn.name, fn.parameter_types, fn.return_type) for fn in program.functions],
-            [("scunif", (), "str"), ("ifinput", (), "str")],
+            [
+                ("scunif", (), "str"),
+                ("ifinput", (), "str"),
+                ("str", ("int",), "str"),
+                ("str", ("loint",), "str"),
+                ("str", ("float",), "str"),
+                ("str", ("floats",), "str"),
+                ("str", ("double",), "str"),
+                ("str", ("str",), "str"),
+            ],
         )
         self.assertTrue(all(isinstance(fn, DifFunction) for fn in program.functions))
 

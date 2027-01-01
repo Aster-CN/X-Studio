@@ -3,6 +3,15 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## astdio.xh 独立的第二垂直片：数值/文本 str 六重载迁入纯 X 源码层 · 2027-01-01（ADR-0081；实现，版本不变）
+
+- `lib/astdio.xh` 新增六个普通 `dif str(v: T) -> str` 包装（`int`、`loint`、`float`、`floats`、`double`、`str`），体内 `ruturn __astdio_str_value(v)`；`bool`/`any`/`list` 三种旧路径仍由编译器承载。
+- 公开 `str` 调用按需装入源码重载并通过普通 `IRFunction`；受信任 astdio 源码可调用私有边界并落到既有类型化转换节点，用户直调私有名、重定义保留名或错误参数数仍分别诊断。未改 native/cpp 生成逻辑、语法、IR 结构、版本，也未新增宿主调用。
+- `lib/astdio.contract.json` 仍 `experimental-basic-library-descriptor` / `partial` / 17 exports / 16 cpp_backend_exports / 5 declared_only；`source_backed_exports` 仍只列 `scunif`、`ifinput`，新增 `source_backed_overloads.str` 六项与 `compiler_retained_str_overloads` 三项，明确 `str` 只是部分重载源化，不能整体列作 fully source-backed。
+- 真实 `examples/astdio_str_wrappers.x` 以默认原生 native-x64 构建：PE 16,896 B，exit0、stderr 空，输出八行 `-42 / 4294967297 / 3.75 / -1.25 / 2.67 / "A\"B" / "true" / [1, "a"]`。六重载的 native 与显式 cpp 对照通过；bool/any/list 旧路径、私有边界与源码计数回归通过。
+- 新增5条专项；旧断言修正后最终全量 **`Ran 579 tests in 278.894s / OK (skipped=1)`**（578 通过、1 既有 skip、0 失败/错误）；`tools/audit_astdio.py` exit0，manifest 一致、native_verified 17、declared_only 5 未实装。X Studio 字典同步 astdio 标签/摘要/notes，仍 44 条 = 41 READY + 3 REFERENCE，真实 Tk 截图已归档。
+- 只算六个数值/文本 `str` 壳层源化的第二个垂直片；内部格式化/转义边界仍由编译器/后端生成，不是完整原始库独立、全部换血、G4、自举或 IDE 独立。策略**文档**版本升为 v0.1.4（旧 v0.4 原文归档保留）；软件仍 `X v0.1.1 Beta` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2`，旧标签、旧 dist、xseed 0.3.0 WIP 不动，未重打包、无新依赖/下载/付费云；早期版本、可执行程序、没有数字证书的告知保留。发布回执随后追加。
+
 ## astdio.xh 公开输入迁入纯 X 源码层与契约分离首片 · 2027-01-01（ADR-0080；实现，版本不变）
 
 - 原机器契约移到 `lib/astdio.contract.json`，保留原 `partial` 分类、17 exports / 16 cpp_backend_exports / 5 declared_only 与审计清单；`lib/astdio.xh` 变为可解析的纯 X 源码，只含公开 `scunif()`、`ifinput()` 两个零参 `dif` 包装及注释。

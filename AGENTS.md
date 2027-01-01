@@ -1,6 +1,6 @@
 # X 编程语言 · 工作约定（给在本仓库工作的代理）
 
-本仓库是 Aster 开源计划第二项目 X 的工作区：`D:\office\X`。动手前先读本文件、`docs/00-开发策略.md`（当前 v0.4 更正稿）、`docs/01-并线协议.md`、`docs/history/历史册.md`、最新 `docs/decisions/`（尤其 ADR-0006、ADR-0008、ADR-0009、ADR-0010）、[定义填空录 v0.1-draft](docs/specs/X-定义填空录-v0.1.md) 与 [标准库与函数定义 v0.2-draft](docs/specs/X-标准库与函数定义-v0.2.md)。
+本仓库是 Aster 开源计划第二项目 X 的工作区：`D:\office\X`。动手前先读本文件、`docs/00-开发策略.md`（当前 **v0.1.4**；v0.4 全文归档于 `docs/archive/00-开发策略-v0.4-2026-12-20.md`）、`docs/01-并线协议.md`、`docs/history/历史册.md`、最新 `docs/decisions/`（尤其 ADR-0006、ADR-0008、ADR-0009、ADR-0010）、[定义填空录 v0.1-draft](docs/specs/X-定义填空录-v0.1.md) 与 [标准库与函数定义 v0.2-draft](docs/specs/X-标准库与函数定义-v0.2.md)。
 
 ## 一、目录边界（先于一切）
 
@@ -245,3 +245,5 @@
 - **astdio 源码层与契约分离首片（ADR-0080，2027-01-01，版本不变）：** Aster m29385 要求先独立 astdio.xh，随后 IDE 独立。已完成 `lib/astdio.contract.json`（原契约迁出、仍partial/17exports/16cpp/5未实装）+ `lib/astdio.xh` 纯 X 源码（仅公开零参 `dif scunif() -> str`、`dif ifinput() -> str`，调用私有 `__astdio_readline_raw()`，按需加载，公开名走真实IR函数）。其余15项及私有行读边界仍由编译器/后端承载，不是完整原始库独立/全部换血/G4/自举/Studio或IDE独立；seed/Tk仍借CPython/Tk。新专项5、定向81、字典+多语言33通过，全量574中573过+1既有skip+0失败；审计manifest一致/native_verified17。字典仍44=41 READY+3 REFERENCE且同步混合首片说明；旧标签/旧dist/xseed0.3 WIP不动、未重打包，保留早期版本/可执行程序/没有数字证书告知。后续先继续把真实标准库独立补全，IDE独立待 Aster 指示。
 
 - **ADR-0080 发布回执（2027-01-01）：** 功能提交 `d06127a33580c48ea7d51314c5278e54094e7650`（父 `34398a7`）已推 Gitee/GitHub `main` 并核验两端同 SHA；Gitee `34398a7..d06127a main -> main`，GitHub 用 Git Data API 精确复建同 tree/commit 并快进，均为 exit0/远端同 SHA。推送后 X used 1,442,954,578 B、D free 155,419,443,200 B、headroom 48,045,260,800 B，floor/baseline OK、warnings=[]。回执仅改文档/证据/账本，不改代码/产物/标签，不重打包；旧标签/旧dist/xseed WIP未动。
+
+- **`astdio.xh` 独立第二垂直片：六种数值/文本 `str` 重载迁入纯 X 源码（ADR-0081，2027-01-01，版本不变）：** Aster m29746 指示“继续独立astdio，随后可以开始IDE独立了”，并把开发**策略文档**版本升 **v0.1.4**、**保留旧版**；软件仍 `X v0.1.1 Beta`/`X-0.1.3`/`M-0.1.1`/`xcf-ir/0.2` 直到开发完全结束。旧策略 v0.4 全文保留于 `docs/archive/00-开发策略-v0.4-2026-12-20.md`。`lib/astdio.xh` 在已迁出的 scunif/ifinput 外包上再增加六个普通 `dif str(v:T)->str`（int/loint/float/floats/double/str）调用私有 `__astdio_str_value(v)`；sema 信任来源约束、用户调私有 XV3213/重定义保留 XV3102，按需装入并由已有类型化节点降级。bool/any/list 旧 str 仍编译器承载。`lib/astdio.contract.json` 仍 partial/17 exports/16 cpp/5 declared；`source_backed_exports` 仍只scunif/ifinput，新增 source_backed_overloads.str 六项、compiler_retained_str_overloads bool/any/list，str 只部分重载源化，不整体列fully source-backed。真实官方示例 native PE16,896B、八行输出通过，专项5新增；最终全量 `Ran 579 tests in 278.894s / OK (skipped=1)`（578过1既有skip）；审计 exit0 manifest一致 native_verified17 declared_only5。字典同步仍44=41 READY+3REFERENCE。只改astdio源库/契约/私有边界/字典/测试/示例/文档，不改native/cpp生成逻辑/语法/IR/运行时/版本；默认native成功路径不借宿主，种子/Tk仍借CPython/Tk，不称完整原始库独立、全部换血、G4、自举或IDE独立。旧标签/旧dist/xseed0.3 WIP不动、未重打包、无新依赖/下载/付费云；早期版本/可执行程序/没有数字证书告知保留。发布回执待追加。

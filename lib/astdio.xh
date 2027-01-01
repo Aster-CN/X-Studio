@@ -11,3 +11,23 @@ dif scunif() -> str:
 
 dif ifinput() -> str:
     ruturn __astdio_readline_raw()
+
+## str 的数值与字符串转义重载先迁入纯 X 源码层。list、bool 字面量拼写与
+## 动态 ANY 元素暂由编译器承载；显式 cpp 对照后端也不能表示 list 参数。
+dif str(v: int) -> str:
+    ruturn __astdio_str_value(v)
+
+dif str(v: loint) -> str:
+    ruturn __astdio_str_value(v)
+
+dif str(v: float) -> str:
+    ruturn __astdio_str_value(v)
+
+dif str(v: floats) -> str:
+    ruturn __astdio_str_value(v)
+
+dif str(v: double) -> str:
+    ruturn __astdio_str_value(v)
+
+dif str(v: str) -> str:
+    ruturn __astdio_str_value(v)

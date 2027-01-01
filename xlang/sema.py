@@ -108,6 +108,7 @@ _RESERVED = frozenset({
     "fulaot", "fulaots", "falot", "float", "floats", "double", "afts",
     "ifos", "rootos", "rtos", "return", "ruturn", "rututn", "uibox", "len",
     "and", "or", "not",
+    "__astdio_str_value",
 })
 _CONVERTERS = {
     "int": XType.INT,
@@ -234,7 +235,7 @@ class SemanticAnalyzer:
             return False
 
     def _reserve_name(self, name: str, span: SourceSpan, what: str) -> None:
-        if name in {"scunif", "ifinput"} and self._from_astdio_source(span):
+        if name in {"scunif", "ifinput", "str"} and self._from_astdio_source(span):
             return
         if name in _RESERVED or name.lower() in _BOOL_LITERAL_NAMES:
             self._fail("XV3102", f"{what}名 {name!r} 是保留词/内建名，不能占用", span)
@@ -594,10 +595,20 @@ class SemanticAnalyzer:
                 # boundary.  The public scunif()/ifinput() names resolve to
                 # ordinary source-defined DifFunction wrappers below.
                 return IRCall(expr.name, (), XType.STR)
-            if expr.name == "str":
+            if expr.name == "__astdio_str_value":
+                if not self._from_astdio_source(expr.span):
+                    self._fail(
+                        "XV3213",
+                        "__astdio_str_value(...) 是 astdio.xh 源码层的内部转换边界，用户代码不可直接调用",
+                        expr.span,
+                    )
                 if len(expr.args) != 1:
-                    self._fail("XV3210", "str(...) 需要且只需要一个数值参数", expr.span)
+                    self._fail("XV3210", "内部转换边界需要且只需要一个值", expr.span)
                 arg = self._expr(expr.args[0])
+                # These are the same typed IR nodes that the compiler's
+                # direct str intrinsic used.  Only the shipped astdio.xh
+                # wrappers can reach this route; native/cpp codegen stays
+                # unchanged and there is no hidden host call.
                 if arg.ty in INTEGER_TYPES:
                     return IRIntToStr(arg)
                 if arg.ty in FLOAT_TYPES:
@@ -610,7 +621,27 @@ class SemanticAnalyzer:
                     return IRListToStr(arg)
                 if arg.ty is XType.ANY:
                     return IRAnyToStr(arg)
-                self._fail("XV3211", "str(...) 的参数必须是数值、bool、str 或 list", expr.span)
+                self._fail("XV3211", "内部转换边界只接受数值、bool、str 或 list", expr.span)
+            if expr.name == "str":
+                if len(expr.args) != 1:
+                    self._fail("XV3210", "str(...) 需要且只需要一个数值参数", expr.span)
+                arg = self._expr(expr.args[0])
+                if arg.ty is XType.BOOL:
+                    # bool keeps literal spelling (true/True) and canonical
+                    # dynamic display; that spelling detail stays in the
+                    # compiler until the wrapper ABI can carry it.
+                    return IRBoolToStr(arg)
+                if arg.ty is XType.ANY:
+                    return IRAnyToStr(arg)
+                if arg.ty is XType.LIST:
+                    # The explicit cpp comparison backend cannot represent
+                    # list parameters yet, so keep list conversion on the
+                    # common typed-IR path for both backends.
+                    return IRListToStr(arg)
+                if arg.ty not in NUMERIC_TYPES and arg.ty is not XType.STR:
+                    self._fail("XV3211", "str(...) 的参数必须是数值、bool、str 或 list", expr.span)
+                # Numeric/str conversions fall through to the ordinary
+                # astdio.xh source wrappers below.
             if expr.name == "len":
                 if len(expr.args) != 1:
                     self._fail("XV3217", "len(...) 需要且只需要一个 str 参数", expr.span)

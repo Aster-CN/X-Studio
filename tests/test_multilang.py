@@ -93,7 +93,7 @@ class GenerationAndLibraryTests(unittest.TestCase):
         self.assertEqual(entry.status, xd.READY)
         self.assertIn("基本库源码层与契约（实验性）", entry.title)
         self.assertIn("不等于完整原始库", entry.tagline)
-        self.assertIn("公开输入2项为纯X包装", entry.tagline)
+        self.assertIn("输入2项+数值/文本str 6重载为纯X包装", entry.tagline)
         self.assertIn("契约独立文件", entry.tagline)
         self.assertIn("默认原生实测17项", entry.tagline)
         notes = "\n".join(entry.notes)
