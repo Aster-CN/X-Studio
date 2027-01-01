@@ -3,7 +3,7 @@
   "slice": "dictionary-current-state-corrections",
   "date": "2027-01-01",
   "decision": "ADR-0076",
-  "status": "implemented_verified_pending_release",
+  "status": "implemented_verified_published",
   "scope": {
     "summary": "Correct stale current-state wording for program, variables and str entries in xlang/dictionary.py; regression and evidence only; no language/runtime behavior or version change.",
     "changed_code": [
@@ -134,6 +134,20 @@
       "baseline_ok": true,
       "over_baseline": false,
       "experiment": false
+    },
+    "post_push": {
+      "snapshot": ".tmp/dictionary-current-postpush-xdisk.json",
+      "checked_at": "2027-01-01T16:00:26+08:00",
+      "used_bytes": 1404059901,
+      "free_bytes": 155458867200,
+      "headroom_bytes": 48084684800,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false
     }
   },
   "boundaries": [
@@ -144,6 +158,25 @@
     "Early version, executable program, no code-signing certificate disclosure retained."
   ],
   "release": {
-    "status": "pending"
+    "status": "published_verified",
+    "date": "2027-01-01",
+    "branch": "main",
+    "feature_commit": "4b63f56b5a66edb4f500a0f4c674775e86c9f1b0",
+    "parent_commit": "e9dc8c8b12fc37ff4e04fe88b0e224b171599aa9",
+    "remotes": {
+      "gitee": {
+        "url": "git@gitee.com:Aster-home/X-Studio.git",
+        "main_sha": "4b63f56b5a66edb4f500a0f4c674775e86c9f1b0"
+      },
+      "github": {
+        "url": "git@github.com:Aster-CN/X-Studio.git",
+        "main_sha": "4b63f56b5a66edb4f500a0f4c674775e86c9f1b0"
+      }
+    },
+    "verification": "git ls-remote gitee main == local HEAD; GitHub Git Data API exact tree/commit and ref verified then recheck already_pushed",
+    "transport": "Gitee via configured SSH wrapper; GitHub via existing authorized Git Data API after local SSH permission denied",
+    "old_tags_moved": false,
+    "repackaged": false,
+    "xseed_wip_untouched": true
   }
 }

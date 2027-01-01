@@ -56,3 +56,6 @@
 ## 6. 发布回执
 
 功能提交与收据提交由后续账本／历史回执记录；两端 `main` 核验结果见同目录 JSON。本文不把字典文字修复称为新增编译器能力、完整原始库、G4、自举或完全独立 X Studio。默认 native 受支持 X 成功路径不调用 GCC/g++/CPython，编译器种子／GUI 仍借 CPython/Tk，C/Python 兼容回退仍按借用披露。早期版本、可执行程序、没有数字证书的告知继续保留。
+
+- 已发布：功能提交 `4b63f56b5a66edb4f500a0f4c674775e86c9f1b0`（父 `e9dc8c8b12fc37ff4e04fe88b0e224b171599aa9`）已推 Gitee 与 GitHub `main` 并用 `git ls-remote`／GitHub Git Data API 重验同 SHA；未移动任何旧标签、未重打包、未动 xseed 0.3.0 WIP。
+- 推送后 xdisk（2027-01-01T16:00:26+08:00）：X used **1,404,059,901 B**、D free **155,458,867,200 B**、headroom **48,084,684,800 B**；ok/floor/baseline=true、warnings `[]`。
