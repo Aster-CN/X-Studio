@@ -1,0 +1,240 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "astdio-public-input-source-layer-and-contract-split",
+  "date": "2027-01-01",
+  "decision": "ADR-0080",
+  "source": "Aster m29385: 先独立 astdio.xh，随后开始 IDE 独立",
+  "status": "implemented_verified_documented_pending_release",
+  "scope": {
+    "summary": "Split the machine-readable astdio contract into lib/astdio.contract.json; migrate public scunif/ifinput into on-demand pure-X dif wrappers in lib/astdio.xh; leave only their private line-input boundary to compiler/runtime; sync dictionary and test.",
+    "changed_code": [
+      "xlang/basiclib.py",
+      "xlang/parser.py",
+      "xlang/sema.py",
+      "xlang/backends/native.py",
+      "xlang/backends/cpp.py",
+      "xlang/dictionary.py"
+    ],
+    "changed_library": [
+      "lib/astdio.xh"
+    ],
+    "new_sources": [
+      "lib/astdio.contract.json",
+      "examples/astdio_source_input.x"
+    ],
+    "new_tests": [
+      "tests/test_astdio_source_independent.py"
+    ],
+    "updated_tests": [
+      "tests/test_dictionary.py",
+      "tests/test_multilang.py",
+      "tests/test_dif_source_library_numeric.py",
+      "tests/test_dif_source_library_integer_foundations.py"
+    ],
+    "entry_count": 44,
+    "ready": 41,
+    "reference": 3,
+    "exports_unchanged": 17,
+    "cpp_backend_exports_unchanged": 16,
+    "declared_only_unchanged": 5,
+    "source_backed_exports": [
+      "scunif",
+      "ifinput"
+    ],
+    "compiler_or_backend_backed_exports_still": 15,
+    "version_changed": false
+  },
+  "versions": {
+    "software": "0.1.1-beta",
+    "label": "X v0.1.1 Beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "implementation": {
+    "contract_path": "lib/astdio.contract.json",
+    "source_path": "lib/astdio.xh",
+    "contract_kind_kept": "experimental-basic-library-descriptor",
+    "contract_status_kept": "partial",
+    "contract_new_fields": [
+      "source_file",
+      "source_backed_exports",
+      "implementation_note"
+    ],
+    "source_contains_only_public_input_wrappers": true,
+    "source_functions": [
+      {
+        "name": "scunif",
+        "parameters": [],
+        "return_type": "str",
+        "body": "ruturn __astdio_readline_raw()"
+      },
+      {
+        "name": "ifinput",
+        "parameters": [],
+        "return_type": "str",
+        "body": "ruturn __astdio_readline_raw()"
+      }
+    ],
+    "on_demand": true,
+    "default_header_loads_contract": true,
+    "ordinary_program_gets_no_wrappers": true,
+    "mixed_load_order_scunif_first": true,
+    "public_names_removed_from_builtin_call_special_case": true,
+    "public_calls_lower_to_generated_ir_functions": true,
+    "private_boundary": "__astdio_readline_raw",
+    "private_boundary_user_error": "XV3213",
+    "private_boundary_native_runtime": "rt_read_line",
+    "private_boundary_cpp_runtime": "xrt_input_line",
+    "ordinary_zero_arg_user_function_error": "XV3108",
+    "reserved_public_name_error": "XV3102",
+    "source_checked_utf8_sig": true,
+    "source_size_limit_bytes": 2097152,
+    "xlkf_aggregation_unchanged": true,
+    "new_language_syntax": false,
+    "host_codegen_used_by_native_wrapper_build": false
+  },
+  "artifacts": {
+    "example": {
+      "path": "examples/astdio_source_input.x",
+      "bytes": 262,
+      "sha256": "46d3041b06c732b3465d133d10c8c4fadb69e214a7700cf9ec37f1cd12ae51f4"
+    },
+    "native_pe": {
+      "bytes": 16384,
+      "backend": "native-x64",
+      "sha256": "9a1817a79de3a2baec18f6043008c7d359b2ff3423e7321e310eea8955580d3c",
+      "input_utf8": "hello\n世界\n",
+      "stdout_utf8": "A:hello\nB:世界\n",
+      "stderr": "",
+      "exit_code": 0
+    },
+    "lib_astdio_xh": {
+      "bytes": 598,
+      "sha256": "81899a45c0070d18f7d9ecb31c94bc602825b633aff397b79a532c4dc2b7daa7"
+    },
+    "lib_astdio_contract_json": {
+      "bytes": 4157,
+      "sha256": "b2262342e418bad86a477c885979e77cf067a78242a9fbddb29c5a6afe0f4385"
+    }
+  },
+  "tests": {
+    "new_special": {
+      "ran": 5,
+      "passed": 5,
+      "seconds": 0.404,
+      "exit_code": 0
+    },
+    "targeted": {
+      "ran": 81,
+      "passed": 81,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 68.119,
+      "exit_code": 0,
+      "log_sha256": "C9CC1F3F0EF9FB7FA069ED6557651F8BECA1198FB8D961EC4B5064433C7C4BE9"
+    },
+    "dictionary_and_multilang": {
+      "ran": 33,
+      "passed": 33,
+      "seconds": 8.359,
+      "exit_code": 0,
+      "log_sha256": "D51B1CB9C4A4736EAC6773AEDAD7C585627428B7F44DAF3F6D926858A6D94604"
+    },
+    "full": {
+      "ran": 574,
+      "passed": 573,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 215.081,
+      "exit_code": 0,
+      "skip_note": "既有符号链接权限测试跳过",
+      "log_sha256": "DEBEF51D0130BED0D5F78DDCEDDD55DDF18046D34D60B27EF9FB0D23AE16264C"
+    },
+    "audit_astdio_exit_code": 0
+  },
+  "audit": {
+    "manifest_check_passed": true,
+    "mismatches": [],
+    "native_verified": [
+      "printif",
+      "scunif",
+      "ifinput",
+      "str",
+      "dif",
+      "if",
+      "ifs",
+      "elif",
+      "else",
+      "while",
+      "int",
+      "loint",
+      "float",
+      "floats",
+      "double",
+      "for",
+      "list"
+    ],
+    "native_verified_count": 17,
+    "cpp_backend_only": [],
+    "frontend_only": [],
+    "not_implemented": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "evidence_json": "docs/evidence/astdio-audit-source-layer-2027-01-01.json",
+    "evidence_json_bytes": 136386,
+    "evidence_json_sha256": "FFEE77EA0329E7E1FBF31522F176FD43CA7FA70D07DD82C11D9EC1C354834CC5",
+    "note": "审计最终清单一致；长日志含既有 cpp 对额外 JSON 等不支持的警告。这不把 cpp 提升为全表面，也不把未实现五项当完成。"
+  },
+  "dictionary": {
+    "key": "astdio.xh",
+    "title": "astdio.xh · 基本库源码层与契约（实验性）",
+    "tagline": "公开输入2项为纯X包装 · 契约独立文件 · 默认原生实测17项 · 不等于完整原始库",
+    "status": "READY",
+    "screenshot": "docs/evidence/assets/dictionary-astdio-source.png",
+    "screenshot_bytes": 504416,
+    "screenshot_sha256": "09C6C79A66269D7F038211C796F71D4FF846003CD5C1F12B6C79E30F57DA03A6"
+  },
+  "storage": {
+    "prefinal_snapshot_file": ".tmp/astdio-independent-prefinal-xdisk.json",
+    "prefinal_checked_at": "2027-01-01T18:20:08+08:00",
+    "x_used_bytes": 1441160045,
+    "d_free_bytes": 155421315072,
+    "headroom_bytes": 48047132672,
+    "baseline_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "reasons": [],
+    "warnings": [],
+    "postdoc_snapshot_file": ".tmp/astdio-independent-postdoc-xdisk.json",
+    "postdoc_checked_at": "2027-01-01T18:24:14+08:00",
+    "postdoc_x_used_bytes": 1441832176,
+    "postdoc_d_free_bytes": 155420618752,
+    "postdoc_headroom_bytes": 48046436352,
+    "postdoc_ok": true,
+    "postdoc_floor_ok": true,
+    "postdoc_baseline_ok": true
+  },
+  "release": {
+    "status": "pending_receipt_commit",
+    "feature_commit": null,
+    "gitee_main": null,
+    "github_main": null
+  },
+  "boundaries": [
+    "仅两公开输入入口迁为纯X源码包装；printif、类型、控制流、str等仍由编译器/后端承载，不是完整astdio独立。",
+    "低层行输入仍是运行时/OS或cpp宿主的边界，不冒充完整自有标准库。",
+    "默认native成功路径不借GCC/g++/CPython生成，但编译器种子与Tk仍借CPython/Tk；C/Python兼容和显式cpp保持。",
+    "IDE完全独立是后续目标，未开始。版本/标签/旧dist/xseed WIP未改。",
+    "这是早期版本；可执行程序没有数字证书；不要求关闭安全防护。"
+  ]
+}

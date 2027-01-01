@@ -1065,7 +1065,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "scunif / ifinput、for、len(str) 已接通默认原生与显式 cpp；list 与 len(list) 只接通默认原生，显式 cpp 仍未支持 list。",
             "list 的嵌套字面量必须写清单别名 a.lst；元素读取是动态值，可显示/复制/再装入容器，但不能直接当 int 做算术。",
             "list 目前是初始切片；自引用环/大量内存压力/完整回收语义尚未实现或实测，不能称完整原始库或 X-0.1.5 已完成。",
-            "uibox 是 DSH 原型内建，不是定稿标准库；astdio.xh 仍是实验性初始基本库描述符。",
+            "uibox 是 DSH 原型内建，不是定稿标准库；astdio.xh 现在是实验性基本库混合首片，公开 scunif/ifinput 已迁到源码包装，其余仍有编译器/后界面。",
             "要确认一个词是否可用，先在本字典顶部搜索；条目右上会标明「本版已实现」或「定义已登记 · 本版尚未实现」。",
             "实际可用性审计见 tools/audit_astdio.py：前端接受、默认原生实跑与显式 cpp 对照分开记录。",
             "^// 已接通默认原生与显式 cpp，是额外的固定 float 字面量，不是 astdio.xh 导出项。",
@@ -1075,16 +1075,20 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         ),
     ),
     _entry(
-        "astdio.xh", "astdio.xh · 基本库描述符（实验性）", "基本库文件", READY,
-        "仅描述符被装载 · 默认原生实测17项 · 不等于完整原始库",
-        "X-0.1.3 实验性装载 astdio.xh：空 X 头默认包含它，编译器读取仓库内描述符并校验显式库名。"
-        "该文件不是可执行库。经 tools/audit_astdio.py 在默认原生 native-x64 实跑，"
+        "astdio.xh", "astdio.xh · 基本库源码层与契约（实验性）", "基本库文件", READY,
+        "公开输入2项为纯X包装 · 契约独立文件 · 默认原生实测17项 · 不等于完整原始库",
+        "X-0.1.3 实验性 astdio.xh 混合首片：空 X 头默认包含它；机器可读契约在 lib/astdio.contract.json。"
+        "lib/astdio.xh 已是可解析的纯 X 源码，公开 scunif/ifinput 是零参 dif 包装，调用时按需装入，"
+        "内部只落到编译器/host 可直接实现的行输入边界。printif、类型、控制流、str 等仍为编译器/后端承载，尚未迁出。"
+        "经 tools/audit_astdio.py 在默认原生 native-x64 实跑，"
         "当前可确认的默认原生导出为 printif、scunif、ifinput、str、dif、if、ifs、elif、else、while、int、loint、float、floats、double、for、list 共17项；"
         "其中浮点三类型现由默认原生 native-x64 直接支持，不是仅显式 cpp 诊断后端可用；"
         "其中 list 为 X-0.1.5 前瞻初始切片，尚未接入显式 cpp 对照。"
-        "另外5项仅登记，未实现。原始标准库尚不完整，不能因文件可加载就称已实装完整原始库。",
+        "另外5项仅登记，未实现。原始标准库尚不完整，不能因两个输入包装迁入源码就称已实装完整原始库或已完全独立。",
         syntax=(
-            "astdio.xh  ← 第一手列出的基本库文件",
+            "astdio.xh  ← 第一手列出的基本库文件；现为源码层 + 独立 contract 的混合首片",
+            "lib/astdio.contract.json  ← 机器可读出口契约；不在 .xh 内伪装成原生二进制",
+            "scunif / ifinput  ← 纯 X 零参 dif 包装，按需装入；体内调用内部行输入边界",
             "默认原生已实测17项：printif · scunif · ifinput · str · dif · if · ifs · elif · else · while · int · loint · float · floats · double · for · list",
             "浮点：float（原 fulaot）· floats · double，闭区间 ±2^32；与显式 cpp 对照的边界舍入一致",
             "已实现：scunif / ifinput（无参读一行，二者同义）",
@@ -1099,7 +1103,9 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
             "来源：Word《X1-原始标准库与原始函数定义-v0.1》Aster 亲手增页；逐字记录见 ADR-0004。",
             "`wlier→while`、`fulaot→float`、`ste→str` 经 Aster 审定；其余 X 风名字保留，不能自动按 C/Python 同名推断语义。",
             "`andifs` 由原始定义声明为无头不可用；`ifos` 的后续归属仍待明确。其余通用性以最新总则及后续第一手为准。",
-            "本文件是元数据描述符而非原生库或完整标准库。默认 native-x64 已接通 loint 与 float/floats/double，浮点直接生成 x64/SSE 机器码；"
+            "公开 scunif/ifinput 已从内建调用特判迁出为 astdio.xh 的纯 X dif 包装，按需加载，默认原生实跑通过；"
+            "这是库独立的首个垂直片，不代表 printif/类型/控制流等已迁出，也不是完整标准库。"
+            "默认 native-x64 已接通 loint 与 float/floats/double，浮点直接生成 x64/SSE 机器码；"
             "scunif/ifinput、for 已接通默认原生与显式 cpp；list 已接通默认原生但不支持显式 cpp；"
             "andifs/afts/ifos/rootos/rtos 仍未实现，不能称完整原始库。"
             "其他 X 库必须明确填入名称，未知库报 XV1013；C 头 #include 报 XV1010。",

@@ -46,7 +46,7 @@ class DifSourceLibraryIntegerFoundationsTests(unittest.TestCase):
         for name in NEW_FUNCTIONS:
             self.assertEqual(names.count(name), 1, name)
         descriptor = __import__("json").loads(
-            (ROOT / "lib" / "astdio.xh").read_text(encoding="utf-8")
+            bl.load_library("astdio.xh").path.read_text(encoding="utf-8")
         )
         for name in NEW_FUNCTIONS:
             self.assertNotIn(name, descriptor["exports"])

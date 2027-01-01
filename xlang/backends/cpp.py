@@ -546,7 +546,7 @@ class _Emitter:
             self.line(f"const {_cpp_type(expr.ty)} {temp} = {call};")
             return temp
         if isinstance(expr, IRCall):
-            if expr.name in {"scunif", "ifinput"} and not expr.args:
+            if expr.name == "__astdio_readline_raw" and not expr.args:
                 # Host shim for the explicit cpp diagnostic backend only.
                 # The default native backend reads stdin in its own machine code.
                 return "xrt_input_line()"

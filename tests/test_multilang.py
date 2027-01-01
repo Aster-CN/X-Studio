@@ -91,9 +91,10 @@ class GenerationAndLibraryTests(unittest.TestCase):
         entry = xd.find_entry("astdio.xh")
         assert entry is not None
         self.assertEqual(entry.status, xd.READY)
-        self.assertIn("基本库描述符（实验性）", entry.title)
+        self.assertIn("基本库源码层与契约（实验性）", entry.title)
         self.assertIn("不等于完整原始库", entry.tagline)
-        self.assertIn("仅描述符被装载", entry.tagline)
+        self.assertIn("公开输入2项为纯X包装", entry.tagline)
+        self.assertIn("契约独立文件", entry.tagline)
         self.assertIn("默认原生实测17项", entry.tagline)
         notes = "\n".join(entry.notes)
         self.assertIn("native-x64", notes)

@@ -3,6 +3,13 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## astdio.xh 公开输入迁入纯 X 源码层与契约分离首片 · 2027-01-01（ADR-0080；实现，版本不变）
+
+- 原机器契约移到 `lib/astdio.contract.json`，保留原 `partial` 分类、17 exports / 16 cpp_backend_exports / 5 declared_only 与审计清单；`lib/astdio.xh` 变为可解析的纯 X 源码，只含公开 `scunif()`、`ifinput()` 两个零参 `dif` 包装及注释。
+- 两公开输入名退出编译内建特判，按调用需要装入纯 X 包装并生成普通 IR 函数；私有行读边界仍由 native `rt_read_line` 或显式 cpp `xrt_input_line` 承担。其余 15 项仍由编译器/后端承载，五个 declared-only 仍未实现。
+- `examples/astdio_source_input.x` 默认 native 实跑 exit0：stdin `hello\n世界\n` → stdout `A:hello\nB:世界\n`，stderr 空，PE 16,384 B。新增5条专项、81条定向通过，最终全量574条中573过+1既有skip、0失败/错误；审计 manifest 一致、native_verified 17。
+- 字典的 astdio 条目同步为“基本库源码层与契约（实验性）”，仍44条=41 READY+3 REFERENCE。只算首个源码层垂直片，不是完整原始库独立、全部换血、G4、自举或 IDE 独立。版本/旧标签/旧dist/xseed 0.3 WIP不变，不重打包；早期版本、可执行程序、没有数字证书的告知保留。
+
 ## `xlkf.xh` 开发头聚合 xdif 与 xalg 的 17 个纯 X dif · 2027-01-01（ADR-0079；版本不变）
 
 - 新增显式开发头 `lib/xlkf.xh`，只声明对 `xdif.xh`、`xalg.xh` 的依赖；`#xiflook<xlkf.xh>` 展开到既有 17 个纯 X `dif`，不复制函数体、不增加宿主内建、不改 astdio 导出。

@@ -54,7 +54,9 @@ class DifSourceLibraryNumericTests(unittest.TestCase):
         )
         # The official descriptor stays a partial basic-library record; these
         # author functions are an explicitly requested source library instead.
-        descriptor = json.loads((ROOT / "lib" / "astdio.xh").read_text(encoding="utf-8"))
+        descriptor = json.loads(
+            bl.load_library("astdio.xh").path.read_text(encoding="utf-8")
+        )
         for name in ("x_factorial", "x_fibonacci", "x_is_prime", "x_digit_sum"):
             self.assertNotIn(name, descriptor["exports"])
             self.assertNotIn(name, descriptor["declared_only"])

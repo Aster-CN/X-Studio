@@ -1,9 +1,9 @@
 """X-0.1.3 experimental basic-library loader (astdio.xh only).
 
-The .xh shipped with this preview is a declarative descriptor, not a native
-binary and not a claim that all astdio definitions are implemented.  It is
-loaded by the X front end.  Members backed by the current compiler are named
-in the manifest; all other first-hand names remain unimplemented.
+``astdio.xh`` is now an ordinary X source library containing the public
+``scunif`` and ``ifinput`` wrappers.  Its machine-readable contract lives in
+``astdio.contract.json``.  The remaining entries are still compiler/backend
+surfaces, not a complete independent standard library.
 """
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ from .modes import header_spans
 
 LIBRARY_DIR = Path(__file__).resolve().parents[1] / "lib"
 DEFAULT_LIBRARY = "astdio.xh"
+ASTDIO_SOURCE_PATH = LIBRARY_DIR / DEFAULT_LIBRARY
+ASTDIO_CONTRACT_PATH = LIBRARY_DIR / "astdio.contract.json"
 SOURCE_LIBRARY_NAMES = frozenset({"xdif.xh", "xalg.xh", "xlkf.xh"})
 SOURCE_LIBRARY_MAX_BYTES = 2 * 1024 * 1024
 # Explicit dependencies are ordered only when both libraries are requested.
@@ -95,7 +97,9 @@ class BasicLibrary:
 def load_library(name: str) -> BasicLibrary:
     if name != DEFAULT_LIBRARY:
         raise ValueError(f"未实装或未登记的 X 库：{name}")
-    path = LIBRARY_DIR / name
+    # Keep ``path`` pointing at the JSON contract read by validators such as
+    # tools/audit_astdio.py.  The public .xh is a separate, parseable X source.
+    path = ASTDIO_CONTRACT_PATH
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -110,6 +114,29 @@ def load_library(name: str) -> BasicLibrary:
         tuple(raw["declared_only"]),
         path,
     )
+
+
+def read_astdio_source() -> tuple[Path, str]:
+    """Read the default library's X source without making it an optional import.
+
+    The parser loads only the wrappers actually called by the program.  This
+    keeps the default prelude out of unrelated modules and makes the source
+    dependency explicit without claiming that the remaining keyword/type/
+    printif surfaces have left the compiler.
+    """
+    path = ASTDIO_SOURCE_PATH
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        raise ValueError(f"无法读取基本库源码 {DEFAULT_LIBRARY}：{exc}") from exc
+    if len(raw) > SOURCE_LIBRARY_MAX_BYTES:
+        raise ValueError(
+            f"基本库源码 {DEFAULT_LIBRARY} 超过 {SOURCE_LIBRARY_MAX_BYTES} 字节的初版上限"
+        )
+    try:
+        return path, raw.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"基本库源码 {DEFAULT_LIBRARY} 必须是 UTF-8：{exc}") from exc
 
 
 def read_source_library(name: str) -> tuple[Path, str]:
@@ -182,6 +209,8 @@ def resolve_libraries(text: str, source: str = "<memory>") -> tuple[str, ...]:
             else:
                 try:
                     load_library(name)
+                    if name == DEFAULT_LIBRARY:
+                        read_astdio_source()
                 except ValueError as exc:
                     raise error("XV1013", str(exc), SourceSpan(source, span.line, 1)) from exc
             if name not in names:

@@ -8,9 +8,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 import math
+from pathlib import Path
 
 from xcf.diagnostics import SourceSpan, error
 
+from .basiclib import ASTDIO_SOURCE_PATH
 from .ast import (
     AppendStmt,
     Assignment,
@@ -225,7 +227,15 @@ class SemanticAnalyzer:
                 return scope[name]
         return None
 
+    def _from_astdio_source(self, span: SourceSpan) -> bool:
+        try:
+            return Path(span.source).resolve() == ASTDIO_SOURCE_PATH
+        except OSError:
+            return False
+
     def _reserve_name(self, name: str, span: SourceSpan, what: str) -> None:
+        if name in {"scunif", "ifinput"} and self._from_astdio_source(span):
+            return
         if name in _RESERVED or name.lower() in _BOOL_LITERAL_NAMES:
             self._fail("XV3102", f"{what}名 {name!r} 是保留词/内建名，不能占用", span)
 
@@ -326,7 +336,8 @@ class SemanticAnalyzer:
             if len(names) != len(param_types):
                 self._fail("XV3104", "dif 参数名与参数类型数量不一致", fn.span)
         else:
-            if not 1 <= len(param_types) <= 2:
+            zero_arg_library_wrapper = not param_types and self._from_astdio_source(fn.span)
+            if not zero_arg_library_wrapper and not 1 <= len(param_types) <= 2:
                 self._fail(
                     "XV3108",
                     "超过两个参数请用 Python 风命名参数 dif f(a: int, b: int, ...):；"
@@ -562,16 +573,26 @@ class SemanticAnalyzer:
                     expr.name, (arg,),
                     XType.BOOL if expr.name == "json.valid" else XType.STR,
                 )
-            if expr.name in {"scunif", "ifinput"}:
-                if expr.args:
+            if expr.name in {"scunif", "ifinput"} and expr.args:
+                self._fail(
+                    "XV3210", f"{expr.name}(...) 不接受实参；它从标准输入读取一行并返回 str",
+                    expr.span,
+                )
+            if expr.name == "__astdio_readline_raw":
+                if not self._from_astdio_source(expr.span):
                     self._fail(
-                        "XV3210", f"{expr.name}(...) 不接受实参；它从标准输入读取一行并返回 str",
+                        "XV3213",
+                        "__astdio_readline_raw(...) 是 astdio.xh 源码层的内部输入边界，用户代码不可直接调用",
                         expr.span,
                     )
-                # scunif() and ifinput() are two spellings of the same input
-                # boundary (Aster definition §4.8).  The IR keeps the name so
-                # the explicit cpp backend can also provide its host shim;
-                # default native lowers this call to its own Win32 reader.
+                if expr.args:
+                    self._fail(
+                        "XV3210", "内部标准输入边界不接受实参",
+                        expr.span,
+                    )
+                # Only the shipped astdio.xh source layer may reach this raw
+                # boundary.  The public scunif()/ifinput() names resolve to
+                # ordinary source-defined DifFunction wrappers below.
                 return IRCall(expr.name, (), XType.STR)
             if expr.name == "str":
                 if len(expr.args) != 1:

@@ -6,6 +6,7 @@ are ordinary line comments.
 """
 from __future__ import annotations
 
+from dataclasses import fields, is_dataclass
 import math
 
 from .ast import (
@@ -48,8 +49,10 @@ from xcf.diagnostics import SourceSpan, error
 from .lexer import Lexer
 from .modes import detect_mode, header_spans
 from .basiclib import (
+    DEFAULT_LIBRARY,
     SOURCE_LIBRARY_NAMES,
     ordered_source_libraries,
+    read_astdio_source,
     read_source_library,
     resolve_libraries,
 )
@@ -67,12 +70,29 @@ _KEYWORDS = frozenset({
 })
 
 
+def _collect_call_names(value: object, names: set[str]) -> None:
+    """Collect syntactic Call names from an AST subtree (for lazy prelude)."""
+    if isinstance(value, Call):
+        names.add(value.name)
+    if is_dataclass(value):
+        for field in fields(value):
+            if field.name in {"span", "source"}:
+                continue
+            _collect_call_names(getattr(value, field.name), names)
+    elif isinstance(value, (tuple, list)):
+        for item in value:
+            _collect_call_names(item, names)
+
+
 class Parser:
-    def __init__(self, text: str, source: str = "<memory>") -> None:
+    def __init__(
+        self, text: str, source: str = "<memory>", *, load_astdio: bool = True
+    ) -> None:
         self.source = source
         self.libraries = resolve_libraries(text, source)
         self.mode = detect_mode(text)
         self.lines: tuple[LexedLine, ...] = Lexer(text, source).lex()
+        self._load_astdio = load_astdio
 
     def _skip_noise(self, i: int) -> int:
         while i < len(self.lines) and self.lines[i].blank:
@@ -112,7 +132,7 @@ class Parser:
                     "只能包含 ##/#…# 注释与 dif 定义",
                     SourceSpan(str(path), header.line, 1),
                 )
-            library = Parser(text, str(path)).parse()
+            library = Parser(text, str(path), load_astdio=False).parse()
             if library.statements:
                 first = library.statements[0]
                 raise error(
@@ -128,6 +148,50 @@ class Parser:
                         function.span,
                     )
                 library_functions.append(function)
+        astdio_functions: list[DifFunction] = []
+        if self._load_astdio and DEFAULT_LIBRARY in self.libraries:
+            ast_path, ast_text = read_astdio_source()
+            for header in header_spans(ast_text):
+                raise error(
+                    "XV1014",
+                    "基本库 astdio.xh 的源码层只接收 ##/#…# 注释与 dif 定义，不能含模式头",
+                    SourceSpan(str(ast_path), header.line, 1),
+                )
+            default_library = Parser(ast_text, str(ast_path), load_astdio=False).parse()
+            if default_library.statements:
+                raise error(
+                    "XV1014",
+                    "基本库 astdio.xh 的源码层只接收 dif 定义，不能含顶层可执行语句",
+                    default_library.statements[0].span,
+                )
+            for function in default_library.functions:
+                if not isinstance(function, DifFunction):
+                    raise error(
+                        "XV1014",
+                        "基本库 astdio.xh 的源码层只接收 dif 函数定义",
+                        function.span,
+                    )
+                astdio_functions.append(function)
+            # The default prelude is demand-loaded: unrelated programs keep
+            # exactly their own functions.  Calls made by other imported
+            # source libraries also participate in the closure.
+            wanted: set[str] = set()
+            _collect_call_names(program, wanted)
+            for function in library_functions:
+                _collect_call_names(function, wanted)
+            selected: set[str] = set()
+            changed = True
+            while changed:
+                changed = False
+                for function in astdio_functions:
+                    if function.name in wanted and function.name not in selected:
+                        selected.add(function.name)
+                        _collect_call_names(function, wanted)
+                        changed = True
+            astdio_functions = [
+                function for function in astdio_functions if function.name in selected
+            ]
+        library_functions = astdio_functions + library_functions
         if not library_functions:
             return program
         return Program(

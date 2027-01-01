@@ -1,10 +1,13 @@
-{
-  "name": "astdio.xh",
-  "generation": "X-0.1.3",
-  "kind": "experimental-basic-library-descriptor",
-  "status": "partial",
-  "exports": ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint", "float", "floats", "double", "for", "list"],
-  "cpp_backend_exports": ["printif", "scunif", "ifinput", "str", "dif", "if", "ifs", "elif", "else", "while", "int", "loint", "float", "floats", "double", "for"],
-  "declared_only": ["andifs", "afts", "ifos", "rootos", "rtos"],
-    "note": "Descriptor loaded by the X front end; not a native binary or a complete standard library. exports are the surfaces verified by default native-x64 execution, including the X-0.1.5 forward slices for 'for i in 最大值:' (inclusive zero-based upward range, body assignment rules, break/continue), len(str), and the initial heterogeneous list slice. cpp_backend_exports is the separately measured explicit cpp diagnostic set and does not include list. software and full grammar-generation constants remain X v0.1.1 Beta / X-0.1.3 until separately approved. float/floats/double are native x64/SSE scalar types with closed bounds +/-2**32, exact integer two-decimal formatting and checked runtime errors; they do not call GCC, a C++ runtime or CPython during native generation or execution. list is a heterogeneous heap-allocated native value supporting literals, indexing, indexing assignment, append, len, printif and str. Element reads have static type ANY for display/copy/containment; nested list literals require the .lst marker. Self-referential cycles, ownership reclamation, slicing and additional methods are not implemented. declared_only are registered but not implemented in either backend. uibox is a prototype intrinsic and is not an astdio export. Language-level logical operators are also native-verified on both the default x64 path and the explicit cpp diagnostic path (Aster confirmed 2026-12-28): headed uses &&/||/! and headless uses and/or/not, all bool with left-to-right short-circuit evaluation. They are syntax/keywords, not astdio function exports, so they are recorded by tools/audit_astdio.py under extra_definitions rather than exports. General JSON has three native extra builtins: json.valid(str) -> bool for bounded strict RFC 8259 syntax validation, json.stringify(str) -> str for one quoted RFC 8259 JSON string literal with quote/backslash/C0 escaping and raw UTF-8 pass-through, and json.decode_string(str) -> str for one quoted JSON string with strict Unicode/surrogate decoding. They are direct native machine-code routines, are not astdio exports, and do not provide a JSON tree, extraction, arbitrary-value serialization, files or networking. X-0.1.5 native arithmetic boundary: ordinary binary +, -, * and unary - on int and loint wrap modulo 2L+1 inside their closed bounds [-L,L] (int L=2**32, loint L=2**64); literal-range checks, assignment overflow, division/modulo by zero and explicit narrowing conversions remain distinct and reported. Explicit cpp still uses its earlier checked-arithmetic semantics and is not parity-verified for this slice. Language-level printable link statements & and =&= are also native-verified and cpp-verified as a two-operand statement slice (confirmed printable values, full-width comma delimiter, line-feed ending); they are syntax, not astdio exports and do not establish arbitrary chaining, storage or precedence semantics. This remains a partial initial basic library, not a complete implementation of the original X standard library."
-}
+## astdio.xh — 实验基本库的纯 X 源层（vertical slice）
+##
+## 公开入口 scunif / ifinput 由下面的普通 dif 定义，前端按调用按需装入；
+## 函数体只调用编译器内部的原生行输入边界。printif、str、类型、控制流等
+## 语法/语言内建仍由编译器与原生后端承载，本文件不代表完整原始库或全部换血。
+##
+## 配套的机器可读出口清单在 lib/astdio.contract.json；旧版 JSON 不再占用 .xh。
+
+dif scunif() -> str:
+    ruturn __astdio_readline_raw()
+
+dif ifinput() -> str:
+    ruturn __astdio_readline_raw()

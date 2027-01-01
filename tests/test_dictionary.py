@@ -91,7 +91,7 @@ class DictionaryDataTests(unittest.TestCase):
         astdio = xd.find_entry("astdio.xh")
         assert astdio is not None
         self.assertEqual(astdio.status, xd.READY)
-        self.assertIn("基本库描述符", astdio.title)
+        self.assertIn("基本库源码层与契约（实验性）", astdio.title)
         self.assertEqual(astdio.category, "基本库文件")
         self.assertEqual(astdio.initial, "A")
         for name in (
@@ -100,10 +100,12 @@ class DictionaryDataTests(unittest.TestCase):
             "for", "while", "list", "afts", "ifos", "rootos", "rtos",
         ):
             self.assertIn(name, "\n".join(astdio.syntax), name)
-        self.assertIn("仅描述符被装载", astdio.tagline)
+        self.assertIn("公开输入2项为纯X包装", astdio.tagline)
+        self.assertIn("契约独立文件", astdio.tagline)
         self.assertIn("不等于完整原始库", astdio.tagline)
         self.assertIn("默认原生实测17项", astdio.tagline)
-        self.assertIn("现由默认原生 native-x64 直接支持", astdio.summary)
+        self.assertIn("公开 scunif/ifinput 是零参 dif 包装", astdio.summary)
+        self.assertIn("当前可确认的默认原生导出", astdio.summary)
         self.assertIn("原始标准库尚不完整", astdio.summary)
         notes = "\n".join(astdio.notes)
         self.assertIn("浮点直接生成 x64/SSE 机器码", notes)
@@ -373,8 +375,8 @@ class DictionaryUiTests(unittest.TestCase):
         self.assertNotIn("带文件示意", detail)
         window.show("astdio.xh")
         detail = window.detail.get("1.0", "end")
-        self.assertIn("基本库描述符（实验性）", detail)
-        self.assertIn("仅描述符被装载", detail)
+        self.assertIn("基本库源码层与契约（实验性）", detail)
+        self.assertIn("公开输入2项为纯X包装", detail)
         self.assertIn("默认原生实测17项", detail)
         self.assertIn("本版已实现", detail)
         self.assertIn("不等于完整原始库", detail)

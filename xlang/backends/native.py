@@ -3347,7 +3347,7 @@ class NativeBackend(Backend):
     def _emit_call(self, expr: IRCall) -> None:
         a = self.a
         assert a is not None
-        if expr.name in {"scunif", "ifinput"}:
+        if expr.name == "__astdio_readline_raw":
             if expr.args or expr.ty is not XType.STR:
                 self._unsupported(f"{expr.name} 的签名")
             a.call("rt_read_line")
