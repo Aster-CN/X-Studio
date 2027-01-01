@@ -54,3 +54,4 @@ Stage-0 探针的“当前 X 完全独立自举”结论仍是有界 NO-GO；本
 - GitHub `main`：经已有 `.tmp/github_api_push_json_decode.py` Git Data API 精确上传同一 tree/commit 并快进，API 回读同 SHA。
 - 本地与两端 `main` 同 SHA；旧版本、旧标签、旧 dist 与 xseed 0.3.0 WIP 未动；不回退同片历史 Stage-0 NO-GO 证据，不推 AsterAI。
 - 推送后 `.tmp/boot-env-postpush-xdisk.json`（2027-01-01T22:18:31+08:00）：X used **1,470,324,816 B**、D free **155,391,381,504 B**、headroom **48,017,199,104 B**，`ok/floor_ok/baseline_ok=true`；只改仓库内账本与回执，不重打包。
+- 回执提交：`308dfaa04f0248865932410051e1e89e004ba878`（`docs: record experimental bootstrap environment patch receipt`）已推 Gitee/GitHub `main`；后续仅同步本 JSON/MD 的状态字，不改功能提交 `a558b01` 或旧标签/旧 dist/xseed WIP。

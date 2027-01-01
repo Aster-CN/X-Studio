@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "decision": "ADR-0083",
   "source": "Aster m30745: 额度还够，2额度去实验一次看看补丁能不能补齐环境",
-  "status": "implemented_verified_feature_pushed_receipt_pending",
+  "status": "implemented_verified_feature_and_receipt_pushed",
   "versions": {
     "software": "X v0.1.1 Beta",
     "grammar": "X-0.1.3",
@@ -126,19 +126,19 @@
     "early version, executable program, no digital certificate notice retained"
   ],
   "release": {
-    "state": "feature_pushed_verified_receipt_pending",
+    "state": "feature_and_receipt_pushed_verified",
     "feature_commit": "a558b012fc940dfa497f21385360024e365ae1fb",
     "feature_commit_parent": "ba6503b495aff4afb44131b737458989e4d9f738",
-    "receipt_commit": null,
+    "receipt_commit": "308dfaa04f0248865932410051e1e89e004ba878",
     "remotes": {
-      "gitee": "a558b012fc940dfa497f21385360024e365ae1fb",
-      "github": "a558b012fc940dfa497f21385360024e365ae1fb"
+      "gitee": "308dfaa04f0248865932410051e1e89e004ba878",
+      "github": "308dfaa04f0248865932410051e1e89e004ba878"
     },
     "gitee_ls_remote": {
       "exit_code": 0,
       "sha": "a558b012fc940dfa497f21385360024e365ae1fb"
     },
-    "github_readback": "a558b012fc940dfa497f21385360024e365ae1fb",
+    "github_readback": "308dfaa04f0248865932410051e1e89e004ba878",
     "post_push_snapshot": {
       "path": ".tmp/boot-env-postpush-xdisk.json",
       "checked_at": "2027-01-01T22:18:31+08:00",
