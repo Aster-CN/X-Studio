@@ -1,0 +1,173 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "dictionary-syntax-relative-indentation-display-fix",
+  "decision": "ADR-0075",
+  "date": "2027-01-01",
+  "status": "implemented_verified_pending_push",
+  "version": {
+    "release_label": "X v0.1.1 Beta",
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "scope": {
+    "kind": "dictionary-presentation-fix-and-tests-only",
+    "runtime_changed": false,
+    "compiler_changed": false,
+    "ast_ir_backend_changed": false,
+    "astdio_manifest_changed": false,
+    "astdio_exports": 17,
+    "declared_only": [
+      "andifs",
+      "afts",
+      "ifos",
+      "rootos",
+      "rtos"
+    ],
+    "root_cause": "xlang/dictionary.py::_entry called dedent(line) per syntax entry; a single-line string with leading spaces loses its only indent.",
+    "fix": "Preserve syntax-entry indentation with line.strip('\\n') only; _block(example) still dedents whole runnable examples.",
+    "entries_with_restored_indentation": [
+      "program",
+      "ifs",
+      "while",
+      "for",
+      "break",
+      "continue",
+      "dif",
+      "ruturn"
+    ],
+    "restored_leading_space_lines": 25,
+    "entries_per_count": {
+      "program": 1,
+      "ifs": 6,
+      "while": 2,
+      "for": 5,
+      "break": 2,
+      "continue": 4,
+      "dif": 4,
+      "ruturn": 1
+    },
+    "dictionary_before": {
+      "total": 39,
+      "ready": 36,
+      "reference": 3
+    },
+    "dictionary_after": {
+      "total": 39,
+      "ready": 36,
+      "reference": 3
+    },
+    "new_keyword": false,
+    "new_entry": false,
+    "repacked": false,
+    "old_tags_moved": false,
+    "xseed_wip_touched": false
+  },
+  "tests": {
+    "new": "tests/test_dictionary_syntax_layout.py",
+    "new_count": 3,
+    "targeted": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest tests.test_dictionary_syntax_layout tests.test_dictionary tests.test_dictionary_keywords tests.test_dictionary_ruturn -v",
+      "result": "Ran 27 tests in 10.659s / OK",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "log": ".tmp/dictionary-syntax-indent-targeted.log",
+      "sha256": "E9D7B566607ADE90FAB89C6DE4B00E552B549EF4EA737512B651656A496689D3"
+    },
+    "full": {
+      "command": "D:\\Dev\\Python\\python.exe -B -X utf8 -m unittest discover -s tests -v",
+      "result": "Ran 553 tests in 371.223s / OK (skipped=1)",
+      "passed": 552,
+      "failed": 0,
+      "errors": 0,
+      "skipped_existing": 1,
+      "log": ".tmp/dictionary-syntax-indent-full.log",
+      "sha256": "336F26ECBEC804CC27B6831B5E7BF4C042AF256FC05759106ABEA84B0E34C098"
+    }
+  },
+  "screenshot": {
+    "file": "docs/evidence/assets/dictionary-break-indent-fixed-2027-01-01.png",
+    "sha256": "ADAAEE88DAF1B42671433E4C49752ADD3CDB4F1AC93243668FB8A787149ED5FE",
+    "width": 1680,
+    "height": 1110,
+    "search": "break",
+    "selected": "break",
+    "visible": [
+      "break",
+      "while",
+      "for",
+      "continue",
+      "planned",
+      "astdio.xh"
+    ],
+    "matched": 6,
+    "shows": [
+      "    if i == 3:",
+      "        break"
+    ],
+    "ready": 36,
+    "reference": 3,
+    "total": 39
+  },
+  "audit": {
+    "rerun": false,
+    "reason": "Only xlang/dictionary.py and dictionary tests/docs changed; lexer/parser/sema/IR/backends/lib/astdio.xh were not touched.",
+    "previous_artifact": "docs/evidence/astdio-audit-ruturn-2027-01-01.json",
+    "note": "Maintains 17 native-verified exports and 5 declared-only names from the preceding released slice."
+  },
+  "storage": {
+    "pre_doc": {
+      "checked_at": "2027-01-01T15:06:01+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155457757184,
+      "need_bytes": 0,
+      "projected_free_bytes": 155457757184,
+      "headroom_bytes": 48083574784,
+      "projected_headroom_bytes": 48083574784,
+      "used_bytes": 1405774162,
+      "projected_used_bytes": 1405774162,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
+    },
+    "post_doc": {
+      "checked_at": "2027-01-01T15:16:50+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155461636096,
+      "need_bytes": 0,
+      "projected_free_bytes": 155461636096,
+      "headroom_bytes": 48087453696,
+      "projected_headroom_bytes": 48087453696,
+      "used_bytes": 1401393565,
+      "projected_used_bytes": 1401393565,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
+    }
+  },
+  "boundaries": [
+    "仅修字典语法区展示：不改语言解析、语义、IR、后端、运行时、导出和版本。",
+    "全部可运行示例仍由既有 _block 整段 dedent；语法区仅保留作者已写的相对缩进。",
+    "早期版本、可执行程序、没有数字证书；旧 dist、旧标签、xseed 0.3.0 WIP 不动。",
+    "默认 native 受支持 X 成功路径不借宿主编译器；GUI/种子仍借 CPython/Tk，不称完全独立、G4 或自举。"
+  ]
+}

@@ -81,7 +81,13 @@ def _entry(
         status=status,
         tagline=tagline,
         summary=summary,
-        syntax=tuple(dedent(line).strip("\n") for line in syntax),
+        # Syntax snippets carry meaningful block indentation (for example a
+        # ``break`` nested under ``if``).  They are already written as
+        # individual string literals, so ``dedent`` on every line would erase
+        # that structure.  Only trim surrounding blank lines here; multi-line
+        # runnable examples still use ``_block`` above and keep their shared
+        # indentation removed.
+        syntax=tuple(line.strip("\n") for line in syntax),
         example=_block(example) if example else "",
         notes=notes,
         example_file=example_file,

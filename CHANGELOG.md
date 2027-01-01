@@ -3,6 +3,12 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## 语言字典语法示例保留相对缩进 · 2027-01-01（ADR-0075；版本不变）
+
+- 修复 `xlang/dictionary.py::_entry` 对语法条目逐条 `dedent` 导致嵌套示例缩进丢失的问题，保留作者写入的相对缩进和 `example` 的整段去公共缩进。
+- 影响 `program`/`ifs`/`while`/`for`/`break`/`continue`/`dif`/`ruturn` 8 个条目共 25 行；不改关键字、解析、语义、IR、后端、运行时、导出或版本。
+- 新3条布局/真实 Tk 回归，合并定向27条OK；全量553中552过+1既有skip、0失败/错误。旧标签、旧dist、xseed 0.3.0 WIP 未动。
+
 ## `ruturn` 与 `dif` 推断、无值返回、重载制入 X Studio 字典 · 2027-01-01（ADR-0074；版本不变）
 
 - 新增 READY 函数条目 `ruturn`：唯一返回关键字；`ruturn 表达式` 立即返回，无值函数可裸 `ruturn` 提前结束；`return`/`rututn` 均非法；unit 不能作为值。示例由默认 native 真编译运行，输出 `14\nnegative\nnonnegative\n`。
