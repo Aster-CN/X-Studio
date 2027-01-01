@@ -75,7 +75,16 @@ OK (skipped=1)
 ## 存储
 
 - 代码/测试/截图写后、文档落盘前：`.tmp/dictionary-xdif-predoc-xdisk.json`，`checked_at=2027-01-01T16:26:45+08:00`，X used **1,406,336,457 B**、D free **155,456,483,328 B**、headroom **48,082,300,928 B**；50,000,000,000 B 基线、107,374,182,400 B 底线均 OK。
-- 文档/收据落盘后的快照与推送快照见同目录 JSON（落盘后回填）。
+- 文档/截图/证据落盘后：`.tmp/dictionary-xdif-postdoc-xdisk.json`，`checked_at=2027-01-01T16:34:11+08:00`，X used **1,406,358,499 B**、D free **155,456,458,752 B**、headroom **48,082,276,352 B**；floor/baseline OK。
+- 功能推送后：`.tmp/dictionary-xdif-postpush-xdisk.json`，`checked_at=2027-01-01T16:47:39+08:00`，X used **1,407,815,374 B**、D free **155,454,963,712 B**、headroom **48,080,781,312 B**；floor/baseline OK，无新下载/安装/付费云/重打包。
+
+## 发布回执
+
+功能提交 `7f303cb3ea4fbd09b43a0e23880b112e0ac013c6`（父 `8ac6ff8605809a4561bcb94a78b80316bdbea054`，`docs: catalog four pure X xdif functions`，17 files changed, 414 insertions, 2 deletions）已推送并核验两端 `main` 同为此 SHA：
+
+- Gitee：默认 SSH 首次因 Git/MSYS `couldn't create signal pipe, Win32 error 5` 失败；改用仓库既有 `.tmp/git-ssh-wrapper.cmd` 系统 OpenSSH（仅设置子进程 `GIT_SSH`）后 `git push gitee HEAD:main` 成功，`git ls-remote gitee refs/heads/main` 回读同 SHA。
+- GitHub：使用仓库既有 `.tmp/github_api_push_json_decode.py` 经既有授权 GitHub Git Data API，逐 blob/树重建并核对本地树 `01ed32e927fbdfc2e2a0fb01e02e569067a4ec0b`、提交 SHA 完全一致后 `force=false` 快进 `main`，API 回读同 SHA。
+- 只推 `main`；旧标签、旧 dist、`xseed 0.3.0` WIP 未动，未重新打包。本回执提交随后同步。
 
 ## 边界
 

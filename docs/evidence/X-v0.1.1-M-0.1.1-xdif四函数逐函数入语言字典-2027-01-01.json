@@ -3,7 +3,7 @@
   "slice": "dictionary-xdif-functions",
   "date": "2027-01-01",
   "decision": "ADR-0077",
-  "status": "implemented_verified_pending_receipt",
+  "status": "implemented_verified_published",
   "scope": {
     "summary": "Add four READY per-function dictionary entries for pure X difs already implemented in lib/xdif.xh; docs and tests only; no language/runtime/version change.",
     "changed_code": ["xlang/dictionary.py"],
@@ -70,7 +70,8 @@
   },
   "storage": {
     "predoc": {"snapshot": ".tmp/dictionary-xdif-predoc-xdisk.json", "checked_at": "2027-01-01T16:26:45+08:00", "used_bytes": 1406336457, "free_bytes": 155456483328, "headroom_bytes": 48082300928, "quota_bytes": 50000000000, "floor_bytes": 107374182400, "ok": true, "floor_ok": true, "baseline_ok": true},
-    "postdoc": {"snapshot": ".tmp/dictionary-xdif-postdoc-xdisk.json", "checked_at": "2027-01-01T16:34:11+08:00", "used_bytes": 1406358499, "free_bytes": 155456458752, "headroom_bytes": 48082276352, "quota_bytes": 50000000000, "floor_bytes": 107374182400, "ok": true, "floor_ok": true, "baseline_ok": true}
+    "postdoc": {"snapshot": ".tmp/dictionary-xdif-postdoc-xdisk.json", "checked_at": "2027-01-01T16:34:11+08:00", "used_bytes": 1406358499, "free_bytes": 155456458752, "headroom_bytes": 48082276352, "quota_bytes": 50000000000, "floor_bytes": 107374182400, "ok": true, "floor_ok": true, "baseline_ok": true},
+    "postpush": {"snapshot": ".tmp/dictionary-xdif-postpush-xdisk.json", "checked_at": "2027-01-01T16:47:39+08:00", "used_bytes": 1407815374, "free_bytes": 155454963712, "headroom_bytes": 48080781312, "quota_bytes": 50000000000, "floor_bytes": 107374182400, "ok": true, "floor_ok": true, "baseline_ok": true}
   },
   "evidence_md": "docs/evidence/X-v0.1.1-M-0.1.1-xdif四函数逐函数入语言字典-2027-01-01.md",
   "boundaries": [
@@ -80,5 +81,20 @@
     "Seed/Tk still borrow CPython; no claim of complete independence/G4/self-hosting.",
     "Old tags, old dist, and xseed 0.3.0 WIP untouched. Early version, executable program, no signing certificate disclosure retained."
   ],
-  "release": {"status": "pending_feature_commit_and_push"}
+  "release": {
+    "status": "published_verified",
+    "date": "2027-01-01",
+    "branch": "main",
+    "feature_commit": "7f303cb3ea4fbd09b43a0e23880b112e0ac013c6",
+    "parent_commit": "8ac6ff8605809a4561bcb94a78b80316bdbea054",
+    "remotes": {
+      "gitee": {"url": "git@gitee.com:Aster-home/X-Studio.git", "main_sha": "7f303cb3ea4fbd09b43a0e23880b112e0ac013c6"},
+      "github": {"url": "git@github.com:Aster-CN/X-Studio.git", "main_sha": "7f303cb3ea4fbd09b43a0e23880b112e0ac013c6"}
+    },
+    "verification": "git ls-remote gitee main == local HEAD; GitHub Git Data API exact tree/commit and ref verified",
+    "transport": "Gitee default SSH failed with signal pipe Win32 error 5; existing .tmp/git-ssh-wrapper.cmd via GIT_SSH succeeded. GitHub via existing authorized Git Data API helper.",
+    "old_tags_moved": false,
+    "repackaged": false,
+    "xseed_wip_untouched": true
+  }
 }
