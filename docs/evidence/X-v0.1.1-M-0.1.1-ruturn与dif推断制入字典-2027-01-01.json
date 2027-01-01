@@ -3,7 +3,7 @@
   "slice": "dictionary-ruturn-dif-inference-and-overloads",
   "decision": "ADR-0074",
   "date": "2027-01-01",
-  "status": "implemented_verified_pending_push",
+  "status": "implemented_verified_pushed",
   "version": {
     "release_label": "X v0.1.1 Beta",
     "software": "0.1.1-beta",
@@ -183,11 +183,41 @@
       "floor_bytes": 107374182400,
       "reasons": [],
       "warnings": []
+    },
+    "post_push": {
+      "checked_at": "2027-01-01T14:55:21+08:00",
+      "root": "D:\\office\\X",
+      "drive": "D:\\",
+      "experiment_tag": null,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false,
+      "free_bytes": 155462676480,
+      "need_bytes": 0,
+      "projected_free_bytes": 155462676480,
+      "headroom_bytes": 48088494080,
+      "projected_headroom_bytes": 48088494080,
+      "used_bytes": 1400398230,
+      "projected_used_bytes": 1400398230,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "reasons": [],
+      "warnings": []
     }
   },
   "release": {
-    "status": "pending_commit_push",
-    "old_tags_moved": false
+    "status": "feature_pushed_receipt_commit_next",
+    "feature_commit": "dd08ba2265a409bf3fe6de6423859f44b3e68d48",
+    "feature_subject": "feat(dictionary): document ruturn and inferred dif returns",
+    "parent_commit": "4ee66eb808bcb817708385239475f96a9c6b6c9a",
+    "github_main": "dd08ba2265a409bf3fe6de6423859f44b3e68d48",
+    "gitee_main": "dd08ba2265a409bf3fe6de6423859f44b3e68d48",
+    "pushed": true,
+    "both_remotes_verified": true,
+    "old_tags_moved": false,
+    "repacked": false
   },
   "boundaries": [
     "仅补字典与测试文档；不新增语言关键字、函数、导出、版本或后端能力。",

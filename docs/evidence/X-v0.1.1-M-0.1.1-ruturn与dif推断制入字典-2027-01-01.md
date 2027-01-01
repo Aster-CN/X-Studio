@@ -75,3 +75,8 @@ default native 或显式 cpp 后端、运行时、`astdio.xh` 导出、版本或
   X Studio 种子/Tk 仍借 CPython，C/Python 兼容回退借用边界及旧标签/旧 dist/xseed WIP 保持。
 
 - 写后快照（2027-01-01T14:53:26+08:00，`.tmp/ruturn-postdoc-xdisk.json`）：X used **1,399,646,702 B**、D free **155,463,475,200 B**、headroom **48,089,292,800 B**；ok/floor_ok/baseline_ok 全 true，warnings=[]。
+
+## 发布回执
+
+- 功能提交 `dd08ba2265a409bf3fe6de6423859f44b3e68d48`（父 `4ee66eb808bcb817708385239475f96a9c6b6c9a`）已推 Gitee `Aster-home/X-Studio` 与 GitHub `Aster-CN/X-Studio` 的 `main`；Gitee `git ls-remote` 与 GitHub API 回读均为同 SHA，工作树随后仅追加本回执。
+- 推送后 `tools/xdisk.py --json`（2027-01-01T14:55:21+08:00，`.tmp/ruturn-postpush-xdisk.json`）：X used **1,400,398,230 B**，D free **155,462,676,480 B**，headroom **48,088,494,080 B**；quota/floor ok，无警告。未重打包、未移动旧标签、未触碰旧 dist 或 xseed 0.3.0 WIP。

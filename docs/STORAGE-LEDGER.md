@@ -1010,3 +1010,4 @@
   quota50,000,000,000B/floor107,374,182,400B；ok/floor_ok/baseline_ok=true，warnings=[]。
   运行验证仅写 `.tmp` 与本仓库，无新依赖、下载、付费云或系统修改；写后/推送后快照与回执待追加。
 - **ruturn与dif推断制入字典文档落盘后（2027-01-01T14:53:26+08:00）：** `.tmp/ruturn-postdoc-xdisk.json`：X used **1,399,646,702 B**、D free **155,463,475,200 B**、headroom **48,089,292,800 B**；quota 50,000,000,000B/floor 107,374,182,400B；ok/floor_ok/baseline_ok=True/True/True，warnings=[]。仅文档落盘，无新依赖/下载/付费/重打包。
+- **ruturn与dif入字典功能发布后（2027-01-01T14:55:21+08:00）：** 功能提交 `dd08ba2265a409bf3fe6de6423859f44b3e68d48`（父 `4ee66eb808bcb817708385239475f96a9c6b6c9a`）已推 Gitee/GitHub `main` 并核验同 SHA；`.tmp/ruturn-postpush-xdisk.json`：X used **1,400,398,230 B**、D free **155,462,676,480 B**、headroom **48,088,494,080 B**；quota 50,000,000,000B/floor 107,374,182,400B；ok/floor_ok/baseline_ok=True/True/True，warnings=[]。未重打包，旧标签、旧 dist、xseed 0.3.0 WIP 不动。
