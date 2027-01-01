@@ -1,10 +1,12 @@
-"""Stage-0 self-hosting feasibility gate for the current X compiler.
+"""Stage-0 self-hosting environment gate for the current X compiler.
 
 This is an observation harness written in the borrowed Python seed language.
 It is not a compiler and does not claim that X is self-hosted.  Each probe is
 written in the current X-0.1.3 subset and is checked/built by the default
-native x86-64 backend.  Rejected probes are preserved as evidence of concrete
-language-surface gaps, not as pending product features.
+native x86-64 backend.  The first recorded run (2027-01-01, before the
+experimental bootstrap environment patch) was a NO-GO with three rejected
+probes.  This updated gate checks the four narrow environment helpers; passing
+them is not a full compiler or a self-hosting proof.
 """
 from __future__ import annotations
 
@@ -43,7 +45,8 @@ PROBES = (
     {
         "id": "string_character_indexing",
         "purpose": "a source lexer needs to read individual characters or bytes",
-        "expected": "rejected",
+        "expected": "run",
+        "expected_stdout": "97\n",
         "source": (
             "#xiflook<>\n"
             's = "abc"\n'
@@ -53,7 +56,8 @@ PROBES = (
     {
         "id": "integer_list_element_arithmetic",
         "purpose": "a symbol table or instruction buffer needs numeric mutable arrays",
-        "expected": "rejected",
+        "expected": "run",
+        "expected_stdout": "2\n",
         "source": (
             "#xiflook<>\n"
             "dif plus_one(x: int) -> int:\n"
@@ -64,12 +68,21 @@ PROBES = (
     },
     {
         "id": "source_file_and_binary_output",
-        "purpose": "a compiler must read X sources and write a binary executable",
-        "expected": "rejected",
+        "purpose": "a compiler must read raw source bytes and write raw binary output",
+        "expected": "run",
+        "expected_stdout": "5\n77\n255\nXY",
         "source": (
             "#xiflook<>\n"
-            "text = scunif()\n"
-            'std.fs.write_bytes("probe.bin", text)\n'
+            'path = "selfhost_probe_output.bin"\n'
+            "raw = [77, 90, 0, 255, 10]\n"
+            "boot_write_bytes(path, raw)\n"
+            "bytes = boot_read_bytes(path)\n"
+            "printif(len(bytes))\n"
+            "printif(int(bytes[0]))\n"
+            "printif(int(bytes[3]))\n"
+            "boot_write_bytes(path, [88, 89])\n"
+            "again = boot_read_bytes(path)\n"
+            "boot_write_stdout(again)\n"
         ),
     },
     {
@@ -113,7 +126,7 @@ def _run_one(spec: dict, workdir: Path) -> dict:
     output = workdir / (spec["id"] + ".exe")
     compiler.build_ir(module, output)
     completed = subprocess.run(
-        [str(output)], capture_output=True, timeout=10, check=False
+        [str(output)], capture_output=True, timeout=10, check=False, cwd=workdir
     )
     blob = output.read_bytes()
     record.update(
@@ -135,6 +148,17 @@ def _run_one(spec: dict, workdir: Path) -> dict:
             completed.returncode == 0
             and completed.stdout == b"[0, 255, 77, 90]\n"
         )
+    elif "expected_stdout" in spec:
+        record["expected_stdout_utf8"] = spec["expected_stdout"]
+        record["expectation_met"] = (
+            completed.returncode == 0
+            and completed.stderr == b""
+            and completed.stdout == spec["expected_stdout"].encode("utf-8")
+        )
+        if spec["id"] == "source_file_and_binary_output":
+            produced = (workdir / "selfhost_probe_output.bin").read_bytes()
+            record["produced_file_hex"] = produced.hex(" ")
+            record["expectation_met"] = record["expectation_met"] and produced == b"XY"
     else:
         record["expectation_met"] = False
         record["observed"] = "unexpectedly-accepted"
@@ -147,24 +171,31 @@ def run_probes(workdir: Path | None = None) -> dict:
     probes = [_run_one(spec, target) for spec in PROBES]
     rejected = [p["id"] for p in probes if p.get("observed") == "rejected"]
     return {
-        "schema": "x-selfhost-feasibility-probe/0.1",
-        "kind": "capability-gate-not-a-compiler",
+        "schema": "x-selfhost-environment-probe/0.2",
+        "kind": "experimental-environment-patch-probe-not-a-compiler",
+        "historical_pre_patch_schema": "x-selfhost-feasibility-probe/0.1",
+        "historical_pre_patch_verdict": "NO-GO: five probes, three rejected; preserved in the historical evidence JSON",
         "date": datetime.date.today().isoformat(),
         "versions": {
             "x_version": __version__,
             "x_grammar_generation": X_GRAMMAR_GENERATION,
             "verification_backend": "NativeBackend (x86-64 PE writer)",
         },
-        "method": "Each probe is compiled by Compiler(NativeBackend()); accepted probes run as native PE and their raw stdout bytes are recorded.",
+        "method": "Each probe is compiled by Compiler(NativeBackend()); accepted probes run as native PE with cwd at the probe workdir and raw stdout bytes are recorded.",
         "all_expectations_met": all(p["expectation_met"] for p in probes),
         "verdict": {
             "can_current_x_fully_self_host": False,
-            "scope": "only experiment on the current X-0.1.3 surface; not a claim that X can never become self-hosting",
-            "blocking_surfaces": [
-                "no string character/byte indexing",
-                "list elements stay statically ANY and cannot be used as numeric arrays",
-                "no source-file read or binary-executable write API",
-                "printif(list) is formatted text, not raw-byte serialization",
+            "scope": "four narrow environment helpers passed in the experimental gate; this is not a compiler and does not prove full self-hosting",
+            "closed_environment_gaps": [
+                "str byte indexing returns an int raw UTF-8 byte (not a Unicode scalar)",
+                "int(any) materializes an int-tagged dynamic list element",
+                "boot_read_bytes/boot_write_bytes perform raw whole-file I/O",
+                "boot_write_stdout writes raw bytes; printif(list) remains formatted text",
+            ],
+            "remaining_boundary": [
+                "the compiler seed and X Studio remain CPython/Tk",
+                "the helpers are experimental native-only builtins, not frozen stdlib",
+                "these five small probes are not a full X compiler or self-hosting proof",
             ],
         },
         "probes": probes,

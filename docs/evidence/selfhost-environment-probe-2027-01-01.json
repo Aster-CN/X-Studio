@@ -1,0 +1,106 @@
+{
+  "schema": "x-selfhost-environment-probe/0.2",
+  "kind": "experimental-environment-patch-probe-not-a-compiler",
+  "historical_pre_patch_schema": "x-selfhost-feasibility-probe/0.1",
+  "historical_pre_patch_verdict": "NO-GO: five probes, three rejected; preserved in the historical evidence JSON",
+  "date": "2027-01-01",
+  "versions": {
+    "x_version": "0.1.1-beta",
+    "x_grammar_generation": "X-0.1.3",
+    "verification_backend": "NativeBackend (x86-64 PE writer)"
+  },
+  "method": "Each probe is compiled by Compiler(NativeBackend()); accepted probes run as native PE with cwd at the probe workdir and raw stdout bytes are recorded.",
+  "all_expectations_met": true,
+  "verdict": {
+    "can_current_x_fully_self_host": false,
+    "scope": "four narrow environment helpers passed in the experimental gate; this is not a compiler and does not prove full self-hosting",
+    "closed_environment_gaps": [
+      "str byte indexing returns an int raw UTF-8 byte (not a Unicode scalar)",
+      "int(any) materializes an int-tagged dynamic list element",
+      "boot_read_bytes/boot_write_bytes perform raw whole-file I/O",
+      "boot_write_stdout writes raw bytes; printif(list) remains formatted text"
+    ],
+    "remaining_boundary": [
+      "the compiler seed and X Studio remain CPython/Tk",
+      "the helpers are experimental native-only builtins, not frozen stdlib",
+      "these five small probes are not a full X compiler or self-hosting proof"
+    ]
+  },
+  "probes": [
+    {
+      "id": "recursive_algorithm_computes",
+      "purpose": "control: current X can express and natively run a recursive numeric function",
+      "expected": "run",
+      "observed": "accepted",
+      "backend": "native-x64",
+      "exe_bytes": 17920,
+      "exe_sha256": "4d54c963ead32043140e9ddc473fbe67d310459c5a4110e27734f292d5ba49eb",
+      "returncode": 0,
+      "stdout_hex": "37 32 30 0a",
+      "stdout_utf8": "720\n",
+      "stderr_hex": "",
+      "expectation_met": true
+    },
+    {
+      "id": "string_character_indexing",
+      "purpose": "a source lexer needs to read individual characters or bytes",
+      "expected": "run",
+      "observed": "accepted",
+      "backend": "native-x64",
+      "exe_bytes": 17920,
+      "exe_sha256": "d352fd3d8fa7fbd019e6328b4c1e733bce945b0baa52beaa7da073d16e126390",
+      "returncode": 0,
+      "stdout_hex": "39 37 0a",
+      "stdout_utf8": "97\n",
+      "stderr_hex": "",
+      "expected_stdout_utf8": "97\n",
+      "expectation_met": true
+    },
+    {
+      "id": "integer_list_element_arithmetic",
+      "purpose": "a symbol table or instruction buffer needs numeric mutable arrays",
+      "expected": "run",
+      "observed": "accepted",
+      "backend": "native-x64",
+      "exe_bytes": 17920,
+      "exe_sha256": "6ec0f0c2c54bbb13c185f6dc65c3117045a7c4eb0d358dae0115011cd083bd9a",
+      "returncode": 0,
+      "stdout_hex": "32 0a",
+      "stdout_utf8": "2\n",
+      "stderr_hex": "",
+      "expected_stdout_utf8": "2\n",
+      "expectation_met": true
+    },
+    {
+      "id": "source_file_and_binary_output",
+      "purpose": "a compiler must read raw source bytes and write raw binary output",
+      "expected": "run",
+      "observed": "accepted",
+      "backend": "native-x64",
+      "exe_bytes": 18432,
+      "exe_sha256": "f63bbd7ad553d4343ca91d50c95971c58448d9e6fb6ef14f6d51de18ff67b933",
+      "returncode": 0,
+      "stdout_hex": "35 0a 37 37 0a 32 35 35 0a 58 59",
+      "stdout_utf8": "5\n77\n255\nXY",
+      "stderr_hex": "",
+      "expected_stdout_utf8": "5\n77\n255\nXY",
+      "expectation_met": true,
+      "produced_file_hex": "58 59"
+    },
+    {
+      "id": "raw_byte_list_output",
+      "purpose": "printing a list must not be mistaken for serializing binary bytes",
+      "expected": "run",
+      "observed": "accepted",
+      "backend": "native-x64",
+      "exe_bytes": 17920,
+      "exe_sha256": "2dab0f90ee24d3add77e241110fd3ba493baf30e0e74f4ebe6f466046bb9d5de",
+      "returncode": 0,
+      "stdout_hex": "5b 30 2c 20 32 35 35 2c 20 37 37 2c 20 39 30 5d 0a",
+      "stdout_utf8": "[0, 255, 77, 90]\n",
+      "stderr_hex": "",
+      "expectation_met": true
+    }
+  ],
+  "rejected_ids": []
+}

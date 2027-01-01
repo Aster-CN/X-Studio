@@ -1,4 +1,4 @@
-"""Reproducible current-surface gate for the self-hosting feasibility experiment."""
+"""Reproducible gate for the experimental native self-hosting environment patch."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,18 +24,13 @@ class SelfHostProbeTests(unittest.TestCase):
     def tearDownClass(cls) -> None:
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def test_gate_expectations_met_and_verdict_is_experimental_no_go(self) -> None:
+    def test_gate_expectations_met_and_verdict_is_environment_patch_not_self_hosted(self) -> None:
         self.assertTrue(self.report["all_expectations_met"])
         self.assertFalse(self.report["verdict"]["can_current_x_fully_self_host"])
         self.assertEqual(len(self.report["probes"]), 5)
-        self.assertEqual(
-            self.report["rejected_ids"],
-            [
-                "string_character_indexing",
-                "integer_list_element_arithmetic",
-                "source_file_and_binary_output",
-            ],
-        )
+        self.assertEqual(self.report["rejected_ids"], [])
+        self.assertEqual(self.report["schema"], "x-selfhost-environment-probe/0.2")
+        self.assertEqual(self.report["historical_pre_patch_schema"], "x-selfhost-feasibility-probe/0.1")
 
     def test_control_recursion_runs_as_native_pe(self) -> None:
         control = self.by_id["recursive_algorithm_computes"]
@@ -45,19 +40,23 @@ class SelfHostProbeTests(unittest.TestCase):
         self.assertEqual(control["stdout_utf8"], "720\n")
         self.assertGreater(control["exe_bytes"], 0)
 
-    def test_string_index_and_list_arithmetic_gaps_have_structured_diagnostics(self) -> None:
+    def test_string_byte_index_and_dynamic_list_int_arithmetic_now_run(self) -> None:
         text = self.by_id["string_character_indexing"]
-        self.assertEqual((text["observed"], text["diagnostic"]), ("rejected", "XV3219"))
-        self.assertEqual(text["message"], "索引目标必须是 list")
+        self.assertEqual((text["observed"], text["returncode"], text["stdout_utf8"]),
+                         ("accepted", 0, "97\n"))
         values = self.by_id["integer_list_element_arithmetic"]
-        self.assertEqual((values["observed"], values["diagnostic"]), ("rejected", "XV3211"))
-        self.assertIn("只接受数值参数", values["message"])
+        self.assertEqual((values["observed"], values["returncode"], values["stdout_utf8"]),
+                         ("accepted", 0, "2\n"))
 
-    def test_file_grammar_gap_is_rejected_before_codegen(self) -> None:
+    def test_raw_file_read_write_roundtrip_and_overwrite_now_run(self) -> None:
         source = self.by_id["source_file_and_binary_output"]
-        self.assertEqual((source["observed"], source["diagnostic"]), ("rejected", "XV2001"))
-        self.assertIn("尚不支持", source["message"])
-        self.assertNotIn("exe_sha256", source)
+        self.assertEqual(source["observed"], "accepted")
+        self.assertEqual(source["backend"], "native-x64")
+        self.assertEqual(source["returncode"], 0)
+        self.assertEqual(source["stderr_hex"], "")
+        self.assertEqual(source["stdout_utf8"], "5\n77\n255\nXY")
+        self.assertEqual(source["produced_file_hex"], "58 59")
+        self.assertTrue(source["expectation_met"])
 
     def test_printif_list_is_text_not_raw_byte_serialization(self) -> None:
         raw = self.by_id["raw_byte_list_output"]

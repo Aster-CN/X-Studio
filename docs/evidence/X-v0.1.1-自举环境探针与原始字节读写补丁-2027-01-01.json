@@ -1,0 +1,134 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "selfhost-environment-probe-and-raw-byte-bootstrap-helpers",
+  "date": "2027-01-01",
+  "decision": "ADR-0083",
+  "source": "Aster m30745: 额度还够，2额度去实验一次看看补丁能不能补齐环境",
+  "status": "implemented_verified_pending_feature_commit_and_push",
+  "versions": {
+    "software": "X v0.1.1 Beta",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2",
+    "changed": false
+  },
+  "scope": {
+    "native_only_experimental": true,
+    "helpers": [
+      "s[i] / boot_byte_at(str,int)->int",
+      "int(any-integer-list-element)",
+      "boot_read_bytes(str)->list",
+      "boot_write_bytes(str,list|str)->()",
+      "boot_write_stdout(list|str)->()"
+    ],
+    "not_frozen_stdlib_exports": true,
+    "not_a_complete_compiler_or_selfhost_proof": true,
+    "not_cpp_backend_parity": true,
+    "compiler_seed_and_gui_still_borrow_cpython_tk": true,
+    "old_tags_dist_xseed_wip_untouched": true
+  },
+  "implementation": {
+    "files": [
+      "xlang/sema.py",
+      "xlang/backends/native_asm.py",
+      "xlang/backends/native.py",
+      "bootstrap/probe_selfhost.py"
+    ],
+    "new_imports": ["KERNEL32:CreateFileW", "KERNEL32:GetFileSizeEx", "KERNEL32:CloseHandle"],
+    "registered_stdlib_manifest_changed": false,
+    "native_verified_exports_still_17": true,
+    "failures_recorded": [
+      "first emit used mov_mr store where mov_rm load was required",
+      "ReadFile/WriteFile DWORD counters left upper half stale; cleared before calls"
+    ]
+  },
+  "verification": {
+    "probe_report": {
+      "path": "docs/evidence/selfhost-environment-probe-2027-01-01.json",
+      "schema": "x-selfhost-environment-probe/0.2",
+      "kind": "experimental-environment-patch-probe-not-a-compiler",
+      "all_expectations_met": true,
+      "rejected_ids": [],
+      "verdict": {
+        "can_current_x_fully_self_host": false,
+        "scope": "four narrow environment helpers passed in the experimental gate; this is not a compiler and does not prove full self-hosting",
+        "closed_environment_gaps": [
+          "str byte indexing returns an int raw UTF-8 byte (not a Unicode scalar)",
+          "int(any) materializes an int-tagged dynamic list element",
+          "boot_read_bytes/boot_write_bytes perform raw whole-file I/O",
+          "boot_write_stdout writes raw bytes; printif(list) remains formatted text"
+        ],
+        "remaining_boundary": [
+          "the compiler seed and X Studio remain CPython/Tk",
+          "the helpers are experimental native-only builtins, not frozen stdlib",
+          "these five small probes are not a full X compiler or self-hosting proof"
+        ]
+      },
+      "sha256": "1343934DA412BE829FB32ACA4A54A0903A075D749E16EBD47723833231E0EF7F"
+    },
+    "targeted": {
+      "command": "python -B -X utf8 -m unittest tests.test_bootstrap_env tests.test_selfhost_probe",
+      "tests": 12,
+      "seconds": 4.662,
+      "result": "OK",
+      "log": ".tmp/boot-new-tests2.log",
+      "log_sha256": "BA66A29A1EF9BEF24207DD81A9B5D61AE92DE236A6F997FF9E7D9D7F589FFCB7"
+    },
+    "full": {
+      "command": "python -B -X utf8 -m unittest discover -s tests",
+      "tests": 591,
+      "passed": 590,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "seconds": 252.620,
+      "result": "OK (skipped=1)",
+      "log": ".tmp/boot-env-full.log",
+      "log_sha256": "DC2BC5367349B27E7C8346C0FB3716C0624D6B5EC6E64223A179F8AEBF175A96"
+    },
+    "astdio_audit": {
+      "command": "python -B -X utf8 tools/audit_astdio.py --json docs/evidence/astdio-audit-bootstrap-env-2027-01-01.json",
+      "exit_code": 0,
+      "manifest_check_passed": true,
+      "mismatches": [],
+      "native_verified": 17,
+      "declared_only": ["andifs", "afts", "ifos", "rootos", "rtos"],
+      "file_sha256": "711D5171CC1DF357A7A5B609D4EE766D871ABBA6AD87A0B9AE2FD701D1269227"
+    },
+    "new_tests": "tests/test_bootstrap_env.py: 7; tests/test_selfhost_probe.py updated: 5",
+    "source_hashes_sha256": {
+      "bootstrap/probe_selfhost.py": "AC7457B458E2B28E116CD9C3B994CBF767373D411A62B01CA48B9FEFCFE85035",
+      "tests/test_bootstrap_env.py": "7310FFD18CBAF942B565F77DBF87DD5C2AA7333BB0EF33DCEA039DD0A762C594",
+      "xlang/backends/native.py": "6935EFF8D1F66287FBFCE61DBAD0F363E9A216A26CDCBC391917B2C8E2C94EDB",
+      "xlang/backends/native_asm.py": "6502734E83D6C7EE27DA44E10D77A41C4A3238E3028A3D9632CFA282FA6F6ED0",
+      "xlang/sema.py": "C7CB595E1FAE0A57554FA588BDA3BF86CF8BFBA7D80A5452D25F3F690150F727"
+    }
+  },
+  "storage": {
+    "snapshot": ".tmp/boot-env-prefinal-xdisk.json",
+    "checked_at": "2027-01-01T22:14:24+08:00",
+    "used_bytes": 1469756764,
+    "free_bytes": 155391991808,
+    "headroom_bytes": 48017809408,
+    "quota_bytes": 50000000000,
+    "floor_bytes": 107374182400,
+    "ok": true,
+    "floor_ok": true,
+    "baseline_ok": true,
+    "warnings": []
+  },
+  "boundaries": [
+    "experimental native-only helpers; not astdio exports or frozen stdlib",
+    "no full self-hosted compiler, no complete original stdlib, no G4, no full independent IDE",
+    "default native generation/execution avoids GCC/g++/CPython in this slice; explicit cpp still borrows g++",
+    "compiler seed and Tk GUI remain borrowed CPython/Tk",
+    "no downloads, installs, third-party packages, paid cloud or repackaging",
+    "early version, executable program, no digital certificate notice retained"
+  ],
+  "release": {
+    "state": "pending",
+    "feature_commit": null,
+    "receipt_commit": null,
+    "remotes": { "gitee": null, "github": null }
+  }
+}

@@ -3,6 +3,13 @@
 本文件记录面向使用者的版本变化。定义原文、逐项填空、实验证据和历史过程仍分别保存在 `docs/specs/`、`docs/evidence/` 与 `docs/history/`。
 
 
+## 自举环境探针与原始字节读写实验补丁 · 2027-01-01（ADR-0083；实现与验证，版本不变）
+
+- 按 Aster m30745 的 ¥2 专项实验授权，在 Stage-0 NO-GO 后补最小自举环境缺口；只支持默认 native-x64，不冻结为 astdio 导出或完整语言表面。
+- 新增 `s[i]` / `boot_byte_at(str,int)->int` 原始 UTF-8 字节索引（0..255，越界 `XNAT08`）；`int(any)` 接受整数标记 list 元素（否则 `XNAT09`）；`boot_read_bytes(path)->list`、`boot_write_bytes(path,list|str)->()` 和 `boot_write_stdout(list|str)->()` 以自有 x64 runtime 调用 KERNEL32 的原始文件/标准输出字节能力。非法字节 list `XNAT10`、I/O `XNAT11`、超2 MiB `XNAT12`，均 exit4；不静默回退 GCC/g++/CPython/CRT。
+- `bootstrap/probe_selfhost.py` schema0.2 的5探针全满足但自举结论仍 `false`；历史 Stage-0 schema0.1 NO-GO 证据保留。新增 `tests/test_bootstrap_env.py` 7 条，更新 `tests/test_selfhost_probe.py` 5条；定向12条 OK，最终全量 **`Ran 591 tests in 252.620s / OK (skipped=1)`**（590通过、1既有skip、0失败/错误）；`tools/audit_astdio.py` exit0、manifest一致、native_verified17、declared_only5未实装。
+- 这是实验补丁，不是完整编译器自举、完整原始标准库、G4 或 IDE 完全独立。编译器种子/Tk 仍借 CPython/Tk，显式 cpp 对照不具这些能力；旧标签/旧dist/xseed0.3 WIP不动、未重打包、无新依赖/下载/付费云。策略文档仍 v0.1.4，软件仍 `X v0.1.1 Beta` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2`。早期版本、可执行程序、没有数字证书的告知保留。
+
 ## 完全独立自举可行性：Stage-0 门槛探针 · 2027-01-01（ADR-0082；仅实验，有界 NO-GO，版本不变）
 
 - 按 Aster m30552，仅检验当前 X 已公开语言表面能否完全独立完成自举；新增 `bootstrap/probe_selfhost.py`、`bootstrap/README.md` 与 `tests/test_selfhost_probe.py`，Python 只作观察台，借真正默认 `NativeBackend` 编译/运行。

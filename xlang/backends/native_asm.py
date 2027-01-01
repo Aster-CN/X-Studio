@@ -302,6 +302,9 @@ KERNEL32 = (
     ("WriteFile", 0x0004),
     ("ReadFile", 0x0005),
     ("GetLastError", 0x0006),
+    ("CreateFileW", 0x0007),
+    ("GetFileSizeEx", 0x0008),
+    ("CloseHandle", 0x0009),
 )
 USER32 = (("MessageBoxW", 0x0001),)
 

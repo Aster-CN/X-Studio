@@ -205,6 +205,11 @@ class NativeBackend(Backend):
             "rt.err.list.index": "runtime error XNAT05: list index out of range\n",
             "rt.err.list.tag": "runtime error XNAT06: unknown list element tag\n",
             "rt.err.json.string": "runtime error XNAT07: invalid JSON string literal\n",
+            "rt.err.boot.index": "runtime error XNAT08: bootstrap byte index out of range\n",
+            "rt.err.boot.anyint": "runtime error XNAT09: bootstrap int(value) expects an int list element\n",
+            "rt.err.boot.bytes": "runtime error XNAT10: bootstrap bytes requires int elements in 0..255\n",
+            "rt.err.boot.io": "runtime error XNAT11: bootstrap file I/O failed\n",
+            "rt.err.boot.size": "runtime error XNAT12: bootstrap file too large or invalid size\n",
         }
         for kind in ("float", "floats", "double"):
             for suffix, operation in (("add", "+"), ("sub", "-"), ("mul", "*"),
@@ -2751,6 +2756,241 @@ class NativeBackend(Backend):
         a.leave()
         a.ret()
 
+        # -- Experimental self-hosting environment builtins -----------------
+        # These helpers use only Win32 kernel32 imports and our arena.  They
+        # are intentionally narrow bootstrap tools, not a frozen stdlib ABI.
+        a.label("rt_any_to_int")
+        a.mov_rm(RAX, RCX, 0)
+        a.xor_rr(RDX, RDX)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("ne", "rt_any_to_int.bad")
+        a.mov_rm(RAX, RCX, 8)
+        a.ret()
+        a.label("rt_any_to_int.bad")
+        a.lea_rip(RCX, "rt.err.boot.anyint")
+        a.jmp("rt_die")
+
+        # RCX=str header, RDX=int byte index -> RAX zero-extended raw byte.
+        a.label("rt_byte_at")
+        a.mov_rm(RAX, RCX, 0)
+        a.test_rr(RDX, RDX)
+        a.jcc("s", "rt_byte_at.bad")
+        a.cmp_rr(RDX, RAX)
+        a.jcc("ae", "rt_byte_at.bad")
+        a.lea(RCX, RCX, 8)
+        a.add_rr(RCX, RDX)
+        a.movzx_r32_rm8(RAX, RCX, 0)
+        a.ret()
+        a.label("rt_byte_at.bad")
+        a.lea_rip(RCX, "rt.err.boot.index")
+        a.jmp("rt_die")
+
+        # RCX=raw list of int 0..255 -> RAX=fresh byte string header, no UTF-8
+        # validation and no text formatting.  Used only by bootstrap output.
+        a.label("rt_bytes_from_list")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(48)
+        a.mov_mr(RBP, -8, RCX)
+        a.mov_rm(R8, RCX, 0)
+        a.mov_mr(RBP, -16, R8)
+        a.lea(RCX, R8, 8)
+        a.call("rt_alloc")
+        a.mov_mr(RBP, -24, RAX)
+        a.mov_rm(RDX, RBP, -16)
+        a.mov_mr(RAX, 0, RDX)
+        a.xor_rr(R10, R10)
+        a.label("rt_bfl.loop")
+        a.mov_rm(RDX, RBP, -16)
+        a.cmp_rr(R10, RDX)
+        a.jcc("ae", "rt_bfl.done")
+        a.mov_rm(R11, RBP, -8)
+        a.mov_rm(R11, R11, 16)
+        a.mov_rr(RAX, R10)
+        a.shl_imm(RAX, 4)
+        a.add_rr(R11, RAX)
+        a.mov_rm(RAX, R11, 0)
+        a.xor_rr(RDX, RDX)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("ne", "rt_bfl.bad")
+        a.mov_rm(RAX, R11, 8)
+        a.mov_ri32(RDX, 255)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("a", "rt_bfl.bad")
+        a.mov_rm(RDX, RBP, -24)
+        a.lea(RDX, RDX, 8)
+        a.add_rr(RDX, R10)
+        a.mov_mr8(RDX, 0, RAX)
+        a.inc_r(R10)
+        a.jmp("rt_bfl.loop")
+        a.label("rt_bfl.done")
+        a.mov_rm(RAX, RBP, -24)
+        a.leave()
+        a.ret()
+        a.label("rt_bfl.bad")
+        a.leave()
+        a.lea_rip(RCX, "rt.err.boot.bytes")
+        a.jmp("rt_die")
+
+        # RCX=path str header -> RAX=list of ints 0..255.  Reads bytes into an
+        # arena array, then expands in place from high index to low index into
+        # 16-byte tagged pairs {tag=0, payload=byte}; never calls a C runtime.
+        a.label("rt_read_file_bytes")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(128)
+        a.mov_mr(RBP, -8, RCX)
+        a.call("rt_utf8_to_wide")
+        a.mov_mr(RBP, -16, RAX)
+        a.xor_rr(RAX, RAX)
+        a.mov_mr(RSP, 32, RAX)
+        a.mov_ri32(RDX, 128)
+        a.mov_mr(RSP, 40, RDX)
+        a.xor_rr(RDX, RDX)
+        a.mov_mr(RSP, 48, RDX)
+        a.mov_rm(RCX, RBP, -16)
+        a.mov_ri32(RDX, 0x80000000)       # GENERIC_READ
+        a.mov_ri32(R8, 1)                  # FILE_SHARE_READ
+        a.xor_rr(R9, R9)
+        a.mov_ri32(RAX, 3)                 # OPEN_EXISTING
+        a.mov_mr(RSP, 32, RAX)
+        a.mov_ri32(RAX, 128)               # FILE_ATTRIBUTE_NORMAL
+        a.mov_mr(RSP, 40, RAX)
+        a.xor_rr(RAX, RAX)
+        a.mov_mr(RSP, 48, RAX)
+        a.call_rip("iat.CreateFileW")
+        a.mov_ri(RDX, -1)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_rfb.bad_io")
+        a.mov_mr(RBP, -24, RAX)
+        a.lea(RDX, RBP, -40)
+        a.mov_rr(RCX, RAX)
+        a.call_rip("iat.GetFileSizeEx")
+        a.test_rr(RAX, RAX)
+        a.jcc("e", "rt_rfb.bad_io")
+        a.mov_rm(R8, RBP, -40)
+        a.test_rr(R8, R8)
+        a.jcc("s", "rt_rfb.bad_size")
+        a.mov_ri32(R10, ARENA_SIZE // 16)
+        a.cmp_rr(R8, R10)
+        a.jcc("a", "rt_rfb.bad_size")
+        a.mov_mr(RBP, -48, R8)
+        a.test_rr(R8, R8)
+        a.jcc("e", "rt_rfb.empty")
+        a.mov_rr(RCX, R8)
+        a.shl_imm(RCX, 4)
+        a.call("rt_alloc")
+        a.mov_mr(RBP, -56, RAX)
+        a.mov_rm(RDX, RBP, -56)
+        a.mov_rm(R8, RBP, -48)
+        a.lea(R9, RBP, -64)
+        a.xor_rr(R11, R11)
+        a.mov_mr(RBP, -64, R11)          # ReadFile writes only a DWORD here
+        a.mov_mr(RSP, 32, R11)
+        a.mov_rm(RCX, RBP, -24)
+        a.call_rip("iat.ReadFile")
+        a.test_rr(RAX, RAX)
+        a.jcc("e", "rt_rfb.bad_io")
+        a.mov_rm(R8, RBP, -64)
+        a.mov_rm(R9, RBP, -48)
+        a.cmp_rr(R8, R9)
+        a.jcc("ne", "rt_rfb.bad_io")
+        a.mov_rm(RCX, RBP, -24)
+        a.call_rip("iat.CloseHandle")
+        # Expand bytes to tagged pairs in reverse, so destinations never
+        # overwrite a source byte that still has to be read.
+        a.mov_rm(R8, RBP, -48)
+        a.label("rt_rfb.expand")
+        a.test_rr(R8, R8)
+        a.jcc("e", "rt_rfb.make_list")
+        a.dec_r(R8)
+        a.mov_rr(R9, R8)
+        a.shl_imm(R9, 4)
+        a.mov_rm(R10, RBP, -56)
+        a.add_rr(R9, R10)
+        a.mov_rr(R11, R10)
+        a.add_rr(R11, R8)
+        a.movzx_r32_rm8(RAX, R11, 0)
+        a.xor_rr(R11, R11)
+        a.mov_mr(R9, 0, R11)
+        a.mov_mr(R9, 8, RAX)
+        a.jmp("rt_rfb.expand")
+        a.label("rt_rfb.make_list")
+        a.call("rt_list_new")
+        a.mov_rm(RDX, RBP, -48)
+        a.mov_mr(RAX, 0, RDX)
+        a.mov_mr(RAX, 8, RDX)
+        a.mov_rm(RDX, RBP, -56)
+        a.mov_mr(RAX, 16, RDX)
+        a.leave()
+        a.ret()
+        a.label("rt_rfb.empty")
+        a.mov_rm(RCX, RBP, -24)
+        a.call_rip("iat.CloseHandle")
+        a.call("rt_list_new")
+        a.leave()
+        a.ret()
+        a.label("rt_rfb.bad_size")
+        a.lea_rip(RCX, "rt.err.boot.size")
+        a.leave()
+        a.jmp("rt_die")
+        a.label("rt_rfb.bad_io")
+        a.lea_rip(RCX, "rt.err.boot.io")
+        a.leave()
+        a.jmp("rt_die")
+
+        # RCX=path str, RDX=data bytes header -> writes exactly all bytes
+        # (create/truncate), using Win32 CreateFileW/WriteFile/CloseHandle.
+        a.label("rt_write_file_bytes")
+        a.push_r(RBP)
+        a.mov_rr(RBP, RSP)
+        a.sub_rsp(96)
+        a.mov_mr(RBP, -8, RDX)
+        a.mov_rm(R8, RDX, 0)
+        a.mov_mr(RBP, -16, R8)
+        a.call("rt_utf8_to_wide")
+        a.mov_mr(RBP, -24, RAX)
+        a.xor_rr(R11, R11)
+        a.mov_mr(RSP, 32, R11)
+        a.mov_ri32(RAX, 128)
+        a.mov_mr(RSP, 40, RAX)
+        a.xor_rr(RAX, RAX)
+        a.mov_mr(RSP, 48, RAX)
+        a.mov_rm(RCX, RBP, -24)
+        a.mov_ri32(RDX, 0x40000000)       # GENERIC_WRITE
+        a.xor_rr(R8, R8)
+        a.xor_rr(R9, R9)
+        a.mov_ri32(RAX, 2)                 # CREATE_ALWAYS
+        a.mov_mr(RSP, 32, RAX)
+        a.call_rip("iat.CreateFileW")
+        a.mov_ri(RDX, -1)
+        a.cmp_rr(RAX, RDX)
+        a.jcc("e", "rt_wfb.bad_io")
+        a.mov_mr(RBP, -32, RAX)
+        a.mov_rm(RAX, RBP, -8)
+        a.lea(RDX, RAX, 8)
+        a.mov_rm(R8, RBP, -16)
+        a.lea(R9, RBP, -40)
+        a.xor_rr(R11, R11)
+        a.mov_mr(RBP, -40, R11)          # WriteFile writes only a DWORD here
+        a.mov_mr(RSP, 32, R11)
+        a.mov_rm(RCX, RBP, -32)
+        a.call_rip("iat.WriteFile")
+        a.test_rr(RAX, RAX)
+        a.jcc("e", "rt_wfb.bad_io")
+        a.mov_rm(R8, RBP, -40)
+        a.mov_rm(R9, RBP, -16)
+        a.cmp_rr(R8, R9)
+        a.jcc("ne", "rt_wfb.bad_io")
+        a.mov_rm(RCX, RBP, -32)
+        a.call_rip("iat.CloseHandle")
+        a.leave()
+        a.ret()
+        a.label("rt_wfb.bad_io")
+        a.lea_rip(RCX, "rt.err.boot.io")
+        a.leave()
+        a.jmp("rt_die")
+
     # -- native SSE2 helpers -----------------------------------------
     # Only XMM0/XMM1 are used, as volatile scratch registers inside one IR
     # operation.  Floating values in X slots and RAX are raw IEEE bit patterns.
@@ -3183,6 +3423,11 @@ class NativeBackend(Backend):
             if source is target:
                 self._emit_expr(expr.value)
                 return
+            if target is XType.INT and source is XType.ANY:
+                self._emit_expr(expr.value)
+                a.mov_rr(RCX, RAX)
+                a.call("rt_any_to_int")
+                return
             if expr.ty is XType.INT and expr.value.ty is XType.INT:
                 self._emit_expr(expr.value)
                 return
@@ -3372,6 +3617,53 @@ class NativeBackend(Backend):
             self._emit_expr(expr.args[0])
             a.mov_rr(RCX, RAX)
             a.call("rt_json_decode_string")
+            return
+        if expr.name == "boot_byte_at":
+            if (len(expr.args) != 2 or expr.args[0].ty is not XType.STR
+                    or expr.args[1].ty is not XType.INT or expr.ty is not XType.INT):
+                self._unsupported("boot_byte_at 的签名")
+            self._emit_expr(expr.args[0])
+            slot = self._push()
+            a.mov_mr(RBP, self._scratch(slot), RAX)
+            self._emit_expr(expr.args[1])
+            a.mov_rr(RDX, RAX)
+            a.mov_rm(RCX, RBP, self._scratch(slot))
+            self._pop()
+            a.call("rt_byte_at")
+            return
+        if expr.name == "boot_read_bytes":
+            if len(expr.args) != 1 or expr.args[0].ty is not XType.STR or expr.ty is not XType.LIST:
+                self._unsupported("boot_read_bytes 的签名")
+            self._emit_expr(expr.args[0])
+            a.mov_rr(RCX, RAX)
+            a.call("rt_read_file_bytes")
+            return
+        if expr.name in {"boot_write_bytes", "boot_write_stdout"}:
+            expected = (lambda args: len(args) == 2 and args[0].ty is XType.STR
+                        and args[1].ty in (XType.LIST, XType.STR)) if expr.name == "boot_write_bytes" \
+                else (lambda args: len(args) == 1 and args[0].ty in (XType.LIST, XType.STR))
+            if not expected(expr.args) or expr.ty is not XType.UNIT:
+                self._unsupported(f"{expr.name} 的签名")
+            for arg in expr.args:
+                self._emit_expr(arg)
+                slot = self._push()
+                a.mov_mr(RBP, self._scratch(slot), RAX)
+            base = self.depth
+            last = expr.args[-1]
+            # Materialize a list as raw bytes.  A str is already a byte view.
+            a.mov_rm(RAX, RBP, self._scratch(base - 1))
+            if last.ty is XType.LIST:
+                a.mov_rr(RCX, RAX)
+                a.call("rt_bytes_from_list")
+            a.mov_rr(RDX, RAX)
+            if expr.name == "boot_write_bytes":
+                a.mov_rm(RCX, RBP, self._scratch(base - 2))
+                a.call("rt_write_file_bytes")
+            else:
+                a.mov_rr(RCX, RDX)
+                a.call("rt_print")
+            for _ in expr.args:
+                self._pop()
             return
         key = expr.symbol or expr.name
         fn = self.functions.get(key)

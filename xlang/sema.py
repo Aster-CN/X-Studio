@@ -516,8 +516,14 @@ class SemanticAnalyzer:
         if isinstance(expr, IndexAccess):
             target = self._expr(expr.target)
             index = self._expr(expr.index)
+            if target.ty is XType.STR:
+                # Experimental bootstrap environment closure: immutable str
+                # reads expose its raw UTF-8 bytes, not Unicode scalar values.
+                if index.ty is not XType.INT:
+                    self._fail("XV3219", "str 字节索引必须是 int 表达式", expr.index.span)
+                return IRCall("boot_byte_at", (target, index), XType.INT)
             if target.ty is not XType.LIST:
-                self._fail("XV3219", "索引目标必须是 list", expr.span)
+                self._fail("XV3219", "索引目标必须是 list 或 str（str 为实验字节访问）", expr.span)
             if index.ty is not XType.INT:
                 self._fail("XV3219", "list 索引必须是 int 表达式", expr.index.span)
             return IRListIndex(target, index)
@@ -558,6 +564,28 @@ class SemanticAnalyzer:
                 return IRBinary(expr.op, left, right, left.ty)
             self._fail("XV3205", f"尚不支持运算符 {expr.op}", expr.span)
         if isinstance(expr, Call):
+            if expr.name in {"boot_byte_at", "boot_read_bytes", "boot_write_bytes", "boot_write_stdout"}:
+                # Experimental self-hosting environment builtins.  They are
+                # native-only, deliberately narrow syscall-boundary helpers;
+                # they are not an astdio.xh export or a frozen stdlib surface.
+                name = expr.name
+                args = [self._expr(arg) for arg in expr.args]
+                if name == "boot_byte_at":
+                    if len(args) != 2 or args[0].ty is not XType.STR or args[1].ty is not XType.INT:
+                        self._fail("XV3219", "boot_byte_at(str, int) 返回原始字节 int", expr.span)
+                    return IRCall(name, tuple(args), XType.INT)
+                if name == "boot_read_bytes":
+                    if len(args) != 1 or args[0].ty is not XType.STR:
+                        self._fail("XV3219", "boot_read_bytes(str) 需要且只需要一个路径 str", expr.span)
+                    return IRCall(name, tuple(args), XType.LIST)
+                if name == "boot_write_bytes":
+                    if (len(args) != 2 or args[0].ty is not XType.STR
+                            or args[1].ty not in (XType.LIST, XType.STR)):
+                        self._fail("XV3219", "boot_write_bytes(str, list|str) 写原始字节", expr.span)
+                    return IRCall(name, tuple(args), XType.UNIT)
+                if len(args) != 1 or args[0].ty not in (XType.LIST, XType.STR):
+                    self._fail("XV3219", "boot_write_stdout(list|str) 写原始字节", expr.span)
+                return IRCall(name, tuple(args), XType.UNIT)
             if expr.name in {"json.valid", "json.stringify", "json.decode_string"}:
                 if len(expr.args) != 1:
                     self._fail(
@@ -703,6 +731,10 @@ class SemanticAnalyzer:
                     arg = IRFloatConst(float(number), target)
                     return arg
                 arg = self._expr(raw)
+                if target is XType.INT and arg.ty is XType.ANY:
+                    # Experimental bootstrap closure: materialize a dynamic
+                    # list element as signed int after the runtime tag check.
+                    return IRConvert(arg, target)
                 if arg.ty not in NUMERIC_TYPES:
                     self._fail("XV3211", f"{expr.name}(...) 只接受数值参数，不接受 str 或其它类型", expr.span)
                 if arg.ty is target:
