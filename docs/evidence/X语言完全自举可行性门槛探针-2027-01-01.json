@@ -86,5 +86,29 @@
     "string_character_indexing",
     "integer_list_element_arithmetic",
     "source_file_and_binary_output"
-  ]
+  ],
+  "release_receipt": {
+    "feature_commit": "9ae8a317dbf597b4508a4d5c679eb40f63ddd62b",
+    "parent_commit": "e14350958d81e05f985eabe126884378f4fc8806",
+    "gitee": {
+      "remote": "Aster-home/X-Studio",
+      "main": "9ae8a317dbf597b4508a4d5c679eb40f63ddd62b",
+      "verification": "git ls-remote gitee main after push"
+    },
+    "github": {
+      "remote": "Aster-CN/X-Studio",
+      "main": "9ae8a317dbf597b4508a4d5c679eb40f63ddd62b",
+      "verification": "Git Data API push log and subsequent already_pushed read-back"
+    },
+    "postpush_xdisk": {
+      "checked_at": "2027-01-01T21:27:12+08:00",
+      "used_bytes": 1468960850,
+      "free_bytes": 155393069056,
+      "headroom_bytes": 48018886656,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "warnings": []
+    }
+  }
 }
