@@ -116,12 +116,16 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
     ),
     _entry(
         "program", "程序结构、注释与缩进", "入门", READY,
-        "UTF-8 · 有头/无头 · 冒号块 · 四空格缩进",
+        "UTF-8 · 有头/无头 · 显式 X 源库 · 冒号块 · 四空格缩进",
         "一个 .x 源文件由可选的模式头、顶层赋值、函数定义、分支/循环与调用组成。"
         "当前有头与无头共用已接通的最小核心。X-0.1.3 使用 X 风格 #xiflook<...> "
-        "头即为有头模式，不用即无头模式；C 头 #include 已不能再编译 X。",
+        "头即为有头模式，不用即无头模式；C 头 #include 已不能再编译 X。"
+        "空头默认装载 astdio.xh；纯 X 源库 xdif.xh 与 xalg.xh 必须在头中显式写出，"
+        "其中 xalg.xh 依赖 xdif.xh，当前须把 xdif.xh 写在前面。",
         syntax=(
             "#xiflook<...>   ← X 头：有头模式；尖括号可留空，默认 astdio.xh",
+            "#xiflook<xdif.xh>   ← 显式装载纯 X 源库 xdif.xh",
+            "#xiflook<xdif.xh, xalg.xh>   ← xalg 依赖 xdif，前者须在前",
             "#include<...>   ← 已禁用：这是 C 文件头，不再定义 X 有头模式",
             "（不用 X 头即无头模式，也默认包含 astdio.xh）",
             "## 从双井号到行尾是单行注释（推荐）",
@@ -142,7 +146,7 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         """,
         notes=(
             "源文件使用 UTF-8；允许带 BOM 的 UTF-8。",
-            "X-0.1.3：空 X 头默认 astdio.xh；其他 X 库必须填写明确文件名（当前仅实验性实装 astdio.xh）。C 头 #include 会报 XV1010。",
+            "X-0.1.3：空 X 头默认 astdio.xh；其他 X 库必须填写明确文件名，目前可用显式 X 源库 xdif.xh 与 xalg.xh（后者还须显式先写 xdif.xh，不自动加载）。它们是纯 X dif 实验源库，不是动态库或自动 ABI；其他未注册库名报 XV1013，C 头 #include 报 XV1010。",
             "代码块用冒号结尾，块内用空格缩进（推荐每级 4 个空格）。不接受制表符缩进。",
             "圆括号、逗号、冒号可写半角 ( , : ，也可用 X 示例里的全角 （ ， ：。",
         ),
@@ -328,8 +332,8 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "str", "str · 文本与转义", "类型", READY,
         "字符串字面量 · 拼接 · == / !=",
         "str 表示文本。可以用单引号或双引号写单行文本，或用三引号写跨行文本；用 + 拼接两个 str，"
-        "或用 str(int/loint/float/floats/double 表达式) 把数值转成 str。默认原生后端已实测整数与浮点转换；"
-        "浮点 str 输出固定两位小数。",
+        "或用 str(表达式) 把 int、loint、float、floats、double、bool、str、list 转成文本。"
+        "默认原生后端已实测这些转换；数值输出遵循各类型口径，浮点 str 输出固定两位小数。",
         syntax=(
             '"你好"    \'X\'',
             '"""第一行\n第二行"""',
@@ -417,13 +421,14 @@ DICTIONARY_ENTRIES: tuple[DictEntry, ...] = (
         "variables", "变量与赋值", "类型", READY,
         "首次赋值确定类型 · = / <== / ==> · 箭头指向接收变量",
         "普通变量用 = 赋值；<== 与 ==> 是方向赋值的两种拼写，箭头必须指向接收的普通变量。"
-        "第一次赋值会创建变量并固定类型为 int、loint、float、floats、double、bool 或 str，"
+        "第一次赋值会创建变量并固定类型为 int、loint、float、floats、double、bool、str 或 list，"
         "之后再赋另一种类型的值会产生类型诊断；三种赋值写法的类型与作用域规则相同。",
         syntax=(
             "名称 = 表达式",
             "名称 <== 表达式     ← 箭头指向左侧接收变量",
             "表达式 ==> 名称     ← 箭头指向右侧接收变量",
             "counter = counter + 1",
+            'items = [1, "two"]   ← 列表也是变量类型；默认原生已实测',
         ),
         example=r"""
             count = 0

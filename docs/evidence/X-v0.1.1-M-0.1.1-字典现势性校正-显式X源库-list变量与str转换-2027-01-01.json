@@ -1,0 +1,149 @@
+{
+  "schema": "x-slice-evidence/1",
+  "slice": "dictionary-current-state-corrections",
+  "date": "2027-01-01",
+  "decision": "ADR-0076",
+  "status": "implemented_verified_pending_release",
+  "scope": {
+    "summary": "Correct stale current-state wording for program, variables and str entries in xlang/dictionary.py; regression and evidence only; no language/runtime behavior or version change.",
+    "changed_code": [
+      "xlang/dictionary.py"
+    ],
+    "new_tests": [
+      "tests/test_dictionary_current_state.py"
+    ],
+    "entry_count": 39,
+    "ready": 36,
+    "reference": 3,
+    "keywords_added": [],
+    "exports_changed": [],
+    "version_changed": false
+  },
+  "versions": {
+    "software": "0.1.1-beta",
+    "language": "X v0.1.1",
+    "grammar": "X-0.1.3",
+    "compatibility": "M-0.1.1",
+    "ir": "xcf-ir/0.2"
+  },
+  "dictionary_updates": [
+    {
+      "key": "program",
+      "change": "Replace early only-astdio statement with explicit X source libraries and dependency ordering; add two header syntax lines."
+    },
+    {
+      "key": "variables",
+      "change": "Add list to type list and show list variable assignment plus native-verified annotation."
+    },
+    {
+      "key": "str",
+      "change": "List closed conversion categories int/loint/float/floats/double/bool/str/list and conversion behavior."
+    }
+  ],
+  "probes": [
+    {
+      "id": "explicit_xdif_header",
+      "source": "#xiflook<xdif.xh>\nprintif(x_abs(-3))",
+      "exit_code": 0,
+      "stdout": "3\n",
+      "stderr": ""
+    },
+    {
+      "id": "explicit_xalg_dependency_order",
+      "source": "#xiflook<xdif.xh, xalg.xh>\nprintif(x_min(7, 4))",
+      "exit_code": 0,
+      "stdout": "4\n",
+      "stderr": ""
+    },
+    {
+      "id": "list_variable_append_len",
+      "source": "items = [1, \"two\"]\nitems.append(3)\nprintif(len(items))",
+      "exit_code": 0,
+      "stdout": "3\n",
+      "stderr": ""
+    },
+    {
+      "id": "str_conversion_closed_set",
+      "source": "printif(str(true))\nprintif(str([1, \"a\"]))\nprintif(str(\"x\"))\nprintif(str(1 < 2))",
+      "exit_code": 0,
+      "stdout": "\"true\"\n[1, \"a\"]\n\"x\"\n\"True\"\n",
+      "stderr": ""
+    }
+  ],
+  "tests": {
+    "targeted": {
+      "ran": 28,
+      "ok": 28,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 10.754,
+      "exit_code": 0,
+      "log_sha256": "F226231DB6349459DDD24D53938C48692C59A404BC9FD6A00B3644055BA5E088"
+    },
+    "full": {
+      "ran": 556,
+      "passed": 555,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 386.018,
+      "exit_code": 0,
+      "log_sha256": "6B85171F79B88490430446B8DAA378F8EE6708E2F468C8849C59E7AABAC5EC4C"
+    },
+    "first_run_failure": "Targeted first run: 2 of 28 failed because new assertions expected bare syntax fragments while annotated syntax lines include an arrow comment. Fixed tests to use startswith; wording itself was correct. Failure retained in tool transcript."
+  },
+  "hashes": {
+    "xlang/dictionary.py": "0D6D1A6363C823765DA1426F9DF6F47EA672E8C5C22936C89AA47A63BBDC0597",
+    "tests/test_dictionary_current_state.py": "30A0C6ED7962FB3CDB1A0DECC66484716959DB6B1B2AE0B10A1894204F3CF4BF",
+    "screenshot": "F9B21F184CD91C96A36EA760048645078FB13D021BFDB063D1ADE1F7D06B9AF1"
+  },
+  "ui": {
+    "search": "program",
+    "selected": "program",
+    "visible_results": 1,
+    "ready": 36,
+    "reference": 3,
+    "screenshot": "docs/evidence/assets/字典-程序结构-显式X源库-2027-01-01.png",
+    "screenshot_bytes": 273387
+  },
+  "evidence_md": "docs/evidence/X-v0.1.1-M-0.1.1-字典现势性校正-显式X源库-list变量与str转换-2027-01-01.md",
+  "storage": {
+    "pre_doc": {
+      "snapshot": ".tmp/dictionary-current-predoc-xdisk.json",
+      "checked_at": "2027-01-01T15:49:30+08:00",
+      "used_bytes": 1403273494,
+      "free_bytes": 155459702784,
+      "headroom_bytes": 48085520384,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true
+    },
+    "post_doc": {
+      "snapshot": ".tmp/dictionary-current-postdoc-xdisk.json",
+      "checked_at": "2027-01-01T15:55:39+08:00",
+      "used_bytes": 1403294821,
+      "free_bytes": 155459665920,
+      "headroom_bytes": 48085483520,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "experiment": false
+    }
+  },
+  "boundaries": [
+    "Dictionary wording/test fix only; no compiler/runtime behavior changed.",
+    "Default native supports tested X without invoking external language toolchains; seed/GUI still borrow CPython/Tk.",
+    "Explicit xdif/xalg are experimental X source libraries, not dynamic libraries/ABI or astdio exports.",
+    "Not full original library, not all keywords documented, not G4/self-hosting/completely independent X Studio.",
+    "Early version, executable program, no code-signing certificate disclosure retained."
+  ],
+  "release": {
+    "status": "pending"
+  }
+}
