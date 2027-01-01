@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "decision": "ADR-0080",
   "source": "Aster m29385: 先独立 astdio.xh，随后开始 IDE 独立",
-  "status": "implemented_verified_documented_pending_release",
+  "status": "implemented_verified_released_main",
   "scope": {
     "summary": "Split the machine-readable astdio contract into lib/astdio.contract.json; migrate public scunif/ifinput into on-demand pure-X dif wrappers in lib/astdio.xh; leave only their private line-input boundary to compiler/runtime; sync dictionary and test.",
     "changed_code": [
@@ -222,13 +222,58 @@
     "postdoc_headroom_bytes": 48046436352,
     "postdoc_ok": true,
     "postdoc_floor_ok": true,
-    "postdoc_baseline_ok": true
+    "postdoc_baseline_ok": true,
+    "postdoc": {
+      "snapshot": "{'checked_at': '2027-01-01T18:24:14+08:00', 'root': 'D:\\\\office\\\\X', 'drive': 'D:\\\\', 'experiment_tag': None, 'ok': True, 'floor_ok': True, 'baseline_ok': True, 'over_baseline': False, 'experiment': False, 'free_bytes': 155420618752, 'need_bytes': 0, 'projected_free_bytes': 155420618752, 'headroom_bytes': 48046436352, 'projected_headroom_bytes': 48046436352, 'used_bytes': 1441832176, 'projected_used_bytes': 1441832176, 'quota_bytes': 50000000000, 'floor_bytes': 107374182400, 'reasons': [], 'warnings': []}",
+      "checked_at": "2027-01-01T18:24:14+08:00",
+      "used_bytes": 1441832176,
+      "free_bytes": 155420618752,
+      "headroom_bytes": 48046436352,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "warnings": []
+    },
+    "postpush": {
+      "snapshot": "{'checked_at': '2027-01-01T18:28:08+08:00', 'root': 'D:\\\\office\\\\X', 'drive': 'D:\\\\', 'experiment_tag': None, 'ok': True, 'floor_ok': True, 'baseline_ok': True, 'over_baseline': False, 'experiment': False, 'free_bytes': 155419443200, 'need_bytes': 0, 'projected_free_bytes': 155419443200, 'headroom_bytes': 48045260800, 'projected_headroom_bytes': 48045260800, 'used_bytes': 1442954578, 'projected_used_bytes': 1442954578, 'quota_bytes': 50000000000, 'floor_bytes': 107374182400, 'reasons': [], 'warnings': []}",
+      "checked_at": "2027-01-01T18:28:08+08:00",
+      "used_bytes": 1442954578,
+      "free_bytes": 155419443200,
+      "headroom_bytes": 48045260800,
+      "quota_bytes": 50000000000,
+      "floor_bytes": 107374182400,
+      "ok": true,
+      "floor_ok": true,
+      "baseline_ok": true,
+      "over_baseline": false,
+      "warnings": []
+    }
   },
   "release": {
-    "status": "pending_receipt_commit",
-    "feature_commit": null,
-    "gitee_main": null,
-    "github_main": null
+    "status": "feature_and_initial_documentation_pushed_and_verified",
+    "branch": "main",
+    "feature_commit": "d06127a33580c48ea7d51314c5278e54094e7650",
+    "feature_commit_parent": "34398a7f0684f6480d52a023e60d5da5313b01a0",
+    "commit_subject": "feat(lib): separate astdio contract and pure-X input wrappers",
+    "github_repo": "Aster-CN/X-Studio",
+    "github_url": "https://github.com/Aster-CN/X-Studio",
+    "gitee_repo": "Aster-home/X-Studio",
+    "gitee_url": "https://gitee.com/Aster-home/X-Studio",
+    "github_main_verified": "d06127a33580c48ea7d51314c5278e54094e7650",
+    "gitee_main_verified": "d06127a33580c48ea7d51314c5278e54094e7650",
+    "github_transport": "Git Data API exact tree/commit recreation; same tree and commit, fast-forward ref",
+    "gitee_push": "34398a7..d06127a main -> main",
+    "github_push_log": ".tmp/astdio-independent-push-github.log",
+    "github_push_log_sha256": "7D46D97887E4F5CD294059208789ABC7BB4D5B563A392008177BF916F4B621CB",
+    "gitee_push_log": ".tmp/astdio-independent-push-gitee.log",
+    "gitee_push_log_sha256": "05BED92D6F8AE1AC2899AA28DF19A2AF0AD022385DE556E844CB5A8E5AA41402",
+    "gitee_lsremote_log": ".tmp/astdio-independent-lsremote-gitee.txt",
+    "gitee_lsremote_sha256": "D2398E73F27C01841A65BF066734D9EBFF866F106E5108EDA596BBF739D05A7A",
+    "old_tags_or_dist_repackaged": false,
+    "receipt_note": "Publication facts are in the feature documentation and this receipt update; a receipt-only docs commit follows the verified feature commit and does not change code, artifacts or tags."
   },
   "boundaries": [
     "仅两公开输入入口迁为纯X源码包装；printif、类型、控制流、str等仍由编译器/后端承载，不是完整astdio独立。",

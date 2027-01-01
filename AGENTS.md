@@ -243,3 +243,5 @@
 - **xlkf.xh 开发头聚合已推送（2027-01-01）：** 功能与初始文档提交 `934fb3539fc677b5f66fc36af0f4300b450c796b` 已双推并核验 GitHub/Gitee main 同 SHA；发布回执只改文档，旧标签/旧dist/xseed 0.3.0 WIP 不动。
 
 - **astdio 源码层与契约分离首片（ADR-0080，2027-01-01，版本不变）：** Aster m29385 要求先独立 astdio.xh，随后 IDE 独立。已完成 `lib/astdio.contract.json`（原契约迁出、仍partial/17exports/16cpp/5未实装）+ `lib/astdio.xh` 纯 X 源码（仅公开零参 `dif scunif() -> str`、`dif ifinput() -> str`，调用私有 `__astdio_readline_raw()`，按需加载，公开名走真实IR函数）。其余15项及私有行读边界仍由编译器/后端承载，不是完整原始库独立/全部换血/G4/自举/Studio或IDE独立；seed/Tk仍借CPython/Tk。新专项5、定向81、字典+多语言33通过，全量574中573过+1既有skip+0失败；审计manifest一致/native_verified17。字典仍44=41 READY+3 REFERENCE且同步混合首片说明；旧标签/旧dist/xseed0.3 WIP不动、未重打包，保留早期版本/可执行程序/没有数字证书告知。后续先继续把真实标准库独立补全，IDE独立待 Aster 指示。
+
+- **ADR-0080 发布回执（2027-01-01）：** 功能提交 `d06127a33580c48ea7d51314c5278e54094e7650`（父 `34398a7`）已推 Gitee/GitHub `main` 并核验两端同 SHA；Gitee `34398a7..d06127a main -> main`，GitHub 用 Git Data API 精确复建同 tree/commit 并快进，均为 exit0/远端同 SHA。推送后 X used 1,442,954,578 B、D free 155,419,443,200 B、headroom 48,045,260,800 B，floor/baseline OK、warnings=[]。回执仅改文档/证据/账本，不改代码/产物/标签，不重打包；旧标签/旧dist/xseed WIP未动。

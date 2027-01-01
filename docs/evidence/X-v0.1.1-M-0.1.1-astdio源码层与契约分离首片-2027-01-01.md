@@ -2,7 +2,7 @@
 
 - 日期：2027-01-01
 - 决定：ADR-0080（Aster m29385：“很好，现在先把astdio.xh独立，随后可以开始IDE独立了。”）
-- 结论：**首个垂直片已实现、实测并文档化；待发布回执。** 公开 `scunif`/`ifinput` 已是纯 X `dif` 包装并按需装入，机器可读契约分开。不是完整原始库独立，IDE 独立尚未开始。
+- 结论：**首个垂直片已实现、实测，功能提交已发布并核验 Gitee/GitHub `main` 同为 `d06127a`。** 公开 `scunif`/`ifinput` 已是纯 X `dif` 包装并按需装入，机器可读契约分开。不是完整原始库独立，IDE 独立尚未开始；本回执提交只更新文档。
 
 ## 范围与归属
 
@@ -54,10 +54,15 @@ printif("B:" + b)
 
 - 版本保持 `0.1.1-beta` / `X v0.1.1 Beta` / `X v0.1.1` / `X-0.1.3` / `M-0.1.1` / `xcf-ir/0.2`；不移动旧标签、不重打包旧 dist，xseed WIP不动。
 - 完成代码/full tests后、写最终证据前 `.tmp/astdio-independent-prefinal-xdisk.json`（2027-01-01T18:20:08+08:00）：X used **1,441,160,045 B**、D free **155,421,315,072 B**、headroom **48,047,132,672 B**；quota50,000,000,000 B、floor107,374,182,400 B；ok/floor_ok/baseline_ok 均 true，warnings=[]。更早写代码/测试前 `.tmp/astdio-independent-predoc-xdisk.txt` 显示 used1,420,364,689 B、free155,459,702,784 B，均未破线。
+- 文档与证据落盘后 `.tmp/astdio-independent-postdoc-xdisk.json`（2027-01-01T18:24:14+08:00）：X used **1,441,832,176 B**、D free **155,420,618,752 B**、headroom **48,046,436,352 B**；floor/baseline OK、warnings=[]。该快照已追加存储账本。
+- 功能提交推送并核验 Gitee/GitHub 后 `.tmp/astdio-independent-postpush-xdisk.json`（2027-01-01T18:28:08+08:00）：X used **1,442,954,578 B**、D free **155,419,443,200 B**、headroom **48,045,260,800 B**；floor/baseline OK、warnings=[]。
 
 ## 发布回执
 
-待提交并推送 Gitee/GitHub `main` 后由回执提交补记。
+- 功能提交：**`d06127a33580c48ea7d51314c5278e54094e7650`**（`feat(lib): separate astdio contract and pure-X input wrappers`，父 `34398a7f0684f6480d52a023e60d5da5313b01a0`），25 文件、+2080/-43。
+- 2027-01-01T18:27:56+08:00 记录：默认 Gitee SSH 走既有 `.tmp/git-ssh-wrapper.cmd`（系统 OpenSSH）推送成功，`34398a7..d06127a main -> main`；`git ls-remote gitee refs/heads/main` 回读同 SHA，日志 `.tmp/astdio-independent-push-gitee.log` SHA-256 `05BED92D6F8AE1AC2899AA28DF19A2AF0AD022385DE556E844CB5A8E5AA41402`，回读 `.tmp/astdio-independent-lsremote-gitee.txt` SHA-256 `D2398E73F27C01841A65BF066734D9EBFF866F106E5108EDA596BBF739D05A7A`。
+- GitHub transport 采用只复建精确本地 commit/tree 的 Git Data API：新 tree `c11f0d87…` 与本地一致、远端 commit 与 `d06127a33580c48ea7d51314c5278e54094e7650` 完全一致并快进 `refs/heads/main`，回读 github_main 同 SHA；日志 `.tmp/astdio-independent-push-github.log` SHA-256 `7D46D97887E4F5CD294059208789ABC7BB4D5B563A392008177BF916F4B621CB`。
+- 功能提交已推 Gitee `Aster-home/X-Studio` 与 GitHub `Aster-CN/X-Studio` 两条 `main` 并核验同 SHA。旧标签、旧 `dist` 与 xseed 0.3.0 WIP 未动，不重打包。本回执提交只改文档/证据/账本，不改代码；其自身推送记录由收尾回执保留。
 
 ## 显著告知
 

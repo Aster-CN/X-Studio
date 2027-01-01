@@ -9,6 +9,7 @@
 - 两公开输入名退出编译内建特判，按调用需要装入纯 X 包装并生成普通 IR 函数；私有行读边界仍由 native `rt_read_line` 或显式 cpp `xrt_input_line` 承担。其余 15 项仍由编译器/后端承载，五个 declared-only 仍未实现。
 - `examples/astdio_source_input.x` 默认 native 实跑 exit0：stdin `hello\n世界\n` → stdout `A:hello\nB:世界\n`，stderr 空，PE 16,384 B。新增5条专项、81条定向通过，最终全量574条中573过+1既有skip、0失败/错误；审计 manifest 一致、native_verified 17。
 - 字典的 astdio 条目同步为“基本库源码层与契约（实验性）”，仍44条=41 READY+3 REFERENCE。只算首个源码层垂直片，不是完整原始库独立、全部换血、G4、自举或 IDE 独立。版本/旧标签/旧dist/xseed 0.3 WIP不变，不重打包；早期版本、可执行程序、没有数字证书的告知保留。
+- **2027-01-01 · astdio 源码层与契约分离首片发布回执：** 功能提交 `d06127a33580c48ea7d51314c5278e54094e7650`（父 `34398a7`）已推 Gitee/GitHub `main` 并核验两端同 SHA；Gitee `34398a7..d06127a main -> main`，GitHub 用 Git Data API 精确复建同 tree/commit 并快进，均为 exit0/远端同 SHA。推送后 X used 1,442,954,578 B、D free 155,419,443,200 B、headroom 48,045,260,800 B，floor/baseline OK、warnings=[]。回执仅改文档/证据/账本，不改代码/产物/标签，不重打包；旧标签/旧dist/xseed WIP未动。
 
 ## `xlkf.xh` 开发头聚合 xdif 与 xalg 的 17 个纯 X dif · 2027-01-01（ADR-0079；版本不变）
 
